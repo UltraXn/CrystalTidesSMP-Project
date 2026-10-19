@@ -36,7 +36,7 @@ En esta sesión se establecieron las bases de **control de calidad, seguridad y 
     - `suspicious`, `style`, `complexity`, `perf = "warn"`: Alerta proactivamente sobre código ineficiente o confuso.
     - `unsafe_code = "warn"`: Exige justificación y auditoría ante cualquier bloque `unsafe`.
 
-### C. Normalización de Manifiestos de Crates ([`launcher-lite/src-tauri/Cargo.toml`](../launcher-lite/src-tauri/Cargo.toml), etc.)
+### C. Normalización de Manifiestos de Crates ([`launcher-lite/src-tauri/Cargo.toml`](../../apps/launcher-lite/src-tauri/Cargo.toml), etc.)
 
 - **¿Qué se hizo?**
   - Se añadió `publish = false` y `license = "MIT"` a los 5 crates del monorepo (`launcher-lite-tauri`, `launcher-tauri`, `ctlauncher-installer`, `ctlauncher-uninstaller`, `game_bridge_core`).

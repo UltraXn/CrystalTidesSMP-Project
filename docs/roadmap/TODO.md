@@ -2,6 +2,8 @@
 
 Este documento centraliza el roadmap completo del proyecto, organizando las tareas `Por Hacer`, `En Progreso` y los módulos ya `Completados` contrastados con la realidad del monorepo en **Octubre 2026**.
 
+> Las **prioridades activas** (P0–P4) y su estado se siguen en el [`TODO.md` de la raíz](../../TODO.md); este documento es el mapa completo.
+
 ---
 
 ## 🟢 Completado (Módulos Listos y Verificados)
@@ -183,7 +185,7 @@ Este documento centraliza el roadmap completo del proyecto, organizando las tare
 - [x] **Husky + Commitlint**: Validación convencional de commits.
 - [/] **Pruebas E2E y BDD en Web-Client**: Suites funcionales con Cypress + Cucumber y tests Playwright, pero con deuda técnica abierta por duplicación de dependencias ('playwright' vs '@playwright/test') y doble framework (pendiente consolidación de runner).
 - [ ] **Renovate Bot**: Automatización de PRs de dependencias.
-- [ ] **Sentry / OpenTelemetry**: Observabilidad centralizada y métricas de rendimiento.
+- [/] **Sentry / OpenTelemetry**: Observabilidad centralizada y métricas de rendimiento. Métricas OTel + Prometheus/Grafana hechas (experimental, ver `TODO.md` P3); faltan Sentry y trazas.
 
 ---
 

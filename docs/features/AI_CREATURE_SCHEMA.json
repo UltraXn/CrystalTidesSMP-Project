@@ -15,7 +15,13 @@
     },
     "category": {
       "type": "string",
-      "enum": ["Bestiario / Jefes 3D", "Guías del Servidor", "Economía & Mercado", "Sistemas Míticos", "Lore & Eventos"],
+      "enum": [
+        "Bestiario / Jefes 3D",
+        "Guías del Servidor",
+        "Economía & Mercado",
+        "Sistemas Míticos",
+        "Lore & Eventos"
+      ],
       "default": "Bestiario / Jefes 3D"
     },
     "description": {
@@ -114,9 +120,16 @@
               "required": ["name", "type", "damage", "description"],
               "properties": {
                 "name": { "type": "string", "example": "Smash Brutal" },
-                "type": { "type": "string", "enum": ["Melee", "AoE", "Proyectil", "Defensa", "Canalizado", "Invocación"], "example": "Melee" },
+                "type": {
+                  "type": "string",
+                  "enum": ["Melee", "AoE", "Proyectil", "Defensa", "Canalizado", "Invocación"],
+                  "example": "Melee"
+                },
                 "damage": { "type": "string", "example": "40 Daño" },
-                "description": { "type": "string", "example": "Impacta el suelo creando una onda expansiva." },
+                "description": {
+                  "type": "string",
+                  "example": "Impacta el suelo creando una onda expansiva."
+                },
                 "animation_clip": { "type": "string", "example": "smash" },
                 "variant_clips": {
                   "type": "array",

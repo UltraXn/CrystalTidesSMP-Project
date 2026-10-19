@@ -55,13 +55,13 @@ graph TD
 
 ## 🛠️ Tech Stack
 
-| Componente | Tecnología | Propósito |
-| :--- | :--- | :--- |
-| **Framework** | [React](https://reactjs.org) | UI Basada en componentes |
-| **Build Tool** | [Vite](https://vitejs.dev) | Desarrollo ultra rápido |
-| **Styling** | Vanilla CSS / Framer Motion | Estética y Animaciones |
-| **State** | React Query / Zustand | Sincronización de estado |
-| **Backend** | Supabase / Node.js | Identidad y APIs de soporte |
+| Componente     | Tecnología                   | Propósito                   |
+| :------------- | :--------------------------- | :-------------------------- |
+| **Framework**  | [React](https://reactjs.org) | UI Basada en componentes    |
+| **Build Tool** | [Vite](https://vitejs.dev)   | Desarrollo ultra rápido     |
+| **Styling**    | Vanilla CSS / Framer Motion  | Estética y Animaciones      |
+| **State**      | React Query / Zustand        | Sincronización de estado    |
+| **Backend**    | Supabase / Node.js           | Identidad y APIs de soporte |
 
 ---
 
@@ -84,11 +84,11 @@ graph TD
 
 ### 🔐 Variables de Entorno (.env)
 
-| Variable | Descripción |
-| :--- | :--- |
-| `VITE_API_URL` | Endpoint del Web Server |
-| `VITE_SUPABASE_URL` | URL de Supabase |
-| `VITE_SUPABASE_ANON_KEY` | Llave anónima |
+| Variable                 | Descripción             |
+| :----------------------- | :---------------------- |
+| `VITE_API_URL`           | Endpoint del Web Server |
+| `VITE_SUPABASE_URL`      | URL de Supabase         |
+| `VITE_SUPABASE_ANON_KEY` | Llave anónima           |
 
 ### 🌍 Despliegue
 
@@ -105,4 +105,4 @@ El frontend se despliega como una aplicación estática optimizada protegida por
 ---
 
 > [!NOTE]
-> Este repositorio forma parte del monorepo de **CrystalTides**. Para más información sobre el ecosistema completo, visita el [README Principal](../../projects/README.md).
+> Este repositorio forma parte del monorepo de **CrystalTides**. Para más información sobre el ecosistema completo, visita el [README Principal](../../README.md).

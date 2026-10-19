@@ -12,10 +12,10 @@ web-server ──(token periódico, solo lectura)──▶ Vault: secret/data/cr
 
 | Dónde                                 | Qué                                                                     |
 | :------------------------------------ | :---------------------------------------------------------------------- |
-| Vault `secret/data/crystaltides`      | Todos los secretos: Supabase, JWT, `COOKIE_SECRET`, webhooks, API keys…  |
+| Vault `secret/data/crystaltides`      | Todos los secretos: Supabase, JWT, `COOKIE_SECRET`, webhooks, API keys… |
 | Secret Manager `vault-token`          | Solo el token de Vault del backend.                                     |
-| GitHub secret `ENV_FILE`              | Solo configuración **no secreta** (Cloud Run la muestra en claro).       |
-| GitHub vars `GCP_WORKLOAD_IDENTITY_*` | Identidad del despliegue (no son secretos).                              |
+| GitHub secret `ENV_FILE`              | Solo configuración **no secreta** (Cloud Run la muestra en claro).      |
+| GitHub vars `GCP_WORKLOAD_IDENTITY_*` | Identidad del despliegue (no son secretos).                             |
 
 Si el backend se muda fuera de GCP, basta con entregar `VAULT_ADDR` y `VAULT_TOKEN` por
 el mecanismo de secretos del nuevo host. El código no cambia.
@@ -122,6 +122,18 @@ Comprueba en los logs `✅ [Vault] Loaded N secrets` y que `/api/system/health` 
 - Claves en disco (`apps/web-server/service-account.json`, `crystaltides-prod-key.json`):
   identifica cada una (`client_email` y `private_key_id` dentro del JSON), desactívala o
   bórrala en GCP y después borra el archivo.
+
+## Métricas OTLP (experimental)
+
+El backend empuja métricas a Prometheus solo si Vault tiene estas dos claves (ver
+`deploy/oracle-cloud/observability/README.md`). Sin ellas la telemetría queda apagada:
+
+| Clave                                 | Valor                                                               |
+| :------------------------------------ | :------------------------------------------------------------------ |
+| `OTEL_EXPORTER_OTLP_METRICS_ENDPOINT` | `https://metrics.crystaltidessmp.net/api/v1/otlp/v1/metrics`        |
+| `OTEL_EXPORTER_OTLP_METRICS_HEADERS`  | `Authorization=Basic <base64 de usuario:contraseña>` (las de Caddy) |
+
+Van en Vault y no en `ENV_FILE` porque la cabecera lleva la contraseña del endpoint.
 
 ## Rotación
 
