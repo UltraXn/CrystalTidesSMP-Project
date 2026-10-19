@@ -54,6 +54,8 @@ const TEST_ENV: Record<string, string> = {
   CLOUDFLARE_API_TOKEN: '',
   MICROSOFT_CLIENT_SECRET: '',
   TWITCH_CLIENT_SECRET: '',
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: '',
+  OTEL_EXPORTER_OTLP_METRICS_HEADERS: '',
 };
 
 export default defineConfig({

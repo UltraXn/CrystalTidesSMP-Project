@@ -213,6 +213,11 @@ services:
     image: caddy:2-alpine
     restart: unless-stopped
     stop_grace_period: 30s
+    environment:
+      # basic_auth for the OTLP ingest at metrics.crystaltidessmp.net. The hash is base64-encoded
+      # (caddy hash-password | base64 -w0) so compose does not interpolate the "$" of the bcrypt hash.
+      OTLP_INGEST_USER: ${OTLP_INGEST_USER:?OTLP_INGEST_USER must be set}
+      OTLP_INGEST_PASSWORD_HASH: ${OTLP_INGEST_PASSWORD_HASH:?OTLP_INGEST_PASSWORD_HASH must be set}
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     ports:
@@ -246,6 +251,86 @@ services:
     networks:
       - pelican-network
 
+  # 📈 Prometheus (experimental): scrapes CrystalCore through frps and receives OTLP from web-server.
+  # No published ports: Caddy is the only way in (OTLP ingest), Grafana reads it over the network.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    user: '65534:65534'
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-otlp-receiver'
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./secrets/crystalcore_metrics_token:/etc/prometheus/secrets/crystalcore_metrics_token:ro
+      - prometheus-data:/prometheus
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --spider http://127.0.0.1:9090/-/ready || exit 1',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - pelican-network
+
+  # 📊 Grafana (experimental), behind Caddy at grafana.crystaltidessmp.net
+  grafana:
+    image: grafana/grafana-oss:12.0.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set}
+      GF_SERVER_ROOT_URL: https://grafana.crystaltidessmp.net
+      GF_SECURITY_COOKIE_SECURE: 'true'
+      GF_SECURITY_DISABLE_GRAVATAR: 'true'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    mem_limit: 512m
+    cpus: 0.50
+    pids_limit: 256
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/api/health || exit 1',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks:
+      - pelican-network
+
 networks:
   pelican-network:
     name: pelican-network
@@ -257,3 +342,5 @@ volumes:
   caddy-data:
   caddy-config:
   vault-data:
+  prometheus-data:
+  grafana-data:

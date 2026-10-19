@@ -5,6 +5,7 @@ import 'dotenv/config';
 import express from 'express';
 import { createServer } from 'http';
 import { EnvValidationError, getEnv } from './config/env.js';
+import { initTelemetry, shutdownTelemetry } from './services/telemetryService.js';
 import { initVault } from './services/vaultService.js';
 import { initWebSocket } from './services/websocketService.js';
 
@@ -56,7 +57,7 @@ function shutdown(signal: string) {
       process.exit(1);
       return;
     }
-    process.exit(0);
+    void shutdownTelemetry().finally(() => process.exit(0));
   });
   setTimeout(() => {
     console.error('[shutdown] forced exit after timeout');
@@ -70,6 +71,7 @@ process.on('SIGINT', () => shutdown('SIGINT'));
 async function loadMainApp() {
   console.log('🔑 [Vault] Secrets loaded. Initializing main application...');
   getEnv(); // Fails fast on missing or weak configuration (see config/env.ts)
+  initTelemetry(); // Before app.js, which builds the HTTP metrics middleware on import
   const { default: app } = await import('./app.js');
   realApp = app;
   console.log('✅ [Vault] Main application initialized and fully operational.');

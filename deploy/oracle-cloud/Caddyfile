@@ -57,6 +57,34 @@ node-vps.crystaltidessmp.net {
     reverse_proxy host.docker.internal:8080
 }
 
+# 📊 Grafana (experimental): its own login, no anonymous access
+grafana.crystaltidessmp.net {
+    import security_headers
+    import anti_fuzzing
+    reverse_proxy grafana:3000
+}
+
+# 📈 OTLP metrics ingest (experimental): web-server instances on Cloud Run push here.
+# Only POST to Prometheus' OTLP receiver passes, behind basic auth; everything else is 404, so the
+# Prometheus UI and API are never exposed.
+metrics.crystaltidessmp.net {
+    import security_headers
+    @otlp {
+        method POST
+        path /api/v1/otlp/v1/metrics
+    }
+    handle @otlp {
+        basic_auth {
+            {$OTLP_INGEST_USER} {$OTLP_INGEST_PASSWORD_HASH}
+        }
+        request_body {
+            max_size 4MB
+        }
+        reverse_proxy prometheus:9090
+    }
+    respond 404
+}
+
 # 🌐 Fallback HTTP IP Direct Access
 http://150.136.151.234 {
     import security_headers

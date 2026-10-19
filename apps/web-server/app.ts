@@ -43,12 +43,16 @@ import authRoutes from './routes/authRoutes.js';
 import cookieParser from 'cookie-parser';
 import { getEnv } from './config/env.js';
 import { ALLOWED_ORIGINS, rejectCrossSiteWrites } from './middleware/csrfGuard.js';
+import { httpMetrics } from './middleware/httpMetrics.js';
 
 const app = express();
 
 // Trust Proxy: Cloud Run's front end is one hop. Cloudflare's client IP is
 // resolved separately (utils/clientIp.ts). Add one hop per extra load balancer.
 app.set('trust proxy', getEnv().TRUST_PROXY_HOPS);
+
+// First, so responses cut short by helmet, CORS or the rate limiters are measured too
+app.use(httpMetrics());
 
 // Security Middleware
 // Strict CSP by default: this server serves JSON, so 'unsafe-inline' is never
