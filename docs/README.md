@@ -70,9 +70,8 @@ documenta su código en su propio repositorio; aquí está lo transversal.
 
 ## Roadmap
 
-- [`TODO.md`](../TODO.md) (raíz): **prioridades activas** (P0–P4) y su estado.
-- [roadmap/TODO.md](./roadmap/TODO.md): roadmap completo por áreas, con el histórico.
-- [roadmap/TODO_DISCORD_BOT.md](./roadmap/TODO_DISCORD_BOT.md): roadmap del bot.
+- [`TODO.md`](../TODO.md) (raíz): **tablero único** de tareas de todo el ecosistema, sincronizado con el _Tablero de Mando_ del vault.
+- [roadmap/TODO.md](./roadmap/TODO.md): histórico por áreas de lo hecho.
 
 ## Investigación y auditorías
 

@@ -1,8 +1,9 @@
 # 🗺️ CrystalTides SMP - Admin & Web Master Plan
 
-Este documento centraliza el roadmap completo del proyecto, organizando las tareas `Por Hacer`, `En Progreso` y los módulos ya `Completados` contrastados con la realidad del monorepo en **Octubre 2026**.
+Histórico por áreas de lo que ya está hecho en el ecosistema, contrastado con el código en **octubre de 2026**.
 
-> Las **prioridades activas** (P0–P4) y su estado se siguen en el [`TODO.md` de la raíz](../../TODO.md); este documento es el mapa completo.
+> Lo **pendiente** vive en el tablero [`TODO.md` de la raíz](../../TODO.md), sincronizado con el _Tablero de Mando_ del vault.
+> Aquí solo queda lo hecho y lo descartado.
 
 ---
 
@@ -122,7 +123,6 @@ Este documento centraliza el roadmap completo del proyecto, organizando las tare
 - [x] **Perfiles Avanzados**: Estadísticas reales y personalización (Bio/Redes).
 - [x] **Premium Social UI**: Banner personalizable, posado dinámico en skin 3D y sistema de reputación.
 - [x] **Muro de Comentarios**: Mensajes en perfiles.
-- [ ] **Marcos de Perfil (Avatar Frames)**: Cosméticos circulares para el avatar del usuario.
 - [x] **Selector de Avatar**: Opción para elegir entre Avatar Web (Discord) o Skin de Minecraft.
 - [x] **Wiki / Gamepedia**: Sección de guías.
 
@@ -131,7 +131,6 @@ Este documento centraliza el roadmap completo del proyecto, organizando las tare
 - [x] **Stack de Animaciones Coherente**:
   - **Framer Motion v12**: Animaciones declarativas de componentes, layout transitions y modales.
   - **GSAP v3.15**: Timelines imperativos de alta precisión en Gacha (`gachaGameUtils.ts`), efectos de partículas (`Hero/Particles.tsx`), navegación móvil (`MobileBottomNav.tsx`) y vistas interactivas (`NotFound.tsx`, `Suggestions.tsx`).
-- [ ] **Verificación de Dispositivos**: Revisar diseño responsivo en Tablet y Móvil (Web y Admin). (Fixed Navbar mobile name & Support buttons).
 
 ### 🔗 Integración Profunda (Fase 8)
 
@@ -144,12 +143,7 @@ Este documento centraliza el roadmap completo del proyecto, organizando las tare
 - [x] **Configuración Unificada**: ESLint/Prettier compartido y tipos compartidos en `@crystaltides/shared`.
 - [x] **Turborepo**: Estructura de monorepo unificada (`apps/`, `plugins/`, `packages/`).
 - [x] **Unificación de Proyectos**: Web, Launcher y Plugin CrystalCore integrados en el mismo workspace.
-- [ ] **Discord Bot (Premium)**:
-  - 📄 Ver roadmap detallado en [`TODO_DISCORD_BOT.md`](./TODO_DISCORD_BOT.md)
-  - [x] Infraestructura base y Docker.
-  - [x] **Asignación de Roles**: Sincronización Web -> Discord.
-- [ ] **CrystalMap 3D (Motor WebGPU / WebGL2 a 20 TPS)**: Alternativa de alto rendimiento para sustitución de mapas lentos convencionales.
-- [ ] **Tope Dinámico para "Mercader"**: Ajustar el 100% del Playstyle Radar basado en la economía total del servidor (Inflación-aware).
+- [x] **Discord Bot**: infraestructura base y Docker, `/link`, asignación de roles al vincular (`syncService.ts`), chat bridge Discord ↔ Minecraft y `/ticket close`.
 
 ---
 
@@ -172,7 +166,6 @@ Este documento centraliza el roadmap completo del proyecto, organizando las tare
 - [x] **TanStack Query**: Data-fetching, caché reactivo e invalidación en Admin Panel.
 - [x] **Zustand**: Gestión de estado transversal sin prop-drilling (v5.0.x).
 - [x] **Live Dashboard**: Supabase Realtime para eventos del servidor.
-- [ ] **Live Activity Feed ("El Pulso")**: Stream en tiempo real de logros, eventos y donaciones en la web.
 - [x] **Deep Linking `crystaltides://`**: Lanzamiento 1-click desde el navegador directo a la sesión de juego.
 
 ### Cliente & Motor Nativo (Crystal Agent)
@@ -183,10 +176,9 @@ Este documento centraliza el roadmap completo del proyecto, organizando las tare
 ### DevOps, Pruebas & Calidad (E2E / BDD)
 
 - [x] **Husky + Commitlint**: Validación convencional de commits.
-- [/] **Pruebas E2E y BDD en Web-Client**: Suites funcionales con Cypress + Cucumber y tests Playwright, pero con deuda técnica abierta por duplicación de dependencias ('playwright' vs '@playwright/test') y doble framework (pendiente consolidación de runner).
-- [ ] **Renovate Bot**: Automatización de PRs de dependencias.
-- [/] **Sentry / OpenTelemetry**: Observabilidad centralizada y métricas de rendimiento. Métricas OTel + Prometheus/Grafana hechas (experimental, ver `TODO.md` P3); faltan Sentry y trazas.
+- [x] **Pruebas E2E y BDD en Web-Client**: Cypress + Cucumber (11 suites `.feature`) y Playwright con un solo paquete (`@playwright/test`).
+- [x] **Métricas OpenTelemetry**: exportador del plugin, OTLP del web-server, Prometheus y Grafana (experimental, sin desplegar).
 
 ---
 
-> Última actualización: 18 de Octubre, 2026 — Sincronizado tras auditoría profunda de código fuente.
+> Última actualización: 19 de octubre de 2026. Lo pendiente se movió al tablero de la raíz.
