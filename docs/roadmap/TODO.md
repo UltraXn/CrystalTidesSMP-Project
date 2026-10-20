@@ -177,7 +177,7 @@ Este documento centraliza el roadmap completo del proyecto, organizando las tare
 
 ### Cliente & Motor Nativo (Crystal Agent)
 
-- [ ] 🚀 **Crystal Agent Nativo (Rust + OpenGL/Vulkan)**: Agente inyectado en JVM (`-javaagent`) con overlay nativo Dear ImGui a cero coste de Garbage Collector.
+- [-] ~~🚀 **Crystal Agent Nativo (Rust + OpenGL/Vulkan)**: Agente inyectado en JVM (`-javaagent`) con overlay nativo Dear ImGui a cero coste de Garbage Collector.~~ Descartado por ahora (ADR-003).
 - [x] **Crystal Crash Pipeline**: Captura y diagnóstico inteligente de crashes de la JVM en el Launcher de Tauri v2.
 
 ### DevOps, Pruebas & Calidad (E2E / BDD)

@@ -115,11 +115,11 @@
 - Prevención de falsos positivos en `isTop1Mercader` comparando contra `benchmarks.maxMoney` real.
 - Conectado y renderizado dinámicamente en `apps/web-client/src/components/User/PlayerStatsGrid.tsx` y `apps/web-client/src/pages/Account.tsx`.
 
-### [ ] [P4 - Evaluación] Crystal Agent Nativo en Rust (`-javaagent` + OpenGL ImGui Overlay)
+### [x] [P4 - Evaluación] Crystal Agent Nativo en Rust (`-javaagent` + OpenGL ImGui Overlay)
 
 - Inyección en JVM mediante `-javaagent` para engancharse al loop de render LWJGL/OpenGL.
 - Renderizado nativo FFI con Dear ImGui para HUDs y overlays sin impacto en el Garbage Collector de Java.
-- _Evaluación (2026-10-19):_ se propone **no construirlo**; ver [`docs/architecture/decisions/ADR-003-native-overlay.md`](docs/architecture/decisions/ADR-003-native-overlay.md). Motivo: 26.2 trae Vulkan y 26.3 cambia GLFW por SDL, así que un hook de `wglSwapBuffers` solo cubriría OpenGL en Windows. La alternativa es un HUD en `crystaltides-boost` con la GUI del juego y un overlay del launcher para lo que pasa fuera del juego.
+- _Decisión (2026-10-19):_ **no se construye**, ADR aceptado; ver [`docs/architecture/decisions/ADR-003-native-overlay.md`](docs/architecture/decisions/ADR-003-native-overlay.md). Motivo: 26.2 trae Vulkan y 26.3 cambia GLFW por SDL, así que un hook de `wglSwapBuffers` solo cubriría OpenGL en Windows. La alternativa es un HUD en `crystaltides-boost` con la GUI del juego y un overlay del launcher para lo que pasa fuera del juego.
 
 ---
 

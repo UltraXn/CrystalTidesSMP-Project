@@ -1,6 +1,6 @@
 # ADR-003: [P4] Overlay nativo en Rust con Dear ImGui dentro del proceso del juego
 
-- **Estado:** propuesto (evaluación del P4 del `TODO.md`)
+- **Estado:** aceptado (2026-10-19): no se construye el overlay nativo; evaluación del P4 del `TODO.md`
 - **Numeración:** continúa la de las decisiones del vault de Obsidian (`40 - Projects/CrystalTidesSMP/Decisions/`: ADR-001 afinidad de CPU, ADR-002 encapsulación de servicios)
 - **Fecha:** 2026-10-19
 - **Sustituye en parte a:** la Fase 2 de [`GAME_BRIDGE_DEEP_RESEARCH.md`](../../research/GAME_BRIDGE_DEEP_RESEARCH.md)

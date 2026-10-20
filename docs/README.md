@@ -30,8 +30,9 @@ documenta su código en su propio repositorio; aquí está lo transversal.
 - [CRYSTAL_BRIDGE.md](./architecture/CRYSTAL_BRIDGE.md): puente entre el plugin y la web.
 - [RUST_JAVA_BRIDGE.md](./architecture/RUST_JAVA_BRIDGE.md)
 - [SUPABASE_INTEGRATION.md](./architecture/SUPABASE_INTEGRATION.md)
+- [AI_SYSTEM.md](./architecture/AI_SYSTEM.md): plan de la IA con Orion como game master (Dungeon Master, Cronista, Oráculo, Administrador, NPCs y MCP).
 - **Decisiones (ADR):**
-  - [ADR-003: overlay nativo en Rust con ImGui](./architecture/decisions/ADR-003-native-overlay.md) (propuesto: no construirlo)
+  - [ADR-003: overlay nativo en Rust con ImGui](./architecture/decisions/ADR-003-native-overlay.md) (aceptado: no se construye)
 
 ## Componentes
 
