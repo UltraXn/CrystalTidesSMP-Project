@@ -157,6 +157,7 @@
     "react-doctor/effect-needs-cleanup": "off"
   },
   "ignorePatterns": [
+    "apps/launcher/**",
     "**/dist/**",
     "**/build/**",
     "**/node_modules/**",

@@ -212,3 +212,8 @@ $RECYCLE.BIN/
 
 # tgrep index
 .tgrep/
+
+# AI E2E Testing (tester-army/e2e & Google Artemis)
+.e2e-cache/
+**/.e2e-cache/
+.tools/artemis/
