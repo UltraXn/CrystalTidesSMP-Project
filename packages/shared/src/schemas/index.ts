@@ -25,3 +25,4 @@ export * from './upload.js';
 export * from './user.js';
 export * from './webhook.js';
 export * from './wiki.js';
+export * from './contracts.js';
