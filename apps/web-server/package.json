@@ -8,6 +8,13 @@
   "scripts": {
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:integration:db": "vitest run --config vitest.integration.config.ts",
+    "test:mutation": "tsx scripts/stryker-orchestrator.ts",
+    "test:mutation:raw": "stryker run",
+    "test:mutation:pipeline": "tsx scripts/stryker-orchestrator.ts",
+    "test:mutation:resume": "tsx scripts/stryker-orchestrator.ts --resume",
+    "test:mutation:status": "tsx scripts/stryker-orchestrator.ts --status",
+    "test:mutation:dry-run": "tsx scripts/stryker-orchestrator.ts --dry-run",
     "dev": "tsx watch index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
@@ -20,6 +27,8 @@
   "license": "ISC",
   "devDependencies": {
     "@crystaltides/eslint-config": "*",
+    "@fast-check/vitest": "^0.5.0",
+    "@testcontainers/mysql": "^12.2.1",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.0",
     "@types/express-serve-static-core": "^5.0.0",
@@ -36,8 +45,10 @@
     "@types/swagger-jsdoc": "^6.0.4",
     "@types/swagger-ui-express": "^4.1.8",
     "eslint": "^9.39.2",
+    "fast-check": "^4.10.2",
     "nodemon": "^3.1.11",
     "supertest": "^7.2.2",
+    "testcontainers": "^12.2.1",
     "ts-node": "^10.9.2",
     "tsx": "^4.21.0",
     "typescript": "catalog:"

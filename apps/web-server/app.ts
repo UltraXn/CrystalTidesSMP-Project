@@ -106,8 +106,10 @@ app.use(checkCanaryToken);
 // just on the Ko-Fi webhook route.
 app.use(express.json());
 
-// Iniciar Jobs
-initCleanupJob();
+// Iniciar Jobs solo en tiempo de ejecución de servidor real (nunca en tests)
+if (process.env.NODE_ENV !== 'test') {
+  initCleanupJob();
+}
 app.use(hpp()); // Protect against HTTP Parameter Pollution attacks
 
 // Routes
@@ -162,7 +164,9 @@ app.use('/api/uploads', uploadRoutes); // Secure image uploads (magic-byte valid
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger.js';
 
-const docsEnabled = process.env.ENABLE_API_DOCS === 'true' || process.env.NODE_ENV !== 'production';
+const docsEnabled =
+  process.env.ENABLE_API_DOCS === 'true' ||
+  (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test');
 if (docsEnabled) {
   // Scoped relaxed CSP for Swagger UI only (it needs inline scripts/styles).
   // Overrides the strict global CSP for this path exclusively.
@@ -196,4 +200,5 @@ app.use(notFoundHandler);
 // Global centralized error handler
 app.use(errorHandler);
 
+export const createApp = () => app;
 export default app;

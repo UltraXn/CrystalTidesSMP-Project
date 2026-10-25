@@ -352,7 +352,25 @@ describe('Regression — post-fix static checks', () => {
   });
 
   it('Monorepo and web-client package.json dependency hygiene', () => {
-    const rootPkgPath = path.join(__dirname, '..', '..', '..', 'package.json');
+    const findMonorepoRoot = (startDir: string): string => {
+      let current = startDir;
+      while (current !== path.dirname(current)) {
+        const pkgPath = path.join(current, 'package.json');
+        if (fs.existsSync(pkgPath)) {
+          try {
+            const p = JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
+            if (p.name === 'crystaltides-app') return current;
+          } catch {
+            // ignore
+          }
+        }
+        current = path.dirname(current);
+      }
+      return path.resolve(__dirname, '../../..');
+    };
+
+    const monorepoRoot = findMonorepoRoot(__dirname);
+    const rootPkgPath = path.join(monorepoRoot, 'package.json');
     const rootPkg = JSON.parse(fs.readFileSync(rootPkgPath, 'utf-8'));
 
     // Root package.json should not declare runtime dependencies block
@@ -373,7 +391,7 @@ describe('Regression — post-fix static checks', () => {
     );
 
     // apps/web-client/package.json hygiene
-    const clientPkgPath = path.join(__dirname, '..', '..', 'web-client', 'package.json');
+    const clientPkgPath = path.join(monorepoRoot, 'apps', 'web-client', 'package.json');
     const clientPkg = JSON.parse(fs.readFileSync(clientPkgPath, 'utf-8'));
 
     // No husky in production dependencies

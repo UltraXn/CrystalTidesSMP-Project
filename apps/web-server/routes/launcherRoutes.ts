@@ -39,4 +39,27 @@ router.post(
   submitCrashReport,
 );
 
+/**
+ * @swagger
+ * /launcher/versions:
+ *   get:
+ *     summary: Obtener versiones compatibles del launcher
+ *     tags: [Launcher]
+ *     responses:
+ *       200:
+ *         description: Lista de versiones soportadas
+ */
+router.get('/versions', (_req: express.Request, res: express.Response) => {
+  res.json([
+    {
+      id: '1.20.1-fabric',
+      name: 'Crystal Client 1.20.1 Fabric',
+      loader: 'fabric',
+      loaderVersion: '0.15.11',
+      mcVersion: '1.20.1',
+      recommended: true,
+    },
+  ]);
+});
+
 export default router;

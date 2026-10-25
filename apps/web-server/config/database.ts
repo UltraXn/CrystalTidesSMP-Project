@@ -87,15 +87,15 @@ const pool: mysql.Pool =
   process.env.MOCK_DATABASE === 'true'
     ? createMockPool()
     : mysql.createPool({
-        host: process.env.MC_DB_HOST,
-        port: Number.parseInt(process.env.MC_DB_PORT ?? '3306', 10),
-        user: process.env.MC_DB_USER,
-        password: process.env.MC_DB_PASSWORD,
-        database: process.env.MC_DB_NAME,
+        host: process.env.MC_DB_HOST ?? process.env.DB_HOST ?? '127.0.0.1',
+        port: Number.parseInt(process.env.MC_DB_PORT ?? process.env.DB_PORT ?? '3306', 10),
+        user: process.env.MC_DB_USER ?? process.env.DB_USER ?? 'root',
+        password: process.env.MC_DB_PASSWORD ?? process.env.DB_PASSWORD,
+        database: process.env.MC_DB_NAME ?? process.env.DB_NAME ?? 'crystaltides_test',
         waitForConnections: true,
-        connectionLimit: 10,
+        connectionLimit: 25,
         queueLimit: 0,
-        connectTimeout: 3000, // Timeout fast if DB is offline
+        connectTimeout: 5000, // Timeout fast if DB is offline
       });
 
 export default pool;

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
+import { serverStatusResponseSchema } from '@crystaltides/shared';
 
 const { mockStatus } = vi.hoisted(() => ({
   mockStatus: vi.fn(),
@@ -35,6 +36,7 @@ describe('Server Status Routes (/api/server/status)', () => {
 
     // Assert
     expect(res.status).toBe(200);
+    expect(() => serverStatusResponseSchema.parse(res.body)).not.toThrow();
     expect(res.body.online).toBe(true);
     expect(res.body.players.online).toBe(24);
     expect(res.body.motd).toBe('CrystalTides SMP');
@@ -49,6 +51,7 @@ describe('Server Status Routes (/api/server/status)', () => {
 
     // Assert
     expect(res.status).toBe(200);
+    expect(() => serverStatusResponseSchema.parse(res.body)).not.toThrow();
     expect(res.body.online).toBe(false);
     expect(res.body.motd).toBe('Server Unreachable');
     expect(res.body.players.online).toBe(0);

@@ -66,7 +66,13 @@ export default defineConfig({
     pool: 'forks',
     maxWorkers: 2,
     include: ['__tests__/**/*.{test,spec}.ts'],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '**/reports/**'],
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      '**/reports/**',
+      '__tests__/integration/**',
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],
