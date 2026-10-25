@@ -43,7 +43,7 @@ export const FALLBACK_STAFF: StaffMember[] = [
     id: 'nero',
     name: 'Neroferno ultranix',
     role: 'Neroferno',
-    color: '#ff00b7',
+    color: '#7c3aed',
     image: 'https://minotar.net/skin/344af588-8a7e-4053-9f03-92d68d96b86c',
     mc_nickname: 'Neroferno',
     description:

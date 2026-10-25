@@ -17,25 +17,41 @@ export const DefaultAltarStage: Story = {
   args: {
     stageId: 1,
     accentColor: '#89d9d1',
-    linkedMembersList: ['KillubysmaliVT', 'Neroferno ultranix']
+    linkedMembersList: ['KillubysmaliVT', 'Neroferno ultranix'],
   },
   render: (args) => (
-    <div style={{ width: '600px', height: '500px', background: '#090a10', borderRadius: '16px', overflow: 'hidden' }}>
+    <div
+      style={{
+        width: '600px',
+        height: '500px',
+        background: '#090a10',
+        borderRadius: '16px',
+        overflow: 'hidden',
+      }}
+    >
       <Minecraft3DAltarCanvas {...args} />
     </div>
-  )
+  ),
 };
 
 export const ActiveStaffFlaringAltar: Story = {
   args: {
     stageId: 2,
-    accentColor: '#ff00b7',
-    activeStaffColor: '#e879f9',
-    linkedMembersList: ['Neroferno ultranix', 'Xurlito', 'JAPA325']
+    accentColor: '#7c3aed',
+    activeStaffColor: '#c084fc',
+    linkedMembersList: ['Neroferno ultranix', 'Xurlito', 'JAPA325'],
   },
   render: (args) => (
-    <div style={{ width: '600px', height: '500px', background: '#090a10', borderRadius: '16px', overflow: 'hidden' }}>
+    <div
+      style={{
+        width: '600px',
+        height: '500px',
+        background: '#090a10',
+        borderRadius: '16px',
+        overflow: 'hidden',
+      }}
+    >
       <Minecraft3DAltarCanvas {...args} />
     </div>
-  )
+  ),
 };

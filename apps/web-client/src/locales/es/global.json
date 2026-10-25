@@ -325,6 +325,18 @@
   "history_section": {
     "title": "Historia de CrystalTides SMP",
     "desc": "Bienvenid@ a la historia de CrystalTides SMP, aquí podrás ver las etapas del proyecto",
+    "prev_stage": "Etapa anterior",
+    "next_stage": "Siguiente etapa",
+    "active_view": "EN FOCO",
+    "drag_cylinder": "ARRASTRA EL CILINDRO",
+    "drag_hint": "Arrastra para rotar el cilindro 3D • Clic en cualquier tarjeta para enfocar",
+    "explore_stage_btn": "Explorar Estación",
+    "explore_stage_1": "Explorar Orígenes",
+    "explore_stage_2": "Abrir Altar & Staff",
+    "explore_stage_3": "Ver Combate & Fotos",
+    "explore_stage_4": "Ver Infraestructura",
+    "close_stage_modal": "Cerrar",
+    "modal_interactive_hint": "Experiencia interactiva completa",
     "stage1": {
       "stageName": "ESTACIÓN 01",
       "title": "La Pecerita de los Killufishies",

@@ -319,6 +319,18 @@
   "history_section": {
     "title": "CrystalTides SMP History",
     "desc": "Welcome to the history of CrystalTides SMP, where you can explore the project timeline and milestones.",
+    "prev_stage": "Previous stage",
+    "next_stage": "Next stage",
+    "active_view": "IN FOCUS",
+    "drag_cylinder": "DRAG THE CYLINDER",
+    "drag_hint": "Drag to rotate the 3D cylinder • Click any card to focus",
+    "explore_stage_btn": "Explore Station",
+    "explore_stage_1": "Explore Origins",
+    "explore_stage_2": "Open Altar & Staff",
+    "explore_stage_3": "View Battle & Photos",
+    "explore_stage_4": "View Infrastructure",
+    "close_stage_modal": "Close",
+    "modal_interactive_hint": "Full interactive experience",
     "stage1": {
       "stageName": "STATION 01",
       "title": "Killufishies' Fishbowl",

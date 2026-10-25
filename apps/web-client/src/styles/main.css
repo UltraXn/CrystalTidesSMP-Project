@@ -9,6 +9,11 @@
 /* NOSONAR */
 @plugin 'tailwindcss-animate';
 @config '../../tailwind.config.js';
+
+/* gray-500 only colors text here; Tailwind's #6b7280 is 4.04:1 on --bg, below WCAG AA */
+@theme {
+  --color-gray-500: #767e8b;
+}
 /* stylelint-enable at-rule-no-unknown */
 /* @import './home.css'; Consolidated into layout.css/components.css */
 /* @import './sections.css'; Consolidated into components.css */

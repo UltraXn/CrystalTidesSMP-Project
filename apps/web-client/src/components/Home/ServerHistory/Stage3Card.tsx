@@ -23,7 +23,7 @@ export function Stage3Card({
 }>) {
   const { t } = useTranslation();
   return (
-    <div className="bg-linear-to-b relative space-y-8 overflow-hidden rounded-3xl border border-white/10 from-[#101726]/90 via-[#090d16]/95 to-[#0b1320]/95 p-8 shadow-[0_0_50px_rgba(137,217,209,0.15)] md:p-10">
+    <div className="relative flex size-full flex-col justify-between overflow-hidden">
       <div className="pointer-events-none absolute inset-0 z-0 flex size-full items-center justify-center opacity-100">
         <Minecraft3DAltarCanvas stageId={3} accentColor={stage.accentColor} />
       </div>
@@ -31,19 +31,19 @@ export function Stage3Card({
         <FloatingItem key={item.pos} item={item} idx={idx} />
       ))}
       <StageHeader stage={stage} />
-      <div className="pointer-events-auto relative z-20 my-2.5 flex justify-center">
+      <div className="pointer-events-auto relative z-20 my-1 flex justify-center">
         <motion.button
           type="button"
           onClick={() => setShowWitherVideo(true)}
           animate={{ y: [-2, 3, -2] }}
           transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          className="group flex cursor-pointer items-center gap-3 rounded-2xl border border-[#ef4444]/60 bg-[#ef4444]/25 px-5 py-2.5 shadow-[0_0_25px_rgba(239,68,68,0.4)] backdrop-blur-xl transition-colors hover:scale-105 hover:bg-[#ef4444]/40"
+          className="group flex cursor-pointer items-center gap-3 rounded-2xl border border-[#ef4444]/60 bg-[#ef4444]/25 px-4 py-2 shadow-[0_0_25px_rgba(239,68,68,0.4)] backdrop-blur-xl transition-colors hover:scale-105 hover:bg-[#ef4444]/40"
         >
-          <div className="flex size-8 shrink-0 items-center justify-center rounded-xl border border-[#ef4444] bg-[#ef4444]/40 shadow-lg transition-transform group-hover:scale-110">
-            <Play className="size-4 fill-white text-white" />
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-xl border border-[#ef4444] bg-[#ef4444]/40 shadow-lg transition-transform group-hover:scale-110">
+            <Play className="size-3.5 fill-white text-white" />
           </div>
           <div className="overflow-hidden text-left">
-            <span className="block truncate font-mono text-[9.5px] font-black uppercase tracking-wider text-[#ef4444]">
+            <span className="block truncate font-mono text-[9px] font-black uppercase tracking-wider text-[#ef4444]">
               {t('history_section.stage3.live_combat', '🔴 VER REGISTRO DE COMBATE EN VIVO')}
             </span>
             <h6 className="truncate text-xs font-black text-white">
@@ -52,7 +52,7 @@ export function Stage3Card({
           </div>
         </motion.button>
       </div>
-      <div className="sm:min-h-70 pointer-events-auto relative z-10 my-2 flex min-h-60 items-center justify-between px-2 sm:px-4">
+      <div className="pointer-events-auto relative z-10 my-1 flex min-h-40 items-center justify-between px-2 sm:min-h-48 sm:px-4">
         <div className="z-10 hidden w-52 flex-col gap-3.5 sm:w-60 md:flex">
           <motion.button
             type="button"
@@ -147,7 +147,7 @@ export function Stage3Card({
           </motion.button>
         </div>
       </div>
-      <p className="relative z-10 mx-auto max-w-4xl rounded-2xl border border-white/10 bg-black/60 p-5 text-sm/relaxed font-medium text-gray-200 shadow-2xl backdrop-blur-md sm:p-6 md:text-base">
+      <p className="relative z-10 mx-auto max-w-3xl rounded-2xl border border-white/10 bg-black/60 p-3.5 text-xs/relaxed font-medium text-gray-200 shadow-xl backdrop-blur-md sm:p-4 sm:text-sm/relaxed">
         {stage.narrativeSummary}
       </p>
       {stage.features && <StageFeatures features={stage.features} />}

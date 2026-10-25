@@ -1,5 +1,8 @@
 import '@testing-library/jest-dom';
-import { vi, beforeAll, afterEach, afterAll } from 'vitest';
+import * as axeMatchers from 'vitest-axe/matchers.js';
+import { vi, expect, beforeAll, afterEach, afterAll } from 'vitest';
+
+expect.extend(axeMatchers);
 
 declare const process: { env: Record<string, string | undefined> };
 

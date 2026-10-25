@@ -2,6 +2,15 @@ import { secureRandom } from '../../utils/random';
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+  ARC_STYLE,
+  GLYPH_ATLAS_CELLS,
+  LIGHTNING_ARC_FRAGMENT_SHADER,
+  LIGHTNING_ARC_VERTEX_SHADER,
+  LIGHTNING_SPARK_FRAGMENT_SHADER,
+  LIGHTNING_SPARK_VERTEX_SHADER,
+  type ArcStyleId,
+} from './lightningArcShaders';
 
 const STAFF_MEMBERS = {
   KILLUBY: 'KillubysmaliVT',
@@ -19,9 +28,99 @@ const STAFF_RAY_NAMES = [
 
 const STAFF_COLOR_PALETTES: Record<string, { primary: string; secondary: string }> = {
   [STAFF_MEMBERS.KILLUBY]: { primary: '#00637c', secondary: '#5eead4' },
-  [STAFF_MEMBERS.NEROFERNO]: { primary: '#ff00b7', secondary: '#e879f9' },
+  [STAFF_MEMBERS.NEROFERNO]: { primary: '#0f001f', secondary: '#9333ea' },
   [STAFF_MEMBERS.XURLITO]: { primary: '#00aeef', secondary: '#38bdf8' },
   [STAFF_MEMBERS.JAPA]: { primary: '#1d4ed8', secondary: '#60a5fa' },
+};
+
+// One ribbon per layer. amp scales the style's displacement; phase offsets helix
+// strands (POWER) and parallel currents (TIDE). Optional per-layer colors override shared uniforms.
+interface ArcLayer {
+  width: number;
+  amp: number;
+  phase: number;
+  coreGain: number;
+  gain: number;
+  colorA?: string;
+  colorB?: string;
+}
+
+interface StaffRayStyle {
+  arcStyle: ArcStyleId;
+  layers: readonly ArcLayer[];
+}
+
+// Each connection speaks for its member:
+// - Killuby: Flowing ocean conduit stream with translucent rising/riding bubbles
+// - Neroferno: "RASHO PODEROSO" - Twin intertwined double helix (one Negromorado Darks, one Morado Claro)
+// - Xurlito: Enchanting breathing S-curve with Standard Galactic Alphabet glyphs
+// - JAPA: High-voltage chaotic crackling lightning strike with Minecraft critical hit stars
+const STAFF_RAY_STYLES: Record<string, StaffRayStyle> = {
+  [STAFF_MEMBERS.KILLUBY]: {
+    arcStyle: ARC_STYLE.TIDE,
+    layers: [
+      { width: 0.11, amp: 1, phase: 0, coreGain: 0.6, gain: 0.85 },
+      { width: 0.026, amp: 1, phase: 0, coreGain: 2.2, gain: 1.0 },
+    ],
+  },
+  [STAFF_MEMBERS.NEROFERNO]: {
+    arcStyle: ARC_STYLE.POWER,
+    layers: [
+      // Rayo 1: Negromorado Darks (Vacío abisal / Negro-púrpura puro sin blanqueo)
+      {
+        width: 0.075,
+        amp: 1,
+        phase: 0,
+        coreGain: 0.0,
+        gain: 0.85,
+        colorA: '#120024',
+        colorB: '#05000a',
+      },
+      {
+        width: 0.03,
+        amp: 1,
+        phase: 0,
+        coreGain: 0.0,
+        gain: 1.0,
+        colorA: '#1f0038',
+        colorB: '#0a0014',
+      },
+
+      // Rayo 2: Morado Claro Luminous (Aura eléctrica + Núcleo incandescente brillante)
+      {
+        width: 0.065,
+        amp: 1,
+        phase: Math.PI,
+        coreGain: 0.5,
+        gain: 0.9,
+        colorA: '#9333ea',
+        colorB: '#a855f7',
+      },
+      {
+        width: 0.022,
+        amp: 1,
+        phase: Math.PI,
+        coreGain: 2.2,
+        gain: 1.1,
+        colorA: '#c084fc',
+        colorB: '#f3e8ff',
+      },
+    ],
+  },
+  [STAFF_MEMBERS.XURLITO]: {
+    arcStyle: ARC_STYLE.GLYPH,
+    layers: [
+      { width: 0.09, amp: 1, phase: 0, coreGain: 1.2, gain: 0.9 },
+      { width: 0.026, amp: 1, phase: 0, coreGain: 2.0, gain: 0.85 },
+    ],
+  },
+  [STAFF_MEMBERS.JAPA]: {
+    arcStyle: ARC_STYLE.CHAOS,
+    layers: [
+      { width: 0.1, amp: 1, phase: 0, coreGain: 0.8, gain: 0.9 },
+      { width: 0.03, amp: 1, phase: 0, coreGain: 2.8, gain: 1.0 },
+    ],
+  },
 };
 
 const STATIC_STAFF_CARD_ANCHORS: Record<string, THREE.Vector3> = {
@@ -40,12 +139,16 @@ const TEXTURE_PATHS = {
   NETHER_STAR: '/images/items/Nether_Star.gif',
   BEACON_BEAM: '/images/Beacon_Beam_(texture).png',
   TORO_WITHER_MODEL: '/models/toro_wither.gltf',
+  CRIT_PARTICLE: '/images/particles/critical_hit.png',
+  SGA_ATLAS: '/images/particles/sga_atlas.png',
 } as const;
 
-const SPARK_PALETTE_HEX = ['#00637c', '#ff00b7', '#00aeef', '#10b981', '#ffffff'] as const;
+const SPARK_PALETTE_HEX = ['#00637c', '#7c3aed', '#00aeef', '#10b981', '#ffffff'] as const;
 const EXP_SPARK_COUNT = 120;
-const LIGHTNING_SEGMENTS = 32;
+const LIGHTNING_SEGMENTS = 64;
+const SPARKS_PER_CONTACT = 32;
 const EMPTY_MEMBERS: string[] = [];
+const SHAKE_DURATION = 0.9;
 
 interface Minecraft3DAltarCanvasProps {
   stageId: number;
@@ -56,11 +159,37 @@ interface Minecraft3DAltarCanvasProps {
   cursorPos?: { x: number; y: number } | null;
 }
 
+// Shared by every material of one ray (layers, particles, ripples): writing a value
+// here updates all of them. uStart is the beacon end (star or cursor), uEnd the card.
+interface LightningUniforms {
+  uStart: THREE.IUniform<THREE.Vector3>;
+  uEnd: THREE.IUniform<THREE.Vector3>;
+  uTime: THREE.IUniform<number>;
+  uIntensity: THREE.IUniform<number>;
+  uColorA: THREE.IUniform<THREE.Color>;
+  uColorB: THREE.IUniform<THREE.Color>;
+  uReach: THREE.IUniform<number>;
+}
+
 interface RayEntry {
-  coreMesh: THREE.Mesh;
-  coreMat: THREE.MeshBasicMaterial;
-  auraMesh: THREE.Mesh;
-  auraMat: THREE.MeshBasicMaterial;
+  group: THREE.Group;
+  uniforms: LightningUniforms;
+  beaconFlare: THREE.Sprite;
+  cardFlare: THREE.Sprite;
+  ripples: { mesh: THREE.Mesh; atCard: boolean }[];
+  seed: number;
+  reach: number;
+  impactTimer: number;
+  wasActive: boolean;
+  wasDragging: boolean;
+}
+
+interface SharedRayResources {
+  arcGeo: THREE.BufferGeometry;
+  sparkGeo: THREE.BufferGeometry;
+  glowTexture: THREE.Texture;
+  glyphAtlas: THREE.Texture;
+  critTexture: THREE.Texture;
 }
 
 interface BeaconStageElements {
@@ -68,6 +197,7 @@ interface BeaconStageElements {
   activeBeamCoreMesh: THREE.Mesh;
   activeBeamAuraMesh: THREE.Mesh;
   activeBeaconCore: THREE.Mesh;
+  starGroup: THREE.Group;
   fullStarMat: THREE.MeshBasicMaterial;
   starShards: THREE.Mesh[];
   starShardMats: THREE.MeshBasicMaterial[];
@@ -91,7 +221,7 @@ interface RenderContext {
   flaringColorRef: React.RefObject<string | null>;
   hasExplodedRef: React.RefObject<boolean>;
   explosionTimerRef: React.RefObject<number>;
-  explosionDelayTimerRef: React.RefObject<number>;
+  shakeTimerRef: React.RefObject<number>;
 }
 
 function createSoftGlowParticleTexture(): THREE.CanvasTexture {
@@ -282,6 +412,7 @@ function createNetherStarDisplay(textureLoader: THREE.TextureLoader): {
     alphaTest: 0.1,
     side: THREE.DoubleSide,
     opacity: 1.0,
+    depthWrite: false,
   });
   const fullStar1 = new THREE.Mesh(fullStarGeo, fullStarMat);
   const fullStar2 = new THREE.Mesh(fullStarGeo, fullStarMat);
@@ -318,9 +449,11 @@ function createNetherStarDisplay(textureLoader: THREE.TextureLoader): {
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
+      depthWrite: false,
     });
     const sMesh = new THREE.Mesh(sGeo, sMat);
     sMesh.position.set(shardOffsets[s].x, shardOffsets[s].y, 0);
+    sMesh.visible = false;
 
     const sMeshCross = new THREE.Mesh(sGeo, sMat);
     sMeshCross.rotation.y = Math.PI / 2;
@@ -351,6 +484,7 @@ function createShockwaveAndSparks(): {
   });
   const shockwaveMesh = new THREE.Mesh(shockwaveGeo, shockwaveMat);
   shockwaveMesh.position.set(0, -0.05, 0.11);
+  shockwaveMesh.visible = false;
 
   const expPosArr = new Float32Array(EXP_SPARK_COUNT * 3);
   const expColArr = new Float32Array(EXP_SPARK_COUNT * 3);
@@ -394,6 +528,7 @@ function createShockwaveAndSparks(): {
     depthWrite: false,
   });
   const expPoints = new THREE.Points(expGeo, expMat);
+  expPoints.visible = false;
 
   return { shockwaveMesh, expPoints, expVelArr };
 }
@@ -441,39 +576,192 @@ function createBeaconBeam(
   return { beamTexture, beamCoreMesh, beamAuraMesh };
 }
 
-function createLightningRayEntry(
-  mainGroup: THREE.Group,
-  numVerts: number,
-  indices: number[],
-): RayEntry {
-  const createRayMesh = (renderOrder: number) => {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(numVerts * 3), 3));
-    geo.setAttribute('color', new THREE.BufferAttribute(new Float32Array(numVerts * 3), 3));
-    geo.setIndex(indices);
+// Static ribbon shared by every arc: position = (t, side, 0). The vertex shader
+// displaces and billboards it, so this buffer is never touched after creation.
+function createArcRibbonGeometry(): THREE.BufferGeometry {
+  const positions = new Float32Array((LIGHTNING_SEGMENTS + 1) * 2 * 3);
+  const indices: number[] = [];
+  for (let i = 0; i <= LIGHTNING_SEGMENTS; i++) {
+    const t = i / LIGHTNING_SEGMENTS;
+    positions.set([t, -1, 0, t, 1, 0], i * 6);
+    if (i < LIGHTNING_SEGMENTS) {
+      const row1 = i * 2;
+      const row2 = (i + 1) * 2;
+      indices.push(row1, row1 + 1, row2, row1 + 1, row2 + 1, row2);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  geo.setIndex(indices);
+  return geo;
+}
 
-    const mat = new THREE.MeshBasicMaterial({
-      vertexColors: true,
+// Static spark pool shared by every ray: position = (seed, progress, 0).
+function createContactSparkGeometry(): THREE.BufferGeometry {
+  const count = SPARKS_PER_CONTACT * 2;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = i * 7.31 + secureRandom() * 100;
+    positions[i * 3 + 1] = i / count;
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  return geo;
+}
+
+function createArcMaterial(
+  shared: LightningUniforms,
+  arcStyle: ArcStyleId,
+  layer: ArcLayer,
+  seed: number,
+): THREE.ShaderMaterial {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      ...shared,
+      uColorA: layer.colorA ? { value: new THREE.Color(layer.colorA) } : shared.uColorA,
+      uColorB: layer.colorB ? { value: new THREE.Color(layer.colorB) } : shared.uColorB,
+      uSeed: { value: seed },
+      uWidth: { value: layer.width },
+      uAmp: { value: layer.amp },
+      uPhase: { value: layer.phase },
+      uCoreGain: { value: layer.coreGain },
+      uGain: { value: layer.gain },
+    },
+    defines: { ARC_STYLE: arcStyle, SEGMENTS: LIGHTNING_SEGMENTS.toFixed(1) },
+    vertexShader: LIGHTNING_ARC_VERTEX_SHADER,
+    fragmentShader: LIGHTNING_ARC_FRAGMENT_SHADER,
+    transparent: true,
+    depthWrite: false,
+    depthTest: false,
+    side: THREE.DoubleSide,
+    blending: THREE.CustomBlending,
+    blendSrc: THREE.SrcAlphaFactor,
+    blendDst: THREE.OneFactor,
+    blendEquation: THREE.AddEquation,
+    blendSrcAlpha: THREE.ZeroFactor,
+    blendDstAlpha: THREE.OneFactor,
+    blendEquationAlpha: THREE.AddEquation,
+  });
+}
+
+// Particles at the contacts; GLYPH particles follow the main layer's curve instead.
+function createContactParticles(
+  shared: LightningUniforms,
+  arcStyle: ArcStyleId,
+  seed: number,
+  resources: SharedRayResources,
+  pixelRatio: number,
+): THREE.Points {
+  const particles = new THREE.Points(
+    resources.sparkGeo,
+    new THREE.ShaderMaterial({
+      uniforms: {
+        ...shared,
+        uSeed: { value: seed },
+        uAmp: { value: 1 },
+        uPhase: { value: 0 },
+        uPixelRatio: { value: pixelRatio },
+        uGlyphAtlas: { value: resources.glyphAtlas },
+        uCritTexture: { value: resources.critTexture },
+      },
+      defines: { ARC_STYLE: arcStyle, GLYPH_CELLS: GLYPH_ATLAS_CELLS.toFixed(1) },
+      vertexShader: LIGHTNING_SPARK_VERTEX_SHADER,
+      fragmentShader: LIGHTNING_SPARK_FRAGMENT_SHADER,
+      transparent: true,
+      depthWrite: false,
+      depthTest: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.SrcAlphaFactor,
+      blendDst: THREE.OneFactor,
+      blendEquation: THREE.AddEquation,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
+      blendEquationAlpha: THREE.AddEquation,
+    }),
+  );
+  particles.frustumCulled = false;
+  particles.renderOrder = 1005;
+  return particles;
+}
+
+function createContactFlare(glowTexture: THREE.Texture, color: THREE.Color): THREE.Sprite {
+  const sprite = new THREE.Sprite(
+    new THREE.SpriteMaterial({
+      map: glowTexture,
+      color,
       transparent: true,
       opacity: 0,
-      side: THREE.DoubleSide,
       depthWrite: false,
-      blending: THREE.AdditiveBlending,
-    });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.renderOrder = renderOrder;
-    mainGroup.add(mesh);
-    return { mesh, mat };
-  };
+      depthTest: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.SrcAlphaFactor,
+      blendDst: THREE.OneFactor,
+      blendEquation: THREE.AddEquation,
+      blendSrcAlpha: THREE.ZeroFactor,
+      blendDstAlpha: THREE.OneFactor,
+      blendEquationAlpha: THREE.AddEquation,
+    }),
+  );
+  sprite.renderOrder = 1000;
+  return sprite;
+}
 
-  const core = createRayMesh(999);
-  const aura = createRayMesh(998);
+function createRayUniforms(name: string): LightningUniforms {
+  const colors = STAFF_COLOR_PALETTES[name];
+  return {
+    uStart: { value: new THREE.Vector3(0, -0.05, 0.1) },
+    uEnd: { value: new THREE.Vector3(0, -1.05, 0.1) },
+    uTime: { value: 0 },
+    uIntensity: { value: 0 },
+    uColorA: { value: new THREE.Color(colors?.primary ?? '#ffffff') },
+    uColorB: { value: new THREE.Color(colors?.secondary ?? '#ffffff') },
+    uReach: { value: 0 },
+  };
+}
+
+function createLightningRayEntry(
+  mainGroup: THREE.Group,
+  name: string,
+  index: number,
+  resources: SharedRayResources,
+  pixelRatio: number,
+): RayEntry {
+  const style = STAFF_RAY_STYLES[name] ?? STAFF_RAY_STYLES[STAFF_MEMBERS.JAPA];
+  const uniforms = createRayUniforms(name);
+  const seed = index * 37.17 + 3.1;
+  const group = new THREE.Group();
+  group.visible = false;
+
+  style.layers.forEach((layer, l) => {
+    const mesh = new THREE.Mesh(
+      resources.arcGeo,
+      createArcMaterial(uniforms, style.arcStyle, layer, seed + l * 11.3),
+    );
+    // Main layer on top; vertices are placed in the shader, so CPU bounds are meaningless.
+    mesh.renderOrder = 999 - l;
+    mesh.frustumCulled = false;
+    group.add(mesh);
+  });
+  group.add(createContactParticles(uniforms, style.arcStyle, seed, resources, pixelRatio));
+
+  const ripples: { mesh: THREE.Mesh; atCard: boolean }[] = [];
+
+  const beaconFlare = createContactFlare(resources.glowTexture, uniforms.uColorB.value);
+  const cardFlare = createContactFlare(resources.glowTexture, uniforms.uColorA.value);
+  group.add(beaconFlare, cardFlare);
+  mainGroup.add(group);
 
   return {
-    coreMesh: core.mesh,
-    coreMat: core.mat,
-    auraMesh: aura.mesh,
-    auraMat: aura.mat,
+    group,
+    uniforms,
+    beaconFlare,
+    cardFlare,
+    ripples,
+    seed,
+    reach: 0,
+    impactTimer: 0,
+    wasActive: false,
+    wasDragging: false,
   };
 }
 
@@ -481,6 +769,8 @@ function setupBeaconStage(
   mainGroup: THREE.Group,
   textureLoader: THREE.TextureLoader,
   stageColor: THREE.Color,
+  pixelRatio: number,
+  renderer?: THREE.WebGLRenderer,
 ): BeaconStageElements {
   const beaconGroup = new THREE.Group();
   beaconGroup.position.set(0, 0, -1.2);
@@ -499,17 +789,35 @@ function setupBeaconStage(
     stageColor,
   );
 
-  const numVerts = (LIGHTNING_SEGMENTS + 1) * 2;
-  const indices: number[] = [];
-  for (let i = 0; i < LIGHTNING_SEGMENTS; i++) {
-    const row1 = i * 2;
-    const row2 = (i + 1) * 2;
-    indices.push(row1, row1 + 1, row2, row1 + 1, row2 + 1, row2);
-  }
+  const critTexture = textureLoader.load(TEXTURE_PATHS.CRIT_PARTICLE, (tex) => {
+    renderer?.initTexture?.(tex);
+  });
+  critTexture.magFilter = THREE.NearestFilter;
+  critTexture.minFilter = THREE.NearestFilter;
+
+  const glyphAtlas = textureLoader.load(TEXTURE_PATHS.SGA_ATLAS, (tex) => {
+    renderer?.initTexture?.(tex);
+  });
+  glyphAtlas.magFilter = THREE.NearestFilter;
+  glyphAtlas.minFilter = THREE.NearestFilter;
+
+  const sharedRayResources: SharedRayResources = {
+    arcGeo: createArcRibbonGeometry(),
+    sparkGeo: createContactSparkGeometry(),
+    glowTexture: createSoftGlowParticleTexture(),
+    glyphAtlas,
+    critTexture,
+  };
 
   const staff3DRaysDict: Record<string, RayEntry> = {};
-  STAFF_RAY_NAMES.forEach((name) => {
-    staff3DRaysDict[name] = createLightningRayEntry(mainGroup, numVerts, indices);
+  STAFF_RAY_NAMES.forEach((name, index) => {
+    staff3DRaysDict[name] = createLightningRayEntry(
+      mainGroup,
+      name,
+      index,
+      sharedRayResources,
+      pixelRatio,
+    );
   });
 
   return {
@@ -517,6 +825,7 @@ function setupBeaconStage(
     activeBeamCoreMesh: beamCoreMesh,
     activeBeamAuraMesh: beamAuraMesh,
     activeBeaconCore,
+    starGroup: starDisplay.group,
     fullStarMat: starDisplay.fullStarMat,
     starShards: starDisplay.starShards,
     starShardMats: starDisplay.starShardMats,
@@ -658,21 +967,118 @@ function updateExplosionAnimation(
 function updateExplosionOrStarRest(
   beacon: BeaconStageElements,
   delta: number,
-  isFullyLinked: boolean,
   ctx: RenderContext,
 ): void {
   if (ctx.explosionTimerRef.current > 0) {
+    beacon.starShards.forEach((shard) => {
+      shard.visible = true;
+    });
+    beacon.shockwaveMesh.visible = true;
+    beacon.expPoints.visible = true;
     updateExplosionAnimation(beacon, delta, ctx.explosionTimerRef);
+    beacon.fullStarMat.opacity = 0;
     return;
   }
 
-  beacon.fullStarMat.opacity = isFullyLinked ? 0 : 1.0;
+  // The full star remains visible until the actual detonation occurs!
+  beacon.fullStarMat.opacity = ctx.hasExplodedRef.current ? 0 : 1.0;
   beacon.starShardMats.forEach((mat) => {
     mat.opacity = 0;
   });
+  beacon.starShards.forEach((shard) => {
+    shard.visible = false;
+  });
+  beacon.shockwaveMesh.visible = false;
+  beacon.expPoints.visible = false;
 
   (beacon.shockwaveMesh.material as THREE.MeshBasicMaterial).opacity = 0;
   (beacon.expPoints.material as THREE.PointsMaterial).opacity = 0;
+}
+
+function resetStarTransform(starGroup: THREE.Group): void {
+  starGroup.position.set(0, -0.05, 0.1);
+  starGroup.scale.set(1, 1, 1);
+  starGroup.rotation.set(0, 0, 0);
+}
+
+function updateStarTremble(
+  starGroup: THREE.Group,
+  shakeTimer: number,
+  shakeDuration: number,
+  elapsedTime: number,
+): void {
+  const progress = 1.0 - Math.max(0, shakeTimer) / shakeDuration;
+  const intensity = 0.012 + progress * 0.028;
+  const jx = (Math.sin(elapsedTime * 85) + Math.cos(elapsedTime * 55)) * intensity;
+  const jy = (Math.cos(elapsedTime * 95) + Math.sin(elapsedTime * 65)) * intensity;
+  const jz = Math.sin(elapsedTime * 110) * (intensity * 0.5);
+  starGroup.position.set(jx, -0.05 + jy, 0.1 + jz);
+
+  const pulse = 1.0 + progress * 0.22 + Math.sin(elapsedTime * 40) * 0.06;
+  starGroup.scale.set(pulse, pulse, pulse);
+  starGroup.rotation.z = Math.sin(elapsedTime * 60) * (0.04 + progress * 0.08);
+}
+
+function updateStarOverchargeAndExplosion(
+  beacon: BeaconStageElements,
+  delta: number,
+  elapsedTime: number,
+  isFullyLinked: boolean,
+  ctx: RenderContext,
+): void {
+  const allRaysReached =
+    isFullyLinked &&
+    STAFF_RAY_NAMES.every((name) => {
+      const ray = beacon.staff3DRaysDict[name];
+      return ray && ray.reach >= 0.98;
+    });
+
+  if (isFullyLinked && allRaysReached && !ctx.hasExplodedRef.current) {
+    if (ctx.shakeTimerRef.current > 0) {
+      ctx.shakeTimerRef.current -= delta;
+      updateStarTremble(beacon.starGroup, ctx.shakeTimerRef.current, SHAKE_DURATION, elapsedTime);
+    } else {
+      ctx.hasExplodedRef.current = true;
+      ctx.explosionTimerRef.current = 1.6;
+      resetStarTransform(beacon.starGroup);
+    }
+  }
+
+  if (!isFullyLinked) {
+    ctx.hasExplodedRef.current = false;
+    ctx.shakeTimerRef.current = SHAKE_DURATION;
+    resetStarTransform(beacon.starGroup);
+  }
+}
+
+function prewarmBeaconShaders(
+  renderer: THREE.WebGLRenderer,
+  scene: THREE.Scene,
+  camera: THREE.Camera,
+  beacon: BeaconStageElements,
+): void {
+  const rayEntries = Object.values(beacon.staff3DRaysDict);
+  rayEntries.forEach((entry) => {
+    entry.group.visible = true;
+    entry.uniforms.uIntensity.value = 0.0;
+  });
+  beacon.starShards.forEach((shard) => {
+    shard.visible = true;
+  });
+  beacon.shockwaveMesh.visible = true;
+  beacon.expPoints.visible = true;
+
+  renderer.compile?.(scene, camera);
+  renderer.compileAsync?.(scene, camera).catch(() => {});
+
+  rayEntries.forEach((entry) => {
+    entry.group.visible = false;
+  });
+  beacon.starShards.forEach((shard) => {
+    shard.visible = false;
+  });
+  beacon.shockwaveMesh.visible = false;
+  beacon.expPoints.visible = false;
 }
 
 function resolveTargetPos(
@@ -696,81 +1102,81 @@ function resolveTargetPos(
   targetPos.copy(ctx.camera.position).add(dir.multiplyScalar(distanceToPlane));
 }
 
-interface ArcCalcParams {
-  startAnchor: THREE.Vector3;
-  deltaVec: THREE.Vector3;
-  sideVec: THREE.Vector3;
-  colorA: THREE.Color;
-  colorB: THREE.Color;
-  vCol: THREE.Color;
-  elapsedTime: number;
-}
+function updateContactFlares(rayEntry: RayEntry, elapsedTime: number): void {
+  const { uniforms, beaconFlare, cardFlare, seed, reach, impactTimer } = rayEntry;
+  const intensity = uniforms.uIntensity.value;
+  const throb = Math.sin(elapsedTime * 17 + seed) * 0.5 + Math.sin(elapsedTime * 41 + seed) * 0.5;
 
-function writeArcGeometryBuffers(rayEntry: RayEntry, params: ArcCalcParams): void {
-  const { startAnchor, deltaVec, sideVec, colorA, colorB, vCol, elapsedTime } = params;
-  const corePosArr = (rayEntry.coreMesh.geometry.attributes.position as THREE.BufferAttribute)
-    .array as Float32Array;
-  const coreColArr = (rayEntry.coreMesh.geometry.attributes.color as THREE.BufferAttribute)
-    .array as Float32Array;
-  const auraPosArr = (rayEntry.auraMesh.geometry.attributes.position as THREE.BufferAttribute)
-    .array as Float32Array;
-  const auraColArr = (rayEntry.auraMesh.geometry.attributes.color as THREE.BufferAttribute)
-    .array as Float32Array;
-
-  for (let i = 0; i <= LIGHTNING_SEGMENTS; i++) {
-    const t = i / LIGHTNING_SEGMENTS;
-    const envelope = Math.sin(t * Math.PI);
-
-    let jx = 0;
-    let jy = 0;
-    let jz = 0;
-    if (i > 0 && i < LIGHTNING_SEGMENTS) {
-      jx = (Math.sin(elapsedTime * 28 + i * 1.7) * 0.12 + (secureRandom() - 0.5) * 0.14) * envelope;
-      jy = (Math.cos(elapsedTime * 22 + i * 2.1) * 0.12 + (secureRandom() - 0.5) * 0.14) * envelope;
-      jz = (Math.sin(elapsedTime * 19 + i * 1.3) * 0.08 + (secureRandom() - 0.5) * 0.1) * envelope;
-    }
-
-    const px = startAnchor.x + deltaVec.x * t + jx;
-    const py = startAnchor.y + deltaVec.y * t + jy;
-    const pz = startAnchor.z + deltaVec.z * t + jz;
-
-    const coreHalfW = 0.02 * envelope + 0.012;
-    corePosArr[i * 6] = px - sideVec.x * coreHalfW;
-    corePosArr[i * 6 + 1] = py - sideVec.y * coreHalfW;
-    corePosArr[i * 6 + 2] = pz - sideVec.z * coreHalfW;
-    corePosArr[i * 6 + 3] = px + sideVec.x * coreHalfW;
-    corePosArr[i * 6 + 4] = py + sideVec.y * coreHalfW;
-    corePosArr[i * 6 + 5] = pz + sideVec.z * coreHalfW;
-
-    const auraHalfW = 0.08 * envelope + 0.035;
-    auraPosArr[i * 6] = px - sideVec.x * auraHalfW;
-    auraPosArr[i * 6 + 1] = py - sideVec.y * auraHalfW;
-    auraPosArr[i * 6 + 2] = pz - sideVec.z * auraHalfW;
-    auraPosArr[i * 6 + 3] = px + sideVec.x * auraHalfW;
-    auraPosArr[i * 6 + 4] = py + sideVec.y * auraHalfW;
-    auraPosArr[i * 6 + 5] = pz + sideVec.z * auraHalfW;
-
-    vCol.copy(colorA).lerp(colorB, t);
-
-    coreColArr[i * 6] = 1.0;
-    coreColArr[i * 6 + 1] = 1.0;
-    coreColArr[i * 6 + 2] = 1.0;
-    coreColArr[i * 6 + 3] = 1.0;
-    coreColArr[i * 6 + 4] = 1.0;
-    coreColArr[i * 6 + 5] = 1.0;
-
-    auraColArr[i * 6] = vCol.r;
-    auraColArr[i * 6 + 1] = vCol.g;
-    auraColArr[i * 6 + 2] = vCol.b;
-    auraColArr[i * 6 + 3] = vCol.r;
-    auraColArr[i * 6 + 4] = vCol.g;
-    auraColArr[i * 6 + 5] = vCol.b;
+  // Beacon flare (at Nether Star):
+  // Invisible until the lightning bolt actually reaches the star (reach >= 0.98)
+  beaconFlare.position.copy(uniforms.uStart.value);
+  if (reach < 0.98) {
+    beaconFlare.material.opacity = 0;
+    beaconFlare.scale.setScalar(0.01);
+  } else {
+    // Impact burst upon striking the Nether Star, settling into ambient throb
+    const impactProgress = Math.min(1.0, impactTimer / 0.55);
+    const impactFlash = impactProgress * 0.75;
+    beaconFlare.scale.setScalar(0.34 + throb * 0.05 + impactFlash * 0.35);
+    beaconFlare.material.opacity = intensity * (0.45 + impactFlash * 0.55);
   }
 
-  (rayEntry.coreMesh.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-  (rayEntry.coreMesh.geometry.attributes.color as THREE.BufferAttribute).needsUpdate = true;
-  (rayEntry.auraMesh.geometry.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-  (rayEntry.auraMesh.geometry.attributes.color as THREE.BufferAttribute).needsUpdate = true;
+  // Card flare (at card gem socket):
+  // Ignites immediately upon activation, acting as the radiant emission anchor
+  cardFlare.position.copy(uniforms.uEnd.value);
+  cardFlare.scale.setScalar(0.34 - throb * 0.05);
+  cardFlare.material.opacity = intensity * 0.8;
+
+  for (let i = 0; i < rayEntry.ripples.length; i++) {
+    const ripple = rayEntry.ripples[i];
+    ripple.mesh.position.copy(ripple.atCard ? uniforms.uEnd.value : uniforms.uStart.value);
+  }
+}
+
+function advanceRayProgress(rayEntry: RayEntry, delta: number): void {
+  const prevReach = rayEntry.reach;
+  // Progressive ray shoot animation: travels from card to star in ~0.75 seconds
+  rayEntry.reach = Math.min(1.0, rayEntry.reach + delta * 1.35);
+  if (prevReach < 0.98 && rayEntry.reach >= 0.98) {
+    rayEntry.impactTimer = 0.6;
+  }
+}
+
+function updateRayReach(
+  rayEntry: RayEntry,
+  isActive: boolean,
+  isDragging: boolean,
+  delta: number,
+): void {
+  // Fresh button activation: reset reach to 0 so it shoots from card to star
+  if (isActive && !rayEntry.wasActive) {
+    rayEntry.reach = isDragging ? 1.0 : 0.0;
+    rayEntry.impactTimer = 0.0;
+  }
+
+  // Dropped onto star after dragging: trigger star impact flash!
+  if (isActive && rayEntry.wasDragging && !isDragging) {
+    rayEntry.reach = 1.0;
+    rayEntry.impactTimer = 0.6;
+  }
+
+  rayEntry.wasActive = isActive;
+  rayEntry.wasDragging = isDragging;
+
+  if (!isActive) {
+    rayEntry.reach = 0.0;
+    rayEntry.impactTimer = 0.0;
+  } else if (isDragging) {
+    rayEntry.reach = 1.0;
+  } else {
+    advanceRayProgress(rayEntry, delta);
+  }
+
+  if (rayEntry.impactTimer > 0) {
+    rayEntry.impactTimer = Math.max(0, rayEntry.impactTimer - delta);
+  }
+
+  rayEntry.uniforms.uReach.value = rayEntry.reach;
 }
 
 function updateSingleLightningRay(
@@ -778,56 +1184,36 @@ function updateSingleLightningRay(
   rayEntry: RayEntry,
   ctx: RenderContext,
   isFullyLinked: boolean,
+  delta: number,
   elapsedTime: number,
   reusables: {
-    targetPos: THREE.Vector3;
     rayVec: THREE.Vector3;
-    deltaVec: THREE.Vector3;
-    upVec: THREE.Vector3;
-    sideVec: THREE.Vector3;
     defaultAnchor: THREE.Vector3;
-    colorA: THREE.Color;
-    colorB: THREE.Color;
-    targetColor: THREE.Color;
-    whiteColor: THREE.Color;
-    vCol: THREE.Color;
   },
 ): void {
   const isLinked = ctx.linkedMembersRef.current.includes(name);
   const isDragging = ctx.dragActiveMemberRef.current === name;
   const raysShouldDisappear = isFullyLinked && ctx.hasExplodedRef.current;
+  const isActive = (isLinked || isDragging) && !raysShouldDisappear;
+  const { uniforms } = rayEntry;
 
-  if ((!isLinked && !isDragging) || raysShouldDisappear) {
-    rayEntry.coreMat.opacity = 0;
-    rayEntry.auraMat.opacity = 0;
-    return;
+  updateRayReach(rayEntry, isActive, isDragging, delta);
+
+  uniforms.uIntensity.value = isActive
+    ? 1.0
+    : THREE.MathUtils.lerp(uniforms.uIntensity.value, 0, 0.2);
+  rayEntry.group.visible = uniforms.uIntensity.value > 0.01;
+
+  // While fading out, keep the last endpoints so the arc dies where it was.
+  if (isActive) {
+    resolveTargetPos(ctx, uniforms.uStart.value, isDragging, reusables.rayVec);
+    uniforms.uEnd.value.copy(STATIC_STAFF_CARD_ANCHORS[name] || reusables.defaultAnchor);
   }
+  if (!rayEntry.group.visible) return;
 
-  rayEntry.coreMat.opacity = 0.98;
-  rayEntry.auraMat.opacity = 0.75;
-
-  resolveTargetPos(ctx, reusables.targetPos, isDragging, reusables.rayVec);
-
-  const startAnchor = STATIC_STAFF_CARD_ANCHORS[name] || reusables.defaultAnchor;
-  reusables.deltaVec.subVectors(reusables.targetPos, startAnchor);
-  reusables.sideVec.crossVectors(reusables.deltaVec, reusables.upVec).normalize();
-  if (reusables.sideVec.lengthSq() < 0.001) {
-    reusables.sideVec.set(1, 0, 0);
-  }
-
-  const palette = STAFF_COLOR_PALETTES[name];
-  const colorA = palette ? reusables.colorA.set(palette.primary) : reusables.targetColor;
-  const colorB = palette ? reusables.colorB.set(palette.secondary) : reusables.whiteColor;
-
-  writeArcGeometryBuffers(rayEntry, {
-    startAnchor,
-    deltaVec: reusables.deltaVec,
-    sideVec: reusables.sideVec,
-    colorA,
-    colorB,
-    vCol: reusables.vCol,
-    elapsedTime,
-  });
+  // Wrapped so float precision in the shader noise does not degrade over long sessions.
+  uniforms.uTime.value = elapsedTime % 1000;
+  updateContactFlares(rayEntry, elapsedTime);
 }
 
 function updateBeaconBeamAnimation(
@@ -888,7 +1274,7 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
   const flaringColorRef = useRef<string | null>(null);
   const hasExplodedRef = useRef<boolean>(false);
   const explosionTimerRef = useRef<number>(0);
-  const explosionDelayTimerRef = useRef<number>(0.4);
+  const shakeTimerRef = useRef<number>(SHAKE_DURATION);
 
   useEffect(() => {
     activeStaffColorRef.current = activeStaffColor;
@@ -933,7 +1319,8 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
       powerPreference: 'high-performance',
     });
     renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const pixelRatio = Math.min(window.devicePixelRatio, 2);
+    renderer.setPixelRatio(pixelRatio);
     container.appendChild(renderer.domElement);
 
     const stageColor = new THREE.Color(accentColor);
@@ -954,26 +1341,21 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
           mixer = m;
         },
       );
+      renderer.compile?.(scene, camera);
     } else if (stageId === 2) {
-      beaconElements = setupBeaconStage(mainGroup, textureLoader, stageColor);
+      beaconElements = setupBeaconStage(mainGroup, textureLoader, stageColor, pixelRatio, renderer);
+      prewarmBeaconShaders(renderer, scene, camera, beaconElements);
     } else {
       setupBlockStage(stageId, mainGroup, textureLoader, stageColor);
+      renderer.compile?.(scene, camera);
     }
 
     const { particles, particleGeo, particleMat } = setupAmbientParticles(scene, stageColor);
 
     const reusables = {
-      targetPos: new THREE.Vector3(0, -0.05, 0.1),
       rayVec: new THREE.Vector3(),
-      deltaVec: new THREE.Vector3(),
-      upVec: new THREE.Vector3(0, 0, 1),
-      sideVec: new THREE.Vector3(),
       defaultAnchor: new THREE.Vector3(0, -1.05, 0.1),
-      colorA: new THREE.Color(),
-      colorB: new THREE.Color(),
       targetColor: new THREE.Color(),
-      whiteColor: new THREE.Color(0xffffff),
-      vCol: new THREE.Color(),
     };
 
     const renderCtx: RenderContext = {
@@ -990,7 +1372,7 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
       flaringColorRef,
       hasExplodedRef,
       explosionTimerRef,
-      explosionDelayTimerRef,
+      shakeTimerRef,
     };
 
     const startTime = performance.now();
@@ -1007,20 +1389,29 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
       }
       const isFlaring = flareTimerRef.current > 0;
 
-      if (isFullyLinked && !hasExplodedRef.current) {
-        if (explosionDelayTimerRef.current > 0) {
-          explosionDelayTimerRef.current -= delta;
-        } else {
-          hasExplodedRef.current = true;
-          explosionTimerRef.current = 1.6;
+      STAFF_RAY_NAMES.forEach((memberName) => {
+        const rayEntry = beaconElements?.staff3DRaysDict[memberName];
+        if (rayEntry) {
+          updateSingleLightningRay(
+            memberName,
+            rayEntry,
+            renderCtx,
+            isFullyLinked,
+            delta,
+            elapsedTime,
+            reusables,
+          );
         }
-      }
-      if (!isFullyLinked) {
-        hasExplodedRef.current = false;
-        explosionDelayTimerRef.current = 0.4;
-      }
+      });
 
-      updateExplosionOrStarRest(beaconElements, delta, isFullyLinked, renderCtx);
+      updateStarOverchargeAndExplosion(
+        beaconElements,
+        delta,
+        elapsedTime,
+        isFullyLinked,
+        renderCtx,
+      );
+      updateExplosionOrStarRest(beaconElements, delta, renderCtx);
       updateBeaconBeamAnimation(
         beaconElements,
         delta,
@@ -1047,20 +1438,6 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
       );
       pointLight1.color.lerp(reusables.targetColor, 0.08);
       particleMat.color.lerp(reusables.targetColor, 0.08);
-
-      STAFF_RAY_NAMES.forEach((memberName) => {
-        const rayEntry = beaconElements?.staff3DRaysDict[memberName];
-        if (rayEntry) {
-          updateSingleLightningRay(
-            memberName,
-            rayEntry,
-            renderCtx,
-            isFullyLinked,
-            elapsedTime,
-            reusables,
-          );
-        }
-      });
     };
 
     renderer.setAnimationLoop((_time) => {

@@ -176,7 +176,7 @@ export default function ConfirmationModal({
               style={{
                 background: isDanger ? '#e74c3c' : 'var(--accent)',
                 border: 'none',
-                color: '#fff',
+                color: '#000',
                 padding: '0.8rem 1.5rem',
                 borderRadius: '8px',
                 cursor: isLoading ? 'not-allowed' : 'pointer',

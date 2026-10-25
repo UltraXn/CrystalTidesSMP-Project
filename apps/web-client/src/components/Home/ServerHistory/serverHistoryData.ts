@@ -234,7 +234,7 @@ export function getServerHistoryStages(t: TFunction): Stage[] {
           image: 'https://minotar.net/skin/344af588-8a7e-4053-9f03-92d68d96b86c',
           mc_nickname: 'Neroferno',
           rankBadge: '/ranks/rank-neroferno.png',
-          color: '#ff00b7',
+          color: '#7c3aed',
           desc: t(
             'history_section.members.nero.desc',
             'Co-fundador. Arquitectura de código, MySQL/Redis y parches.',
