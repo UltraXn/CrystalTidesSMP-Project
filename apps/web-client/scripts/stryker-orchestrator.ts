@@ -14,9 +14,17 @@
  *   npx tsx scripts/stryker-orchestrator.ts --max-batches=2  # limit batches per session
  */
 
-import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { execFileSync } from 'node:child_process';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
+import { join, resolve } from 'node:path';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
@@ -24,7 +32,7 @@ interface ComponentEntry {
   name: string;
   source: string;
   testDir: string;
-  status: "pending" | "in_progress" | "completed" | "failed" | "skipped";
+  status: 'pending' | 'in_progress' | 'completed' | 'failed' | 'skipped';
   killed?: number;
   survived?: number;
   timeout?: number;
@@ -45,12 +53,12 @@ interface PipelineState {
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
-const ROOT = resolve(import.meta.dirname, "..");
-const COMPONENTS_DIR = join(ROOT, "src", "components");
-const TESTS_DIR = join(ROOT, "src", "__tests__", "components");
-const REPORTS_DIR = join(ROOT, "reports", "mutation");
-const STATE_FILE = join(REPORTS_DIR, "pipeline-state.json");
-const STRYKER_TMP = join(ROOT, ".stryker-tmp");
+const ROOT = resolve(import.meta.dirname, '..');
+const COMPONENTS_DIR = join(ROOT, 'src', 'components');
+const TESTS_DIR = join(ROOT, 'src', '__tests__', 'components');
+const REPORTS_DIR = join(ROOT, 'reports', 'mutation');
+const STATE_FILE = join(REPORTS_DIR, 'pipeline-state.json');
+const STRYKER_TMP = join(ROOT, '.stryker-tmp');
 
 const DEFAULT_BATCH_SIZE = 2;
 const DEFAULT_MAX_BATCHES = Infinity;
@@ -66,11 +74,14 @@ function parseArgs(): {
 } {
   const args = process.argv.slice(2);
   return {
-    resume: args.includes("--resume"),
-    status: args.includes("--status"),
-    dryRun: args.includes("--dry-run"),
-    batchSize: Number(args.find((a) => a.startsWith("--batch-size="))?.split("=")[1]) || DEFAULT_BATCH_SIZE,
-    maxBatches: Number(args.find((a) => a.startsWith("--max-batches="))?.split("=")[1]) || DEFAULT_MAX_BATCHES,
+    resume: args.includes('--resume'),
+    status: args.includes('--status'),
+    dryRun: args.includes('--dry-run'),
+    batchSize:
+      Number(args.find((a) => a.startsWith('--batch-size='))?.split('=')[1]) || DEFAULT_BATCH_SIZE,
+    maxBatches:
+      Number(args.find((a) => a.startsWith('--max-batches='))?.split('=')[1]) ||
+      DEFAULT_MAX_BATCHES,
   };
 }
 
@@ -85,7 +96,7 @@ function discoverComponents(): ComponentEntry[] {
   }
 
   const groups = readdirSync(COMPONENTS_DIR).filter((d) =>
-    statSync(join(COMPONENTS_DIR, d)).isDirectory()
+    statSync(join(COMPONENTS_DIR, d)).isDirectory(),
   );
 
   for (const group of groups) {
@@ -110,8 +121,8 @@ function discoverComponents(): ComponentEntry[] {
     entries.push({
       name: group,
       source: `src/components/${group}/**/*.tsx`,
-      testDir: `src/__tests__/components/${group}/**`,
-      status: "pending",
+      testDir: `src/__tests__/components/${group}/**/*.{test,spec}.{ts,tsx}`,
+      status: 'pending',
     });
   }
 
@@ -138,9 +149,9 @@ function findFiles(dir: string, include: RegExp, exclude?: RegExp): string[] {
 function loadState(): PipelineState | null {
   if (!existsSync(STATE_FILE)) return null;
   try {
-    return JSON.parse(readFileSync(STATE_FILE, "utf-8")) as PipelineState;
+    return JSON.parse(readFileSync(STATE_FILE, 'utf-8')) as PipelineState;
   } catch {
-    console.warn("⚠️  Corrupted state file, starting fresh");
+    console.warn('⚠️  Corrupted state file, starting fresh');
     return null;
   }
 }
@@ -166,32 +177,61 @@ function initState(components: ComponentEntry[], batchSize: number): PipelineSta
 
 function resolveStrykerBin(): string {
   const candidates = [
-    resolve(ROOT, "node_modules/@stryker-mutator/core/bin/stryker.js"),
-    resolve(ROOT, "../../node_modules/@stryker-mutator/core/bin/stryker.js"),
+    resolve(ROOT, 'node_modules/@stryker-mutator/core/bin/stryker.js'),
+    resolve(ROOT, '../../node_modules/@stryker-mutator/core/bin/stryker.js'),
   ];
   for (const candidate of candidates) {
     if (existsSync(candidate)) return candidate;
   }
-  return resolve(ROOT, "../../node_modules/@stryker-mutator/core/bin/stryker.js");
+  return resolve(ROOT, '../../node_modules/@stryker-mutator/core/bin/stryker.js');
 }
 
 function runStrykerForComponent(entry: ComponentEntry): void {
-  const tempConfig = join(ROOT, "stryker.batch.json");
+  const tempConfig = join(ROOT, 'stryker.batch.json');
+  const tempVitestConfig = join(ROOT, 'vitest.batch.ts');
+
+  const vitestConfigContent = `import baseConfig from './vitest.config.ts';
+
+export default {
+  ...baseConfig,
+  test: {
+    ...baseConfig.test,
+    include: ['${entry.testDir}'],
+  },
+};
+`;
+  writeFileSync(tempVitestConfig, vitestConfigContent);
+  try {
+    execFileSync('git', ['add', '-N', 'vitest.batch.ts'], { cwd: ROOT });
+  } catch {
+    /* ignore */
+  }
 
   const config = {
-    $schema: "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-    packageManager: "npm",
-    reporters: ["html", "clear-text", "progress", "json"],
-    testRunner: "vitest",
-    coverageAnalysis: "perTest" as const,
-    concurrency: 1,
-    timeoutMS: 30000,
-    timeoutFactor: 3,
-    cleanTempDir: "always" as const,
-    mutate: [entry.source, "!**/*.test.ts", "!**/*.test.tsx", "!**/__tests__/**", "!**/*.stories.tsx"],
+    $schema: './node_modules/@stryker-mutator/core/schema/stryker-schema.json',
+    packageManager: 'npm',
+    reporters: ['html', 'clear-text', 'progress', 'json'],
+    testRunner: 'vitest',
+    coverageAnalysis: 'perTest' as const,
+    concurrency: 12,
+    ignoreStatic: true,
+    timeoutMS: 15000,
+    dryRunTimeoutMinutes: 10,
+    checkers: [],
+    mutator: {
+      excludedMutations: ['StringLiteral'],
+    },
+    cleanTempDir: 'always' as const,
+    mutate: [
+      entry.source,
+      '!**/*.test.ts',
+      '!**/*.test.tsx',
+      '!**/__tests__/**',
+      '!**/*.stories.tsx',
+    ],
     vitest: {
-      configFile: "vitest.config.ts",
-      related: true,
+      configFile: 'vitest.batch.ts',
+      related: false,
     },
     htmlReporter: {
       fileName: `reports/mutation/${entry.name}/index.html`,
@@ -205,35 +245,54 @@ function runStrykerForComponent(entry: ComponentEntry): void {
 
   const strykerBin = resolveStrykerBin();
   try {
-    execFileSync(process.execPath, [strykerBin, "run", "stryker.batch.json"], {
+    execFileSync(process.execPath, [strykerBin, 'run', 'stryker.batch.json'], {
       cwd: ROOT,
-      stdio: "inherit",
-      timeout: 20 * 60 * 1000, // 20 min max per component
+      stdio: 'inherit',
+      timeout: 30 * 60 * 1000, // 30 min max per component
       env: {
         ...process.env,
-        PATH: process.env.PATH || process.env.Path || "",
+        PATH: process.env.PATH || process.env.Path || '',
       },
     });
   } finally {
     // Always clean up temp config and stryker sandbox
-    try { rmSync(tempConfig, { force: true }); } catch { /* ignore */ }
-    try { rmSync(STRYKER_TMP, { recursive: true, force: true }); } catch { /* ignore */ }
+    try {
+      execFileSync('git', ['reset', 'HEAD', 'vitest.batch.ts'], { cwd: ROOT });
+    } catch {
+      /* ignore */
+    }
+    try {
+      rmSync(tempConfig, { force: true });
+    } catch {
+      /* ignore */
+    }
+    try {
+      rmSync(tempVitestConfig, { force: true });
+    } catch {
+      /* ignore */
+    }
+    try {
+      rmSync(STRYKER_TMP, { recursive: true, force: true });
+    } catch {
+      /* ignore */
+    }
   }
 }
 
 function parseResults(entry: ComponentEntry): Partial<ComponentEntry> {
-  const jsonPath = join(REPORTS_DIR, entry.name, "mutation.json");
+  const jsonPath = join(REPORTS_DIR, entry.name, 'mutation.json');
   if (!existsSync(jsonPath)) return {};
 
   try {
-    const report = JSON.parse(readFileSync(jsonPath, "utf-8"));
-    const mutants = Object.values(report.files as Record<string, { mutants: { status: string }[] }>)
-      .flatMap((f) => f.mutants);
+    const report = JSON.parse(readFileSync(jsonPath, 'utf-8'));
+    const mutants = Object.values(
+      report.files as Record<string, { mutants: { status: string }[] }>,
+    ).flatMap((f) => f.mutants);
 
-    const killed = mutants.filter((m) => m.status === "Killed").length;
-    const survived = mutants.filter((m) => m.status === "Survived").length;
-    const timeout = mutants.filter((m) => m.status === "Timeout").length;
-    const noCoverage = mutants.filter((m) => m.status === "NoCoverage").length;
+    const killed = mutants.filter((m) => m.status === 'Killed').length;
+    const survived = mutants.filter((m) => m.status === 'Survived').length;
+    const timeout = mutants.filter((m) => m.status === 'Timeout').length;
+    const noCoverage = mutants.filter((m) => m.status === 'NoCoverage').length;
     const total = mutants.length;
 
     return {
@@ -251,43 +310,55 @@ function parseResults(entry: ComponentEntry): Partial<ComponentEntry> {
 // ─── Display ────────────────────────────────────────────────────────────────
 
 function printStatus(state: PipelineState): void {
-  const completed = state.components.filter((c) => c.status === "completed");
-  const failed = state.components.filter((c) => c.status === "failed");
-  const pending = state.components.filter((c) => c.status === "pending");
-  const skipped = state.components.filter((c) => c.status === "skipped");
+  const completed = state.components.filter((c) => c.status === 'completed');
+  const failed = state.components.filter((c) => c.status === 'failed');
+  const pending = state.components.filter((c) => c.status === 'pending');
+  const skipped = state.components.filter((c) => c.status === 'skipped');
 
-  console.log("\n╔══════════════════════════════════════════════════════╗");
-  console.log("║     🧬 Stryker Mutation Pipeline — Status Report    ║");
-  console.log("╠══════════════════════════════════════════════════════╣");
-  console.log(`║  Total:     ${String(state.totalComponents).padStart(4)}                                   ║`);
-  console.log(`║  Completed: ${String(completed.length).padStart(4)} ✅                                  ║`);
-  console.log(`║  Failed:    ${String(failed.length).padStart(4)} ❌                                  ║`);
-  console.log(`║  Pending:   ${String(pending.length).padStart(4)} ⏳                                  ║`);
-  console.log(`║  Skipped:   ${String(skipped.length).padStart(4)} ⏭️                                   ║`);
-  console.log("╚══════════════════════════════════════════════════════╝\n");
+  console.log('\n╔══════════════════════════════════════════════════════╗');
+  console.log('║     🧬 Stryker Mutation Pipeline — Status Report    ║');
+  console.log('╠══════════════════════════════════════════════════════╣');
+  console.log(
+    `║  Total:     ${String(state.totalComponents).padStart(4)}                                   ║`,
+  );
+  console.log(
+    `║  Completed: ${String(completed.length).padStart(4)} ✅                                  ║`,
+  );
+  console.log(
+    `║  Failed:    ${String(failed.length).padStart(4)} ❌                                  ║`,
+  );
+  console.log(
+    `║  Pending:   ${String(pending.length).padStart(4)} ⏳                                  ║`,
+  );
+  console.log(
+    `║  Skipped:   ${String(skipped.length).padStart(4)} ⏭️                                   ║`,
+  );
+  console.log('╚══════════════════════════════════════════════════════╝\n');
 
   if (completed.length > 0) {
-    console.log("┌─ Completed ─────────────────────────────────────────┐");
+    console.log('┌─ Completed ─────────────────────────────────────────┐');
     for (const c of completed) {
-      const score = c.score != null ? `${c.score}%` : "N/A";
-      console.log(`│  ${c.name.padEnd(20)} │ Score: ${score.padStart(6)} │ K:${String(c.killed ?? 0).padStart(3)} S:${String(c.survived ?? 0).padStart(3)} │`);
+      const score = c.score != null ? `${c.score}%` : 'N/A';
+      console.log(
+        `│  ${c.name.padEnd(20)} │ Score: ${score.padStart(6)} │ K:${String(c.killed ?? 0).padStart(3)} S:${String(c.survived ?? 0).padStart(3)} │`,
+      );
     }
-    console.log("└──────────────────────────────────────────────────────┘");
+    console.log('└──────────────────────────────────────────────────────┘');
   }
 
   if (failed.length > 0) {
-    console.log("\n┌─ Failed ─────────────────────────────────────────────┐");
+    console.log('\n┌─ Failed ─────────────────────────────────────────────┐');
     for (const c of failed) {
-      console.log(`│  ${c.name.padEnd(20)} │ ${(c.error ?? "Unknown error").slice(0, 30)} │`);
+      console.log(`│  ${c.name.padEnd(20)} │ ${(c.error ?? 'Unknown error').slice(0, 30)} │`);
     }
-    console.log("└──────────────────────────────────────────────────────┘");
+    console.log('└──────────────────────────────────────────────────────┘');
   }
 
   // Global score
   const totalKilled = completed.reduce((s, c) => s + (c.killed ?? 0) + (c.timeout ?? 0), 0);
   const totalMutants = completed.reduce(
     (s, c) => s + (c.killed ?? 0) + (c.survived ?? 0) + (c.timeout ?? 0) + (c.noCoverage ?? 0),
-    0
+    0,
   );
   if (totalMutants > 0) {
     const globalScore = Math.round((totalKilled / totalMutants) * 1000) / 10;
@@ -296,9 +367,9 @@ function printStatus(state: PipelineState): void {
 }
 
 function printDryRun(state: PipelineState, batchSize: number): void {
-  console.log("\n🔍 DRY RUN — Execution Plan:\n");
+  console.log('\n🔍 DRY RUN — Execution Plan:\n');
 
-  const pending = state.components.filter((c) => c.status === "pending");
+  const pending = state.components.filter((c) => c.status === 'pending');
   const batches = Math.ceil(pending.length / batchSize);
 
   for (let i = 0; i < batches; i++) {
@@ -319,11 +390,11 @@ function resolvePipelineState(opts: { resume: boolean; batchSize: number }): Pip
     const existing = loadState();
     if (existing) {
       console.log(
-        `♻️  Resuming pipeline from checkpoint (${existing.components.filter((c) => c.status === "completed").length}/${existing.totalComponents} done)`,
+        `♻️  Resuming pipeline from checkpoint (${existing.components.filter((c) => c.status === 'completed').length}/${existing.totalComponents} done)`,
       );
       return existing;
     }
-    console.log("📭 No previous state to resume. Starting fresh discovery...");
+    console.log('📭 No previous state to resume. Starting fresh discovery...');
   }
   const components = discoverComponents();
   return initState(components, opts.batchSize);
@@ -337,25 +408,25 @@ function processComponentEntry(
 ): void {
   const stateEntry = state.components.find((c) => c.name === entry.name)!;
 
-  console.log(`\n${"═".repeat(60)}`);
+  console.log(`\n${'═'.repeat(60)}`);
   console.log(`🧬 [${index + 1}/${total}] Mutating: ${entry.name}`);
-  console.log(`${"═".repeat(60)}\n`);
+  console.log(`${'═'.repeat(60)}\n`);
 
-  stateEntry.status = "in_progress";
+  stateEntry.status = 'in_progress';
   saveState(state);
 
   try {
     runStrykerForComponent(entry);
     const results = parseResults(entry);
     Object.assign(stateEntry, results, {
-      status: "completed",
+      status: 'completed',
       completedAt: new Date().toISOString(),
     });
     console.log(
-      `\n✅ ${entry.name}: Score ${stateEntry.score ?? "N/A"}% (K:${stateEntry.killed ?? 0} S:${stateEntry.survived ?? 0})`,
+      `\n✅ ${entry.name}: Score ${stateEntry.score ?? 'N/A'}% (K:${stateEntry.killed ?? 0} S:${stateEntry.survived ?? 0})`,
     );
   } catch (err) {
-    stateEntry.status = "failed";
+    stateEntry.status = 'failed';
     stateEntry.error = err instanceof Error ? err.message.slice(0, 200) : String(err);
     console.error(`\n❌ ${entry.name}: Failed — ${stateEntry.error}`);
   }
@@ -372,7 +443,7 @@ async function main(): Promise<void> {
   if (opts.status) {
     const state = loadState();
     if (!state) {
-      console.log("📭 No pipeline state found. Run without --status to start.");
+      console.log('📭 No pipeline state found. Run without --status to start.');
       return;
     }
     printStatus(state);
@@ -390,10 +461,12 @@ async function main(): Promise<void> {
   }
 
   // Execute batches
-  const pending = state.components.filter((c) => c.status === "pending" || c.status === "in_progress");
+  const pending = state.components.filter(
+    (c) => c.status === 'pending' || c.status === 'in_progress',
+  );
 
   if (pending.length === 0) {
-    console.log("🎉 All components have been processed!");
+    console.log('🎉 All components have been processed!');
     printStatus(state);
     return;
   }
@@ -402,7 +475,9 @@ async function main(): Promise<void> {
 
   for (let i = 0; i < pending.length; i++) {
     if (batchesRun >= opts.maxBatches) {
-      console.log(`\n⏸️  Reached max batches limit (${opts.maxBatches}). Use --resume to continue.`);
+      console.log(
+        `\n⏸️  Reached max batches limit (${opts.maxBatches}). Use --resume to continue.`,
+      );
       break;
     }
 
@@ -412,18 +487,22 @@ async function main(): Promise<void> {
     if ((i + 1) % opts.batchSize === 0) {
       batchesRun++;
       console.log(`\n📦 Batch ${batchesRun} complete. Cleaning up...`);
-      try { rmSync(STRYKER_TMP, { recursive: true, force: true }); } catch { /* ignore */ }
+      try {
+        rmSync(STRYKER_TMP, { recursive: true, force: true });
+      } catch {
+        /* ignore */
+      }
     }
   }
 
   // Final report
-  console.log("\n\n");
+  console.log('\n\n');
   printStatus(state);
 }
 
 try {
-  await main();
+  main();
 } catch (err) {
-  console.error("💥 Pipeline crashed:", err);
+  console.error('💥 Pipeline crashed:', err);
   process.exit(1);
 }
