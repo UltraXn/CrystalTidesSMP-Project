@@ -26,16 +26,11 @@ export const GachaUnauthorized: React.FC<Readonly<GachaUnauthorizedProps>> = ({
       </div>
 
       <div className="unauthorized-card-premium">
-        <div className="security-tag">
-          <span className="scan-line"></span>
-          <span className="status-label">{t('gacha.unauthorized.status')}</span>
-          <span>SYSTEM CLEARANCE REQUIRED</span>
-        </div>
 
-        <div className="lock-section-premium">
+        <div className="lock-section-premium" aria-hidden="true">
           <div className="lock-halo"></div>
           <div className="lock-glow-premium"></div>
-          <Lock size={64} className="lock-icon-premium" />
+          <Lock size={64} className="lock-icon-premium" aria-hidden="true" />
         </div>
 
         <h1 className="cinematic-title">{t('gacha.unauthorized.title')}</h1>
@@ -43,12 +38,15 @@ export const GachaUnauthorized: React.FC<Readonly<GachaUnauthorizedProps>> = ({
         <p className="cinematic-desc">{t('gacha.unauthorized.desc')}</p>
 
         <div className="status-badge-premium">
-          <div className="status-dot"></div>
-          CURRENT STATUS: <span className="role-text">{userRole || 'Guest'}</span>
+          <div className="status-dot" aria-hidden="true"></div>
+          {t('gacha.unauthorized.current_status', 'ESTADO ACTUAL:')}{' '}
+          <span className="role-text">
+            {userRole || t('gacha.unauthorized.guest', 'Invitado')}
+          </span>
         </div>
 
         <button type="button" className="unauthorized-btn-premium" onClick={() => navigate('/')}>
-          <span className="btn-shine"></span>
+          <span className="btn-shine" aria-hidden="true"></span>
           {t('gacha.unauthorized.back')}
         </button>
 
@@ -57,28 +55,36 @@ export const GachaUnauthorized: React.FC<Readonly<GachaUnauthorizedProps>> = ({
             window.location.hostname === '127.0.0.1') && (
             <div className="dev-bypass-box">
               <div className="dev-bypass-divider">
-                <span>ENTORNO DE DESARROLLO</span>
+                <span>{t('gacha.unauthorized.dev_env', 'ENTORNO DE DESARROLLO')}</span>
               </div>
               <p className="dev-bypass-tip">
-                Simula un usuario en local para probar el diseño y la funcionalidad del slot
-                machine:
+                {t(
+                  'gacha.unauthorized.dev_tip',
+                  'Simula un usuario en local para probar el diseño y la funcionalidad del gacha:',
+                )}
               </p>
               <div className="dev-bypass-buttons">
                 <button
-                  aria-label="Simular vista de usuario estándar"
+                  aria-label={t(
+                    'gacha.unauthorized.mock_user_aria',
+                    'Simular vista de usuario estándar',
+                  )}
                   type="button"
                   className="dev-bypass-btn user-btn"
                   onClick={() => onMockLogin('user')}
                 >
-                  Vista Usuario Estándar
+                  {t('gacha.unauthorized.mock_user', 'Vista Usuario Estándar')}
                 </button>
                 <button
-                  aria-label="Simular vista de administrador"
+                  aria-label={t(
+                    'gacha.unauthorized.mock_admin_aria',
+                    'Simular vista de administrador',
+                  )}
                   type="button"
                   className="dev-bypass-btn admin-btn"
                   onClick={() => onMockLogin('admin')}
                 >
-                  Vista Administrador (Dev Bar)
+                  {t('gacha.unauthorized.mock_admin', 'Vista Administrador (Dev Bar)')}
                 </button>
               </div>
             </div>

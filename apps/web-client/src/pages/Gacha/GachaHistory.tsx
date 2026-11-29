@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { X, Clock, Star, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { GachaHistoryEntry } from './types';
 import { getGachaFailsafeImage } from './gachaDisplayUtils';
 
@@ -15,20 +16,24 @@ interface GachaHistoryProps {
   tierColor: string;
 }
 
-const formatTime = (dateStr?: string) => {
-  if (!dateStr) return 'Ahora mismo';
+const formatTime = (dateStr: string | undefined, t: TFunction) => {
+  if (!dateStr) return t('gacha.history.just_now', 'Ahora mismo');
   const date = new Date(dateStr);
-  if (Number.isNaN(date.getTime())) return 'Ahora mismo';
+  if (Number.isNaN(date.getTime())) return t('gacha.history.just_now', 'Ahora mismo');
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
   const diffMins = Math.floor(diffMs / 60000);
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffMins < 1) return 'Ahora mismo';
-  if (diffMins < 60) return `Hace ${diffMins} min`;
-  if (diffHours < 24) return `Hace ${diffHours} h`;
-  return `Hace ${diffDays} d`;
+  if (diffMins < 1) return t('gacha.history.just_now', 'Ahora mismo');
+  if (diffMins < 60) {
+    return t('gacha.history.mins_ago', 'Hace {{count}} min', { count: diffMins });
+  }
+  if (diffHours < 24) {
+    return t('gacha.history.hours_ago', 'Hace {{count}} h', { count: diffHours });
+  }
+  return t('gacha.history.days_ago', 'Hace {{count}} d', { count: diffDays });
 };
 
 const getFailsafeImg = (name: string) => getGachaFailsafeImage(name);
@@ -45,22 +50,36 @@ export const GachaHistory: React.FC<Readonly<GachaHistoryProps>> = ({
 }) => {
   const { t } = useTranslation();
 
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen]);
+
   const renderHistoryContent = () => {
     if (loading) {
       return (
-        <output aria-live="polite" className="history-loader block">
-          <div className="spinner" style={{ borderTopColor: tierColor }}></div>
-          <p>Cargando historial...</p>
-        </output>
+        <div role="status" aria-live="polite" className="history-loader">
+          <div className="spinner" style={{ borderTopColor: tierColor }} aria-hidden="true"></div>
+          <p>{t('gacha.history.loading', 'Cargando historial...')}</p>
+        </div>
       );
     }
 
     if (history.length === 0) {
       return (
         <output aria-live="polite" className="history-empty block">
-          <Trash2 size={48} opacity={0.2} aria-hidden="true" />
-          <p>No tienes premios registrados aún.</p>
-          <span>¡Prueba suerte en la máquina!</span>
+          <Trash2 size={48} opacity={0.3} aria-hidden="true" />
+          <p>{t('gacha.history.empty_title', 'No tienes premios registrados aún.')}</p>
+          <span>{t('gacha.history.empty_subtitle', '¡Prueba suerte en la máquina!')}</span>
         </output>
       );
     }
@@ -78,11 +97,10 @@ export const GachaHistory: React.FC<Readonly<GachaHistoryProps>> = ({
               className="history-card"
               style={
                 {
-                  '--rarity-indicator-color': color,
+                  '--rarity-color': color,
                 } as React.CSSProperties
               }
             >
-              <div className="card-rarity-indicator"></div>
               <div className="card-icon">
                 {activeImg ? (
                   <img
@@ -96,7 +114,7 @@ export const GachaHistory: React.FC<Readonly<GachaHistoryProps>> = ({
                     }}
                   />
                 ) : (
-                  <Icon size={24} style={{ color }} />
+                  <Icon size={24} style={{ color }} aria-hidden="true" />
                 )}
               </div>
               <div className="card-info">
@@ -105,7 +123,9 @@ export const GachaHistory: React.FC<Readonly<GachaHistoryProps>> = ({
                   <span className="rarity-tag" style={{ color }}>
                     {item.rarity?.toUpperCase()}
                   </span>
-                  <span className="time-tag">{formatTime(item.created_at || item.roll_time)}</span>
+                  <span className="time-tag tabular-nums">
+                    {formatTime(item.created_at || item.roll_time, t)}
+                  </span>
                 </div>
               </div>
             </div>
@@ -163,27 +183,29 @@ export const GachaHistory: React.FC<Readonly<GachaHistoryProps>> = ({
           style={{ '--tier-accent-color': tierColor } as React.CSSProperties}
         >
           <Clock size={18} aria-hidden="true" />
-          <span>Historial</span>
+          <span>{t('gacha.history.handle_label', 'Historial')}</span>
         </button>
-        <div className="history-header">
-          <div className="header-title">
-            <Clock size={20} aria-hidden="true" style={{ color: tierColor }} />
-            <h2>{t('gacha.history_title', 'Historial de Premios')}</h2>
+        <div className="flex min-h-0 flex-1 flex-col" inert={!isOpen}>
+          <div className="history-header">
+            <div className="header-title">
+              <Clock size={20} aria-hidden="true" style={{ color: tierColor }} />
+              <h2>{t('gacha.history_title', 'Historial de Premios')}</h2>
+            </div>
+            <button
+              aria-label={t('common.close', 'Cerrar historial')}
+              type="button"
+              className="close-btn"
+              onClick={onClose}
+            >
+              <X size={24} aria-hidden="true" />
+            </button>
           </div>
-          <button
-            aria-label={t('common.close', 'Cerrar historial')}
-            type="button"
-            className="close-btn"
-            onClick={onClose}
-          >
-            <X size={24} aria-hidden="true" />
-          </button>
-        </div>
 
-        <div className="history-content">{renderHistoryContent()}</div>
+          <div className="history-content">{renderHistoryContent()}</div>
 
-        <div className="history-footer">
-          <p>Se muestran los últimos 20 premios</p>
+          <div className="history-footer">
+            <p>{t('gacha.history.footer_limit', 'Se muestran los últimos 20 premios')}</p>
+          </div>
         </div>
       </section>
     </div>
