@@ -54,7 +54,7 @@ describe("ProfileHeader", () => {
       />
     );
 
-    const karmaBtn = screen.getByRole("button", { name: /action/i });
+    const karmaBtn = screen.getByRole("button", { name: /dar karma|give karma/i });
     expect(karmaBtn).toBeInTheDocument();
     await user.click(karmaBtn);
     expect(handleGiveKarma).toHaveBeenCalledTimes(1);
@@ -70,6 +70,6 @@ describe("ProfileHeader", () => {
       />
     );
 
-    expect(screen.queryByRole("button", { name: /action/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /dar karma|give karma/i })).not.toBeInTheDocument();
   });
 });

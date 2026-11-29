@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Mail, Lock, LogIn, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -10,10 +10,10 @@ import { loginSchema, LoginFormValues } from '../schemas/user';
 
 const STYLES = {
   input:
-    'w-full px-4 py-3 bg-black/40 border border-white/10 rounded-2xl text-white placeholder-gray-500 text-sm focus:outline-none focus:border-(--accent) focus:ring-1 focus:ring-(--accent) transition-colors',
-  label: 'flex items-center gap-2 text-xs font-bold text-gray-300 uppercase tracking-wider',
-  fieldError: 'text-rose-400 text-xs font-bold block pt-1',
-  dividerLine: 'flex-1 h-px bg-white/10',
+    'w-full min-h-11 px-4 py-3 bg-black/45 border border-white/25 rounded-2xl text-white placeholder:text-gray-400 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) focus:border-(--accent) [&:user-invalid]:border-rose-400 [&:user-valid]:border-emerald-400/60 transition-[border-color,background-color,box-shadow] disabled:opacity-60',
+  label: 'flex items-center gap-2 text-xs font-bold text-gray-200 uppercase tracking-wider',
+  fieldError: 'text-rose-300 text-xs font-bold flex items-center gap-1.5 pt-1',
+  dividerLine: 'flex-1 h-px bg-white/15',
   iconSize: 'w-4 h-4 text-(--accent)',
 } as const;
 
@@ -73,7 +73,7 @@ function SocialLoginButton({
       type="button"
       onClick={() => onClick(provider)}
       disabled={disabled}
-      className={`flex items-center justify-center gap-2 rounded-2xl px-4 py-3 ${colorClasses} cursor-pointer text-xs font-bold text-white transition-colors hover:scale-105 active:scale-95 disabled:opacity-50`}
+      className={`flex min-h-11 items-center justify-center gap-2 rounded-2xl px-4 py-3 ${colorClasses} focus-visible:outline-(--accent) cursor-pointer text-xs font-bold text-white transition-[transform,background-color,border-color,opacity] hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50`}
     >
       {icon}
       <span>{label}</span>
@@ -84,13 +84,10 @@ function SocialLoginButton({
 function LoginHeader({ t }: Readonly<{ readonly t: ReturnType<typeof useTranslation>['t'] }>) {
   return (
     <div className="mb-8 text-center">
-      <span className="text-(--accent) mb-1 block text-[10px] font-black uppercase tracking-widest">
-        CrystalTides SMP
-      </span>
-      <h2 className="text-3xl font-black uppercase tracking-tight text-white">
+      <h1 className="text-3xl font-black uppercase tracking-tight text-white">
         {t('login.title', 'Iniciar Sesión')}
-      </h2>
-      <p className="mt-1 text-xs font-medium text-gray-400">
+      </h1>
+      <p className="mt-1.5 text-sm font-medium text-gray-300">
         {t('login.welcome', 'Bienvenido de nuevo, aventurero')}
       </p>
     </div>
@@ -99,16 +96,19 @@ function LoginHeader({ t }: Readonly<{ readonly t: ReturnType<typeof useTranslat
 
 function LoginFooter({ t }: Readonly<{ readonly t: ReturnType<typeof useTranslation>['t'] }>) {
   return (
-    <div className="space-y-2 border-t border-white/10 pt-4 text-center">
-      <p className="text-xs text-gray-400">
+    <div className="space-y-2 border-t border-white/15 pt-4 text-center">
+      <p className="text-xs text-gray-300">
         {t('login.no_account', '¿No tienes cuenta?')}{' '}
-        <Link to="/register" className="text-(--accent) font-bold hover:underline">
+        <Link
+          to="/register"
+          className="text-(--accent) focus-visible:outline-(--accent) font-bold underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
           {t('login.register', 'Regístrate')}
         </Link>
       </p>
       <Link
         to="/"
-        className="inline-block pt-2 text-xs text-gray-500 transition-colors hover:text-white"
+        className="focus-visible:outline-(--accent) inline-flex min-h-11 items-center px-2 pt-1 text-xs text-gray-300 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         ← {t('login.back_home', 'Volver al inicio')}
       </Link>
@@ -138,7 +138,12 @@ export default function Login() {
     } catch (err) {
       console.error(err);
       const message = extractErrorMessage(err);
-      setGeneralError(`Error al iniciar con ${provider}: ${message}`);
+      setGeneralError(
+        t('login.error_provider', 'Error al iniciar con {{provider}}: {{message}}', {
+          provider,
+          message,
+        }),
+      );
     }
   };
 
@@ -155,69 +160,97 @@ export default function Login() {
   };
 
   return (
-    <div className="relative z-10 flex min-h-[calc(100vh-80px)] w-full items-start justify-center px-4 pb-16 pt-32 md:items-center">
+    <div className="relative z-10 flex min-h-[calc(100dvh-80px)] w-full items-start justify-center px-4 pb-16 pt-32 md:items-center">
       {/* Ambient Background Glow */}
       <div className="bg-(--accent)/10 -translate-1/2 pointer-events-none absolute left-1/2 top-1/2 size-96 rounded-full blur-3xl" />
 
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-8 text-left shadow-2xl backdrop-blur-2xl">
-        {/* Top Accent Line */}
-        <div className="bg-linear-to-r via-(--accent) absolute inset-x-0 top-0 h-1 from-transparent to-transparent opacity-50" />
-
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-white/5 p-8 text-left shadow-2xl backdrop-blur-2xl">
         <LoginHeader t={t} />
 
         {generalError && (
-          <div className="mb-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-3.5 text-center text-xs font-bold text-rose-300">
-            {generalError}
+          <div
+            role="alert"
+            className="mb-6 flex items-center justify-center gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/15 p-3.5 text-center text-xs font-bold text-rose-200"
+          >
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span>{generalError}</span>
           </div>
         )}
 
         <form className="space-y-5" onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-1.5">
             <label htmlFor="login-email" className={STYLES.label}>
-              <Mail className={STYLES.iconSize} /> {t('login.email_label', 'Correo Electrónico')}
+              <Mail className={STYLES.iconSize} aria-hidden="true" />{' '}
+              {t('login.email_label', 'Correo Electrónico')}
             </label>
             <input
               id="login-email"
               type="email"
+              autoComplete="email"
+              required
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'login-email-error' : undefined}
               placeholder={t('login.email_placeholder', 'correo@ejemplo.com')}
               className={STYLES.input}
               {...register('email')}
               disabled={isSubmitting}
             />
-            {errors.email && <span className={STYLES.fieldError}>{errors.email.message}</span>}
+            {errors.email && (
+              <span id="login-email-error" role="alert" className={STYLES.fieldError}>
+                <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{errors.email.message}</span>
+              </span>
+            )}
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="login-password" className={STYLES.label}>
-              <Lock className={STYLES.iconSize} /> {t('login.password_label', 'Contraseña')}
+              <Lock className={STYLES.iconSize} aria-hidden="true" />{' '}
+              {t('login.password_label', 'Contraseña')}
             </label>
             <div className="relative">
               <input
                 id="login-password"
                 type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                aria-invalid={Boolean(errors.password)}
+                aria-describedby={errors.password ? 'login-password-error' : undefined}
                 placeholder={t('login.password_placeholder', '••••••••')}
                 className={`${STYLES.input} pr-12`}
                 {...register('password')}
                 disabled={isSubmitting}
               />
               <button
-                aria-label="Action"
+                aria-label={
+                  showPassword
+                    ? t('auth.hide_key', 'Ocultar contraseña')
+                    : t('auth.show_key', 'Mostrar contraseña')
+                }
+                aria-pressed={showPassword}
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-gray-400 transition-colors hover:text-white"
+                className="focus-visible:outline-(--accent) absolute right-1.5 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-gray-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1"
               >
-                {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                {showPassword ? (
+                  <EyeOff className="size-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="size-4" aria-hidden="true" />
+                )}
               </button>
             </div>
             {errors.password && (
-              <span className={STYLES.fieldError}>{errors.password.message}</span>
+              <span id="login-password-error" role="alert" className={STYLES.fieldError}>
+                <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{errors.password.message}</span>
+              </span>
             )}
           </div>
 
           <div className="text-right">
             <Link
               to="/forgot-password"
-              className="hover:text-(--accent) text-xs font-medium text-gray-400 transition-colors"
+              className="hover:text-(--accent) focus-visible:outline-(--accent) inline-flex min-h-11 items-center px-1 text-xs font-medium text-gray-300 underline-offset-4 transition-colors hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               {t('login.forgot_password', '¿Olvidaste tu contraseña?')}
             </Link>
@@ -226,13 +259,13 @@ export default function Login() {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-(--accent) flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+            className="bg-(--accent) focus-visible:outline-(--accent) flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-black uppercase tracking-widest text-black shadow-xl transition-[transform,background-color,opacity] hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? (
               <span>{t('login.loading', 'Ingresando...')}</span>
             ) : (
               <>
-                <LogIn className="size-4" />
+                <LogIn className="size-4" aria-hidden="true" />
                 <span>{t('login.sign_in_verb', 'Iniciar Sesión')}</span>
               </>
             )}
@@ -241,7 +274,7 @@ export default function Login() {
 
         <div className="my-6 flex items-center gap-3">
           <div className={STYLES.dividerLine} />
-          <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-300">
             {t('login.or_sign_in_with', 'O ingresa con')}
           </span>
           <div className={STYLES.dividerLine} />

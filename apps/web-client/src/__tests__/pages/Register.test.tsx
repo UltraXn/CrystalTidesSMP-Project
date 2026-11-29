@@ -18,19 +18,25 @@ describe('Register Page Component', () => {
     expect(passwordInput.type).toBe('password');
 
     // Toggle button should be present and switch password visibility
-    const toggleButtons = screen.getAllByRole('button', { name: 'Action' });
+    const toggleButtons = screen.getAllByRole('button', {
+      name: /mostrar contraseña|ocultar contraseña|show|hide/i,
+    });
     expect(toggleButtons.length).toBeGreaterThanOrEqual(1);
 
     fireEvent.click(toggleButtons[0]);
     expect(passwordInput.type).toBe('text');
+    expect(toggleButtons[0]).toHaveAttribute('aria-pressed', 'true');
 
     fireEvent.click(toggleButtons[0]);
     expect(passwordInput.type).toBe('password');
+    expect(toggleButtons[0]).toHaveAttribute('aria-pressed', 'false');
   });
 
   it('ensures toggle visibility button uses clean non-credential styling token', () => {
-    const { container } = renderWithProviders(<Register />);
-    const toggleBtn = container.querySelector('button[aria-label="Action"]');
+    renderWithProviders(<Register />);
+    const toggleBtn = screen.getAllByRole('button', {
+      name: /mostrar contraseña|ocultar contraseña|show|hide/i,
+    })[0];
     expect(toggleBtn).toBeInTheDocument();
     expect(toggleBtn).toHaveClass('cursor-pointer');
     // Ensure STYLES uses toggleVisibilityBtn instead of passwordToggleBtn

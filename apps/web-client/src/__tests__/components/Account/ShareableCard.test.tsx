@@ -31,7 +31,7 @@ describe('ShareableCard', () => {
         expect(screen.getByText('Encuentra tu primera mena de diamante en las profundidades')).toBeInTheDocument();
         expect(screen.getByTestId('mock-icon')).toBeInTheDocument();
 
-        const closeBtn = screen.getByRole('button', { name: /action/i });
+        const closeBtn = screen.getByRole('button', { name: /cerrar|close/i });
         await user.click(closeBtn);
         expect(handleClose).toHaveBeenCalledOnce();
     });

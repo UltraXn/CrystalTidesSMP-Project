@@ -33,10 +33,11 @@ const NavButton = ({ active, onClick, icon, label }: Readonly<NavButtonProps>) =
   <button
     type="button"
     onClick={onClick}
-    className={`group flex w-full items-center gap-4 rounded-2xl px-6 py-4 transition-colors ${active ? 'bg-(--accent)/10 text-(--accent) shadow-(--accent)/5 shadow-lg' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
+    aria-current={active ? 'page' : undefined}
+    className={`focus-visible:outline-(--accent) group flex min-h-11 w-full items-center gap-4 rounded-2xl px-6 py-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${active ? 'bg-(--accent)/10 text-(--accent) shadow-(--accent)/5 shadow-lg' : 'text-gray-300 hover:bg-white/5 hover:text-white'}`}
   >
     <span
-      className={`text-lg transition-transform group-hover:scale-110 ${active ? 'text-(--accent)' : 'text-gray-500'}`}
+      className={`text-lg transition-transform group-hover:scale-110 ${active ? 'text-(--accent)' : 'text-gray-400'}`}
       aria-hidden="true"
     >
       {icon}
@@ -44,6 +45,19 @@ const NavButton = ({ active, onClick, icon, label }: Readonly<NavButtonProps>) =
     <span className="text-xs font-black uppercase tracking-widest">{label}</span>
   </button>
 );
+
+function createInitialsAvatarDataUrl(label: string): string {
+  const initials =
+    label
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('') || 'CT';
+  const safeInitials = initials.replace(/[^A-Z0-9]/g, '') || 'CT';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="64" fill="#16202a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#89d9d1" font-family="system-ui,sans-serif" font-size="48" font-weight="800">${safeInitials}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
 
 function resolveAccountAvatarUrl(
   user: User | null | undefined,
@@ -57,8 +71,8 @@ function resolveAccountAvatarUrl(
   if (isLinked) {
     return `https://mc-heads.net/avatar/${username ?? 'steve'}/128`;
   }
-  const fullName = metadata?.full_name ?? 'User';
-  return `https://ui-avatars.com/api/?name=${encodeURIComponent(fullName)}`;
+  const fullName = metadata?.full_name || metadata?.username || 'User';
+  return createInitialsAvatarDataUrl(fullName);
 }
 
 interface AccountSidebarProps {
@@ -148,15 +162,15 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
 
   return (
     <aside
-      className={`w-75 z-200 lg:rounded-4xl fixed inset-y-0 left-0 border border-white/10 bg-[#0a0a0a]/90 backdrop-blur-2xl transition-transform duration-500 lg:sticky lg:top-24 lg:z-50 lg:h-[calc(100vh-120px)] lg:translate-x-0 ${isOpen ? 'translate-x-0 shadow-2xl shadow-black' : '-translate-x-full'}`}
+      className={`w-75 z-200 lg:rounded-4xl fixed inset-y-0 left-0 overscroll-contain border border-white/15 bg-[#0a0a0a]/95 backdrop-blur-2xl transition-transform duration-500 lg:sticky lg:top-24 lg:z-50 lg:h-[calc(100dvh-120px)] lg:translate-x-0 ${isOpen ? 'translate-x-0 shadow-2xl shadow-black' : '-translate-x-full'}`}
     >
       <button
         aria-label={t('common.close', 'Cerrar menú')}
         type="button"
-        className="absolute right-6 top-6 flex size-10 items-center justify-center rounded-xl bg-white/5 text-gray-400 transition-colors hover:bg-white/10 lg:hidden"
+        className="focus-visible:outline-(--accent) absolute right-4 top-4 flex size-11 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-gray-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] lg:hidden"
         onClick={onClose}
       >
-        <X size={18} />
+        <X size={18} aria-hidden="true" />
       </button>
 
       <div className="flex h-full flex-col p-8">
@@ -164,7 +178,7 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
         <div className="mb-8 flex flex-col items-center text-center">
           <button
             type="button"
-            className="group/avatar focus-visible:ring-(--accent) relative mb-5 cursor-pointer border-0 bg-transparent p-0 text-left focus:outline-none focus-visible:ring-2"
+            className="group/avatar focus-visible:ring-(--accent) relative mb-5 cursor-pointer rounded-full border-0 bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
             onClick={handleAvatarClick}
             aria-label={t('account.upload_avatar', 'Subir avatar')}
           >
@@ -177,6 +191,14 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
                 <img
                   src={resolveAccountAvatarUrl(user, isLinked, statsData?.username ?? mcUsername)}
                   alt="Avatar"
+                  onError={(e) => {
+                    const img = e.currentTarget;
+                    if (img.dataset.fallbackApplied) return;
+                    img.dataset.fallbackApplied = '1';
+                    img.src = createInitialsAvatarDataUrl(
+                      user?.user_metadata?.full_name || mcUsername || 'User',
+                    );
+                  }}
                   className="size-full rounded-full object-cover transition-transform duration-500 group-hover/avatar:scale-105"
                 />
               )}
@@ -204,30 +226,34 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
                   aria-label={t('account.edit_name', 'Editar nombre')}
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  className="focus:border-(--accent)/40 w-32 rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-sm font-bold text-white focus:outline-none"
+                  className="focus-visible:outline-(--accent) min-h-11 w-32 rounded-lg border border-white/25 bg-white/5 px-3 py-2 text-sm font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
                 />
                 <button
                   aria-label={t('common.save', 'Guardar')}
                   type="button"
                   onClick={handleNameUpdate}
-                  className="bg-(--accent) shadow-(--accent)/20 rounded-lg p-2 text-[10px] font-black uppercase text-black shadow-lg"
+                  className="bg-(--accent) shadow-(--accent)/20 focus-visible:outline-(--accent) min-h-11 rounded-lg px-3 py-2 text-[10px] font-black uppercase text-black shadow-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
                 >
                   {t('common.save', 'Guardar')}
                 </button>
               </div>
             ) : (
-              <h3 className="group/name flex items-center justify-center gap-2 text-lg font-black uppercase tracking-tighter text-white">
-                {user?.user_metadata?.full_name || mcUsername}
-                <PenTool
-                  className="cursor-pointer text-[10px] text-gray-600 transition-colors group-hover/name:text-white"
+              <h3 className="group/name flex items-center justify-center gap-1.5 text-lg font-black uppercase tracking-tighter text-white">
+                <span>{user?.user_metadata?.full_name || mcUsername}</span>
+                <button
+                  type="button"
+                  aria-label={t('account.edit_name', 'Editar nombre')}
                   onClick={() => {
                     setNewName(user?.user_metadata?.full_name || '');
                     setIsEditingName(true);
                   }}
-                />
+                  className="focus-visible:outline-(--accent) inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-gray-400 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <PenTool size={14} aria-hidden="true" />
+                </button>
               </h3>
             )}
-            <p className="max-w-45 truncate text-[10px] font-bold uppercase tracking-widest text-gray-500">
+            <p className="max-w-45 truncate text-[10px] font-bold uppercase tracking-widest text-gray-300">
               {user?.email}
             </p>
 
@@ -253,7 +279,7 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
                 />
                 <span>KilluCoins</span>
               </span>
-              <span className="font-mono text-xs font-black text-amber-300">
+              <span className="font-mono text-xs font-black tabular-nums text-amber-300">
                 {(authoritativeBalance ?? 0).toLocaleString()} KC
               </span>
             </div>
@@ -262,15 +288,15 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
           {isAdmin && (
             <Link
               to="/admin"
-              className="mt-5 flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/10 px-5 py-2 text-[10px] font-black uppercase tracking-widest text-red-400 shadow-lg shadow-red-500/5 transition-colors hover:bg-red-500/20 active:scale-95"
+              className="mt-5 flex min-h-11 items-center gap-2 rounded-xl border border-red-400/30 bg-red-500/15 px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-red-300 shadow-lg shadow-red-500/5 transition-colors hover:bg-red-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
             >
-              <Shield size={14} /> {t('account.admin_panel')}
+              <Shield size={14} aria-hidden="true" /> {t('account.admin_panel')}
             </Link>
           )}
         </div>
 
         {/* Nav Links */}
-        <nav className="scrollbar-none flex-1 space-y-1.5 overflow-y-auto pb-24 pr-1 [-ms-overflow-style:none] lg:pb-0 [&::-webkit-scrollbar]:hidden">
+        <nav className="flex-1 space-y-1.5 overflow-y-auto overscroll-contain pb-24 pr-1 scrollbar-gutter-stable lg:pb-0">
           <NavButton
             active={activeTab === 'overview'}
             onClick={() => handleNav('overview')}
@@ -309,13 +335,13 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
           />
         </nav>
 
-        <div className="mt-4 border-t border-white/5 pt-5">
+        <div className="mt-4 border-t border-white/10 pt-5">
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-4 rounded-2xl px-6 py-3.5 text-[10px] font-black uppercase tracking-widest text-red-400/70 transition-colors hover:bg-red-500/10 hover:text-red-400 active:scale-95"
+            className="flex min-h-11 w-full items-center gap-4 rounded-2xl px-6 py-3.5 text-[10px] font-black uppercase tracking-widest text-red-300 transition-colors hover:bg-red-500/15 hover:text-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
           >
-            <LogOut size={16} /> {t('account.nav.logout')}
+            <LogOut size={16} aria-hidden="true" /> {t('account.nav.logout')}
           </button>
         </div>
       </div>

@@ -51,7 +51,7 @@ export default function TwoFactorSetup(props: Readonly<TwoFactorSetupProps> = {}
           <h3 style={{ margin: 0, color: '#fff' }}>
             {t('account.security.2fa_title', 'Two-Factor Authentication')}
           </h3>
-          <p style={{ margin: '4px 0 0', color: '#888', fontSize: '0.9rem' }}>
+          <p style={{ margin: '4px 0 0', color: '#a1a1aa', fontSize: '0.9rem' }}>
             {enabled
               ? t('account.security.2fa_active', 'Your account is secured with 2FA.')
               : t(
@@ -64,9 +64,11 @@ export default function TwoFactorSetup(props: Readonly<TwoFactorSetupProps> = {}
 
       {error && (
         <div
+          role="alert"
           style={{
-            color: '#ef4444',
-            background: 'rgba(239, 68, 68, 0.1)',
+            color: '#fca5a5',
+            background: 'rgba(239, 68, 68, 0.14)',
+            border: '1px solid rgba(248, 113, 113, 0.3)',
             padding: '0.8rem',
             borderRadius: '8px',
             marginBottom: '1rem',
@@ -77,10 +79,13 @@ export default function TwoFactorSetup(props: Readonly<TwoFactorSetupProps> = {}
         </div>
       )}
       {success && (
-        <div
+        <output
+          aria-live="polite"
           style={{
-            color: '#10b981',
-            background: 'rgba(16, 185, 129, 0.1)',
+            display: 'block',
+            color: '#6ee7b7',
+            background: 'rgba(16, 185, 129, 0.14)',
+            border: '1px solid rgba(52, 211, 153, 0.3)',
             padding: '0.8rem',
             borderRadius: '8px',
             marginBottom: '1rem',
@@ -88,14 +93,14 @@ export default function TwoFactorSetup(props: Readonly<TwoFactorSetupProps> = {}
           }}
         >
           {success}
-        </div>
+        </output>
       )}
 
       {!enabled && !setupData && (
         <button
           type="button"
           onClick={handleSetup}
-          className="btn-primary"
+          className="btn-primary focus-visible:outline-(--accent) active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             background: 'var(--accent)',
             color: '#000',
@@ -103,12 +108,13 @@ export default function TwoFactorSetup(props: Readonly<TwoFactorSetupProps> = {}
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
+            minHeight: '44px',
             padding: '0.8rem 1.5rem',
             borderRadius: '8px',
             border: 'none',
             cursor: 'pointer',
             width: '100%',
-            transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
+            transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s, transform 0.15s',
           }}
         >
           {t('account.security.setup_2fa', 'Setup 2FA')}

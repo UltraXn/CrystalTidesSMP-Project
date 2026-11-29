@@ -115,18 +115,19 @@ function renderWallContent(
 
   if (comments.length === 0) {
     return (
-      <motion.div
+      <motion.output
         key="empty-wall"
+        aria-live="polite"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="rounded-2xl border border-white/5 bg-black/20 px-6 py-12 text-center"
+        className="block rounded-2xl border border-white/10 bg-black/25 px-6 py-12 text-center"
       >
-        <div className="mb-4 text-4xl opacity-20">💬</div>
-        <p className="font-bold italic text-gray-500">
+        <div className="mb-4 text-4xl opacity-45" aria-hidden="true">💬</div>
+        <p className="font-bold italic text-gray-300">
           {t('profile.wall.empty', 'Aún no hay mensajes. ¡Sé el primero!')}
         </p>
-      </motion.div>
+      </motion.output>
     );
   }
 
@@ -219,14 +220,14 @@ export default function ProfileWall({
         <form onSubmit={handlePostComment} className="relative mb-8">
           <div className="group/input relative">
             <textarea
-              aria-label="Text input"
+              aria-label={t('profile.wall.placeholder', 'Escribe algo en este muro...')}
               value={newComment}
               onChange={(e) => setNewComment(e.target.value)}
               placeholder={t('profile.wall.placeholder', 'Escribe algo en este muro...')}
               maxLength={500}
-              className="focus:border-(--accent)/30 min-h-30 scrollbar-thin scrollbar-thumb-white/10 w-full resize-none rounded-2xl border border-white/5 bg-black/20 p-4 text-sm font-medium text-white transition-colors placeholder:text-gray-600 focus:outline-none"
+              className="focus:border-(--accent)/60 focus-visible:outline-(--accent) min-h-30 scrollbar-thin scrollbar-thumb-white/15 w-full resize-y rounded-2xl border border-white/20 bg-black/25 p-4 text-sm font-medium text-white transition-colors placeholder:text-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2"
             />
-            <div className="absolute bottom-4 right-4 rounded-lg bg-black/40 px-2 py-1 text-[10px] font-black text-gray-700 backdrop-blur-md">
+            <div className="pointer-events-none absolute bottom-4 right-4 rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-black tabular-nums text-gray-300 backdrop-blur-md">
               {newComment.length}/500
             </div>
           </div>
@@ -235,21 +236,21 @@ export default function ProfileWall({
             <button
               type="submit"
               disabled={!newComment.trim() || sending}
-              className="hover:bg-(--accent) flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-xs font-black uppercase tracking-widest text-black shadow-lg shadow-black/20 transition-colors hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-white"
+              className="hover:bg-(--accent) focus-visible:outline-(--accent) flex min-h-11 items-center gap-2 rounded-xl bg-white px-6 py-3 text-xs font-black uppercase tracking-widest text-black shadow-lg shadow-black/20 transition-colors hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:opacity-50 disabled:hover:scale-100 disabled:hover:bg-white"
             >
               {sending ? (
                 <Loader minimal />
               ) : (
                 <>
-                  <Send size={16} /> {t('profile.wall.post', 'Publicar')}
+                  <Send size={16} aria-hidden="true" /> {t('profile.wall.post', 'Publicar')}
                 </>
               )}
             </button>
           </div>
         </form>
       ) : (
-        <div className="mb-8 rounded-2xl border border-dashed border-white/5 bg-black/20 p-8 text-center">
-          <p className="text-sm font-bold text-gray-500">
+        <div className="mb-8 rounded-2xl border border-dashed border-white/15 bg-black/25 p-8 text-center">
+          <p className="text-sm font-bold text-gray-300">
             {t('profile.wall.login_required', 'Inicia sesión para dejar un comentario.')}
           </p>
         </div>
@@ -299,28 +300,38 @@ export default function ProfileWall({
                     {/* Author Avatar & Info with Tooltip */}
                     <div className="group/author relative shrink-0">
                       {/* Avatar Display */}
-                      <div className="cursor-pointer">
+                      <button
+                        type="button"
+                        aria-label={displayName}
+                        className="focus-visible:outline-(--accent) cursor-pointer rounded-xl border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2"
+                      >
                         {displayAvatar ? (
                           <img
                             src={displayAvatar}
                             alt={displayName}
-                            className="size-12 rounded-xl border border-white/10 object-cover shadow-lg"
+                            className="size-12 rounded-xl border border-white/15 object-cover shadow-lg"
                           />
                         ) : (
-                          <div className="flex size-12 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-white/20">
-                            <MessageCircle className="size-6" />
+                          <div className="flex size-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 text-gray-400">
+                            <MessageCircle className="size-6" aria-hidden="true" />
                           </div>
                         )}
-                      </div>
+                      </button>
 
                       {/* Tooltip implementation ... */}
-                      <div className="pointer-events-none absolute bottom-full left-0 z-50 mb-3 w-64 translate-y-2 rounded-xl border border-white/10 bg-[#0a0a0a]/95 p-4 opacity-0 shadow-2xl backdrop-blur-xl transition-opacity duration-200 group-hover/author:translate-y-0 group-hover/author:opacity-100">
-                        <div className="mb-3 flex items-center gap-3 border-b border-white/5 pb-3">
-                          <img
-                            src={displayAvatar || `https://ui-avatars.com/api/?name=${displayName}`}
-                            className="size-10 rounded-lg shadow-inner"
-                            alt="Avatar"
-                          />
+                      <div className="pointer-events-none absolute bottom-full left-0 z-50 mb-3 w-64 translate-y-2 rounded-xl border border-white/15 bg-[#0a0a0a]/95 p-4 opacity-0 shadow-2xl backdrop-blur-xl transition-opacity duration-200 group-focus-within/author:translate-y-0 group-focus-within/author:opacity-100 group-hover/author:translate-y-0 group-hover/author:opacity-100">
+                        <div className="mb-3 flex items-center gap-3 border-b border-white/10 pb-3">
+                          {displayAvatar ? (
+                            <img
+                              src={displayAvatar}
+                              className="size-10 rounded-lg shadow-inner"
+                              alt="Avatar"
+                            />
+                          ) : (
+                            <div className="flex size-10 items-center justify-center rounded-lg bg-white/10 text-xs font-black text-white">
+                              {(displayName[0] || 'C').toUpperCase()}
+                            </div>
+                          )}
                           <div>
                             <p className="text-sm/tight font-bold text-white">{displayName}</p>
                             {statusMessage && (
