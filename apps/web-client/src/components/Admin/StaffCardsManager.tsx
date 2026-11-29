@@ -217,7 +217,7 @@ export default function StaffCardsManager({
 
       <div className="staff-manager-header">
         <h3>
-          <Users style={{ color: '#fbbf24' }} /> {t('admin.staff.manager_title')}
+          <Users style={{ color: '#fbbf24' }} aria-hidden="true" /> {t('admin.staff.manager_title')}
         </h3>
       </div>
 

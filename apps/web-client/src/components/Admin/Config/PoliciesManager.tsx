@@ -12,13 +12,13 @@ import {
 
 const STYLES = {
   transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
-  glassBg: 'rgba(10, 10, 15, 0.4)',
-  borderSubtle: '1px solid rgba(255,255,255,0.05)',
+  glassBg: 'rgba(10, 10, 15, 0.45)',
+  borderSubtle: '1px solid rgba(255,255,255,0.1)',
   accentColor: 'var(--accent)',
-  accentBgSubtle: 'rgba(var(--accent-rgb), 0.1)',
-  textMuted: 'rgba(255,255,255,0.6)',
-  textDim: 'rgba(255,255,255,0.4)',
-  textLabel: 'rgba(255,255,255,0.5)',
+  accentBgSubtle: 'color-mix(in oklab, var(--accent) 12%, transparent)',
+  textMuted: 'rgba(255,255,255,0.82)',
+  textDim: 'rgba(255,255,255,0.74)',
+  textLabel: 'rgba(255,255,255,0.78)',
 } as const;
 
 interface FormState {
@@ -108,7 +108,11 @@ function PolicySidebar({ policies, selectedSlug, onSelectPolicy }: Readonly<Poli
               }}
             >
               <div style={{ color: isSelected ? STYLES.accentColor : 'inherit', display: 'flex' }}>
-                {p.slug === 'privacy' ? <Shield size={18} /> : <FileText size={18} />}
+                {p.slug === 'privacy' ? (
+                  <Shield size={18} aria-hidden="true" />
+                ) : (
+                  <FileText size={18} aria-hidden="true" />
+                )}
               </div>
               <span style={{ letterSpacing: '0.5px' }}>{p.slug.toUpperCase()}</span>
               {isSelected && (
@@ -149,8 +153,10 @@ function PolicySidebar({ policies, selectedSlug, onSelectPolicy }: Readonly<Poli
             justifyContent: 'center',
           }}
         >
-          <AlertTriangle />
-          <strong style={{ fontSize: '0.9rem', letterSpacing: '0.5px' }}>LIVE EDITING</strong>
+          <AlertTriangle aria-hidden="true" />
+          <strong style={{ fontSize: '0.9rem', letterSpacing: '0.5px' }}>
+            {t('admin.settings.policies.live_editing', 'LIVE EDITING')}
+          </strong>
         </div>
         <p style={{ fontSize: '0.85rem', color: STYLES.textMuted, margin: 0, lineHeight: '1.5' }}>
           {t(
@@ -189,8 +195,9 @@ function PolicyLanguageTabs({
     display: 'flex',
     alignItems: 'center',
     gap: '8px',
+    minHeight: '42px',
     borderBottom: editLang === lang ? '2px solid var(--accent)' : '2px solid transparent',
-    paddingBottom: '0.5rem',
+    padding: '0.5rem 0.25rem',
     transition: STYLES.transition,
     whiteSpace: 'nowrap' as const,
   });
@@ -209,10 +216,10 @@ function PolicyLanguageTabs({
     >
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
         <button type="button" onClick={() => onSelectLang('es')} style={getTabStyle('es')}>
-          <span style={{ fontSize: '1.2rem' }}>🇪🇸</span> Español (Principal)
+          <span style={{ fontSize: '1.2rem' }} aria-hidden="true">🇪🇸</span> {t('admin.settings.policies.lang_es', 'Español (Principal)')}
         </button>
         <button type="button" onClick={() => onSelectLang('en')} style={getTabStyle('en')}>
-          <span style={{ fontSize: '1.2rem' }}>🇺🇸</span> English (Translation)
+          <span style={{ fontSize: '1.2rem' }} aria-hidden="true">🇺🇸</span> {t('admin.settings.policies.lang_en', 'English (Translation)')}
         </button>
       </div>
 
@@ -224,9 +231,10 @@ function PolicyLanguageTabs({
           style={{
             marginLeft: 'auto',
             background: STYLES.accentBgSubtle,
-            border: '1px solid rgba(var(--accent-rgb), 0.3)',
+            border: '1px solid color-mix(in srgb, var(--accent) 30%, transparent)',
             color: STYLES.accentColor,
             padding: '0.5rem 1rem',
+            minHeight: '42px',
             borderRadius: '8px',
             cursor: 'pointer',
             display: 'flex',
@@ -239,7 +247,11 @@ function PolicyLanguageTabs({
           }}
           className="hover-lift"
         >
-          {translating ? <RefreshCw size={16} className="infinite-rotate" /> : <Globe size={16} />}
+          {translating ? (
+            <RefreshCw size={16} className="infinite-rotate" aria-hidden="true" />
+          ) : (
+            <Globe size={16} aria-hidden="true" />
+          )}
           {t('admin.settings.policies.auto_translate', 'Traducir con IA')}
         </button>
       )}
@@ -331,7 +343,7 @@ function PolicyEditorForm({
               fontWeight: 'bold',
             }}
           >
-            Markdown Soportado
+            {t('admin.settings.policies.markdown_supported', 'Markdown Soportado')}
           </span>
         </div>
         <div
@@ -356,7 +368,6 @@ function PolicyEditorForm({
               border: 'none',
               padding: '1.5rem',
               color: '#e0e0e0',
-              outline: 'none',
               resize: 'vertical',
             }}
           />
@@ -397,9 +408,10 @@ function PolicyFooterActions({
     >
       <div style={{ flex: '1 1 100%', order: 2, minHeight: '24px' }}>
         {message && (
-          <div
+          <output
+            aria-live="polite"
             style={{
-              color: message.type === 'success' ? '#4ade80' : '#ef4444',
+              color: message.type === 'success' ? '#4ade80' : '#f87171',
               fontSize: '0.9rem',
               display: 'flex',
               alignItems: 'center',
@@ -409,32 +421,38 @@ function PolicyFooterActions({
               animation: 'fadeIn 0.3s',
             }}
           >
-            {message.type === 'success' ? <Check /> : <AlertTriangle />} {message.text}
-          </div>
+            {message.type === 'success' ? (
+              <Check aria-hidden="true" />
+            ) : (
+              <AlertTriangle aria-hidden="true" />
+            )}{' '}
+            {message.text}
+          </output>
         )}
       </div>
-      <div style={{ display: 'flex', gap: '1rem', width: '100%', order: 1 }}>
+      <div style={{ display: 'flex', gap: '1rem', width: '100%', order: 1, flexWrap: 'wrap' }}>
         <button
           type="button"
           className="hover-lift"
           onClick={onReset}
           disabled={loading || saving}
           style={{
-            flex: 1,
+            flex: '1 1 180px',
+            minHeight: '44px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: '8px',
-            background: 'rgba(255,255,255,0.05)',
-            border: '1px solid rgba(255,255,255,0.1)',
-            color: 'rgba(255,255,255,0.8)',
-            padding: '1rem',
+            background: 'rgba(255,255,255,0.06)',
+            border: '1px solid rgba(255,255,255,0.14)',
+            color: 'rgba(255,255,255,0.9)',
+            padding: '0.85rem 1rem',
             borderRadius: '12px',
             cursor: 'pointer',
             fontWeight: '600',
           }}
         >
-          <RefreshCw className={loading ? 'infinite-rotate' : ''} size={18} />{' '}
+          <RefreshCw className={loading ? 'infinite-rotate' : ''} size={18} aria-hidden="true" />{' '}
           {t('admin.common.reset', 'Restablecer')}
         </button>
         <button
@@ -443,12 +461,13 @@ function PolicyFooterActions({
           onClick={onSave}
           disabled={saving || loading || !canSave}
           style={{
-            flex: 2,
+            flex: '2 1 220px',
+            minHeight: '44px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             gap: '8px',
-            padding: '1rem',
+            padding: '0.85rem 1rem',
             borderRadius: '12px',
           }}
         >
@@ -466,11 +485,11 @@ function PolicyFooterActions({
                   animation: 'spin 1s linear infinite',
                 }}
               />
-              <span>Guardando...</span>
+              <span>{t('admin.common.saving', 'Guardando...')}</span>
             </>
           ) : (
             <>
-              <Save size={18} /> {t('admin.common.save', 'Guardar Cambios')}
+              <Save size={18} aria-hidden="true" /> {t('admin.common.save', 'Guardar Cambios')}
             </>
           )}
         </button>

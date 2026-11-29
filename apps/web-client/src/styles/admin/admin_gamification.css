@@ -33,10 +33,11 @@
   background: rgba(0, 0, 0, 0.3);
   padding: 0.4rem;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   width: 100%;
   overflow-x: auto;
-  padding-bottom: 0.2rem;
+  overscroll-behavior-x: contain;
+  padding-bottom: 0.4rem;
   justify-content: flex-start;
 }
 
@@ -44,14 +45,15 @@
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  min-height: 44px;
   padding: 0.7rem 1.4rem;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.74);
   font-weight: 600;
   cursor: pointer;
   border-radius: 12px;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease, transform 0.15s ease;
   font-size: 0.9rem;
   letter-spacing: 0.3px;
   flex-shrink: 0;
@@ -63,11 +65,15 @@
   background: rgba(255, 255, 255, 0.08);
 }
 
+.tab-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .tab-btn.active {
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 /* --- Add Button Fix --- */
@@ -75,26 +81,31 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  min-height: 44px;
   padding: 0.8rem 1.6rem;
-  background: var(--accent); /* Assuming variable exists, fallback to #22c55e */
+  background: var(--accent);
   color: #000;
   border: none;
   border-radius: 14px;
   font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.2);
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.2s ease;
+  box-shadow: 0 4px 15px color-mix(in oklab, var(--accent) 22%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.5px;
   justify-content: center;
   width: 100%;
 }
 
-.gamification-header .btn-primary:hover {
+.gamification-header .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(var(--accent-rgb), 0.4);
-  filter: brightness(1.1);
+  box-shadow: 0 8px 25px color-mix(in oklab, var(--accent) 40%, transparent);
+  filter: brightness(1.08);
+}
+
+.gamification-header .btn-primary:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 /* --- Medals Grid --- */
@@ -156,16 +167,22 @@
   align-items: center;
   gap: 0.75rem;
   background: #111;
+  min-height: 44px;
   padding: 0.5rem 1rem;
   border-radius: 9999px; /* Pill shape */
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: border-color 0.2s;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: border-color 0.2s ease;
   flex: 1;
   min-width: 120px;
 }
 
 .icon-selector:hover {
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.icon-selector:has(select:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .icon-selector select {
@@ -175,8 +192,11 @@
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
-  outline: none;
   width: 100%;
+}
+
+.icon-selector select:focus-visible {
+  outline: none;
 }
 
 /* Dropdown Menu Options Styling */
@@ -217,79 +237,86 @@
 }
 
 .edit-btn {
-  width: 40px;
-  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .edit-btn:hover {
   background: rgba(255, 255, 255, 0.2);
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: rgba(255, 255, 255, 0.35);
 }
 
 .save-btn {
-  width: 40px;
-  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 12px;
   background: rgba(34, 197, 94, 0.2); /* Green tint */
   color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.3);
+  border: 1px solid rgba(34, 197, 94, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .save-btn:hover {
-  background: rgba(34, 197, 94, 1);
+  background: #22c55e;
   color: #000;
 }
 
 .cancel-btn {
-  width: 40px;
-  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  color: #ccc;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: #e2e8f0;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .cancel-btn:hover {
-  background: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.16);
   color: #fff;
 }
 
 .delete-btn {
-  width: 40px;
-  height: 40px;
+  min-width: 40px;
+  min-height: 40px;
   border-radius: 12px;
-  background: rgba(40, 20, 20, 0.5); /* Darker red bg */
-  color: #ef4444;
-  border: 1px solid rgba(239, 68, 68, 0.2);
+  background: rgba(127, 29, 29, 0.45);
+  color: #fca5a5;
+  border: 1px solid rgba(248, 113, 113, 0.35);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .delete-btn:hover {
-  background: #ef4444;
+  background: #b91c1c;
   color: #fff;
+}
+
+.edit-btn:active,
+.save-btn:active,
+.cancel-btn:active,
+.delete-btn:active {
+  transform: scale(0.96);
 }
 
 /* Card Body Inputs */
@@ -302,52 +329,56 @@
 .input-premium {
   width: 100%;
   background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   color: #fff;
   padding: 1rem 1.25rem;
   border-radius: 16px; /* Matched radius from image */
   font-size: 1rem;
   font-weight: 500;
-  outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-premium::placeholder,
+.textarea-premium::placeholder {
+  color: #9ca3af;
 }
 
 .input-premium:focus {
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: var(--accent);
 }
 
 .textarea-premium {
   width: 100%;
   background: #111;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.88);
   padding: 1rem 1.25rem;
   border-radius: 16px;
   font-size: 0.95rem;
-  outline: none;
   min-height: 100px;
   resize: vertical;
   line-height: 1.6;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .textarea-premium:focus {
-  border-color: rgba(255, 255, 255, 0.3);
+  border-color: var(--accent);
 }
 
 /* Small URL Input at the bottom */
 .medal-editor-card .input-premium.url-input-small {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 10px;
-  color: #666;
+  color: #cbd5e1;
   padding: 0.6rem 1rem;
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   margin-top: 0.5rem;
 }
 
 .medal-editor-card .input-premium.url-input-small:focus {
-  color: #aaa;
-  border-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: var(--accent);
 }
 
 /* --- Achievements List (Rows) --- */
@@ -361,9 +392,9 @@
   display: flex;
   gap: 1.5rem;
   background: rgba(20, 20, 25, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   flex-direction: column;
   align-items: stretch;
   padding: 1.25rem;
@@ -371,7 +402,7 @@
 
 .achievement-editor-row:hover {
   background: rgba(25, 25, 30, 0.7);
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
 }
 
@@ -385,13 +416,12 @@
   width: 56px;
   height: 56px;
   border-radius: 16px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   color: #fff;
   font-size: 1.75rem;
   text-align: center;
-  outline: none;
-  transition: all 0.2s;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
 .icon-emoji-input:focus {
@@ -422,27 +452,15 @@
 .achievement-details .row input.criteria {
   flex: 0.5;
   font-family: 'JetBrains Mono', monospace;
-  color: #d8b4fe;
-  background: rgba(147, 51, 234, 0.1);
-  border-color: rgba(147, 51, 234, 0.2);
+  color: #e9d5ff;
+  background: rgba(147, 51, 234, 0.12);
+  border-color: rgba(168, 85, 247, 0.32);
 }
 
 /* --- Responsive --- */
-/* --- Responsive --- */
 @media (max-width: 768px) {
-  /* Header Stack */
-
-  /* Medals Grid */
-
-  /* Medal Card Header */
-
-  /* Controls (Icon + Color) */
-
-  /* Action Buttons */
-
   .action-buttons button {
     flex: 1; /* Bigger touch targets */
+    min-height: 44px;
   }
-
-  /* Achievements List */
 }

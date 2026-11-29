@@ -12,7 +12,7 @@
   box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.8);
   position: relative;
   overflow: hidden; /* Strict container containment */
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.3s, box-shadow 0.3s;
   display: flex;
   flex-direction: column;
 }
@@ -35,8 +35,8 @@
 }
 
 .nav-btn-round {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
   width: 42px;
   height: 42px;
@@ -45,32 +45,33 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .nav-btn-round:hover {
   background: var(--accent);
   color: #000;
   transform: translateY(-2px);
-  box-shadow: 0 10px 20px rgba(var(--accent-rgb), 0.2);
+  box-shadow: 0 10px 20px color-mix(in oklab, var(--accent) 22%, transparent);
 }
 
 .today-btn-premium {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
-  padding: 0.6rem 1.5rem;
+  min-height: 42px;
+  padding: 0.55rem 1.5rem;
   border-radius: 20px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
   text-transform: uppercase;
   font-size: 0.8rem;
   letter-spacing: 1.5px;
 }
 
 .today-btn-premium:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   border-color: var(--accent);
   color: var(--accent);
 }
@@ -80,35 +81,33 @@
   font-weight: 900;
   color: #fff;
   text-transform: uppercase;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
+  text-wrap: balance;
   margin: 0;
-  background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
 }
 
 .view-switcher-pill {
-  background: rgba(0, 0, 0, 0.4);
+  background: rgba(0, 0, 0, 0.45);
   padding: 5px;
   border-radius: 40px;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 4px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .switcher-btn {
   background: transparent;
   border: none;
-  color: #888;
-  padding: 8px 20px;
+  color: #cbd5e1;
+  min-height: 40px;
+  padding: 8px 18px;
   border-radius: 30px;
   font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -119,7 +118,7 @@
 .switcher-btn.active {
   background: var(--accent);
   color: #000;
-  box-shadow: 0 8px 25px rgba(var(--accent-rgb), 0.4);
+  box-shadow: 0 8px 25px color-mix(in oklab, var(--accent) 40%, transparent);
 }
 
 /* Custom Event Styles */
@@ -132,17 +131,15 @@
 .event-inner {
   background: rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(10px);
-  border-left: 4px solid;
   padding: 8px 14px;
   border-radius: 12px;
-  height: auto; /* Changed to auto for better flow */
+  height: auto;
   min-height: 32px;
   display: flex;
   align-items: center;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-left-width: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   cursor: grab !important;
   user-select: none;
   width: calc(100% - 8px);
@@ -198,8 +195,8 @@
   min-height: 0 !important;
   overflow-y: auto !important;
   position: relative;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.05) transparent;
+  scrollbar-width: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
 
 .rbc-month-header {
@@ -207,8 +204,8 @@
 }
 
 .rbc-day-bg {
-  border-color: rgba(255, 255, 255, 0.04) !important;
-  transition: background 0.3s ease;
+  border-color: rgba(255, 255, 255, 0.06) !important;
+  transition: background-color 0.25s ease;
 }
 .rbc-day-bg:hover {
   background: rgba(255, 255, 255, 0.02);
@@ -217,7 +214,7 @@
 .rbc-header {
   padding: 18px 0 !important;
   border: none !important;
-  color: #64748b;
+  color: #cbd5e1;
   font-weight: 900;
   text-transform: uppercase;
   font-size: 0.8rem;
@@ -228,7 +225,7 @@
   background: rgba(0, 0, 0, 0.2) !important;
 }
 .rbc-today {
-  background: rgba(var(--accent-rgb), 0.08) !important;
+  background: color-mix(in oklab, var(--accent) 10%, transparent) !important;
 }
 .rbc-show-more {
   background: rgba(255, 255, 255, 0.03);
@@ -263,10 +260,11 @@
   border-top: none !important;
 }
 .rbc-time-gutter {
-  color: #94a3b8;
+  color: #cbd5e1;
   font-weight: 800;
   font-size: 0.75rem;
-  border-right: 1px solid rgba(255, 255, 255, 0.05) !important;
+  font-variant-numeric: tabular-nums;
+  border-right: 1px solid rgba(255, 255, 255, 0.08) !important;
   text-align: center;
   padding: 0 5px;
 }
@@ -274,7 +272,7 @@
   margin-right: 10px !important;
 }
 .rbc-allday-cell {
-  background: rgba(var(--accent-rgb), 0.03);
+  background: color-mix(in oklab, var(--accent) 4%, transparent);
 }
 .rbc-current-time-indicator {
   background-color: var(--accent);
@@ -283,10 +281,10 @@
 
 /* Agenda View Styling */
 .rbc-agenda-view {
-  background: rgba(10, 10, 15, 0.4) !important;
+  background: rgba(10, 10, 15, 0.45) !important;
   border-radius: 20px;
   overflow-y: auto !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
   backdrop-filter: blur(10px);
 }
 .rbc-agenda-view table.rbc-agenda-table {
@@ -296,8 +294,8 @@
   border-spacing: 0;
 }
 .rbc-agenda-view table.rbc-agenda-table thead > tr > th {
-  background: rgba(255, 255, 255, 0.03);
-  color: #94a3b8;
+  background: rgba(255, 255, 255, 0.04);
+  color: #cbd5e1;
   font-weight: 900;
   text-transform: uppercase;
   padding: 15px 20px;
@@ -316,7 +314,7 @@
 .rbc-agenda-view table.rbc-agenda-table tbody > tr > td {
   padding: 15px 20px;
   color: #e2e8f0;
-  border-top: 1px solid rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
   vertical-align: middle;
 }
 
@@ -324,13 +322,15 @@
   font-weight: 900;
   color: var(--accent) !important;
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
   text-transform: uppercase;
   width: 150px;
 }
 .rbc-agenda-time-cell {
-  color: #64748b !important;
+  color: #cbd5e1 !important;
   font-weight: 700;
   font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
   width: 120px;
   text-transform: lowercase;
 }
@@ -344,8 +344,8 @@
 
 /* General Calendar Fixes */
 .rbc-event-label {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.78);
   margin-bottom: 4px;
 }
 
@@ -380,8 +380,8 @@
 }
 
 .rbc-addons-dnd-over {
-  background-color: rgba(var(--accent-rgb), 0.15) !important;
-  box-shadow: inset 0 0 40px rgba(var(--accent-rgb), 0.1);
+  background-color: color-mix(in oklab, var(--accent) 16%, transparent) !important;
+  box-shadow: inset 0 0 40px color-mix(in oklab, var(--accent) 12%, transparent);
 }
 
 .rbc-addons-dnd-resize-ns-anchor,
@@ -396,8 +396,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  opacity: 0.8;
-  transition: all 0.2s;
+  opacity: 0.85;
+  transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 .rbc-addons-dnd-resize-ns-anchor:hover,
 .rbc-addons-dnd-resize-ew-anchor:hover {
@@ -448,10 +448,16 @@
   }
   .switcher-btn {
     flex: 1;
+    min-height: 44px;
     text-align: center;
     white-space: nowrap;
     padding: 8px 12px;
     font-size: 0.75rem;
+  }
+  .nav-btn-round,
+  .today-btn-premium {
+    min-width: 44px;
+    min-height: 44px;
   }
   .view-switcher-pill {
     border-radius: 16px;

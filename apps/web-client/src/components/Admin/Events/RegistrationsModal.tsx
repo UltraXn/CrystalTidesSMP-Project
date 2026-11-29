@@ -4,12 +4,13 @@ import { useTranslation } from 'react-i18next';
 import Loader from '../../UI/Loader';
 import { formatDate } from '../../../utils/date';
 import { loadEventRegistrations } from '../../../services/eventService';
+import { useAdminDialog } from '../useAdminDialog';
 import { Registration } from './types';
 
 const STYLES = {
-  BORDER_DIVIDER: '1px solid rgba(255,255,255,0.05)',
+  BORDER_DIVIDER: '1px solid rgba(255,255,255,0.08)',
   HEADER_PADDING: '2rem 2.5rem',
-  MUTED_WHITE: 'rgba(255,255,255,0.2)',
+  MUTED_WHITE: 'rgba(255,255,255,0.74)',
   ACCENT_COLOR: 'var(--accent)',
 } as const;
 
@@ -106,7 +107,7 @@ function RegistrationsLoadingState({ label }: Readonly<{ label: string }>) {
       <span
         style={{
           fontSize: '0.9rem',
-          color: 'rgba(255,255,255,0.3)',
+          color: STYLES.MUTED_WHITE,
           fontWeight: '800',
           textTransform: 'uppercase',
           letterSpacing: '1px',
@@ -121,8 +122,8 @@ function RegistrationsLoadingState({ label }: Readonly<{ label: string }>) {
 function RegistrationsEmptyState({ label }: Readonly<{ label: string }>) {
   return (
     <div className="poll-empty-state" style={{ padding: '3rem 1rem', marginTop: 0 }}>
-      <Users size={40} style={{ color: 'rgba(255,255,255,0.05)' }} />
-      <p style={{ color: STYLES.MUTED_WHITE, fontWeight: '800' }}>{label}</p>
+      <Users size={40} aria-hidden="true" style={{ color: 'rgba(255,255,255,0.35)' }} />
+      <p style={{ color: STYLES.MUTED_WHITE, fontWeight: '800', textWrap: 'pretty' }}>{label}</p>
     </div>
   );
 }
@@ -161,6 +162,7 @@ export default function RegistrationsModal({
   mockRegistrations,
 }: Readonly<RegistrationsModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: true, onClose });
   const [registrations, setRegistrations] = useState<Registration[]>(mockRegistrations || []);
   const [loading, setLoading] = useState(!mockRegistrations);
 
@@ -187,15 +189,22 @@ export default function RegistrationsModal({
 
   return (
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="registrations-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       className="sync-modal-overlay"
       style={{
         border: 'none',
         margin: 0,
         padding: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         maxWidth: 'none',
         maxHeight: 'none',
         background: 'transparent',
@@ -205,7 +214,7 @@ export default function RegistrationsModal({
         className="sync-modal-content poll-modal-content"
         style={{
           maxWidth: '550px',
-          maxHeight: '85vh',
+          maxHeight: '85dvh',
           display: 'flex',
           flexDirection: 'column',
         }}

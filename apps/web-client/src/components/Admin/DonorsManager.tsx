@@ -158,17 +158,17 @@ export default function DonorsManager() {
             <div
               style={{
                 padding: '8px',
-                background: 'rgba(var(--accent-rgb), 0.1)',
+                background: 'color-mix(in oklab, var(--accent) 14%, transparent)',
                 borderRadius: '12px',
                 display: 'flex',
                 color: 'var(--accent)',
               }}
             >
-              <Crown />
+              <Crown aria-hidden="true" />
             </div>
             {t('admin.donors.manager_title')}
           </h3>
-          <p style={{ margin: '0.5rem 0 0', color: 'rgba(255,255,255,0.4)', fontSize: '0.9rem' }}>
+          <p style={{ margin: '0.5rem 0 0', color: 'rgba(255,255,255,0.74)', fontSize: '0.9rem' }}>
             {t(
               'admin.donors.manager_desc',
               'Administra la lista de honor y personaliza el perfil de cada donador.',
@@ -176,7 +176,7 @@ export default function DonorsManager() {
           </p>
         </div>
         <button type="button" className="btn-primary poll-new-btn" onClick={openNew}>
-          <Plus /> {t('admin.donors.add_btn')}
+          <Plus aria-hidden="true" /> {t('admin.donors.add_btn')}
         </button>
       </div>
 

@@ -8,6 +8,7 @@ import { getAuthHeaders } from '../../../services/adminAuth';
 import Loader from '../../UI/Loader';
 import { AlertData } from './types';
 import { CustomAlert } from './Shared';
+import { useAdminDialog } from '../useAdminDialog';
 
 interface CreateTicketModalProps {
   onClose: () => void;
@@ -21,6 +22,7 @@ export default function CreateTicketModal({
   user,
 }: Readonly<CreateTicketModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: true, onClose });
   const [newTicket, setNewTicket] = useState<{
     subject: string;
     description: string;
@@ -83,8 +85,15 @@ export default function CreateTicketModal({
 
   return createPortal(
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="create-ticket-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       className="modal-overlay"
       style={{
         backdropFilter: 'blur(10px)',
@@ -98,8 +107,8 @@ export default function CreateTicketModal({
         border: 'none',
         margin: 0,
         padding: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         maxWidth: 'none',
         maxHeight: 'none',
       }}
@@ -109,7 +118,7 @@ export default function CreateTicketModal({
         style={{
           width: '500px',
           maxWidth: '90%',
-          border: '1px solid rgba(255,255,255,0.1)',
+          border: '1px solid rgba(255,255,255,0.14)',
           boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
           background: '#111',
           borderRadius: '24px',
@@ -121,7 +130,7 @@ export default function CreateTicketModal({
             display: 'flex',
             justifyContent: 'space-between',
             marginBottom: '0',
-            borderBottom: '1px solid rgba(255,255,255,0.05)',
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
             padding: '1.5rem',
             alignItems: 'center',
             background: 'rgba(255,255,255,0.02)',
@@ -149,7 +158,13 @@ export default function CreateTicketModal({
             style={{
               background: 'none',
               border: 'none',
-              color: 'rgba(255,255,255,0.5)',
+              borderRadius: '8px',
+              minWidth: '40px',
+              minHeight: '40px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'rgba(255,255,255,0.75)',
               cursor: 'pointer',
               fontSize: '1.2rem',
             }}
@@ -158,14 +173,14 @@ export default function CreateTicketModal({
           </button>
         </div>
 
-        <form onSubmit={handleCreateTicket} style={{ padding: '2rem' }}>
+        <form noValidate onSubmit={handleCreateTicket} style={{ padding: '2rem' }}>
           <div style={{ marginBottom: '1.5rem' }}>
             <label
               htmlFor="ticket-subject"
               style={{
                 display: 'block',
                 marginBottom: '0.8rem',
-                color: 'rgba(255,255,255,0.7)',
+                color: 'rgba(255,255,255,0.85)',
                 fontSize: '0.9rem',
                 fontWeight: '700',
               }}
@@ -174,6 +189,7 @@ export default function CreateTicketModal({
             </label>
             <input
               id="ticket-subject"
+              required
               className="admin-input-premium"
               value={newTicket.subject}
               onChange={(e) => setNewTicket({ ...newTicket, subject: e.target.value })}
@@ -264,10 +280,11 @@ export default function CreateTicketModal({
               onClick={onClose}
               className="hover-lift"
               style={{
+                minHeight: '44px',
                 padding: '1rem 2rem',
                 background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.1)',
-                color: '#ccc',
+                border: '1px solid rgba(255,255,255,0.2)',
+                color: '#e2e8f0',
                 borderRadius: '12px',
                 cursor: 'pointer',
                 fontWeight: '600',
@@ -285,7 +302,7 @@ export default function CreateTicketModal({
                 <Loader minimal size={20} />
               ) : (
                 <>
-                  <Send /> {t('admin.tickets.create_modal.submit', 'Crear Ticket')}
+                  <Send aria-hidden="true" /> {t('admin.tickets.create_modal.submit', 'Crear Ticket')}
                 </>
               )}
             </button>

@@ -1,4 +1,5 @@
 import { Plus, Filter, X, Box, Layers, RotateCcw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { WIKI_CATEGORIES } from '../../../services/wikiService';
 
 const INLINE_FLEX = 'inline-flex';
@@ -30,6 +31,8 @@ export function WikiFiltersBar({
   filteredCount,
   totalCount,
 }: Readonly<WikiFiltersBarProps>) {
+  const { t } = useTranslation();
+
   const handleAddNewMod = () => {
     const newMod = prompt(
       "Escribe el nombre del nuevo Mod para registrar como filtro en el servidor (ej. Twilight Forest, Alex's Mobs, Create Mod):",
@@ -106,41 +109,42 @@ export function WikiFiltersBar({
             style={{
               display: INLINE_FLEX,
               alignItems: 'center',
-              gap: '0.3rem',
-              padding: '0.4rem 0.6rem',
+              gap: '0.35rem',
+              minHeight: '40px',
+              padding: '0.4rem 0.75rem',
               borderRadius: '6px',
-              fontSize: '0.75rem',
+              fontSize: '0.78rem',
               fontWeight: 'bold',
-              background: 'rgba(14, 165, 233, 0.15)',
-              border: '1px solid rgba(14, 165, 233, 0.3)',
+              background: 'rgba(14, 165, 233, 0.16)',
+              border: '1px solid rgba(56, 189, 248, 0.35)',
               color: '#38bdf8',
               cursor: 'pointer',
               whiteSpace: 'nowrap',
             }}
-            title="Agregar un nuevo filtro de Mod al servidor"
+            title={t('admin.wiki.add_mod_title', 'Agregar un nuevo filtro de Mod al servidor')}
           >
-            <Plus size={13} /> + Mod
+            <Plus size={14} aria-hidden="true" /> {t('admin.wiki.add_mod_btn', '+ Mod')}
           </button>
         </div>
 
         {/* Category Filter Selector */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
           <select
-            aria-label="Filtrar por categoría"
+            aria-label={t('admin.wiki.filter_category', 'Filtrar por categoría')}
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
             style={{
-              background: 'rgba(255,255,255,0.05)',
-              border: '1px solid rgba(255,255,255,0.15)',
+              minHeight: '40px',
+              background: 'rgba(255,255,255,0.06)',
+              border: '1px solid rgba(255,255,255,0.18)',
               borderRadius: '6px',
-              padding: '0.4rem 0.7rem',
+              padding: '0.4rem 0.75rem',
               color: '#fff',
-              fontSize: '0.8rem',
-              outline: 'none',
+              fontSize: '0.82rem',
             }}
           >
             <option value="all" style={{ background: '#111' }}>
-              🏷️ Todas las Categorías
+              🏷️ {t('admin.wiki.all_categories', 'Todas las Categorías')}
             </option>
             {WIKI_CATEGORIES.map((cat) => (
               <option key={cat.id} value={cat.id} style={{ background: '#111' }}>
@@ -153,46 +157,51 @@ export function WikiFiltersBar({
         {/* 3D Model Toggle Filter */}
         <button
           type="button"
+          aria-pressed={has3dOnly}
           onClick={() => setHas3dOnly(!has3dOnly)}
           style={{
             display: INLINE_FLEX,
             alignItems: 'center',
             gap: '0.4rem',
-            padding: '0.4rem 0.7rem',
+            minHeight: '40px',
+            padding: '0.4rem 0.75rem',
             borderRadius: '6px',
-            fontSize: '0.78rem',
+            fontSize: '0.8rem',
             fontWeight: 'bold',
             border: '1px solid',
-            borderColor: has3dOnly ? '#ef4444' : 'rgba(255,255,255,0.15)',
-            background: has3dOnly ? 'rgba(239, 68, 68, 0.2)' : 'rgba(255,255,255,0.05)',
-            color: has3dOnly ? '#fca5a5' : '#aaa',
+            borderColor: has3dOnly ? '#f87171' : 'rgba(255,255,255,0.18)',
+            background: has3dOnly ? 'rgba(239, 68, 68, 0.2)' : 'rgba(255,255,255,0.06)',
+            color: has3dOnly ? '#fca5a5' : '#cbd5e1',
             cursor: 'pointer',
           }}
         >
-          <Box size={13} /> Solo Renders 3D
+          <Box size={14} aria-hidden="true" /> {t('admin.wiki.only_3d', 'Solo Renders 3D')}
         </button>
 
         {/* Reset Filters Button */}
         {isFiltered && (
           <button
             type="button"
+            className="tabular-nums"
             onClick={resetFilters}
             style={{
               display: INLINE_FLEX,
               alignItems: 'center',
-              gap: '0.3rem',
-              padding: '0.4rem 0.6rem',
+              gap: '0.35rem',
+              minHeight: '40px',
+              padding: '0.4rem 0.75rem',
               borderRadius: '6px',
-              fontSize: '0.75rem',
+              fontSize: '0.78rem',
               background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.1)',
-              color: '#ef4444',
+              border: '1px solid rgba(248, 113, 113, 0.28)',
+              color: '#f87171',
               cursor: 'pointer',
               marginLeft: 'auto',
             }}
-            title="Limpiar todos los filtros"
+            title={t('admin.wiki.clear_filters_title', 'Limpiar todos los filtros')}
           >
-            <RotateCcw size={12} /> Limpiar ({filteredCount}/{totalCount})
+            <RotateCcw size={13} aria-hidden="true" />{' '}
+            {t('admin.wiki.clear_filters', 'Limpiar')} ({filteredCount}/{totalCount})
           </button>
         )}
       </div>
@@ -205,18 +214,36 @@ export function WikiFiltersBar({
               style={{
                 display: INLINE_FLEX,
                 alignItems: 'center',
-                gap: '0.3rem',
-                background: 'rgba(14, 165, 233, 0.15)',
-                border: '1px solid rgba(14, 165, 233, 0.3)',
+                gap: '0.35rem',
+                background: 'rgba(14, 165, 233, 0.16)',
+                border: '1px solid rgba(56, 189, 248, 0.35)',
                 color: '#38bdf8',
-                padding: '0.2rem 0.6rem',
+                padding: '0.2rem 0.45rem 0.2rem 0.65rem',
                 borderRadius: '20px',
                 fontSize: '0.75rem',
                 fontWeight: 'bold',
               }}
             >
               Mod: {selectedMod}
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setSelectedMod('all')} />
+              <button
+                type="button"
+                aria-label={t('admin.wiki.remove_mod_filter', `Quitar filtro mod: ${selectedMod}`)}
+                onClick={() => setSelectedMod('all')}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  display: INLINE_FLEX,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minWidth: '28px',
+                  minHeight: '28px',
+                  padding: 0,
+                }}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
             </span>
           )}
           {selectedCategory !== 'all' && (
@@ -224,11 +251,11 @@ export function WikiFiltersBar({
               style={{
                 display: INLINE_FLEX,
                 alignItems: 'center',
-                gap: '0.3rem',
-                background: 'rgba(168, 85, 247, 0.15)',
-                border: '1px solid rgba(168, 85, 247, 0.3)',
-                color: '#c084fc',
-                padding: '0.2rem 0.6rem',
+                gap: '0.35rem',
+                background: 'rgba(168, 85, 247, 0.16)',
+                border: '1px solid rgba(192, 132, 252, 0.35)',
+                color: '#d8b4fe',
+                padding: '0.2rem 0.45rem 0.2rem 0.65rem',
                 borderRadius: '20px',
                 fontSize: '0.75rem',
                 fontWeight: 'bold',
@@ -236,11 +263,25 @@ export function WikiFiltersBar({
             >
               Cat:{' '}
               {WIKI_CATEGORIES.find((c) => c.id === selectedCategory)?.name ?? selectedCategory}
-              <X
-                size={12}
-                style={{ cursor: 'pointer' }}
+              <button
+                type="button"
+                aria-label={t('admin.wiki.remove_category_filter', 'Quitar filtro de categoría')}
                 onClick={() => setSelectedCategory('all')}
-              />
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  display: INLINE_FLEX,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minWidth: '28px',
+                  minHeight: '28px',
+                  padding: 0,
+                }}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
             </span>
           )}
           {has3dOnly && (
@@ -248,18 +289,36 @@ export function WikiFiltersBar({
               style={{
                 display: INLINE_FLEX,
                 alignItems: 'center',
-                gap: '0.3rem',
-                background: 'rgba(239, 68, 68, 0.15)',
-                border: '1px solid rgba(239, 68, 68, 0.3)',
-                color: '#f87171',
-                padding: '0.2rem 0.6rem',
+                gap: '0.35rem',
+                background: 'rgba(239, 68, 68, 0.16)',
+                border: '1px solid rgba(248, 113, 113, 0.35)',
+                color: '#fca5a5',
+                padding: '0.2rem 0.45rem 0.2rem 0.65rem',
                 borderRadius: '20px',
                 fontSize: '0.75rem',
                 fontWeight: 'bold',
               }}
             >
-              Solo 3D
-              <X size={12} style={{ cursor: 'pointer' }} onClick={() => setHas3dOnly(false)} />
+              {t('admin.wiki.only_3d_badge', 'Solo 3D')}
+              <button
+                type="button"
+                aria-label={t('admin.wiki.remove_3d_filter', 'Quitar filtro Solo 3D')}
+                onClick={() => setHas3dOnly(false)}
+                style={{
+                  background: 'none',
+                  border: 'none',
+                  color: 'inherit',
+                  cursor: 'pointer',
+                  display: INLINE_FLEX,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  minWidth: '28px',
+                  minHeight: '28px',
+                  padding: 0,
+                }}
+              >
+                <X size={12} aria-hidden="true" />
+              </button>
             </span>
           )}
         </div>

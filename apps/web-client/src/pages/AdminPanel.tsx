@@ -90,6 +90,26 @@ const ADMIN_TABS = {
   GACHA_DEV: 'gacha_dev',
 } as const;
 
+const TAB_HEADER_DEFAULTS: Record<string, string> = {
+  [ADMIN_TABS.OVERVIEW]: 'Resumen General',
+  [ADMIN_TABS.SETTINGS]: 'Configuración',
+  [ADMIN_TABS.LOGS]: 'Logs de Auditoría',
+  [ADMIN_TABS.DOCS]: 'Documentación',
+  [ADMIN_TABS.USERS]: 'Gestión de Usuarios',
+  [ADMIN_TABS.DONATIONS]: 'Donaciones',
+  [ADMIN_TABS.NEWS]: 'Noticias',
+  [ADMIN_TABS.EVENTS]: 'Eventos y Torneos',
+  [ADMIN_TABS.GAMIFICATION]: 'Gamificación',
+  [ADMIN_TABS.ROADMAP]: 'Roadmap y Recompensas',
+  [ADMIN_TABS.SUGGESTIONS]: 'Sugerencias',
+  [ADMIN_TABS.POLLS]: 'Encuestas',
+  [ADMIN_TABS.WIKI]: 'Compendio Wiki',
+  [ADMIN_TABS.LOCATIONS]: 'Lugares y Lore',
+  [ADMIN_TABS.STAFF_HUB]: 'Staff Hub',
+  [ADMIN_TABS.TEAM]: 'Equipo',
+  [ADMIN_TABS.TICKETS]: 'Soporte y Tickets',
+};
+
 const ROLES = {
   NEROFERNO: 'neroferno',
   KILLU: 'killu',
@@ -255,11 +275,16 @@ function AdminSidebar({
   };
 
   return (
-    <aside className={`admin-layout-sidebar ${isMobile && sidebarOpen ? 'open' : ''}`}>
-      <div className="drawer-handle" />
+    <aside
+      id="admin-sidebar"
+      aria-label={t('admin.nav.sidebar', 'Navegación del panel')}
+      aria-hidden={isMobile && !sidebarOpen ? true : undefined}
+      className={`admin-layout-sidebar ${isMobile && sidebarOpen ? 'open' : ''}`}
+    >
+      <div className="drawer-handle" aria-hidden="true" />
       <div className="admin-sidebar-header">
         <div>
-          <h3 className="admin-brand-title">Crystal Panel</h3>
+          <p className="admin-brand-title">Crystal Panel</p>
           <div className="admin-version-tag">v2.6.4 Stable</div>
         </div>
         {isMobile && (
@@ -276,8 +301,8 @@ function AdminSidebar({
 
       <div className="xp-sidebar-nav">
         <button type="button" className="xp-sidebar-btn back-btn" onClick={onNavigateHome}>
-          <span className="icon">
-            <ArrowLeft size={20} />
+          <span className="icon" aria-hidden="true">
+            <ArrowLeft size={20} aria-hidden="true" />
           </span>
           {t('admin.back_home', 'Volver al Inicio')}
         </button>
@@ -345,7 +370,7 @@ function AdminSidebar({
           active={activeTab === ADMIN_TABS.ROADMAP}
           onClick={() => handleTabSelect(ADMIN_TABS.ROADMAP)}
           icon={<Gift size={18} style={{ color: '#2DD4BF' }} />}
-          label="Roadmap y Recompensas"
+          label={t('admin.tabs.roadmap', 'Roadmap y Recompensas')}
         />
         <SidebarItem
           active={activeTab === ADMIN_TABS.SUGGESTIONS}
@@ -375,7 +400,7 @@ function AdminSidebar({
           active={activeTab === ADMIN_TABS.GACHA_DEV}
           onClick={handleGachaClick}
           icon={<Gift size={18} style={{ color: '#ff8000' }} />}
-          label="Gacha (Dev/Internal)"
+          label={t('admin.tabs.gacha_dev', 'Gacha (Dev/Internal)')}
         />
 
         <div className="xp-sidebar-header">{t('admin.sidebar.staff_management')}</div>
@@ -437,9 +462,9 @@ function AdminHeader({
   return (
     <header className={`admin-layout-header ${isHidden ? 'hide' : ''}`}>
       <div className="admin-header-left">
-        <h2 className="admin-page-title">
-          {t(`admin.headers.${activeTab}`, activeTab.replace('_', ' '))}
-        </h2>
+        <h1 className="admin-page-title">
+          {t(`admin.headers.${activeTab}`, TAB_HEADER_DEFAULTS[activeTab] ?? activeTab.replace('_', ' '))}
+        </h1>
       </div>
 
       <div className="admin-header-right">
@@ -473,16 +498,7 @@ function AdminHeader({
             <button
               type="button"
               onClick={onOpen2FAModal}
-              style={{
-                background: 'none',
-                border: 'none',
-                color: 'rgba(255,255,255,0.4)',
-                fontSize: '0.7rem',
-                cursor: 'pointer',
-                padding: 0,
-                marginTop: '2px',
-              }}
-              className="hover:text-white"
+              className="admin-verify-2fa-btn"
             >
               {t('admin.verify_2fa', 'Verificar 2FA')}
             </button>
@@ -523,20 +539,22 @@ function AccessDeniedView({ onNavigateHome }: Readonly<{ onNavigateHome: () => v
   return (
     <div
       style={{
-        height: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         background: '#0a0a0a',
-        color: '#ef4444',
+        color: '#f87171',
         flexDirection: 'column',
         gap: '1rem',
+        padding: '1.5rem',
+        textAlign: 'center',
         zIndex: 9999,
       }}
     >
-      <Shield size={64} />
-      <h1 style={{ fontSize: '2rem' }}>{t('admin.access_denied.title')}</h1>
-      <p style={{ color: '#aaa' }}>{t('admin.access_denied.msg')}</p>
+      <Shield size={64} aria-hidden="true" />
+      <h1 style={{ fontSize: '2rem', color: '#f87171' }}>{t('admin.access_denied.title')}</h1>
+      <p style={{ color: '#cbd5e1' }}>{t('admin.access_denied.msg')}</p>
       <button
         type="button"
         onClick={onNavigateHome}
@@ -573,11 +591,24 @@ export default function AdminPanel() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  // Lock body scroll when sidebar is open on mobile
+  // Lock body scroll and close on Escape when sidebar is open on mobile
   useEffect(() => {
-    document.body.style.overflow = isMobile && sidebarOpen ? 'hidden' : 'unset';
+    document.body.style.overflow = isMobile && sidebarOpen ? 'hidden' : '';
+    if (!isMobile || !sidebarOpen) {
+      return () => {
+        document.body.style.overflow = '';
+      };
+    }
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setSidebarOpen(false);
+      }
+    };
+    document.addEventListener('keydown', handleEscape);
     return () => {
-      document.body.style.overflow = 'unset';
+      document.body.style.overflow = '';
+      document.removeEventListener('keydown', handleEscape);
     };
   }, [isMobile, sidebarOpen]);
 

@@ -240,7 +240,7 @@ function DesktopSidebar({ docs, activeTab, onSelectTab }: Readonly<DesktopSideba
         style={{
           padding: '0 1rem 1rem',
           borderBottom: `1px solid ${UI_CONSTANTS.FADE_WHITE_BORDER}`,
-          color: 'var(--muted)',
+          color: '#cbd5e1',
         }}
       >
         {t('admin.docs.index')}
@@ -382,7 +382,12 @@ function DocHeader({
   return (
     <div className="docs-header">
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <DocIcon id={activeDoc.id} size={30} color={UI_CONSTANTS.ACCENT_COLOR} />
+        <DocIcon
+          id={activeDoc.id}
+          size={30}
+          color={UI_CONSTANTS.ACCENT_COLOR}
+          aria-hidden="true"
+        />
         <h2 style={{ margin: 0, fontSize: '1.8rem' }}>{activeDoc.title}</h2>
       </div>
 
@@ -394,7 +399,11 @@ function DocHeader({
               type="button"
               onClick={onReset}
               className="btn-secondary"
-              style={{ padding: '0.5rem 1rem', background: UI_CONSTANTS.FADE_WHITE_BORDER }}
+              style={{
+                minHeight: '40px',
+                padding: '0.5rem 1rem',
+                background: UI_CONSTANTS.FADE_WHITE_BORDER,
+              }}
               title={t(I18N_KEYS.RESET)}
             >
               <Undo2 aria-hidden="true" />
@@ -403,7 +412,7 @@ function DocHeader({
               type="button"
               onClick={onCancelEdit}
               className="btn-secondary"
-              style={{ color: '#ef4444' }}
+              style={{ minHeight: '40px', color: '#f87171' }}
             >
               <X aria-hidden="true" /> {t('admin.actions.cancel')}
             </button>
@@ -424,12 +433,12 @@ function DocHeader({
             onClick={onStartEdit}
             className="btn-primary"
             style={{
-              background: 'rgba(22, 140, 128, 0.2)',
+              background: 'color-mix(in oklab, var(--accent) 18%, transparent)',
               border: '1px solid var(--accent)',
               color: UI_CONSTANTS.ACCENT_COLOR,
             }}
           >
-            <Edit /> {t('admin.docs.edit_section')}
+            <Edit aria-hidden="true" /> {t('admin.docs.edit_section')}
           </button>
         )}
       </div>
@@ -471,7 +480,7 @@ function DocEditor({ value, onChange, uploading, onUploadImage }: Readonly<DocEd
             fontSize: '0.85rem',
           }}
         >
-          {uploading ? <Loader2 className="spin" /> : <Image />}
+          {uploading ? <Loader2 className="spin" aria-hidden="true" /> : <Image aria-hidden="true" />}
           {uploading
             ? t('common.uploading', 'Subiendo...')
             : t(I18N_KEYS.UPLOAD_IMAGE, 'Subir Imagen')}
@@ -633,7 +642,7 @@ export default function AdminDocs({ mockDocs }: AdminDocsProps = {}) {
   };
 
   if (loading) {
-    return <div style={{ color: '#aaa', padding: '2rem' }}>{t('admin.docs.loading')}</div>;
+    return <div style={{ color: '#cbd5e1', padding: '2rem' }}>{t('admin.docs.loading')}</div>;
   }
 
   return (

@@ -24,13 +24,11 @@
   font-size: 1.5rem;
   font-weight: 700;
   margin-bottom: 0.25rem;
-  background: linear-gradient(to right, #fff, #9ca3af);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: #fff;
 }
 
 .audit-log-header p {
-  color: #6b7280;
+  color: #9ca3af;
   font-size: 0.95rem;
 }
 
@@ -39,22 +37,28 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  min-height: 44px;
   padding: 0.6rem 1rem;
   border-radius: 12px;
-  transition: all 0.2s;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
   width: 100%;
 }
 
 .audit-search-box:focus-within {
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--accent);
   background: rgba(0, 0, 0, 0.4);
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.02);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.04);
+}
+
+.audit-search-box:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .audit-search-box svg {
-  color: #6b7280;
+  color: #9ca3af;
 }
 
 .audit-search-box input {
@@ -62,12 +66,15 @@
   border: none;
   color: #fff;
   width: 100%;
-  outline: none;
   font-size: 0.95rem;
 }
 
+.audit-search-box input:focus-visible {
+  outline: none;
+}
+
 .audit-search-box input::placeholder {
-  color: #4b5563;
+  color: #9ca3af;
 }
 
 /* --- Filters Bar --- */
@@ -75,7 +82,7 @@
   display: flex;
   justify-content: space-between;
   padding: 0.5rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   flex-direction: column;
   gap: 1rem;
   align-items: stretch;
@@ -86,45 +93,53 @@
   align-items: center;
   gap: 0.5rem;
   justify-content: center;
+  flex-wrap: wrap;
   width: 100%;
   overflow-x: auto;
+  overscroll-behavior-x: contain;
   padding-bottom: 0.5rem;
 }
 
 .filter-group svg {
-  color: #6b7280;
+  color: #9ca3af;
   margin-right: 0.5rem;
 }
 
 .filter-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.4rem 0.8rem;
+  min-height: 40px;
+  padding: 0.45rem 0.9rem;
   background: transparent;
   border: 1px solid transparent;
-  color: #6b7280;
+  color: #cbd5e1;
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.85rem;
   font-weight: 500;
-  transition: all 0.2s;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .filter-btn:hover {
-  color: #9ca3af;
-  background: rgba(255, 255, 255, 0.03);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.filter-btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .filter-btn.active {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.12);
   color: #fff;
-  border-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.2);
 }
 
 .pagination-summary {
-  color: #4b5563;
+  color: #cbd5e1;
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
   text-align: center;
 }
 
@@ -133,6 +148,13 @@
 @media (max-width: 768px) {
   .audit-log-header > div:first-child {
     text-align: center;
+  }
+
+  .filter-btn,
+  .pagination-btn,
+  .page-num {
+    min-height: 44px;
+    min-width: 44px;
   }
 
   .audit-table th,
@@ -144,9 +166,11 @@
 /* Ensure table scrolls on small screens */
 .audit-table-wrapper {
   background: rgba(20, 20, 25, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 16px;
   overflow-x: auto; /* Allow horizontal scroll */
+  scrollbar-gutter: stable;
+  overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch; /* Smooth scroll on iOS */
 }
 
@@ -157,22 +181,23 @@
 }
 
 .audit-table thead {
-  background: rgba(0, 0, 0, 0.2);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.25);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .audit-table th {
   padding: 1rem 1.5rem;
-  color: #6b7280;
+  color: #cbd5e1;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  text-wrap: balance;
   font-weight: 600;
 }
 
 .audit-row {
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
-  transition: background 0.15s;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  transition: background-color 0.15s ease;
 }
 
 .audit-row:last-child {
@@ -180,12 +205,13 @@
 }
 
 .audit-row:hover {
-  background: rgba(255, 255, 255, 0.02);
+  background: rgba(255, 255, 255, 0.03);
 }
 
 .audit-table td {
   padding: 1rem 1.5rem;
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
 }
 
 /* Columns */
@@ -193,9 +219,10 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: #9ca3af;
+  color: #cbd5e1;
   font-size: 0.9rem;
   font-family: monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .cell-user .user-info {
@@ -207,7 +234,7 @@
 }
 
 .cell-user svg {
-  color: #6b7280;
+  color: #9ca3af;
 }
 
 .cell-source {
@@ -265,7 +292,7 @@
 }
 
 .details-text {
-  color: #9ca3af;
+  color: #cbd5e1;
   font-size: 0.9rem;
   white-space: nowrap;
   overflow: hidden;
@@ -283,18 +310,18 @@
   text-align: center;
   background: rgba(20, 20, 25, 0.4);
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .empty-icon-circle {
   width: 80px;
   height: 80px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #374151;
+  color: #9ca3af;
   margin-bottom: 0.5rem;
 }
 
@@ -304,7 +331,7 @@
 }
 
 .audit-empty-state p {
-  color: #6b7280;
+  color: #cbd5e1;
 }
 
 .audit-loading-state {
@@ -323,18 +350,18 @@
 }
 
 .pagination-btn {
-  width: 36px;
-  height: 36px;
+  min-width: 40px;
+  min-height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: rgba(20, 20, 25, 0.6);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
   border-radius: 8px;
   cursor: pointer;
   font-size: 0.9rem;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
 }
 
 .pagination-btn:disabled {
@@ -344,7 +371,11 @@
 }
 
 .pagination-btn:not(:disabled):hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pagination-btn:not(:disabled):active {
+  transform: scale(0.96);
 }
 
 .pagination-pages {
@@ -353,20 +384,26 @@
 }
 
 .page-num {
-  width: 36px;
-  height: 36px;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 0.5rem;
   border-radius: 8px;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
-  color: #6b7280;
+  color: #cbd5e1;
   cursor: pointer;
   font-weight: 500;
-  transition: all 0.2s;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .page-num:hover {
   color: #fff;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.page-num:active {
+  transform: scale(0.96);
 }
 
 .page-num.active {

@@ -50,16 +50,16 @@ export function NewsSpanishFields({
         </label>
         <input
           id="news-form-title"
-          aria-label={t('admin.news.form.title')}
           type="text"
           className="admin-input-premium"
+          aria-invalid={Boolean(errors.title)}
           {...register('title')}
-          placeholder="Escribe un título impactante..."
+          placeholder={t('admin.news.form_extras.title_es_ph', 'Escribe un título impactante...')}
         />
         {errors.title && (
           <span
             style={{
-              color: '#ef4444',
+              color: '#f87171',
               fontSize: '0.75rem',
               fontWeight: 700,
               marginTop: '5px',
@@ -77,7 +77,11 @@ export function NewsSpanishFields({
             onClick={onTranslateTitle}
             disabled={translating || !title}
           >
-            {translating ? <Loader2 className="spin" /> : <Languages />}{' '}
+            {translating ? (
+              <Loader2 className="spin" aria-hidden="true" />
+            ) : (
+              <Languages aria-hidden="true" />
+            )}{' '}
             {t('admin.news.translate_to_en_title')}
           </button>
         </div>
@@ -90,11 +94,11 @@ export function NewsSpanishFields({
         <div style={{ position: 'relative' }}>
           <textarea
             id="news-form-content"
-            aria-label={t('admin.news.form.content')}
             className="admin-textarea-premium"
+            aria-invalid={Boolean(errors.content)}
             rows={12}
             {...register('content')}
-            placeholder="Desarrolla la noticia aquí..."
+            placeholder={t('admin.news.form_extras.content_es_ph', 'Desarrolla la noticia aquí...')}
           ></textarea>
           <button
             type="button"
@@ -104,12 +108,12 @@ export function NewsSpanishFields({
               position: 'absolute',
               bottom: '1rem',
               right: '1rem',
-              background: 'rgba(0,0,0,0.5)',
+              background: 'rgba(0,0,0,0.65)',
               backdropFilter: 'blur(10px)',
             }}
             disabled={uploading}
           >
-            <ImageIcon /> {t('admin.news.insert_image')}
+            <ImageIcon aria-hidden="true" /> {t('admin.news.insert_image')}
           </button>
           <input
             aria-label={t(
@@ -126,7 +130,7 @@ export function NewsSpanishFields({
         {errors.content && (
           <span
             style={{
-              color: '#ef4444',
+              color: '#f87171',
               fontSize: '0.75rem',
               fontWeight: 700,
               marginTop: '5px',
@@ -144,7 +148,11 @@ export function NewsSpanishFields({
             onClick={onTranslateContent}
             disabled={translating || !content}
           >
-            {translating ? <Loader2 className="spin" /> : <Languages />}{' '}
+            {translating ? (
+              <Loader2 className="spin" aria-hidden="true" />
+            ) : (
+              <Languages aria-hidden="true" />
+            )}{' '}
             {t('admin.news.translate_to_en_content')}
           </button>
         </div>
@@ -164,15 +172,14 @@ export function NewsSpanishFields({
           </label>
           <select
             id="news-form-category"
-            aria-label={t('admin.news.form.category')}
             className="admin-select-premium"
             {...register('category')}
           >
-            <option value="General">General</option>
-            <option value="Evento">Evento</option>
-            <option value="Update">Update</option>
-            <option value="Sistema">Sistema</option>
-            <option value="Comunidad">Comunidad</option>
+            <option value="General">{t('admin.news.categories.general', 'General')}</option>
+            <option value="Evento">{t('admin.news.categories.event', 'Evento')}</option>
+            <option value="Update">{t('admin.news.categories.update', 'Update')}</option>
+            <option value="Sistema">{t('admin.news.categories.system', 'Sistema')}</option>
+            <option value="Comunidad">{t('admin.news.categories.community', 'Comunidad')}</option>
           </select>
         </div>
         <div className="form-group">
@@ -181,7 +188,6 @@ export function NewsSpanishFields({
           </label>
           <select
             id="news-form-status"
-            aria-label={t('admin.news.form.status')}
             className="admin-select-premium"
             {...register('status')}
           >

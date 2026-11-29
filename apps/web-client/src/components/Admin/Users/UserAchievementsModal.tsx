@@ -1,6 +1,7 @@
 import { X, Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UserDefinition, AchievementDefinition } from './types';
+import { useAdminDialog } from '../useAdminDialog';
 
 interface UserAchievementsModalProps {
   readonly user: UserDefinition;
@@ -20,11 +21,24 @@ export default function UserAchievementsModal({
   onToggleAchievement,
 }: Readonly<UserAchievementsModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: true, onClose });
   const activeSet = new Set(user.achievements || []);
   const displayName = user.username ?? (user.email ? user.email.split('@')[0] : 'Usuario');
 
   return (
-    <dialog open aria-labelledby="user-achievements-modal-title" className="premium-modal-overlay">
+    <dialog
+      ref={dialogRef}
+      open
+      tabIndex={-1}
+      aria-modal="true"
+      aria-labelledby="user-achievements-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      className="premium-modal-overlay"
+      style={{ margin: 0, width: '100%', maxWidth: 'none', maxHeight: 'none', border: 'none' }}
+    >
       <div className="premium-modal-content">
         <div className="modal-accent-line" />
         <div className="modal-header-premium">
@@ -37,7 +51,7 @@ export default function UserAchievementsModal({
               <span style={{ color: 'var(--accent)' }}>{displayName}</span>
             </h3>
             <p
-              style={{ margin: '0.25rem 0 0', color: 'rgba(255,255,255,0.4)', fontSize: '0.85rem' }}
+              style={{ margin: '0.25rem 0 0', color: 'rgba(255,255,255,0.74)', fontSize: '0.85rem' }}
             >
               {t('admin.users.assign_achievements', 'Asigna logros especiales manuales')}
             </p>
@@ -47,6 +61,7 @@ export default function UserAchievementsModal({
             type="button"
             onClick={onClose}
             className="btn-close-premium"
+            style={{ minWidth: '40px', minHeight: '40px' }}
           >
             <X aria-hidden="true" />
           </button>
@@ -62,23 +77,27 @@ export default function UserAchievementsModal({
           >
             {availableAchievements.map((achievement) => {
               const active = activeSet.has(achievement.id);
+              const actionWord = active
+                ? t('common.remove', 'Remover')
+                : t('common.assign', 'Asignar');
               return (
                 <button
                   type="button"
                   key={achievement.id}
-                  aria-label={`${active ? 'Remover' : 'Asignar'} logro ${achievement.name || achievement.id}`}
+                  aria-label={`${actionWord} ${t('admin.users.achievement_noun', 'logro')} ${achievement.name || achievement.id}`}
                   aria-pressed={active}
                   onClick={() => onToggleAchievement(achievement.id)}
                   style={{
                     position: 'relative',
+                    minHeight: '88px',
                     padding: '0.75rem',
                     borderRadius: '12px',
                     background: active
-                      ? 'rgba(var(--accent-rgb, 245, 158, 11), 0.12)'
-                      : 'rgba(255,255,255,0.02)',
+                      ? 'color-mix(in oklab, var(--accent) 14%, transparent)'
+                      : 'rgba(255,255,255,0.03)',
                     border: active
-                      ? '1px solid rgba(var(--accent-rgb, 245, 158, 11), 0.4)'
-                      : '1px solid rgba(255,255,255,0.06)',
+                      ? '1px solid color-mix(in oklab, var(--accent) 45%, transparent)'
+                      : '1px solid rgba(255,255,255,0.1)',
                     cursor: 'pointer',
                     display: 'flex',
                     flexDirection: 'column',
@@ -86,7 +105,7 @@ export default function UserAchievementsModal({
                     textAlign: 'center',
                     gap: '0.5rem',
                     transition:
-                      'background 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                      'background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
                   }}
                 >
                   <div
@@ -96,8 +115,8 @@ export default function UserAchievementsModal({
                       height: '44px',
                       borderRadius: '10px',
                       background: active
-                        ? 'rgba(var(--accent-rgb, 245, 158, 11), 0.2)'
-                        : 'rgba(255,255,255,0.04)',
+                        ? 'color-mix(in oklab, var(--accent) 22%, transparent)'
+                        : 'rgba(255,255,255,0.05)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -109,13 +128,14 @@ export default function UserAchievementsModal({
                     style={{
                       fontSize: '0.8rem',
                       fontWeight: active ? '700' : '500',
-                      color: active ? '#fff' : 'rgba(255,255,255,0.6)',
+                      color: active ? '#fff' : 'rgba(255,255,255,0.82)',
                     }}
                   >
                     {achievement.name}
                   </span>
                   {active && (
                     <div
+                      aria-hidden="true"
                       style={{
                         position: 'absolute',
                         top: '6px',
@@ -139,7 +159,7 @@ export default function UserAchievementsModal({
             })}
             {availableAchievements.length === 0 && (
               <p
-                style={{ color: '#666', gridColumn: '1/-1', textAlign: 'center', padding: '2rem' }}
+                style={{ color: '#cbd5e1', gridColumn: '1/-1', textAlign: 'center', padding: '2rem' }}
               >
                 {t('admin.users.no_achievements', 'No hay logros definidos')}
               </p>

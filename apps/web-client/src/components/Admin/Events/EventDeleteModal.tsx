@@ -1,5 +1,6 @@
 import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAdminDialog } from '../useAdminDialog';
 
 interface EventDeleteModalProps {
   isOpen: boolean;
@@ -15,11 +16,31 @@ export default function EventDeleteModal({
   deleting,
 }: Readonly<EventDeleteModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen, onClose });
 
   if (!isOpen) return null;
 
   return (
-    <div className="sync-modal-overlay">
+    <dialog
+      ref={dialogRef}
+      open
+      tabIndex={-1}
+      aria-modal="true"
+      aria-labelledby="event-delete-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      className="sync-modal-overlay"
+      style={{
+        margin: 0,
+        width: '100%',
+        height: '100dvh',
+        maxWidth: 'none',
+        maxHeight: 'none',
+        border: 'none',
+      }}
+    >
       <div
         className="sync-modal-content"
         style={{ maxWidth: '450px', textAlign: 'center', padding: '3.5rem' }}
@@ -33,8 +54,8 @@ export default function EventDeleteModal({
             width: '80px',
             height: '80px',
             borderRadius: '50%',
-            background: 'rgba(239, 68, 68, 0.1)',
-            color: '#ef4444',
+            background: 'rgba(239, 68, 68, 0.12)',
+            color: '#f87171',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -42,17 +63,21 @@ export default function EventDeleteModal({
             fontSize: '2.5rem',
           }}
         >
-          <AlertTriangle />
+          <AlertTriangle aria-hidden="true" />
         </div>
-        <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.75rem', fontWeight: '900', color: '#fff' }}>
+        <h3
+          id="event-delete-modal-title"
+          style={{ margin: '0 0 1rem 0', fontSize: '1.75rem', fontWeight: '900', color: '#fff' }}
+        >
           {t('admin.events.delete_modal.title')}
         </h3>
         <p
           style={{
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.76)',
             marginBottom: '2.5rem',
             lineHeight: '1.6',
             fontSize: '1rem',
+            textWrap: 'pretty',
           }}
         >
           {t('admin.events.delete_modal.desc')}
@@ -73,16 +98,16 @@ export default function EventDeleteModal({
             disabled={deleting}
             style={{
               flex: 1,
-              background: '#ef4444',
+              background: '#b91c1c',
               color: '#fff',
               height: '54px',
-              boxShadow: '0 10px 30px rgba(239, 68, 68, 0.3)',
+              boxShadow: '0 10px 30px rgba(185, 28, 28, 0.3)',
             }}
           >
             {deleting ? t('common.deleting') : t('admin.events.delete_modal.confirm')}
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

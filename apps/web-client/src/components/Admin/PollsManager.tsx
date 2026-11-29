@@ -180,19 +180,19 @@ export default function PollsManager({ mockActivePoll, mockHistoryPolls }: Polls
             onClick={() => setTab('active')}
             className={`poll-tab-btn ${tab === 'active' ? 'active' : ''}`}
           >
-            <BarChart3 size={18} /> {t('admin.polls.tabs.active')}
+            <BarChart3 size={18} aria-hidden="true" /> {t('admin.polls.tabs.active')}
           </button>
           <button
             type="button"
             onClick={() => setTab('history')}
             className={`poll-tab-btn ${tab === 'history' ? 'active' : ''}`}
           >
-            <History size={18} /> {t('admin.polls.tabs.history')}
+            <History size={18} aria-hidden="true" /> {t('admin.polls.tabs.history')}
           </button>
         </div>
 
         <button type="button" onClick={onCreateOpen} className="btn-primary poll-new-btn">
-          <Plus size={16} /> {t('admin.polls.new_btn')}
+          <Plus size={16} aria-hidden="true" /> {t('admin.polls.new_btn')}
         </button>
       </div>
 

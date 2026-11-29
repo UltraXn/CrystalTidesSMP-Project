@@ -47,14 +47,18 @@ export function PollOptionCard({
             placeholder={t('admin.polls.form_extras.option_en')}
           />
           <button
-            aria-label={`Traducir opción ${index + 1}`}
+            aria-label={`${t('admin.polls.form_extras.translate_option', 'Traducir opción')} ${index + 1}`}
             type="button"
             onClick={() => onTranslate(option.label, 'options', index)}
             className="btn-secondary"
-            style={{ padding: '0 1rem', borderRadius: '12px' }}
+            style={{ padding: '0 1rem', borderRadius: '12px', minWidth: '42px', minHeight: '42px' }}
             disabled={isTranslating}
           >
-            {isTranslating ? <Loader2 className="spin" /> : <Languages size={18} />}
+            {isTranslating ? (
+              <Loader2 className="spin" aria-hidden="true" />
+            ) : (
+              <Languages size={18} aria-hidden="true" />
+            )}
           </button>
         </div>
       </div>
@@ -65,10 +69,10 @@ export function PollOptionCard({
           aria-label={`${t('admin.polls.form_extras.delete_option', 'Eliminar opción')} ${index + 1}`}
           onClick={() => onRemove(index)}
           className="poll-btn-action delete"
-          style={{ height: '42px' }}
+          style={{ minWidth: '42px', minHeight: '42px' }}
           title={t('admin.polls.form_extras.delete_option')}
         >
-          <X />
+          <X aria-hidden="true" />
         </button>
       )}
     </div>

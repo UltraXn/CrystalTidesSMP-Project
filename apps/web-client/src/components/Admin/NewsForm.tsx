@@ -68,7 +68,7 @@ export default function NewsForm({ initialData, onSave, onCancel }: Readonly<New
           type="button"
           className="btn-secondary"
           onClick={onCancel}
-          style={{ borderRadius: '12px', height: '42px', flex: '1 1 auto', minWidth: '120px' }}
+          style={{ borderRadius: '12px', minHeight: '44px', flex: '1 1 auto', minWidth: '120px' }}
         >
           {t('admin.news.cancel')}
         </button>
@@ -108,7 +108,7 @@ export default function NewsForm({ initialData, onSave, onCancel }: Readonly<New
               display: 'flex',
               justifyContent: 'flex-end',
               gap: '1.5rem',
-              borderTop: '1px solid rgba(255,255,255,0.05)',
+              borderTop: '1px solid rgba(255,255,255,0.08)',
               paddingTop: '2.5rem',
               flexWrap: 'wrap',
             }}
@@ -127,7 +127,7 @@ export default function NewsForm({ initialData, onSave, onCancel }: Readonly<New
               style={{ flex: '1 1 auto', minWidth: '140px', height: '54px', padding: '0 2rem' }}
               disabled={isSubmitting}
             >
-              {isSubmitting ? <Loader2 className="spin" /> : saveButtonLabel}
+              {isSubmitting ? <Loader2 className="spin" aria-hidden="true" /> : saveButtonLabel}
             </button>
           </div>
         </form>

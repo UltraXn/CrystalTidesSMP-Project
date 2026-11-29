@@ -11,6 +11,7 @@ import BanUserModal from './BanUserModal';
 import { useTicketChat } from './useTicketChat';
 import { TicketChatBody } from './TicketChatBody';
 import { TicketFooterActions } from './TicketFooterActions';
+import { useAdminDialog } from '../useAdminDialog';
 
 interface TicketDetailModalProps {
   ticket: Ticket;
@@ -28,6 +29,7 @@ export default function TicketDetailModal({
   user,
 }: Readonly<TicketDetailModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: true, onClose });
   const [showBanModal, setShowBanModal] = useState(false);
   const [alert, setAlert] = useState<AlertData | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmData | null>(null);
@@ -100,8 +102,15 @@ export default function TicketDetailModal({
 
   return createPortal(
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="ticket-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       className="modal-overlay"
       style={{
         position: 'fixed',
@@ -113,8 +122,8 @@ export default function TicketDetailModal({
         border: 'none',
         margin: 0,
         padding: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         maxWidth: 'none',
         maxHeight: 'none',
         background: 'rgba(0,0,0,0.7)',
@@ -137,7 +146,7 @@ export default function TicketDetailModal({
       )}
 
       {!showBanModal && (
-        <div className="modal-content" style={{ maxHeight: '85vh', height: '85vh' }}>
+        <div className="modal-content" style={{ maxHeight: '85dvh', height: '85dvh' }}>
           {/* Header Modal */}
           <div
             style={{
@@ -163,7 +172,9 @@ export default function TicketDetailModal({
                   alignItems: 'center',
                 }}
               >
-                <span style={{ color: '#888', fontFamily: 'monospace' }}>#{ticket.id}</span>
+                <span style={{ color: '#cbd5e1', fontFamily: 'monospace', fontVariantNumeric: 'tabular-nums' }}>
+                  #{ticket.id}
+                </span>
                 <PriorityBadge priority={ticket.priority} />
                 <StatusBadge status={ticket.status} />
               </div>
@@ -175,7 +186,13 @@ export default function TicketDetailModal({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#aaa',
+                borderRadius: '8px',
+                minWidth: '40px',
+                minHeight: '40px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#cbd5e1',
                 cursor: 'pointer',
                 padding: '0.5rem',
               }}

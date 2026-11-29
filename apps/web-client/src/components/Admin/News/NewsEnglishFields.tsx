@@ -36,7 +36,8 @@ export function NewsEnglishFields({
   return (
     <div className="news-form-section">
       <h4>
-        <Languages /> {t('admin.news.form_extras.config_en', 'English Version')}
+        <Languages aria-hidden="true" />{' '}
+        {t('admin.news.form_extras.config_en', 'English Version')}
       </h4>
 
       <div className="form-group">
@@ -45,16 +46,16 @@ export function NewsEnglishFields({
         </label>
         <input
           id="news-form-title-en"
-          aria-label={t('admin.news.form.title')}
           type="text"
           className="admin-input-premium"
+          aria-invalid={Boolean(errors.title_en)}
           {...register('title_en')}
-          placeholder="Catchy title in English..."
+          placeholder={t('admin.news.form_extras.title_en_ph', 'Catchy title in English...')}
         />
         {errors.title_en && (
           <span
             style={{
-              color: '#ef4444',
+              color: '#f87171',
               fontSize: '0.75rem',
               fontWeight: 700,
               marginTop: '5px',
@@ -72,7 +73,11 @@ export function NewsEnglishFields({
             onClick={onTranslateTitle}
             disabled={translating || !titleEn}
           >
-            {translating ? <Loader2 className="spin" /> : <Languages />}{' '}
+            {translating ? (
+              <Loader2 className="spin" aria-hidden="true" />
+            ) : (
+              <Languages aria-hidden="true" />
+            )}{' '}
             {t('admin.news.translate_to_es_title')}
           </button>
         </div>
@@ -84,16 +89,19 @@ export function NewsEnglishFields({
         </label>
         <textarea
           id="news-form-content-en"
-          aria-label={t('admin.news.form.content')}
           className="admin-textarea-premium"
+          aria-invalid={Boolean(errors.content_en)}
           rows={12}
           {...register('content_en')}
-          placeholder="Develop the news content in English..."
+          placeholder={t(
+            'admin.news.form_extras.content_en_ph',
+            'Develop the news content in English...',
+          )}
         ></textarea>
         {errors.content_en && (
           <span
             style={{
-              color: '#ef4444',
+              color: '#f87171',
               fontSize: '0.75rem',
               fontWeight: 700,
               marginTop: '5px',
@@ -111,7 +119,11 @@ export function NewsEnglishFields({
             onClick={onTranslateContent}
             disabled={translating || !contentEn}
           >
-            {translating ? <Loader2 className="spin" /> : <Languages />}{' '}
+            {translating ? (
+              <Loader2 className="spin" aria-hidden="true" />
+            ) : (
+              <Languages aria-hidden="true" />
+            )}{' '}
             {t('admin.news.translate_to_es_content')}
           </button>
         </div>
@@ -125,15 +137,17 @@ export function NewsEnglishFields({
           {image ? (
             <img src={image} className="news-img-preview" alt="Preview" />
           ) : (
-            <div style={{ textAlign: 'center', opacity: 0.3 }}>
-              <ImageIcon size={40} style={{ marginBottom: '10px' }} />
-              <p style={{ fontSize: '0.8rem', fontWeight: 800 }}>SIN IMAGEN PORTADA</p>
+            <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.74)' }}>
+              <ImageIcon size={40} style={{ marginBottom: '10px', opacity: 0.65 }} aria-hidden="true" />
+              <p style={{ fontSize: '0.8rem', fontWeight: 800 }}>
+                {t('admin.news.no_cover_image', 'SIN IMAGEN PORTADA')}
+              </p>
             </div>
           )}
           {uploading && (
             <div className="news-upload-loading">
-              <Loader2 className="spin" size={24} />
-              <span>SUBIENDO...</span>
+              <Loader2 className="spin" size={24} aria-hidden="true" />
+              <span>{t('admin.news.uploading', 'SUBIENDO...')}</span>
             </div>
           )}
         </div>
@@ -149,9 +163,16 @@ export function NewsEnglishFields({
           />
           <button
             type="button"
-            aria-label="Subir imagen"
+            aria-label={t('admin.news.upload_image', 'Subir imagen')}
             className="modal-btn-primary"
-            style={{ width: '54px', height: '54px', borderRadius: '14px', flexShrink: 0 }}
+            style={{
+              width: '54px',
+              height: '54px',
+              padding: 0,
+              borderRadius: '14px',
+              flexShrink: 0,
+              justifyContent: 'center',
+            }}
             onClick={() => {
               const input = document.createElement('input');
               input.type = 'file';
@@ -162,14 +183,14 @@ export function NewsEnglishFields({
             }}
             disabled={uploading}
           >
-            <ImageIcon size={20} />
+            <ImageIcon size={20} aria-hidden="true" />
           </button>
         </div>
         {uploadError && (
-          <div
+          <output
             style={{
-              background: 'rgba(239, 68, 68, 0.1)',
-              color: '#ef4444',
+              background: 'rgba(239, 68, 68, 0.14)',
+              color: '#fca5a5',
               padding: '1rem',
               borderRadius: '12px',
               fontSize: '0.8rem',
@@ -180,8 +201,8 @@ export function NewsEnglishFields({
               gap: '10px',
             }}
           >
-            <AlertTriangle /> {uploadError}
-          </div>
+            <AlertTriangle aria-hidden="true" /> {uploadError}
+          </output>
         )}
       </div>
     </div>

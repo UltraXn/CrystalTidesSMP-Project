@@ -128,7 +128,7 @@ export default function BroadcastManager({
                 style={{
                   fontWeight: '800',
                   fontSize: '1.1rem',
-                  color: config.active ? '#4ade80' : 'rgba(255,255,255,0.4)',
+                  color: config.active ? '#4ade80' : '#cbd5e1',
                   display: 'block',
                   marginBottom: '4px',
                 }}
@@ -137,10 +137,10 @@ export default function BroadcastManager({
                   ? t('admin.settings.broadcast.active')
                   : t('admin.settings.broadcast.inactive')}
               </span>
-              <p style={{ margin: 0, fontSize: '0.85rem', color: 'rgba(255,255,255,0.5)' }}>
+              <p style={{ margin: 0, fontSize: '0.85rem', color: 'rgba(255,255,255,0.74)', textWrap: 'pretty' }}>
                 {config.active
-                  ? 'La alerta es visible en toda la web.'
-                  : 'La alerta está oculta para los usuarios.'}
+                  ? t('admin.settings.broadcast.visible_desc', 'La alerta es visible en toda la web.')
+                  : t('admin.settings.broadcast.hidden_desc', 'La alerta está oculta para los usuarios.')}
               </p>
             </div>
             <label className="switch" htmlFor="broadcast-active-toggle">
@@ -214,13 +214,14 @@ export default function BroadcastManager({
                   className="hover-lift"
                   style={{
                     padding: '1rem',
+                    minHeight: '44px',
                     borderRadius: '12px',
                     border:
                       config.type === type
                         ? `1px solid ${getTypeColor(type)}`
-                        : '1px solid rgba(255,255,255,0.05)',
+                        : '1px solid rgba(255,255,255,0.1)',
                     background:
-                      config.type === type ? `${getTypeColor(type)}15` : 'rgba(255,255,255,0.02)',
+                      config.type === type ? `${getTypeColor(type)}15` : 'rgba(255,255,255,0.03)',
                     cursor: 'pointer',
                     display: 'flex',
                     alignItems: 'center',
@@ -228,16 +229,24 @@ export default function BroadcastManager({
                     gap: '10px',
                     transition:
                       'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
-                    color: config.type === type ? '#fff' : 'rgba(255,255,255,0.5)',
+                    color: config.type === type ? '#fff' : '#cbd5e1',
                     fontWeight: config.type === type ? '700' : 'normal',
                   }}
                 >
-                  {type === 'info' && <Info color={config.type === type ? '#3b82f6' : 'inherit'} />}
+                  {type === 'info' && (
+                    <Info color={config.type === type ? '#60a5fa' : 'inherit'} aria-hidden="true" />
+                  )}
                   {type === 'alert' && (
-                    <AlertTriangle color={config.type === type ? '#facc15' : 'inherit'} />
+                    <AlertTriangle
+                      color={config.type === type ? '#facc15' : 'inherit'}
+                      aria-hidden="true"
+                    />
                   )}
                   {type === 'error' && (
-                    <XCircle color={config.type === type ? '#ef4444' : 'inherit'} />
+                    <XCircle
+                      color={config.type === type ? '#f87171' : 'inherit'}
+                      aria-hidden="true"
+                    />
                   )}
                   <span style={{ textTransform: 'capitalize' }}>{type}</span>
                 </button>

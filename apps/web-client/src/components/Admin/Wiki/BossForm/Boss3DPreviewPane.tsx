@@ -145,7 +145,7 @@ export function Boss3DPreviewPane(props: Readonly<Boss3DPreviewPaneProps>) {
           style={{
             fontSize: '0.75rem',
             fontWeight: 'bold',
-            color: '#ef4444',
+            color: '#f87171',
             textTransform: 'uppercase',
             letterSpacing: '0.05em',
             display: 'flex',

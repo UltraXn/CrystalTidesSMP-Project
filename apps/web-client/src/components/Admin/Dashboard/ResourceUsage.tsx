@@ -54,13 +54,13 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
               justifyContent: 'center',
             }}
           >
-            <Server style={{ color: 'var(--accent)' }} />
+            <Server style={{ color: 'var(--accent)' }} aria-hidden="true" />
           </div>
           {t('admin.dashboard.resources.title')}
         </span>
         <small
           style={{
-            color: 'rgba(255,255,255,0.3)',
+            color: 'rgba(255,255,255,0.72)',
             fontSize: '0.75rem',
             fontWeight: '600',
             textTransform: 'uppercase',
@@ -96,23 +96,37 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.8rem',
-                color: 'rgba(255,255,255,0.6)',
+                color: 'rgba(255,255,255,0.78)',
                 fontWeight: '600',
                 fontSize: '0.9rem',
               }}
             >
-              <Cpu /> {t('admin.dashboard.resources.cpu')}
+              <Cpu aria-hidden="true" /> {t('admin.dashboard.resources.cpu')}
             </span>
-            <span style={{ fontWeight: '800', color: '#fff', fontSize: '1.1rem' }}>{cpu}%</span>
+            <span
+              style={{
+                fontWeight: '800',
+                color: '#fff',
+                fontSize: '1.1rem',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
+              {cpu}%
+            </span>
           </div>
           <div
+            role="progressbar"
+            aria-label={t('admin.dashboard.resources.cpu')}
+            aria-valuenow={Math.min(Math.max(cpu, 0), 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
             style={{
               width: '100%',
               height: '12px',
-              background: 'rgba(255,255,255,0.03)',
+              background: 'rgba(255,255,255,0.05)',
               borderRadius: '12px',
               overflow: 'hidden',
-              border: '1px solid rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.08)',
             }}
           >
             <div
@@ -144,12 +158,12 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.8rem',
-                color: 'rgba(255,255,255,0.6)',
+                color: 'rgba(255,255,255,0.78)',
                 fontWeight: '600',
                 fontSize: '0.9rem',
               }}
             >
-              <MemoryStick /> {t('admin.dashboard.resources.ram')}
+              <MemoryStick aria-hidden="true" /> {t('admin.dashboard.resources.ram')}
             </span>
             <span
               style={{
@@ -157,20 +171,26 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
                 color: '#fff',
                 fontSize: '1.1rem',
                 wordBreak: 'break-all',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
-              {memory.current} <span style={{ color: '#666', fontSize: '0.9rem' }}>/</span>{' '}
-              {memory.limit} <span style={{ fontSize: '0.8rem', color: '#888' }}>MB</span>
+              {memory.current} <span style={{ color: '#94a3b8', fontSize: '0.9rem' }}>/</span>{' '}
+              {memory.limit} <span style={{ fontSize: '0.8rem', color: '#cbd5e1' }}>MB</span>
             </span>
           </div>
           <div
+            role="progressbar"
+            aria-label={t('admin.dashboard.resources.ram')}
+            aria-valuenow={Math.min(Math.max(memoryPercent, 0), 100)}
+            aria-valuemin={0}
+            aria-valuemax={100}
             style={{
               width: '100%',
               height: '12px',
-              background: 'rgba(255,255,255,0.03)',
+              background: 'rgba(255,255,255,0.05)',
               borderRadius: '12px',
               overflow: 'hidden',
-              border: '1px solid rgba(255,255,255,0.05)',
+              border: '1px solid rgba(255,255,255,0.08)',
             }}
           >
             <div

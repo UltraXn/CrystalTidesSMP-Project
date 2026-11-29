@@ -100,26 +100,27 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
                         className="admin-input-premium"
                     />
                 </div>
-                <div style={{ display: 'flex', gap: '1rem' }}>
+                <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
                     {selectedTicketIds.length > 0 && (
                         <button type="button"
                             className="hover-lift"
                             onClick={() => setConfirmBulkDelete(true)}
                             style={{ 
                                 fontSize: '0.9rem', 
-                                padding: '0.8rem 1.5rem', 
-                                display: 'flex', 
+                                minHeight: '44px',
+                                padding: '0.75rem 1.4rem', 
+                                display: 'inline-flex', 
                                 gap: '0.5rem', 
                                 alignItems: 'center', 
-                                background: 'rgba(239, 68, 68, 0.1)', 
-                                color: '#ef4444',
-                                border: '1px solid rgba(239, 68, 68, 0.2)',
+                                background: 'rgba(185, 28, 28, 0.24)', 
+                                color: '#fca5a5',
+                                border: '1px solid rgba(248, 113, 113, 0.45)',
                                 borderRadius: '12px',
                                 fontWeight: '600',
                                 cursor: 'pointer'
                             }}
                         >
-                            <Trash2 size={14} /> {t('admin.tickets.delete_selected', 'Eliminar')} ({selectedTicketIds.length})
+                            <Trash2 size={14} aria-hidden="true" /> {t('admin.tickets.delete_selected', 'Eliminar')} ({selectedTicketIds.length})
                         </button>
                     )}
                     <button type="button"
@@ -127,23 +128,26 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
                         onClick={() => setShowCreateModal(true)}
                         style={{ 
                             fontSize: '0.95rem', 
-                            padding: '0.8rem 1.5rem', 
-                            display: 'flex', 
+                            minHeight: '44px',
+                            padding: '0.75rem 1.5rem', 
+                            display: 'inline-flex', 
                             gap: '0.5rem', 
                             alignItems: 'center',
                             borderRadius: '12px'
                         }}
                     >
-                        <Plus size={14} /> {t('admin.tickets.new_ticket', 'Nuevo Ticket')}
+                        <Plus size={14} aria-hidden="true" /> {t('admin.tickets.new_ticket', 'Nuevo Ticket')}
                     </button>
                 </div>
             </div>
 
             {/* TICKETS TABLE */}
             <div className="admin-table-container" style={{ 
-                overflow: 'hidden', 
+                overflowX: 'auto',
+                scrollbarGutter: 'stable',
+                overscrollBehaviorX: 'contain',
                 borderRadius: '16px', 
-                border: '1px solid rgba(255,255,255,0.05)',
+                border: '1px solid rgba(255,255,255,0.08)',
                 background: 'rgba(0,0,0,0.2)'
             }}>
                 <TicketTable 

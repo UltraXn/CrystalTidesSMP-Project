@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, Unlock, X } from 'lucide-react';
 import { useVerifyAdmin2FA } from '../../hooks/useAdminData';
 import { setAdminToken } from '../../services/adminAuth';
 import Loader from '../UI/Loader';
+import { useAdminDialog } from './useAdminDialog';
 import '../../styles/admin/admin2fa_modal.css';
 
 interface Admin2FAModalProps {
@@ -20,6 +21,8 @@ export default function Admin2FAModal({
   const { t } = useTranslation();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { dialogRef } = useAdminDialog({ isOpen, onClose, initialFocusRef: inputRef });
 
   const { mutate: verifyAdmin, isPending: loading } = useVerifyAdmin2FA();
 
@@ -46,8 +49,15 @@ export default function Admin2FAModal({
 
   return (
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="admin-2fa-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       style={{
         position: 'fixed',
         inset: 0,
@@ -59,23 +69,23 @@ export default function Admin2FAModal({
         justifyContent: 'center',
         border: 'none',
         margin: 0,
-        padding: 0,
-        width: '100vw',
-        height: '100vh',
+        padding: '1rem',
+        width: '100%',
+        height: '100dvh',
         maxWidth: 'none',
         maxHeight: 'none',
-        animation: 'fadeIn 0.2s',
+        animation: 'fadeIn 0.2s ease',
       }}
     >
       <div
         style={{
           background: '#0a0a0a',
-          border: '1px solid rgba(255,50,50,0.2)',
-          boxShadow: '0 0 40px rgba(220, 20, 60, 0.1)',
+          border: '1px solid rgba(255,50,50,0.28)',
+          boxShadow: '0 0 40px rgba(220, 20, 60, 0.14)',
           padding: '2.5rem',
           borderRadius: '24px',
           maxWidth: '420px',
-          width: '90%',
+          width: '100%',
           position: 'relative',
           textAlign: 'center',
           display: 'flex',
@@ -89,13 +99,19 @@ export default function Admin2FAModal({
           onClick={onClose}
           style={{
             position: 'absolute',
-            top: '1.5rem',
-            right: '1.5rem',
+            top: '1.25rem',
+            right: '1.25rem',
+            minWidth: '40px',
+            minHeight: '40px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: '10px',
             background: 'none',
             border: 'none',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.75)',
             cursor: 'pointer',
-            transition: 'color 0.2s',
+            transition: 'color 0.2s ease, background-color 0.2s ease',
           }}
           className="hover:text-white"
         >
@@ -105,7 +121,7 @@ export default function Admin2FAModal({
         <div
           style={{
             background: 'rgba(239, 68, 68, 0.1)',
-            color: '#ef4444',
+            color: '#f87171',
             width: '80px',
             height: '80px',
             borderRadius: '50%',
@@ -113,7 +129,7 @@ export default function Admin2FAModal({
             alignItems: 'center',
             justifyContent: 'center',
             margin: '0 auto',
-            border: '1px solid rgba(239, 68, 68, 0.2)',
+            border: '1px solid rgba(239, 68, 68, 0.28)',
           }}
         >
           <Shield size={36} aria-hidden="true" />
@@ -126,7 +142,7 @@ export default function Admin2FAModal({
           >
             {t('admin.2fa.title', 'Acceso Restringido')}
           </h2>
-          <p style={{ color: 'rgba(255,255,255,0.5)', fontSize: '0.95rem', lineHeight: '1.5' }}>
+          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '0.95rem', lineHeight: '1.5' }}>
             {t(
               'admin.2fa.desc',
               'Esta área requiere autenticación de dos factores. Ingresa tu código para continuar.',
@@ -139,8 +155,17 @@ export default function Admin2FAModal({
           style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}
         >
           <div style={{ position: 'relative' }}>
+            <label htmlFor="admin-2fa-code" className="sr-only">
+              {t('admin.2fa.code_label', 'Código de autenticación 2FA')}
+            </label>
             <input
+              ref={inputRef}
+              id="admin-2fa-code"
+              name="code"
+              required
               aria-label={t('admin.2fa.code_label', 'Código de autenticación 2FA')}
+              aria-invalid={error ? 'true' : undefined}
+              className="admin-2fa-input"
               type="text"
               inputMode="numeric"
               pattern="[0-9]*"
@@ -156,17 +181,16 @@ export default function Admin2FAModal({
               style={{
                 width: '100%',
                 padding: '1rem',
-                background: 'rgba(255,255,255,0.03)',
-                border: error ? '1px solid #ef4444' : '1px solid rgba(255,255,255,0.1)',
+                background: 'rgba(255,255,255,0.04)',
+                border: error ? '1px solid #f87171' : '1px solid rgba(255,255,255,0.22)',
                 borderRadius: '12px',
                 color: '#fff',
                 fontSize: '1.8rem',
                 textAlign: 'center',
                 letterSpacing: '8px',
-                outline: 'none',
                 fontWeight: '700',
                 fontVariantNumeric: 'tabular-nums',
-                transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
+                transition: 'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease',
               }}
             />
             {error && (
@@ -174,7 +198,7 @@ export default function Admin2FAModal({
                 role="alert"
                 aria-live="assertive"
                 style={{
-                  color: '#ef4444',
+                  color: '#f87171',
                   fontSize: '0.9rem',
                   marginTop: '0.8rem',
                   fontWeight: '600',
@@ -194,6 +218,7 @@ export default function Admin2FAModal({
               className="btn-primary"
               style={{
                 width: '100%',
+                minHeight: '48px',
                 padding: '1rem',
                 justifyContent: 'center',
                 display: 'flex',
@@ -202,20 +227,20 @@ export default function Admin2FAModal({
                 borderRadius: '12px',
                 fontSize: '1rem',
                 fontWeight: '700',
-                background: '#ef4444',
-                color: 'white',
+                background: '#b91c1c',
+                color: '#fff',
                 border: 'none',
                 cursor: loading || code.length !== 6 ? 'not-allowed' : 'pointer',
                 opacity: loading || code.length !== 6 ? 0.5 : 1,
                 transition:
-                  'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease',
+                  'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease',
               }}
             >
               {loading ? (
                 <Loader minimal />
               ) : (
                 <>
-                  <Unlock /> {t('admin.2fa.verify', 'Verificar Acceso')}
+                  <Unlock aria-hidden="true" /> {t('admin.2fa.verify', 'Verificar Acceso')}
                 </>
               )}
             </button>
@@ -226,7 +251,9 @@ export default function Admin2FAModal({
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: 'rgba(255,255,255,0.4)',
+                borderRadius: '8px',
+                color: 'rgba(255,255,255,0.78)',
+                minHeight: '44px',
                 padding: '0.5rem',
                 cursor: 'pointer',
                 fontSize: '0.9rem',
