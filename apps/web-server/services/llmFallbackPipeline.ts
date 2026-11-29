@@ -32,6 +32,8 @@ interface ChatCompletionApiResponse {
   choices?: ChatCompletionChoice[];
 }
 
+const REQUEST_TIMEOUT_MS = 15_000;
+
 const CONSTANTS = {
   DEFAULT_TEMPERATURE: 0.7,
   HEADER_CONTENT_TYPE: 'Content-Type',
@@ -44,7 +46,10 @@ const CONSTANTS = {
   OPENROUTER_MODEL: 'meta-llama/llama-3.1-8b-instruct:free',
 } as const;
 
-const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-flash-8b'] as const;
+/**
+ * Modelos Gemini activos (sin versiones 1.5/2.0 retiradas; AI_SYSTEM.md §6 Fase 0).
+ */
+export const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'] as const;
 
 function getErrorMessage(error: unknown): string {
   if (error instanceof Error) return error.message;
@@ -73,6 +78,7 @@ async function requestGeminiModel(
       ],
       generationConfig: { temperature: options.temperature ?? CONSTANTS.DEFAULT_TEMPERATURE },
     }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -86,7 +92,7 @@ async function requestGeminiModel(
 }
 
 /**
- * Nivel 1: Google Gemini API (gemini-2.0-flash con fallback a gemini-1.5-flash)
+ * Nivel 1: Google Gemini API (cadena vigente sin modelos retirados)
  */
 async function callGemini(options: LLMOptions): Promise<LLMResult | null> {
   const apiKey = process.env.GEMINI_API_KEY ?? '';
@@ -127,6 +133,7 @@ async function postChatCompletion(
       ],
       temperature: options.temperature ?? CONSTANTS.DEFAULT_TEMPERATURE,
     }),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
 
   if (!response.ok) return null;
@@ -184,21 +191,31 @@ async function callOpenRouter(options: LLMOptions): Promise<LLMResult | null> {
   }
 }
 
-function getQuestFallbackJson(): string {
+export function getQuestFallbackJson(): string {
   return JSON.stringify(
     {
       pacing_applied: 'BALANCED',
-      world_modifier_recommendation: {
-        name: 'Tranquilidad del Reino',
-        effect: 'Doble experiencia al pescar y recolectar alimentos.',
-      },
       quests: [
         {
+          quest_type: 'HUNT',
+          difficulty: 'MEDIUM',
+          title: 'Desafío del Vacío Abisal',
+          description: 'Derrota esqueletos wither en las fortalezas del Nether.',
+          objectives: [{ target: 'minecraft:wither_skeleton', amount: 5 }],
+        },
+        {
           quest_type: 'EXPLORE',
-          title: 'Exploración de la Frontera',
-          description: 'Recorre 1000 bloques hacia el norte del mundo principal.',
-          objectives: [{ target: 'distance_travelled', amount: 1000 }],
-          reward_kc: 100,
+          difficulty: 'MEDIUM',
+          title: 'Exploración de Mazmorras Míticas',
+          description: 'Adéntrate en una ciudad antigua en las profundidades.',
+          objectives: [{ target: 'structure:ancient_city', amount: 1 }],
+        },
+        {
+          quest_type: 'HUNT',
+          difficulty: 'HARD',
+          title: 'Prueba de Fuego Abisal',
+          description: 'Enfrenta a Ignis en la Arena Ardiendo del Nether.',
+          objectives: [{ target: 'cataclysm:ignis', amount: 1 }],
         },
       ],
     },
@@ -207,18 +224,53 @@ function getQuestFallbackJson(): string {
   );
 }
 
-function getNewspaperFallbackMarkdown(): string {
+export function getBossPollFallbackJson(): string {
+  return JSON.stringify(
+    {
+      title: '⚔️ Votación Semanal: ¿A qué Jefe Supremo liberamos?',
+      question:
+        'Vota qué calamidad legendaria recibirá un multiplicador Flash Bounty este fin de semana:',
+      closes_in_days: 3,
+      options: [
+        {
+          label: '🔥 Ignis (Cataclysm)',
+          boss_id: 'cataclysm:ignis',
+          difficulty_tier: 'ELITE',
+        },
+        {
+          label: "❄️ Frostmaw (Mowzie's Mobs)",
+          boss_id: 'mowziesmobs:frostmaw',
+          difficulty_tier: 'STANDARD',
+        },
+        {
+          label: '🌊 The Leviathan (Cataclysm)',
+          boss_id: 'cataclysm:the_leviathan',
+          difficulty_tier: 'SUPREME',
+        },
+        {
+          label: "👑 Barako (Mowzie's Mobs)",
+          boss_id: 'mowziesmobs:barako',
+          difficulty_tier: 'STANDARD',
+        },
+      ],
+    },
+    null,
+    2,
+  );
+}
+
+export function getNewspaperFallbackMarkdown(): string {
   return `## 🚨 1. TITULAR SENSACIONALISTA
 # ¡JORNADA TRANQUILA EN CRYSTALTIDES SMP!
 
 ## ⚔️ 2. CRÓNICA DE SANGRE Y BOSSES
-Los aventureros se han replegado a sus bases para acumular recursos y afilar sus espadas.
+Los aventureros se han replegado a sus bases para acumular recursos y afilar sus espadas antes del próximo asalto.
 
 ## 🗣️ 3. EL CHISME DEL DISCORD
-El chat de Discord se mantiene apacible mientras se preparan los próximos torneos.
+El chat de Discord se mantiene apacible mientras la comunidad organiza las próximas incursiones.
 
 ## 🤡 4. EL MEME DE LA EDICIÓN
-*This is fine 🔥☕* — Todo bajo control en la comunidad.
+*This is fine 🔥☕* — Todo bajo control en la comunidad por hoy.
 
 ## 👑 5. FARÁNDULA Y JUGADOR MVP
 Reconocimiento especial a todos los constructores y mineros activos de la jornada.`;
@@ -228,12 +280,19 @@ Reconocimiento especial a todos los constructores y mineros activos de la jornad
  * Nivel 4: Template Local Fallback (Garantiza respuesta determinista en offline/red caída)
  */
 function callLocalTemplateFallback(options: LLMOptions): LLMResult {
-  const isQuest = options.systemPrompt.includes('Dungeon Master');
-  if (isQuest) {
+  if (options.systemPrompt.includes('Dungeon Master')) {
     return {
       text: getQuestFallbackJson(),
       provider: CONSTANTS.PROVIDER_LOCAL,
       model: 'deterministic_quest_template',
+    };
+  }
+
+  if (options.systemPrompt.includes('Oráculo de Calamidades')) {
+    return {
+      text: getBossPollFallbackJson(),
+      provider: CONSTANTS.PROVIDER_LOCAL,
+      model: 'deterministic_boss_poll_template',
     };
   }
 

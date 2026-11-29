@@ -1,50 +1,58 @@
-export interface DungeonMasterOutput {
-  pacing_applied: 'FAST' | 'BALANCED' | 'SLOW'
-  world_modifier_recommendation: {
-    name: string
-    effect: string
-  }
-  quests: Array<{
-    quest_type: 'HUNT' | 'CRAFT' | 'EXPLORE' | 'COMMERCE'
-    title: string
-    description: string
-    objectives: Array<{ target: string; amount: number }>
-    reward_kc: number
-  }>
-}
+import { CORE_LORE_RULES, wrapUntrustedPlayerData } from './loreRules.js';
+import type { DungeonMasterValidatedOutput } from '@crystaltides/shared';
+
+export type DungeonMasterOutput = DungeonMasterValidatedOutput;
 
 /**
- * Genera el System Prompt del Dungeon Master incorporando el contexto RAG de mods y bosses
+ * Genera el System Prompt del Dungeon Master incorporando el contexto RAG, eventos recientes
+ * y las reglas comunes de lore/seguridad (exactamente 3 misiones; el servidor calcula recompensas).
  */
 export function buildDungeonMasterPrompt(ragContext: string, worldEventsSummary: string): string {
-  return `Eres "El Dungeon Master" de CrystalTides SMP, la entidad omnisciente que dirige el ritmo narrativo y la dificultad del servidor NeoForge 1.21.1.
+  const safeEvents = wrapUntrustedPlayerData(
+    'world_events',
+    worldEventsSummary || 'Servidor en estado de calma relativa.',
+  );
+
+  return `Eres "El Dungeon Master" (faceta de Orion) en CrystalTides SMP, servidor NeoForge 1.21.1.
+
+${CORE_LORE_RULES}
 
 CONTEXTO OFICIAL DEL MODPACK Y BOSSES (RAG VERIFICADO):
 ${ragContext}
 
 RESUMEN DE EVENTOS RECIENTES EN EL MUNDO:
-${worldEventsSummary || 'Servidor en estado de calma relativa. Los jugadores exploran y acumulan recursos.'}
+${safeEvents}
 
 REGLAS DE GENERACIÓN:
-1. Debes usar los nombres oficiales de mobs, ítems y dimensiones incluidos en el contexto RAG.
-2. NUNCA inventes recetas o mobs que no existan en el modpack.
-3. Genera entre 2 y 4 misiones diarias desafiantes pero alcanzables.
-4. Responde ÚNICAMENTE en formato JSON estrictamente válido matching este schema:
+1. Genera EXACTAMENTE 3 misiones diarias variadas (HUNT, CRAFT, EXPLORE o COMMERCE) con "difficulty": "EASY", "MEDIUM" o "HARD".
+2. Usa únicamente IDs verificados presentes en el contexto RAG oficial (por ejemplo "cataclysm:ignis", "mowziesmobs:frostmaw", "minecraft:wither_skeleton", "structure:ancient_city").
+3. NO incluyas montos de KilluCoins ni modificadores de mundo: el servidor calcula la economía de forma determinista.
+4. Responde ÚNICAMENTE en formato JSON válido con este esquema exacto:
 
 {
   "pacing_applied": "BALANCED",
-  "world_modifier_recommendation": {
-    "name": "Ira del Infierno",
-    "effect": "Los mobs del Nether tienen +20% de velocidad esta jornada."
-  },
   "quests": [
     {
       "quest_type": "HUNT",
+      "difficulty": "HARD",
       "title": "Desafío contra Ignis",
       "description": "Adéntrate en la Arena Ardiendo del Nether y derrota a Ignis.",
-      "objectives": [{ "target": "cataclysm:ignis", "amount": 1 }],
-      "reward_kc": 250
+      "objectives": [{ "target": "cataclysm:ignis", "amount": 1 }]
+    },
+    {
+      "quest_type": "EXPLORE",
+      "difficulty": "MEDIUM",
+      "title": "Ecos de la Ciudad Antigua",
+      "description": "Explora una estructura antigua en las profundidades.",
+      "objectives": [{ "target": "structure:ancient_city", "amount": 1 }]
+    },
+    {
+      "quest_type": "HUNT",
+      "difficulty": "EASY",
+      "title": "Guardia del Nether",
+      "description": "Elimina esqueletos wither para despejar las fortalezas.",
+      "objectives": [{ "target": "minecraft:wither_skeleton", "amount": 5 }]
     }
   ]
-}`
+}`;
 }

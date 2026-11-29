@@ -8,6 +8,7 @@ import {
   triggerQuestsGeneration,
   triggerFullPipeline,
   triggerBossPollGeneration,
+  triggerInternalSchedulerPipeline,
 } from '../controllers/aiController.js';
 import { authenticateToken } from '../middleware/authMiddleware.js';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
@@ -50,5 +51,8 @@ router.post(
   checkRole(ADMIN_ROLES),
   triggerFullPipeline,
 );
+
+// Endpoint interno autenticado para Cloud Scheduler (protegido por x-scheduler-secret / Bearer)
+router.post('/internal/run-pipeline', sensitiveActionLimiter, triggerInternalSchedulerPipeline);
 
 export default router;
