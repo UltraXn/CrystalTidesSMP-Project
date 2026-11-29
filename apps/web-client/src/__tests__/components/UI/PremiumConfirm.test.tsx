@@ -91,7 +91,7 @@ describe('PremiumConfirm', () => {
     it('should render the correct variant styles for danger', () => {
         render(<PremiumConfirm isOpen={true} message="Test message" onConfirm={onConfirm} onCancel={onCancel} variant="danger" />);
         const confirmButton = screen.getByRole('button', { name: /confirmar/i });
-        expect(confirmButton).toHaveStyle('background: #ef4444');
+        expect(confirmButton).toHaveStyle('background: #dc2626');
         expect(confirmButton).toHaveStyle('color: #fff');
     });
 
@@ -105,7 +105,7 @@ describe('PremiumConfirm', () => {
     it('should render the correct variant styles for info', () => {
         render(<PremiumConfirm isOpen={true} message="Test message" onConfirm={onConfirm} onCancel={onCancel} variant="info" />);
         const confirmButton = screen.getByRole('button', { name: /confirmar/i });
-        expect(confirmButton).toHaveStyle('background: #3b82f6');
+        expect(confirmButton).toHaveStyle('background: #1d4ed8');
         expect(confirmButton).toHaveStyle('color: #fff');
     });
 

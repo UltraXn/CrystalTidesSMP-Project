@@ -22,15 +22,17 @@ interface HeroProps {
 }
 
 const renderBrandText = () => {
-  return 'CRYSTALTIDES SMP'.split('').map((char, index) => (
-    <span
-      key={`char-${char}-${index}`}
-      className="hero-brand-char inline-block"
-      style={{
-        minWidth: char === ' ' ? '14px' : 'auto',
-      }}
-    >
-      {char}
+  const words = 'CRYSTALTIDES SMP'.split(' ');
+  return words.map((word, wordIdx) => (
+    <span key={word}>
+      {wordIdx > 0 && ' '}
+      <span className="inline-block whitespace-nowrap">
+        {word.split('').map((char, charIdx) => (
+          <span key={`char-${wordIdx}-${charIdx}-${char}`} className="hero-brand-char inline-block">
+            {char}
+          </span>
+        ))}
+      </span>
     </span>
   ));
 };
@@ -134,7 +136,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
     <div
       style={{
         position: 'relative',
-        minHeight: '100vh',
+        minHeight: '100dvh',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -149,6 +151,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
 
       {/* Gradient Overlays */}
       <div
+        aria-hidden="true"
         style={{
           position: 'absolute',
           inset: 0,
@@ -158,25 +161,26 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
         }}
       />
       <div
+        aria-hidden="true"
         style={{
           position: 'absolute',
           bottom: 0,
           left: 0,
           right: 0,
           height: '200px',
-          background: 'linear-gradient(to top, var(--bg-primary), transparent)',
+          background: 'linear-gradient(to top, var(--bg-primary, var(--bg)), transparent)',
           pointerEvents: 'none',
         }}
       />
 
       {/* Content Container */}
       <div
+        className="px-4 sm:px-8"
         style={{
           position: 'relative',
           zIndex: 10,
           maxWidth: '1200px',
           width: '100%',
-          padding: '0 2rem',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
@@ -186,7 +190,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
         {/* Top Welcome Badge */}
         <div
           ref={welcomeRef}
-          className="text-(--accent) mb-2 text-xs font-black uppercase tracking-[0.25em] opacity-90 drop-shadow-md md:text-sm"
+          className="text-(--accent) mb-2 text-xs font-black uppercase tracking-[0.25em] opacity-95 drop-shadow-md md:text-sm"
         >
           {t('hero.welcome', 'BIENVENIDO A')}
         </div>
@@ -194,14 +198,15 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
         {/* Main Title */}
         <h1
           style={{
-            fontSize: 'clamp(2.6rem, 5.8vw, 5.2rem)',
+            fontSize: 'clamp(1.85rem, 5.8vw, 4.6rem)',
             fontWeight: 900,
             lineHeight: 1.08,
             letterSpacing: '-0.02em',
             marginBottom: '1.25rem',
             textShadow:
               '0 0 25px rgba(255, 255, 255, 0.4), 0 0 50px rgba(137, 217, 209, 0.25), 0 15px 40px rgba(0, 0, 0, 0.8)',
-            whiteSpace: 'nowrap',
+            textWrap: 'balance',
+            maxWidth: '100%',
           }}
         >
           {renderBrandText()}
@@ -210,7 +215,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
         {/* Subtitle / Description */}
         <p
           ref={descRef}
-          className="mb-6 max-w-xl text-sm/relaxed font-medium italic text-gray-300 opacity-90 md:text-base"
+          className="mb-6 max-w-xl text-sm/relaxed font-medium italic text-gray-200 md:text-base"
         >
           {t(
             'hero.subtitle',
@@ -222,16 +227,17 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
         <div className="mb-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/status"
-            className="group inline-flex cursor-pointer items-center gap-2.5 rounded-full border border-white/15 bg-black/70 px-4 py-1.5 text-xs font-bold text-gray-200 no-underline shadow-[0_0_20px_rgba(0,0,0,0.6)] backdrop-blur-md transition-colors hover:scale-105 hover:border-[#89d9d1]/60"
+            className="group inline-flex min-h-11 cursor-pointer items-center gap-2.5 rounded-full border border-white/25 bg-black/75 px-4 py-2 text-xs font-bold text-gray-100 no-underline shadow-[0_0_20px_rgba(0,0,0,0.6)] backdrop-blur-md transition-[border-color,color,background-color,transform] duration-200 hover:scale-[1.03] hover:border-[#89d9d1]/75 active:scale-[0.96] md:min-h-10"
           >
             <span
-              className="size-2.5 rounded-full transition-colors duration-300 group-hover:scale-110"
+              aria-hidden="true"
+              className="size-2.5 rounded-full transition-transform duration-300 group-hover:scale-110"
               style={{
                 backgroundColor: isOnline ? '#4ade80' : '#ef4444',
                 boxShadow: isOnline ? '0 0 12px #4ade80' : '0 0 12px #ef4444',
               }}
             />
-            <span className="transition-colors group-hover:text-white">
+            <span className="tabular-nums transition-colors group-hover:text-white">
               {isOnline
                 ? `${playerCount} ${t('hero.players_online', 'Jugadores Online')}`
                 : t('hero.status.offline', 'OFFLINE')}
@@ -240,14 +246,17 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
 
           <Link
             to="/launcher"
-            className="group inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#89d9d1]/40 bg-slate-950/80 px-4 py-1.5 text-xs font-bold text-gray-200 no-underline shadow-[0_0_20px_rgba(137,217,209,0.25)] backdrop-blur-md transition-colors hover:scale-105 hover:border-[#89d9d1]"
+            className="group inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-[#89d9d1]/50 bg-slate-950/85 px-4 py-2 text-xs font-bold text-gray-100 no-underline shadow-[0_0_20px_rgba(137,217,209,0.25)] backdrop-blur-md transition-[border-color,background-color,transform] duration-200 hover:scale-[1.03] hover:border-[#89d9d1] active:scale-[0.96] md:min-h-10"
           >
-            <span className="size-2 animate-pulse rounded-full bg-[#89d9d1]" />
-            <span className="text-[11px] font-black uppercase tracking-wider text-[#89d9d1]">
-              Launcher Oficial
+            <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-[#89d9d1]" />
+            <span className="text-xs font-black uppercase tracking-wider text-[#89d9d1]">
+              {t('hero.official_launcher', 'Launcher Oficial')}
             </span>
-            <span className="hidden font-normal text-gray-400 sm:inline">• Rust 0.6s</span>
-            <span className="text-[#89d9d1] transition-transform group-hover:translate-x-0.5">
+            <span className="hidden font-normal text-gray-300 sm:inline">• Rust 0.6s</span>
+            <span
+              aria-hidden="true"
+              className="text-[#89d9d1] transition-transform group-hover:translate-x-0.5"
+            >
               &rarr;
             </span>
           </Link>
@@ -256,12 +265,12 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
         {/* Action Group */}
         <div ref={containerRef} className="flex w-full max-w-md flex-col items-center gap-6">
           {/* Copy IP Box */}
-          <div className="flex w-full items-center justify-between gap-4 rounded-2xl border border-[#89d9d1]/40 bg-black/75 p-3.5 shadow-[0_0_30px_rgba(0,0,0,0.7),0_0_15px_rgba(137,217,209,0.15)] backdrop-blur-xl">
-            <div className="flex flex-col items-start pl-3 text-left">
-              <span className="text-[10px] font-black uppercase tracking-widest text-[#89d9d1]">
+          <div className="flex w-full flex-col items-stretch justify-between gap-3 rounded-2xl border border-[#89d9d1]/45 bg-black/80 p-3.5 shadow-[0_0_30px_rgba(0,0,0,0.7),0_0_15px_rgba(137,217,209,0.15)] backdrop-blur-xl sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-col items-start pl-1 text-left sm:pl-3">
+              <span className="text-[11px] font-black uppercase tracking-widest text-[#89d9d1]">
                 {t('hero.edition', 'EDICIÓN .JAVA')}
               </span>
-              <span className="font-mono text-base font-black tracking-wide text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.8)] md:text-lg">
+              <span className="break-all font-mono text-sm font-black tracking-wide text-white drop-shadow-[0_0_10px_rgba(255,255,255,0.8)] sm:break-normal sm:text-base md:text-lg">
                 {ip}
               </span>
             </div>
@@ -269,11 +278,18 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
               type="button"
               onClick={handleCopy}
               aria-label={copied ? t('hero.copied', '¡COPIADO!') : t('hero.copy_ip', 'COPIAR IP')}
-              className="flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-[#89d9d1]/40 bg-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_15px_rgba(137,217,209,0.2)] transition-colors duration-200 hover:border-[#89d9d1] hover:bg-[#89d9d1]/20 active:scale-95"
+              className="flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#89d9d1]/50 bg-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_15px_rgba(137,217,209,0.2)] transition-[background-color,border-color,color,transform] duration-200 hover:border-[#89d9d1] hover:bg-[#89d9d1]/20 active:scale-[0.96] sm:w-auto md:min-h-10"
             >
-              {copied ? <Check size={14} className="text-green-400" /> : <Copy size={14} />}
+              {copied ? (
+                <Check size={14} className="text-green-400" aria-hidden="true" />
+              ) : (
+                <Copy size={14} aria-hidden="true" />
+              )}
               {copied ? t('hero.copied', '¡COPIADO!') : t('hero.copy_ip', 'COPIAR IP')}
             </button>
+            <output className="sr-only" aria-live="polite">
+              {copied ? t('hero.copied', '¡COPIADO!') : ''}
+            </output>
           </div>
 
           {/* Action Buttons */}
@@ -282,14 +298,14 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
               href="https://ko-fi.com/ultraxn"
               target="_blank"
               rel="noopener noreferrer"
-              className="max-w-50 flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#89d9d1] px-6 py-3 text-xs font-black uppercase tracking-widest text-black no-underline shadow-[0_0_25px_rgba(137,217,209,0.5)] transition-colors duration-200 hover:scale-105 hover:bg-[#72cac2] active:scale-95"
+              className="max-w-50 flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-[#89d9d1] px-6 py-3 text-xs font-black uppercase tracking-widest text-black no-underline shadow-[0_0_25px_rgba(137,217,209,0.5)] transition-[background-color,transform] duration-200 hover:scale-[1.03] hover:bg-[#72cac2] active:scale-[0.96]"
             >
-              <Coffee size={16} />
+              <Coffee size={16} aria-hidden="true" />
               {t('nav.kofi', 'KO-FI')}
             </a>
             <Link
               to="/donors"
-              className="max-w-50 flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#89d9d1]/70 bg-black/60 px-6 py-3 text-xs font-black uppercase tracking-widest text-[#89d9d1] no-underline shadow-[0_0_20px_rgba(137,217,209,0.25)] transition-colors duration-200 hover:scale-105 hover:border-[#89d9d1] hover:bg-[#89d9d1]/10 active:scale-95"
+              className="max-w-50 flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#89d9d1]/75 bg-black/70 px-6 py-3 text-xs font-black uppercase tracking-widest text-[#89d9d1] no-underline shadow-[0_0_20px_rgba(137,217,209,0.25)] transition-[border-color,background-color,transform] duration-200 hover:scale-[1.03] hover:border-[#89d9d1] hover:bg-[#89d9d1]/15 active:scale-[0.96]"
             >
               {t('nav.donators', 'DONADORES')}
             </Link>

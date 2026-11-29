@@ -5,12 +5,44 @@ import NotificationCenter from '@/components/UI/NotificationCenter';
 
 vi.mock('framer-motion', () => ({
     motion: {
-        div: ({ children, _layout, ...p }: { children?: React.ReactNode; _layout?: unknown } & Record<string, unknown>) => <div {...p}>{children}</div>,
-        button: ({ children, _layout, ...p }: { children?: React.ReactNode; _layout?: unknown } & Record<string, unknown>) => <button {...p}>{children}</button>
+        div: ({
+            children,
+            layout: _layout,
+            initial: _initial,
+            animate: _animate,
+            exit: _exit,
+            transition: _transition,
+            ...p
+        }: { children?: React.ReactNode; layout?: unknown } & Record<string, unknown>) => <div {...p}>{children}</div>,
+        button: ({
+            children,
+            layout: _layout,
+            initial: _initial,
+            animate: _animate,
+            exit: _exit,
+            transition: _transition,
+            ...p
+        }: { children?: React.ReactNode; layout?: unknown } & Record<string, unknown>) => <button {...p}>{children}</button>
     },
     m: {
-        div: ({ children, _layout, ...p }: { children?: React.ReactNode; _layout?: unknown } & Record<string, unknown>) => <div {...p}>{children}</div>,
-        button: ({ children, _layout, ...p }: { children?: React.ReactNode; _layout?: unknown } & Record<string, unknown>) => <button {...p}>{children}</button>
+        div: ({
+            children,
+            layout: _layout,
+            initial: _initial,
+            animate: _animate,
+            exit: _exit,
+            transition: _transition,
+            ...p
+        }: { children?: React.ReactNode; layout?: unknown } & Record<string, unknown>) => <div {...p}>{children}</div>,
+        button: ({
+            children,
+            layout: _layout,
+            initial: _initial,
+            animate: _animate,
+            exit: _exit,
+            transition: _transition,
+            ...p
+        }: { children?: React.ReactNode; layout?: unknown } & Record<string, unknown>) => <button {...p}>{children}</button>
     },
     AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>
 }));

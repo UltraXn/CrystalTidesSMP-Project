@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { m, AnimatePresence } from 'framer-motion';
 import { AlertCircle, CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
@@ -20,18 +21,29 @@ export default function PremiumAlert({
 }: PremiumAlertProps) {
   const { t } = useTranslation();
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const themes = {
     error: {
-      primary: '#ef4444',
+      primary: '#b91c1c',
+      iconColor: '#f87171',
       glow: 'rgba(239, 68, 68, 0.2)',
       icon: AlertCircle,
       iconLabel: 'Alert Circle',
       defaultTitle: t('admin.alerts.error_title', 'Error'),
     },
     success: {
-      primary: '#10b981',
+      primary: '#047857',
+      iconColor: '#34d399',
       glow: 'rgba(16, 185, 129, 0.2)',
       icon: CheckCircle2,
       iconLabel: 'Check Circle',
@@ -39,13 +51,15 @@ export default function PremiumAlert({
     },
     warning: {
       primary: '#facc15',
+      iconColor: '#facc15',
       glow: 'rgba(250, 204, 21, 0.2)',
       icon: AlertTriangle,
       iconLabel: 'Alert Triangle',
       defaultTitle: t('admin.alerts.warning_title', 'Atención'),
     },
     info: {
-      primary: '#3b82f6',
+      primary: '#1d4ed8',
+      iconColor: '#60a5fa',
       glow: 'rgba(59, 130, 246, 0.2)',
       icon: Info,
       iconLabel: 'Info',
@@ -63,8 +77,25 @@ export default function PremiumAlert({
           className="modal-overlay"
           style={{ zIndex: 1000000, backdropFilter: 'blur(12px)', background: 'rgba(0,0,0,0.8)' }}
         >
+          <button
+            type="button"
+            aria-label={t('common.dismiss_backdrop', 'Descartar fondo del diálogo')}
+            tabIndex={-1}
+            onClick={onClose}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              cursor: 'default',
+            }}
+          />
           <m.dialog
             open
+            aria-modal="true"
             aria-labelledby="premium-alert-title"
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -77,31 +108,38 @@ export default function PremiumAlert({
               textAlign: 'center',
               padding: '2.5rem',
               background: '#0a0a0a',
-              border: `1px solid ${currentTheme.primary}40`,
+              border: `1px solid ${currentTheme.iconColor}50`,
               boxShadow: `0 20px 60px rgba(0,0,0,0.8), 0 0 40px ${currentTheme.glow}`,
               borderRadius: '28px',
               position: 'relative',
+              zIndex: 1,
               overflow: 'hidden',
             }}
           >
             {/* Close button X */}
             <button
-              aria-label="Action"
+              aria-label={t('common.close', 'Cerrar')}
               type="button"
               onClick={onClose}
               style={{
                 position: 'absolute',
-                top: '1.5rem',
-                right: '1.5rem',
+                top: '1rem',
+                right: '1rem',
                 background: 'transparent',
                 border: 'none',
-                color: 'rgba(255,255,255,0.3)',
+                color: 'rgba(255,255,255,0.78)',
                 cursor: 'pointer',
+                minWidth: '44px',
+                minHeight: '44px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '10px',
                 zIndex: 10,
               }}
-              className="hover-scale"
+              className="hover-scale active:scale-[0.96]"
             >
-              <X size={18} />
+              <X size={18} aria-hidden="true" />
             </button>
 
             <div style={{ position: 'relative', zIndex: 1 }}>
@@ -113,14 +151,15 @@ export default function PremiumAlert({
                 }}
               >
                 <div
+                  aria-hidden="true"
                   style={{
                     padding: '1.2rem',
                     borderRadius: '20px',
-                    background: `${currentTheme.primary}15`,
-                    border: `1px solid ${currentTheme.primary}30`,
+                    background: `${currentTheme.iconColor}18`,
+                    border: `1px solid ${currentTheme.iconColor}40`,
                   }}
                 >
-                  <Icon size={40} color={currentTheme.primary} aria-hidden="true" />
+                  <Icon size={40} color={currentTheme.iconColor} aria-hidden="true" />
                 </div>
               </div>
 
@@ -139,7 +178,7 @@ export default function PremiumAlert({
 
               <p
                 style={{
-                  color: 'rgba(255,255,255,0.6)',
+                  color: 'rgba(255,255,255,0.84)',
                   marginBottom: '2.5rem',
                   lineHeight: '1.6',
                   fontSize: '1rem',
@@ -151,11 +190,12 @@ export default function PremiumAlert({
               <button
                 type="button"
                 onClick={onClose}
-                className="hover-lift"
+                className="hover-lift active:scale-[0.96]"
                 style={{
                   width: '100%',
+                  minHeight: '44px',
                   justifyContent: 'center',
-                  padding: '1rem',
+                  padding: '0.9rem 1rem',
                   background: currentTheme.primary,
                   color: variant === 'warning' ? '#000' : '#fff',
                   borderRadius: '16px',
@@ -164,6 +204,7 @@ export default function PremiumAlert({
                   cursor: 'pointer',
                   fontSize: '1rem',
                   boxShadow: `0 8px 20px ${currentTheme.glow}`,
+                  transition: 'filter 0.15s ease, transform 0.15s ease',
                 }}
               >
                 {t('admin.alerts.accept', 'Aceptar')}

@@ -22,7 +22,7 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       {/* reducedMotion="never": force smooth animations across all browsers including Opera GX */}
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="never">
         <AuthProvider>
           <App />
         </AuthProvider>

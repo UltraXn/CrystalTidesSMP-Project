@@ -41,9 +41,3 @@
     opacity: 0;
   }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .typing-bubbles-container {
-    display: none;
-  }
-}

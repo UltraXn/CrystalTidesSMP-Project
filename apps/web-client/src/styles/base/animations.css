@@ -109,25 +109,3 @@
 .animate-fade-in-up {
   animation: fade-in-up 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
 }
-
-/* Accessibility: Support prefers-reduced-motion */
-@media (prefers-reduced-motion: reduce) {
-  *:not(.premium-loader-container, .premium-loader-container *),
-  *::before:not(.premium-loader-container, .premium-loader-container *),
-  *::after:not(.premium-loader-container, .premium-loader-container *) {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  .animate-slow-zoom,
-  .pulse-glow,
-  .animate-jump:hover,
-  .spin,
-  .animate-fade-in-up,
-  .animate-pop-up {
-    animation: none !important;
-    transform: none !important;
-  }
-}

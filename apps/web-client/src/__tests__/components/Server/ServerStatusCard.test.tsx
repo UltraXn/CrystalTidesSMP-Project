@@ -89,5 +89,6 @@ describe('ServerStatusCard', () => {
         fireEvent.click(copyBtn);
 
         expect(writeTextMock).toHaveBeenCalledWith('mc.crystaltides.net');
+        expect(copyBtn).toHaveStyle({ color: '#052e16' });
     });
 });

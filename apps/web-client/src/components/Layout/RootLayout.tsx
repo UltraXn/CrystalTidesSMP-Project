@@ -1,6 +1,7 @@
 import { useState, useEffect, Suspense, lazy } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, m } from 'framer-motion';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 
 import Navbar from '../Layout/Navbar';
@@ -49,12 +50,14 @@ function useLayoutVisibility(pathname: string, theme?: string) {
   const isAdminPage = pathname.startsWith('/admin');
   const isAccountPage = pathname.startsWith('/account');
   const isStatusPage = pathname === '/status';
+  const isWikiPage = pathname.startsWith('/wiki');
 
   const showHeader = !isMaintenancePage && !isAdminPage;
   const showFooter = !isAdminPage && !isMaintenancePage && !isAccountPage;
   const holidayTheme = theme === 'christmas' || theme === 'halloween';
   const showBubbles = !isAccountPage && !isAdminPage && !holidayTheme;
-  const showSocialSidebar = !isAdminPage && !isAccountPage && !isStatusPage && !isGachaPage;
+  const showSocialSidebar =
+    !isAdminPage && !isAccountPage && !isStatusPage && !isGachaPage && !isWikiPage;
 
   return {
     showHeader,
@@ -137,6 +140,7 @@ function StatusHandler({ maintenanceActive }: Readonly<{ maintenanceActive: bool
 }
 
 export default function RootLayout() {
+  const { t } = useTranslation();
   const location = useLocation();
   const { data: settings } = useSiteSettings();
   const isInitialLoading = useInitialLoader(1300);
@@ -156,9 +160,9 @@ export default function RootLayout() {
       {/* Accessible skip link for keyboard navigation */}
       <a
         href="#main-content"
-        className="focus:z-250 focus:ring-(--accent) sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-xs focus:font-black focus:uppercase focus:tracking-widest focus:text-black focus:shadow-2xl focus:ring-2"
+        className="focus:z-250 focus:ring-(--accent) sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-xs focus:font-black focus:uppercase focus:tracking-widest focus:text-black focus:shadow-2xl focus:ring-2"
       >
-        Saltar al contenido principal
+        {t('common.skip_to_content', 'Saltar al contenido principal')}
       </a>
 
       {showHeader && (

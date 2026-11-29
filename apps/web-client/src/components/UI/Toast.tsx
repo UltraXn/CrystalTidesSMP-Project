@@ -1,6 +1,7 @@
 import { m, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export type ToastType = 'success' | 'error' | 'info';
 
@@ -19,18 +20,25 @@ export default function Toast({
   onClose,
   duration = 3000,
 }: Readonly<ToastProps>) {
+  const { t } = useTranslation();
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
   }, [onClose]);
 
   useEffect(() => {
-    if (isVisible) {
-      const timer = setTimeout(() => {
-        onCloseRef.current();
-      }, duration);
-      return () => clearTimeout(timer);
-    }
+    if (!isVisible) return;
+    const timer = setTimeout(() => {
+      onCloseRef.current();
+    }, duration);
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
   }, [isVisible, duration]);
 
   const getIcon = () => {
@@ -76,11 +84,12 @@ export default function Toast({
             border: `1px solid ${colors.border}`,
             boxShadow: `0 4px 20px -2px ${colors.bg}`,
             borderRadius: '12px',
-            padding: '1rem 1.5rem',
+            padding: '0.85rem 1.25rem',
             display: 'flex',
             alignItems: 'center',
             gap: '12px',
-            minWidth: '300px',
+            minWidth: 'min(300px, calc(100vw - 2rem))',
+            maxWidth: 'calc(100vw - 2rem)',
             backdropFilter: 'blur(10px)',
           }}
         >
@@ -91,18 +100,23 @@ export default function Toast({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Cerrar notificación"
+            aria-label={t('common.close_notification', 'Cerrar notificación')}
+            className="active:scale-[0.96]"
             style={{
               background: 'transparent',
               border: 'none',
-              color: '#aaa',
+              color: '#d4d4d8',
               cursor: 'pointer',
+              minWidth: '44px',
+              minHeight: '44px',
               padding: '4px',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: '8px',
             }}
           >
-            <X />
+            <X size={18} aria-hidden="true" />
           </button>
         </m.div>
       )}

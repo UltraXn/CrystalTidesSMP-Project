@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { m, AnimatePresence } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
@@ -17,17 +18,20 @@ interface PremiumConfirmProps {
 
 const colors = {
   danger: {
-    primary: '#ef4444',
+    primary: '#dc2626',
+    iconColor: '#f87171',
     glow: 'rgba(239, 68, 68, 0.2)',
     text: '#fff',
   },
   warning: {
     primary: '#facc15',
+    iconColor: '#facc15',
     glow: 'rgba(250, 204, 21, 0.2)',
     text: '#000',
   },
   info: {
-    primary: '#3b82f6',
+    primary: '#1d4ed8',
+    iconColor: '#60a5fa',
     glow: 'rgba(59, 130, 246, 0.2)',
     text: '#fff',
   },
@@ -45,6 +49,15 @@ export default function PremiumConfirm({
 }: PremiumConfirmProps) {
   const { t } = useTranslation();
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onCancel]);
+
   if (!isOpen) return null;
 
   const currentTheme = colors[variant];
@@ -56,8 +69,25 @@ export default function PremiumConfirm({
           className="modal-overlay"
           style={{ zIndex: 1000000, backdropFilter: 'blur(12px)', background: 'rgba(0,0,0,0.8)' }}
         >
+          <button
+            type="button"
+            aria-label={t('common.dismiss_backdrop', 'Descartar fondo del diálogo')}
+            tabIndex={-1}
+            onClick={onCancel}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              cursor: 'default',
+            }}
+          />
           <m.dialog
             open
+            aria-modal="true"
             aria-labelledby="premium-confirm-title"
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -70,15 +100,17 @@ export default function PremiumConfirm({
               textAlign: 'center',
               padding: '2.5rem',
               background: '#0a0a0a',
-              border: `1px solid ${currentTheme.primary}40`,
+              border: `1px solid ${currentTheme.iconColor}50`,
               boxShadow: `0 20px 60px rgba(0,0,0,0.8), 0 0 40px ${currentTheme.glow}`,
               borderRadius: '28px',
               position: 'relative',
+              zIndex: 1,
               overflow: 'hidden',
             }}
           >
             {/* Background Decoration */}
             <div
+              aria-hidden="true"
               style={{
                 position: 'absolute',
                 top: '-50px',
@@ -101,14 +133,15 @@ export default function PremiumConfirm({
                 }}
               >
                 <div
+                  aria-hidden="true"
                   style={{
                     padding: '1.2rem',
                     borderRadius: '20px',
-                    background: `${currentTheme.primary}15`,
-                    border: `1px solid ${currentTheme.primary}30`,
+                    background: `${currentTheme.iconColor}18`,
+                    border: `1px solid ${currentTheme.iconColor}40`,
                   }}
                 >
-                  <AlertTriangle size={40} color={currentTheme.primary} aria-hidden="true" />
+                  <AlertTriangle size={40} color={currentTheme.iconColor} aria-hidden="true" />
                 </div>
               </div>
 
@@ -127,7 +160,7 @@ export default function PremiumConfirm({
 
               <p
                 style={{
-                  color: 'rgba(255,255,255,0.6)',
+                  color: 'rgba(255,255,255,0.84)',
                   marginBottom: '2.5rem',
                   lineHeight: '1.6',
                   fontSize: '1rem',
@@ -140,18 +173,20 @@ export default function PremiumConfirm({
                 <button
                   type="button"
                   onClick={onCancel}
-                  className="hover-lift"
+                  className="hover-lift active:scale-[0.96]"
                   style={{
                     flex: 1,
+                    minHeight: '44px',
                     justifyContent: 'center',
-                    padding: '1rem',
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    padding: '0.9rem 1rem',
+                    background: 'rgba(255,255,255,0.08)',
+                    border: '1px solid rgba(255,255,255,0.28)',
                     borderRadius: '16px',
-                    color: '#aaa',
+                    color: '#e4e4e7',
                     fontWeight: '700',
                     cursor: 'pointer',
                     fontSize: '0.95rem',
+                    transition: 'background-color 0.15s ease, transform 0.15s ease',
                   }}
                 >
                   {cancelLabel ?? t('common.cancel', 'Cancelar')}
@@ -159,11 +194,12 @@ export default function PremiumConfirm({
                 <button
                   type="button"
                   onClick={onConfirm}
-                  className="hover-lift"
+                  className="hover-lift active:scale-[0.96]"
                   style={{
                     flex: 1,
+                    minHeight: '44px',
                     justifyContent: 'center',
-                    padding: '1rem',
+                    padding: '0.9rem 1rem',
                     background: currentTheme.primary,
                     color: currentTheme.text,
                     borderRadius: '16px',
@@ -171,7 +207,8 @@ export default function PremiumConfirm({
                     fontWeight: '800',
                     cursor: 'pointer',
                     fontSize: '0.95rem',
-                    boxShadow: `0 8px 20px ${currentTheme.primary}40`,
+                    boxShadow: `0 8px 20px ${currentTheme.glow}`,
+                    transition: 'filter 0.15s ease, transform 0.15s ease',
                   }}
                 >
                   {confirmLabel ?? t('common.confirm', 'Confirmar')}

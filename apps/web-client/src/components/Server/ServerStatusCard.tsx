@@ -27,23 +27,25 @@ function getStatusTheme(isOnline: boolean) {
   if (isOnline) {
     return {
       color: 'var(--success)',
+      textColor: '#4ade80',
       glowBoxShadow: '0 1px 15px 4px rgba(74, 222, 128, 0.35)',
       border: '2px solid var(--success)',
-      badgeBg: 'rgba(74, 222, 128, 0.1)',
-      badgeBorder: '1px solid rgba(74, 222, 128, 0.2)',
-      progressBg: 'rgba(74, 222, 128, 0.05)',
-      progressBorder: 'rgba(74, 222, 128, 0.1)',
+      badgeBg: 'rgba(74, 222, 128, 0.12)',
+      badgeBorder: '1px solid rgba(74, 222, 128, 0.3)',
+      progressBg: 'rgba(74, 222, 128, 0.08)',
+      progressBorder: 'rgba(74, 222, 128, 0.25)',
       progressGradient: 'from-teal-500 to-emerald-400 shadow-[0_0_15px_rgba(52,211,153,0.3)]',
     };
   }
   return {
     color: 'var(--error)',
+    textColor: '#fca5a5',
     glowBoxShadow: '0 1px 15px 4px rgba(239, 68, 68, 0.35)',
     border: '2px solid var(--error)',
-    badgeBg: 'rgba(239, 68, 68, 0.1)',
-    badgeBorder: '1px solid rgba(239, 68, 68, 0.2)',
-    progressBg: 'rgba(239, 68, 68, 0.05)',
-    progressBorder: 'rgba(239, 68, 68, 0.1)',
+    badgeBg: 'rgba(239, 68, 68, 0.14)',
+    badgeBorder: '1px solid rgba(239, 68, 68, 0.35)',
+    progressBg: 'rgba(239, 68, 68, 0.08)',
+    progressBorder: 'rgba(239, 68, 68, 0.25)',
     progressGradient: 'from-red-500 to-rose-600 shadow-[0_0_15px_rgba(239,68,68,0.3)]',
   };
 }
@@ -130,6 +132,7 @@ export default function ServerStatusCard({
       }}
     >
       <div
+        aria-hidden="true"
         style={{
           position: 'absolute',
           top: 0,
@@ -177,28 +180,34 @@ export default function ServerStatusCard({
                   type="button"
                   onClick={handleCopy}
                   aria-label={copied ? t('common.copied') : t('common.copy')}
+                  className="active:scale-[0.96]"
                   style={{
-                    background: copied ? 'var(--success)' : 'rgba(255,255,255,0.1)',
-                    color: '#fff',
-                    border: 'none',
-                    padding: '0.4rem 0.8rem',
+                    background: copied ? 'var(--success)' : 'rgba(255,255,255,0.12)',
+                    color: copied ? '#052e16' : '#fff',
+                    border: '1px solid rgba(255,255,255,0.18)',
+                    padding: '0.5rem 0.9rem',
+                    minHeight: '44px',
                     borderRadius: '8px',
                     cursor: 'pointer',
                     fontSize: '0.8rem',
-                    display: 'flex',
+                    display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
                     transition:
-                      'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
+                      'color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.15s',
                   }}
                 >
-                  {copied ? <CheckCircle aria-hidden="true" /> : <Copy aria-hidden="true" />}
+                  {copied ? (
+                    <CheckCircle size={16} aria-hidden="true" />
+                  ) : (
+                    <Copy size={16} aria-hidden="true" />
+                  )}
                   <span style={{ fontWeight: 'bold' }}>
                     {copied ? t('common.copied') : t('common.copy')}
                   </span>
                 </button>
               </h2>
-              <p className="mt-1 text-gray-400">{cleanMotd}</p>
+              <p className="mt-1 text-gray-300">{cleanMotd}</p>
             </div>
             <div className="flex flex-col items-center md:items-end">
               <span
@@ -206,9 +215,9 @@ export default function ServerStatusCard({
                   fontSize: '0.9rem',
                   fontWeight: 'bold',
                   letterSpacing: '1px',
-                  color: theme.color,
+                  color: theme.textColor,
                   background: theme.badgeBg,
-                  padding: '0.4rem 1rem',
+                  padding: '0.45rem 1rem',
                   borderRadius: '8px',
                   border: theme.badgeBorder,
                 }}
@@ -226,8 +235,8 @@ export default function ServerStatusCard({
             label={t('status.players')}
           />
 
-          <div className="flex justify-between text-sm text-gray-400">
-            <span>
+          <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-300">
+            <span className="tabular-nums">
               {t('status.version')}: {status?.version ?? '1.21.1'}
             </span>
             <span className="tabular-nums">

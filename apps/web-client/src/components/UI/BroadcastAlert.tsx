@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Info, AlertTriangle, XCircle, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const API_URL = import.meta.env.VITE_API_URL;
 
@@ -15,6 +16,7 @@ interface BroadcastAlertProps {
 }
 
 export default function BroadcastAlert({ mockConfig }: BroadcastAlertProps = {}) {
+  const { t } = useTranslation();
   const [overrideConfig, setOverrideConfig] = useState<BroadcastConfig | null>(mockConfig ?? null);
   const [visible, setVisible] = useState(true);
 
@@ -61,11 +63,11 @@ export default function BroadcastAlert({ mockConfig }: BroadcastAlertProps = {})
   const getStyles = () => {
     switch (config.type) {
       case 'alert':
-        return { bg: '#facc15', color: '#000', icon: <AlertTriangle /> };
+        return { bg: '#facc15', color: '#000', icon: <AlertTriangle aria-hidden="true" /> };
       case 'error':
-        return { bg: '#ef4444', color: '#fff', icon: <XCircle /> };
+        return { bg: '#dc2626', color: '#fff', icon: <XCircle aria-hidden="true" /> };
       default: // info
-        return { bg: '#3b82f6', color: '#fff', icon: <Info /> };
+        return { bg: '#1d4ed8', color: '#fff', icon: <Info aria-hidden="true" /> };
     }
   };
 
@@ -73,10 +75,12 @@ export default function BroadcastAlert({ mockConfig }: BroadcastAlertProps = {})
 
   return (
     <div
+      role="region"
+      aria-label={t('common.announcement', 'Aviso del servidor')}
       style={{
         background: style.bg,
         color: style.color,
-        padding: '0.6rem 1rem',
+        padding: '0.6rem 3.5rem',
         textAlign: 'center',
         fontWeight: '600',
         fontSize: '0.95rem',
@@ -92,24 +96,29 @@ export default function BroadcastAlert({ mockConfig }: BroadcastAlertProps = {})
       {style.icon}
       <span>{config.message}</span>
       <button
-        aria-label="Action"
+        aria-label={t('common.close_alert', 'Cerrar aviso')}
         type="button"
         onClick={() => setVisible(false)}
+        className="active:scale-[0.96]"
         style={{
           position: 'absolute',
-          right: '1rem',
+          right: '0.5rem',
           background: 'transparent',
           border: 'none',
           color: 'inherit',
           cursor: 'pointer',
           fontSize: '1rem',
-          padding: '0.2rem',
-          display: 'flex',
+          minWidth: '44px',
+          minHeight: '44px',
+          padding: '0.25rem',
+          display: 'inline-flex',
           alignItems: 'center',
-          opacity: 0.8,
+          justifyContent: 'center',
+          borderRadius: '8px',
+          transition: 'opacity 0.15s ease, transform 0.15s ease',
         }}
       >
-        <X />
+        <X size={18} aria-hidden="true" />
       </button>
     </div>
   );

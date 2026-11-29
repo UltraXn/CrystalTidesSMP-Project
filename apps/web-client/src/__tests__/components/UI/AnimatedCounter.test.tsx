@@ -84,4 +84,44 @@ describe('AnimatedCounter', () => {
         });
         expect(screen.getByText('200')).toBeInTheDocument();
     });
+
+    it('should continue animating even when prefers-reduced-motion matches', () => {
+        const originalMatchMedia = window.matchMedia;
+        Object.defineProperty(window, 'matchMedia', {
+            writable: true,
+            configurable: true,
+            value: vi.fn().mockImplementation((query: string) => ({
+                matches: query === '(prefers-reduced-motion: reduce)',
+                media: query,
+                onchange: null,
+                addListener: vi.fn(),
+                removeListener: vi.fn(),
+                addEventListener: vi.fn(),
+                removeEventListener: vi.fn(),
+                dispatchEvent: vi.fn(),
+            })),
+        });
+
+        try {
+            const { rerender } = render(<AnimatedCounter value={0} duration={1000} />);
+            rerender(<AnimatedCounter value={100} duration={1000} />);
+            act(() => {
+                vi.advanceTimersByTime(100);
+            });
+            // Should be animating mid-way rather than jumping straight to 100
+            const currentText = screen.getByText(/^[0-9,]+$/).textContent;
+            expect(currentText).not.toBe('100');
+
+            act(() => {
+                vi.advanceTimersByTime(1100);
+            });
+            expect(screen.getByText('100')).toBeInTheDocument();
+        } finally {
+            Object.defineProperty(window, 'matchMedia', {
+                writable: true,
+                configurable: true,
+                value: originalMatchMedia,
+            });
+        }
+    });
 });

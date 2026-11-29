@@ -8,10 +8,12 @@ vi.mock('framer-motion', () => ({
     motion: {
         div: ({ children, ...p }: ComponentPropsWithoutRef<'div'>) => <div {...p}>{children}</div>,
         button: ({ children, ...p }: ComponentPropsWithoutRef<'button'>) => <button {...p}>{children}</button>,
+        dialog: ({ children, ...p }: ComponentPropsWithoutRef<'dialog'>) => <dialog {...p}>{children}</dialog>,
     },
     m: {
         div: ({ children, ...p }: ComponentPropsWithoutRef<'div'>) => <div {...p}>{children}</div>,
         button: ({ children, ...p }: ComponentPropsWithoutRef<'button'>) => <button {...p}>{children}</button>,
+        dialog: ({ children, ...p }: ComponentPropsWithoutRef<'dialog'>) => <dialog {...p}>{children}</dialog>,
     },
     AnimatePresence: ({ children }: { children?: ReactNode }) => <>{children}</>,
 }));
@@ -19,7 +21,7 @@ vi.mock('framer-motion', () => ({
 const mockChangeLanguage = vi.fn();
 vi.mock('react-i18next', () => ({
     useTranslation: () => ({
-        t: (key: string) => key,
+        t: (key: string, defaultValue?: string) => defaultValue ?? key,
         i18n: {
             language: 'es',
             changeLanguage: mockChangeLanguage

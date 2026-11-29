@@ -6,18 +6,28 @@
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
 }
-.logo-animate-idle {
-    will-change: transform;
-    transform: translateZ(0);
-    animation: logo-idle-float 3s ease-in-out infinite;
+@layer components {
+    .logo-animate-idle {
+        will-change: transform;
+        transform: translateZ(0);
+        animation: logo-idle-float 3s ease-in-out infinite;
+    }
+    .brand-text-shimmer {
+        background: linear-gradient(90deg, #fff 0%, var(--accent) 50%, #fff 100%);
+        background-size: 200% auto;
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: brand-text-shimmer 4s linear infinite;
+        padding-right: 0.15em;
+        display: inline-block;
+    }
 }
-.brand-text-shimmer {
-    background: linear-gradient(90deg, #fff 0%, var(--accent) 50%, #fff 100%);
-    background-size: 200% auto;
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    animation: brand-text-shimmer 4s linear infinite;
-    padding-right: 0.15em;
-    display: inline-block;
+
+@media (forced-colors: active) {
+    .brand-text-shimmer {
+        background: none;
+        -webkit-text-fill-color: CanvasText;
+        color: CanvasText;
+    }
 }

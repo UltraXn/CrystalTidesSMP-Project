@@ -63,17 +63,28 @@ export default function NotificationCenter({
     ],
   );
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  // Close when clicking outside
+  // Close when clicking outside or pressing Escape
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isOpen) {
+        setIsOpen(false);
+        triggerRef.current?.focus();
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
@@ -89,9 +100,12 @@ export default function NotificationCenter({
   return (
     <div className="notification-center" ref={containerRef} style={{ position: 'relative' }}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         aria-label={t('admin.notifications.label', 'Notificaciones')}
+        aria-expanded={isOpen}
+        aria-haspopup="true"
         style={{
           background: 'transparent',
           border: 'none',
@@ -99,22 +113,29 @@ export default function NotificationCenter({
           fontSize: '1.2rem',
           cursor: 'pointer',
           position: 'relative',
+          minWidth: '44px',
+          minHeight: '44px',
           padding: '0.5rem',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          borderRadius: '10px',
           transition: 'transform 0.2s',
         }}
         className={isOpen ? 'active' : ''}
       >
-        <Bell />
+        <Bell aria-hidden="true" />
         {unreadCount > 0 && (
           <span
             style={{
               position: 'absolute',
-              top: 0,
-              right: 0,
+              top: '2px',
+              right: '2px',
               background: 'var(--accent)',
               color: 'black',
               fontSize: '0.7rem',
               fontWeight: 'bold',
+              fontVariantNumeric: 'tabular-nums',
               width: '18px',
               height: '18px',
               borderRadius: '50%',
@@ -139,10 +160,10 @@ export default function NotificationCenter({
             style={{
               position: 'absolute',
               top: '100%',
-              right: '-50px',
-              width: '320px',
+              right: 0,
+              width: 'min(320px, calc(100vw - 2rem))',
               background: '#1a1a1a',
-              border: '1px solid rgba(255,255,255,0.1)',
+              border: '1px solid rgba(255,255,255,0.16)',
               borderRadius: '12px',
               boxShadow: '0 10px 40px rgba(0,0,0,0.5)',
               zIndex: 1000,
@@ -156,14 +177,14 @@ export default function NotificationCenter({
             <div
               style={{
                 padding: '1rem',
-                borderBottom: '1px solid rgba(255,255,255,0.1)',
+                borderBottom: '1px solid rgba(255,255,255,0.12)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
-                background: 'rgba(0,0,0,0.2)',
+                background: 'rgba(0,0,0,0.25)',
               }}
             >
-              <h3 style={{ margin: 0, fontSize: '1rem' }}>
+              <h3 style={{ margin: 0, fontSize: '1rem', color: '#fff' }}>
                 {t('admin.notifications.title', 'Notificaciones')}
               </h3>
               {unreadCount > 0 && (
@@ -177,6 +198,8 @@ export default function NotificationCenter({
                     fontSize: '0.8rem',
                     cursor: 'pointer',
                     textDecoration: 'underline',
+                    minHeight: '36px',
+                    padding: '0.25rem 0.5rem',
                   }}
                 >
                   {t('admin.notifications.mark_all_read', 'Marcar leídas')}
@@ -185,13 +208,20 @@ export default function NotificationCenter({
             </div>
 
             {/* List */}
-            <div style={{ maxHeight: '400px', overflowY: 'auto' }}>
+            <div
+              style={{
+                maxHeight: '400px',
+                overflowY: 'auto',
+                scrollbarGutter: 'stable',
+                overscrollBehavior: 'contain',
+              }}
+            >
               {notifications.length === 0 ? (
                 <div
                   style={{
                     padding: '2rem',
                     textAlign: 'center',
-                    color: '#666',
+                    color: '#a1a1aa',
                     fontStyle: 'italic',
                   }}
                 >
@@ -208,30 +238,32 @@ export default function NotificationCenter({
                     className="notification-item"
                     style={{
                       padding: '1rem',
-                      borderBottom: '1px solid rgba(255,255,255,0.05)',
+                      borderBottom: '1px solid rgba(255,255,255,0.08)',
                       background: n.read ? 'transparent' : 'rgba(var(--accent-rgb), 0.05)',
                       position: 'relative',
                       display: 'flex',
-                      gap: '1rem',
+                      gap: '0.75rem',
                     }}
                   >
                     <div style={{ fontSize: '1.2rem', marginTop: '3px' }}>{getIcon(n.type)}</div>
-                    <div style={{ flex: 1 }}>
+                    <div style={{ flex: 1, minWidth: 0 }}>
                       <h4
                         style={{
-                          margin: '0 0 0.2rem 0',
+                          margin: '0 0 0.25rem 0',
                           fontSize: '0.95rem',
+                          color: '#fff',
                           display: 'flex',
                           justifyContent: 'space-between',
+                          gap: '0.5rem',
                         }}
                       >
-                        {n.title}
-                        <span style={{ fontSize: '0.7rem', color: '#666', fontWeight: 'normal' }}>
+                        <span>{n.title}</span>
+                        <span style={{ fontSize: '0.75rem', color: '#a1a1aa', fontWeight: 'normal' }}>
                           {n.time}
                         </span>
                       </h4>
                       <p
-                        style={{ margin: 0, fontSize: '0.85rem', color: '#aaa', lineHeight: '1.4' }}
+                        style={{ margin: 0, fontSize: '0.85rem', color: '#d4d4d8', lineHeight: '1.4' }}
                       >
                         {n.message}
                       </p>
@@ -242,15 +274,20 @@ export default function NotificationCenter({
                       style={{
                         background: 'transparent',
                         border: 'none',
-                        color: '#666',
+                        color: '#a1a1aa',
                         cursor: 'pointer',
-                        padding: '2px',
+                        minWidth: '44px',
+                        minHeight: '44px',
+                        padding: '4px',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
                         alignSelf: 'flex-start',
+                        borderRadius: '8px',
                       }}
                       aria-label={t('admin.notifications.dismiss', 'Descartar')}
-                      title={t('admin.notifications.dismiss', 'Descartar')}
                     >
-                      <X />
+                      <X size={16} aria-hidden="true" />
                     </button>
                   </m.div>
                 ))

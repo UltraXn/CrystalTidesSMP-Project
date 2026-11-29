@@ -1,5 +1,15 @@
 import { m as Motion } from 'framer-motion';
-import { Skull, Crosshair, Box, Layers, Trophy, Clock, Calendar, Ghost } from 'lucide-react';
+import {
+  Skull,
+  Crosshair,
+  Box,
+  Layers,
+  Trophy,
+  Clock,
+  Calendar,
+  Ghost,
+  AlertTriangle,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Loader from '../UI/Loader';
 
@@ -69,9 +79,13 @@ export default function PlayerStats({ statsData, loading, error }: Readonly<Play
 
   if (error) {
     return (
-      <div className="rounded-3xl border border-red-500/20 bg-red-500/10 p-8 text-center">
-        <p className="text-xs font-black uppercase tracking-widest text-red-400">
-          ⚠️ {t('account.stats.error')}
+      <div
+        role="alert"
+        className="rounded-3xl border border-red-500/35 bg-red-500/15 p-8 text-center"
+      >
+        <p className="inline-flex items-center justify-center gap-2 text-xs font-black uppercase tracking-widest text-red-300">
+          <AlertTriangle size={16} aria-hidden="true" />
+          <span>{t('account.stats.error')}</span>
         </p>
       </div>
     );
@@ -171,15 +185,16 @@ interface StatItemProps {
 function StatItem({ icon, label, value, color }: Readonly<StatItemProps>) {
   return (
     <MotionDiv
-      className="rounded-4xl group relative flex flex-col items-center border border-white/5 bg-white/5 p-8 backdrop-blur-3xl transition-colors hover:-translate-y-1 hover:border-white/10 hover:bg-white/10"
+      className="rounded-4xl group relative flex flex-col items-center border border-white/15 bg-white/5 p-8 backdrop-blur-3xl transition-[transform,border-color,background-color] duration-200 hover:-translate-y-1 hover:border-white/25 hover:bg-white/10"
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ scale: 1.02 }}
       transition={{ duration: 0.3 }}
     >
       <div
+        aria-hidden="true"
         className="mb-6 flex size-16 items-center justify-center rounded-2xl transition-transform group-hover:scale-110"
-        style={{ backgroundColor: `${color}15`, color: color }}
+        style={{ backgroundColor: `${color}18`, color: color }}
       >
         <div className="text-2xl drop-shadow-2xl">{icon}</div>
       </div>
@@ -194,16 +209,10 @@ function StatItem({ icon, label, value, color }: Readonly<StatItemProps>) {
             </span>
           )}
         </div>
-        <span className="block text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">
+        <span className="block text-xs font-black uppercase tracking-[0.2em] text-gray-300">
           {label}
         </span>
       </div>
-
-      {/* Accent Border Bottom */}
-      <div
-        className="absolute bottom-0 left-1/2 h-0.5 w-1/4 -translate-x-1/2 rounded-full opacity-0 transition-colors duration-500 group-hover:opacity-100"
-        style={{ backgroundColor: color, boxShadow: `0 0 15px ${color}` }}
-      />
     </MotionDiv>
   );
 }

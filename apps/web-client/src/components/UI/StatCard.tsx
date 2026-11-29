@@ -24,35 +24,25 @@ export function StatCard({
   return (
     <div
       style={{
-        background: 'rgba(10, 10, 15, 0.6)',
+        background: 'rgba(10, 10, 15, 0.72)',
         backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
+        border: '1px solid rgba(255, 255, 255, 0.14)',
         borderRadius: '24px',
         padding: '1.75rem',
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'start',
-        transition: 'transform 0.2s',
+        transition: 'transform 0.2s, border-color 0.2s',
         position: 'relative',
         overflow: 'hidden',
       }}
       className="hover-lift"
     >
-      <div
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 0,
-          right: 0,
-          height: '2px',
-          background: `linear-gradient(90deg, ${color}, transparent)`,
-        }}
-      ></div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
         <h4
           style={{
             margin: 0,
-            color: 'rgba(255,255,255,0.5)',
+            color: 'rgba(255,255,255,0.78)',
             fontSize: '0.75rem',
             textTransform: 'uppercase',
             letterSpacing: '1px',
@@ -62,15 +52,23 @@ export function StatCard({
           {title}
         </h4>
         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-          <span style={{ fontSize: '1.8rem', fontWeight: '900', color: '#fff', lineHeight: 1 }}>
+          <span
+            style={{
+              fontSize: '1.8rem',
+              fontWeight: '900',
+              color: '#fff',
+              lineHeight: 1,
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
             {value}
           </span>
           <span
             style={{
               color: color,
               fontSize: '0.8rem',
-              opacity: 0.9,
               fontWeight: '700',
+              fontVariantNumeric: 'tabular-nums',
               display: 'flex',
               alignItems: 'center',
               gap: '4px',
@@ -81,6 +79,7 @@ export function StatCard({
         </div>
       </div>
       <div
+        aria-hidden="true"
         style={{
           background: iconBg,
           width: '56px',
