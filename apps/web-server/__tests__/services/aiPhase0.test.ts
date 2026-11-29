@@ -3,6 +3,7 @@ import request from 'supertest';
 import { newspaperMarkdownSchema } from '@crystaltides/shared';
 import app from '../../app.js';
 import { supabase } from '../../services/ragService.js';
+import * as llmPipeline from '../../services/llmFallbackPipeline.js';
 import {
   GEMINI_MODELS,
   generateResilientLLMResponse,
@@ -11,16 +12,77 @@ import {
 import {
   computeQuestRewardKc,
   extractVerifiedQuestTargets,
+  generateDailyQuests,
   validateAndBuildDailyQuests,
 } from '../../services/questService.js';
 import {
   computeBossMultiplier,
   extractVerifiedBossIds,
+  generateAIBossPoll,
   validateAndBuildBossPoll,
 } from '../../services/aiPollService.js';
+import { generateNewspaperEdition } from '../../services/newspaperService.js';
+import * as pollService from '../../services/pollService.js';
+import * as ragService from '../../services/ragService.js';
 import { runIdempotentJob } from '../../services/backgroundJobService.js';
 import { wrapUntrustedPlayerData } from '../../services/prompts/loreRules.js';
 import { buildPressAgentPrompt } from '../../services/prompts/pressAgentPrompt.js';
+
+function createEmptyChainMock() {
+  const chain = {
+    select: vi.fn(),
+    eq: vi.fn(),
+    gte: vi.fn(),
+    order: vi.fn(),
+    limit: vi.fn().mockResolvedValue({ data: [], error: null }),
+  };
+  chain.select.mockReturnValue(chain);
+  chain.eq.mockReturnValue(chain);
+  chain.gte.mockReturnValue(chain);
+  chain.order.mockReturnValue(chain);
+  return chain;
+}
+
+function createMockPhase0SupabaseFrom(
+  questBatches: unknown[],
+  newspaperUpserts: unknown[],
+  startIssueNumber: number,
+): typeof supabase.from {
+  return ((table: string) => {
+    if (table === 'ai_daily_quests') {
+      return {
+        delete: () => ({ lt: vi.fn().mockResolvedValue({ error: null }) }),
+        insert: (rows: unknown) => {
+          questBatches.push(rows);
+          return { select: vi.fn().mockResolvedValue({ data: rows, error: null }) };
+        },
+      };
+    }
+    if (table === 'ai_newspaper_editions') {
+      return {
+        select: () => ({
+          order: () => ({
+            limit: vi
+              .fn()
+              .mockResolvedValue({ data: [{ issue_number: startIssueNumber }], error: null }),
+          }),
+        }),
+        upsert: (record: unknown) => {
+          newspaperUpserts.push(record);
+          return {
+            select: () => ({ single: vi.fn().mockResolvedValue({ data: record, error: null }) }),
+          };
+        },
+      };
+    }
+    if (table === 'ai_event_stream' || table === 'discord_chat_stream') {
+      return createEmptyChainMock();
+    }
+    return {
+      upsert: vi.fn().mockResolvedValue({ data: null, error: null }),
+    };
+  }) as unknown as typeof supabase.from;
+}
 
 describe('Orion Phase 0 · Cimientos (AI_SYSTEM.md §6)', () => {
   const originalEnv = {
@@ -299,6 +361,153 @@ describe('Orion Phase 0 · Cimientos (AI_SYSTEM.md §6)', () => {
       expect(authed.status).toBe(200);
       expect(authed.body.success).toBe(true);
       expect(authed.body.results.daily.outcome).toBe('skipped_duplicate');
+    });
+
+    it('rejects fabricated LLM outputs before any DB write in generateDailyQuests, generateAIBossPoll and generateNewspaperEdition', async () => {
+      const insertedQuestBatches: unknown[] = [];
+      const upsertedEditions: unknown[] = [];
+
+      vi.spyOn(ragService, 'searchModKnowledge').mockResolvedValue([]);
+      vi.spyOn(supabase, 'from').mockImplementation(
+        createMockPhase0SupabaseFrom(insertedQuestBatches, upsertedEditions, 41),
+      );
+
+      const createPollSpy = vi.spyOn(pollService, 'createPoll').mockResolvedValue({
+        id: 909,
+        title: 'Encuesta',
+      } as Awaited<ReturnType<typeof pollService.createPoll>>);
+
+      vi.spyOn(llmPipeline, 'generateResilientLLMResponse')
+        .mockResolvedValueOnce({
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          text: JSON.stringify({
+            pacing_applied: 'FAST',
+            world_modifier_recommendation: { name: 'Free Diamonds', effect: '100x drop' },
+            quests: [
+              {
+                quest_type: 'HUNT',
+                difficulty: 'HARD',
+                title: 'Fake Mob Quest',
+                description: 'Mob inventado que no existe en el RAG.',
+                objectives: [{ target: 'fake_mod:mega_dragon', amount: 1 }],
+                reward_kc: 9999999,
+              },
+              {
+                quest_type: 'EXPLORE',
+                difficulty: 'EASY',
+                title: 'Ciudad Antigua',
+                description: 'Explora la ciudad antigua.',
+                objectives: [{ target: 'structure:ancient_city', amount: 1 }],
+              },
+              {
+                quest_type: 'HUNT',
+                difficulty: 'MEDIUM',
+                title: 'Wither Skeleton',
+                description: 'Elimina esqueletos.',
+                objectives: [{ target: 'minecraft:wither_skeleton', amount: 5 }],
+              },
+            ],
+          }),
+        })
+        .mockResolvedValueOnce({
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          text: JSON.stringify({
+            title: 'Encuesta falsa',
+            question: 'Boss inventado',
+            closes_in_days: 3,
+            options: [
+              { label: 'MegaFake - 999x KC', boss_id: 'invented:boss', difficulty_tier: 'SUPREME' },
+              { label: 'Ignis', boss_id: 'cataclysm:ignis', difficulty_tier: 'ELITE' },
+              { label: 'Frostmaw', boss_id: 'mowziesmobs:frostmaw', difficulty_tier: 'STANDARD' },
+            ],
+          }),
+        })
+        .mockResolvedValueOnce({
+          provider: 'gemini',
+          model: 'gemini-3.5-flash-lite',
+          text: 'Salida rota sin secciones ni Markdown oficial',
+        });
+
+      const savedQuests = await generateDailyQuests();
+      const pollResult = await generateAIBossPoll();
+      const savedEdition = await generateNewspaperEdition();
+
+      expect(insertedQuestBatches).toHaveLength(1);
+      expect(JSON.stringify(insertedQuestBatches[0])).not.toContain('9999999');
+      expect(JSON.stringify(insertedQuestBatches[0])).not.toContain('fake_mod:mega_dragon');
+      expect(JSON.stringify(insertedQuestBatches[0])).not.toContain('world_modifier_recommendation');
+      expect(savedQuests).toHaveLength(3);
+
+      expect(pollResult.success).toBe(true);
+      expect(createPollSpy).toHaveBeenCalledTimes(1);
+      const pollPayload = JSON.stringify(createPollSpy.mock.calls[0][0]);
+      expect(pollPayload).not.toContain('999x KC');
+      expect(pollPayload).not.toContain('MegaFake');
+
+      expect(upsertedEditions).toHaveLength(1);
+      expect(savedEdition.provider_used).toBe('local_template');
+      expect(savedEdition.full_markdown).toBe(getNewspaperFallbackMarkdown());
+    });
+
+    it('produces one edition, one quest batch and one boss poll when two concurrent POST /api/ai/internal/run-pipeline calls fire', async () => {
+      process.env.SCHEDULER_SECRET = 'concurrent-secret-token-987654321';
+
+      const claimedKeys = new Set<string>();
+      const questInserts: unknown[] = [];
+      const newspaperUpserts: unknown[] = [];
+
+      vi.spyOn(ragService, 'searchModKnowledge').mockResolvedValue([]);
+      vi.spyOn(pollService, 'createPoll').mockResolvedValue({
+        id: 505,
+        title: 'Boss Poll',
+      } as Awaited<ReturnType<typeof pollService.createPoll>>);
+
+      vi.spyOn(supabase, 'rpc').mockImplementation(((
+        fnName: string,
+        params?: Record<string, unknown>,
+      ) => {
+        if (fnName === 'claim_background_job') {
+          const runKey = String(params?.p_run_key ?? '');
+          const isNew = !claimedKeys.has(runKey);
+          claimedKeys.add(runKey);
+          return Promise.resolve({
+            data: [{ claimed: isNew, job_id: 101, current_status: 'running' }],
+            error: null,
+          });
+        }
+        return Promise.resolve({ data: true, error: null });
+      }) as unknown as typeof supabase.rpc);
+
+      vi.spyOn(supabase, 'from').mockImplementation(
+        createMockPhase0SupabaseFrom(questInserts, newspaperUpserts, 50),
+      );
+
+      const [resA, resB] = await Promise.all([
+        request(app)
+          .post('/api/ai/internal/run-pipeline')
+          .set('x-scheduler-secret', 'concurrent-secret-token-987654321')
+          .send({ job: 'all', run_key: 'race-2026-11-28' }),
+        request(app)
+          .post('/api/ai/internal/run-pipeline')
+          .set('x-scheduler-secret', 'concurrent-secret-token-987654321')
+          .send({ job: 'all', run_key: 'race-2026-11-28' }),
+      ]);
+
+      expect(resA.status).toBe(200);
+      expect(resB.status).toBe(200);
+      expect(newspaperUpserts).toHaveLength(1);
+      expect(questInserts).toHaveLength(1);
+      expect(pollService.createPoll).toHaveBeenCalledTimes(1);
+      expect([resA.body.results.daily.outcome, resB.body.results.daily.outcome].sort()).toEqual([
+        'executed',
+        'skipped_duplicate',
+      ]);
+      expect([
+        resA.body.results.boss_poll.outcome,
+        resB.body.results.boss_poll.outcome,
+      ].sort()).toEqual(['executed', 'skipped_duplicate']);
     });
   });
 });
