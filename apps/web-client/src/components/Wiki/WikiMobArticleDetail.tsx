@@ -47,13 +47,13 @@ export function WikiMobArticleDetail({ article }: Readonly<WikiMobArticleDetailP
       <WikiBoss3DCard {...cardProps} />
 
       <div className="space-y-4 rounded-2xl border border-neutral-800 bg-neutral-900 p-6 shadow-xl md:p-8">
-        <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-          <h3 className="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-white">
-            <BookOpen size={16} className="text-neutral-400" />
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-3">
+          <h2 className="flex items-center gap-2 text-base font-bold uppercase tracking-wider text-balance text-white">
+            <BookOpen size={16} aria-hidden="true" className="text-neutral-300" />
             <span>Guía de Combate & Hábitat Detallado</span>
-          </h3>
+          </h2>
           {article.boss_mod_name && (
-            <span className="rounded-sm border border-neutral-800 bg-neutral-950 px-2.5 py-0.5 text-xs font-medium text-neutral-400">
+            <span className="rounded-sm border border-neutral-700 bg-neutral-950 px-2.5 py-0.5 text-xs font-medium text-neutral-300">
               {article.boss_mod_name}
             </span>
           )}
@@ -61,18 +61,18 @@ export function WikiMobArticleDetail({ article }: Readonly<WikiMobArticleDetailP
 
         <div className="grid grid-cols-1 gap-4 text-xs md:grid-cols-2">
           {article.boss_location && (
-            <div className="space-y-1 rounded-xl border border-neutral-800/80 bg-neutral-950 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-300">
-                <MapPin size={13} className="text-neutral-400" /> Ubicación & Biomas
+            <div className="space-y-1 rounded-xl bg-black/35 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-200">
+                <MapPin size={13} aria-hidden="true" className="text-neutral-300" /> Ubicación & Biomas
               </div>
               <div className="font-medium text-neutral-300">{article.boss_location}</div>
             </div>
           )}
 
           {article.boss_spawn_method && (
-            <div className="space-y-1 rounded-xl border border-neutral-800/80 bg-neutral-950 p-3.5">
-              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-300">
-                <Sparkles size={13} className="text-neutral-400" /> Invocación / Aparición
+            <div className="space-y-1 rounded-xl bg-black/35 p-3.5">
+              <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-200">
+                <Sparkles size={13} aria-hidden="true" className="text-neutral-300" /> Invocación / Aparición
               </div>
               <div className="font-medium text-neutral-300">{article.boss_spawn_method}</div>
             </div>

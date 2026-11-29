@@ -85,7 +85,7 @@ export function TwoFactorSetupBox({
       >
         <p
           style={{
-            color: '#aaa',
+            color: '#d4d4d8',
             fontSize: '0.85rem',
             marginBottom: '0.5rem',
             display: 'flex',
@@ -93,24 +93,27 @@ export function TwoFactorSetupBox({
             gap: '6px',
           }}
         >
-          <Key size={12} /> {t('account.security.cant_scan', "Can't scan the QR code?")}
+          <Key size={12} aria-hidden="true" /> {t('account.security.cant_scan', "Can't scan the QR code?")}
         </p>
 
         <button
           type="button"
+          aria-label={t('account.security.copy_secret', 'Copiar clave secreta')}
           onClick={onCopySecret}
           style={{
             display: 'flex',
+            width: '100%',
+            minHeight: '44px',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'rgba(0,0,0,0.3)',
-            padding: '8px 12px',
-            borderRadius: '6px',
-            border: '1px dashed rgba(255,255,255,0.2)',
+            background: 'rgba(0,0,0,0.35)',
+            padding: '10px 12px',
+            borderRadius: '8px',
+            border: '1px dashed rgba(255,255,255,0.28)',
             cursor: 'pointer',
             transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
           }}
-          className="group hover:border-white/40 hover:bg-white/5"
+          className="group focus-visible:outline-(--accent) hover:border-white/40 hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           <code
             style={{
@@ -123,8 +126,9 @@ export function TwoFactorSetupBox({
             {setupData.secret}
           </code>
           <Copy
-            size={12}
-            style={{ color: '#666' }}
+            size={14}
+            aria-hidden="true"
+            style={{ color: '#a1a1aa' }}
             className="transition-colors group-hover:text-white"
           />
         </button>
@@ -133,22 +137,27 @@ export function TwoFactorSetupBox({
       <h4 style={{ color: '#fff', marginBottom: '1rem' }}>
         2. {t('account.security.enter_code', 'Enter Code')}
       </h4>
-      <div style={{ display: 'flex', gap: '10px' }}>
+      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
         <input
-          aria-label="Input field"
+          aria-label={t('account.security.enter_code', 'Enter Code')}
           type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
           maxLength={6}
           placeholder="000000"
           value={token}
           onChange={(e) => onTokenChange(e.target.value.replace(/\D/g, ''))}
+          className="focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
-            padding: '0.8rem',
-            borderRadius: '6px',
-            border: '1px solid #444',
-            background: '#222',
+            padding: '0.75rem',
+            minHeight: '44px',
+            borderRadius: '8px',
+            border: '1px solid rgba(255, 255, 255, 0.28)',
+            background: '#18181b',
             color: '#fff',
             fontSize: '1.1rem',
-            width: '120px',
+            fontVariantNumeric: 'tabular-nums',
+            width: '132px',
             textAlign: 'center',
             letterSpacing: '2px',
           }}
@@ -157,16 +166,17 @@ export function TwoFactorSetupBox({
           type="button"
           onClick={onEnable}
           disabled={confirming || token.length !== 6}
-          className="btn-primary"
+          className="btn-primary focus-visible:outline-(--accent) active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             background: 'var(--accent)',
             color: '#000',
             fontWeight: 'bold',
-            padding: '0.8rem 1.5rem',
+            minHeight: '44px',
+            padding: '0.75rem 1.5rem',
             borderRadius: '8px',
             border: 'none',
             cursor: confirming || token.length !== 6 ? 'not-allowed' : 'pointer',
-            transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
+            transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s, transform 0.15s',
             opacity: confirming || token.length !== 6 ? 0.6 : 1,
           }}
         >

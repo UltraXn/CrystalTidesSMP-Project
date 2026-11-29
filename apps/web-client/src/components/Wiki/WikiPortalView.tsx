@@ -86,36 +86,40 @@ function ArticleRow({ article }: Readonly<ArticleRowProps>) {
   return (
     <Link
       to={`/wiki/${article.slug}`}
-      className="group flex flex-col justify-between gap-2 rounded-xl px-3 py-3.5 transition-colors hover:bg-neutral-800/60 sm:flex-row sm:items-center"
+      className="group focus-visible:outline-(--accent) flex min-h-11 flex-col justify-between gap-2 rounded-xl px-3 py-3.5 transition-colors hover:bg-neutral-800/60 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:flex-row sm:items-center"
     >
-      <div className="flex items-center gap-3">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-800 bg-neutral-950 text-neutral-400 transition-colors group-hover:text-white">
+      <div className="flex min-w-0 items-center gap-3">
+        <div
+          aria-hidden="true"
+          className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-neutral-700 bg-neutral-950 text-neutral-300 transition-colors group-hover:text-white"
+        >
           {getCategoryIcon(article.category)}
         </div>
-        <div>
+        <div className="min-w-0">
           <div className="flex items-center gap-2 text-sm font-bold text-white transition-colors group-hover:text-neutral-200">
-            <span>{article.title}</span>
+            <span className="truncate">{article.title}</span>
             {is3D && (
-              <span className="py-0.2 rounded-sm border border-neutral-700 bg-neutral-800 px-1.5 font-mono text-[9px] font-semibold text-neutral-300">
+              <span className="py-0.2 rounded-sm border border-neutral-600 bg-neutral-800 px-1.5 font-mono text-[9px] font-semibold text-neutral-200">
                 3D
               </span>
             )}
           </div>
-          <div className="mt-0.5 flex items-center gap-2 text-xs text-neutral-500">
+          <div className="mt-0.5 flex items-center gap-2 text-xs text-neutral-300">
             <span className="capitalize">{formattedCategory}</span>
             {article.boss_mod_name && <span>• {article.boss_mod_name}</span>}
           </div>
         </div>
       </div>
 
-      <div className="flex shrink-0 items-center gap-4 text-xs font-semibold text-neutral-400">
-        {article.boss_hp && <span className="font-mono text-neutral-300">{article.boss_hp}</span>}
+      <div className="flex shrink-0 items-center gap-4 text-xs font-semibold tabular-nums text-neutral-300">
+        {article.boss_hp && <span className="font-mono text-neutral-200">{article.boss_hp}</span>}
         {article.boss_kc_reward ? (
-          <span className="font-mono font-bold text-amber-400">+{article.boss_kc_reward} KC</span>
+          <span className="font-mono font-bold text-amber-300">+{article.boss_kc_reward} KC</span>
         ) : null}
         <ArrowRight
           size={14}
-          className="text-neutral-600 transition-colors group-hover:text-neutral-300"
+          aria-hidden="true"
+          className="text-neutral-400 transition-colors group-hover:text-white"
         />
       </div>
     </Link>
@@ -135,14 +139,10 @@ export default function WikiPortalView({
       {/* Portal Hero Banner (Clean Neutral Dark) */}
       <div className="relative overflow-hidden rounded-3xl border border-neutral-800 bg-neutral-900 p-8 shadow-xl backdrop-blur-xl sm:p-12">
         <div className="relative z-10 max-w-4xl space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-md border border-neutral-700 bg-neutral-800 px-3 py-1 text-xs font-bold uppercase tracking-wider text-neutral-300">
-            <BookOpen size={14} />
-            <span>Enciclopedia Oficial 1.21+</span>
-          </div>
-          <h1 className="text-3xl/tight font-black tracking-tight text-white sm:text-5xl">
+          <h1 className="text-3xl/tight font-black tracking-tight text-balance text-white sm:text-5xl">
             Bienvenido a la Wiki de CrystalTides
           </h1>
-          <p className="text-sm/relaxed font-normal text-neutral-400 sm:text-base">
+          <p className="text-sm/relaxed text-pretty font-normal text-neutral-300 sm:text-base">
             El compendio definitivo para aventureros de CrystalTides SMP. Consulta información
             técnica, modelos 3D de criaturas con sus animaciones, estadísticas de combate, comandos
             esenciales y guías de economía.
@@ -158,11 +158,11 @@ export default function WikiPortalView({
             className="space-y-2 rounded-2xl border border-neutral-800 bg-neutral-900 p-5"
           >
             <div className={`flex items-center justify-between ${card.colorClass}`}>
-              {card.icon}
-              <span className="font-mono text-xs font-bold">{card.countText}</span>
+              <span aria-hidden="true">{card.icon}</span>
+              <span className="font-mono text-xs font-bold tabular-nums">{card.countText}</span>
             </div>
-            <h3 className="text-sm font-bold text-white">{card.title}</h3>
-            <p className="text-xs text-neutral-400">{card.description}</p>
+            <h2 className="text-sm font-bold text-white">{card.title}</h2>
+            <p className="text-xs text-neutral-300">{card.description}</p>
           </div>
         ))}
       </div>
@@ -174,14 +174,15 @@ export default function WikiPortalView({
             <h2 className="text-xl font-bold tracking-tight text-white">
               Índice Maestro de Artículos
             </h2>
-            <p className="mt-0.5 text-xs text-neutral-400">
+            <p className="mt-0.5 text-xs text-neutral-300">
               Selecciona cualquier entidad o guía de la lista o desde la barra lateral izquierda.
             </p>
           </div>
           <div className="relative w-full sm:w-80">
             <Search
               size={14}
-              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
             />
             <input
               type="text"
@@ -189,7 +190,7 @@ export default function WikiPortalView({
               placeholder="Buscar por título o mod..."
               value={portalSearch}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="w-full rounded-xl border border-neutral-800 bg-neutral-950 py-2 pl-9 pr-4 text-xs text-white placeholder-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none"
+              className="focus-visible:outline-(--accent) min-h-11 w-full rounded-xl border border-neutral-700 bg-neutral-950 py-2.5 pl-9 pr-4 text-xs text-white placeholder-neutral-400 transition-colors focus:border-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2"
             />
           </div>
         </div>

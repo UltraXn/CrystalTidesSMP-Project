@@ -31,8 +31,8 @@ const THEME = {
   MUTED: 'var(--muted)',
   ACCENT: 'var(--accent)',
   ACCENT_SOFT: 'var(--accent-soft)',
-  BORDER_MUTED: 'rgba(255, 255, 255, 0.05)',
-  DISCORD_BLUE: '#5865F2',
+  BORDER_MUTED: 'rgba(255, 255, 255, 0.14)',
+  DISCORD_BLUE: '#7984f7',
 } as const;
 
 const STATUS_COLORS: Record<string, string> = {
@@ -132,12 +132,13 @@ function SupportHero({ onOpenCreateModal }: Readonly<SupportHeroProps>) {
         <motion.h1
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
-          className="gradient-text"
           style={{
             fontSize: 'clamp(2.5rem, 8vw, 4.5rem)',
+            color: '#fff',
             marginBottom: '1.5rem',
             fontWeight: 900,
             letterSpacing: '-2px',
+            textWrap: 'balance',
           }}
         >
           {t('support.title')}
@@ -171,11 +172,12 @@ function SupportHero({ onOpenCreateModal }: Readonly<SupportHeroProps>) {
         >
           <button
             type="button"
-            className="nav-btn"
+            className="nav-btn focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             onClick={onOpenCreateModal}
             style={{
-              padding: '1rem 2.5rem',
-              fontSize: '1.1rem',
+              minHeight: '44px',
+              padding: '0.9rem 2.25rem',
+              fontSize: '1.05rem',
               display: 'flex',
               alignItems: 'center',
               gap: '0.8rem',
@@ -183,25 +185,26 @@ function SupportHero({ onOpenCreateModal }: Readonly<SupportHeroProps>) {
               textTransform: 'uppercase',
               fontWeight: 'bold',
               color: '#fff',
-              background: 'rgba(137, 217, 209, 0.2)',
+              background: 'rgba(137, 217, 209, 0.16)',
               border: `1px solid ${THEME.ACCENT}`,
             }}
           >
-            <Plus size={18} style={{ color: THEME.ACCENT }} /> {t('support.create_ticket')}
+            <Plus size={18} style={{ color: THEME.ACCENT }} aria-hidden="true" /> {t('support.create_ticket')}
           </button>
           <a
             href={ROUTES.DISCORD}
             target="_blank"
             rel="noreferrer"
-            className="nav-btn"
+            className="nav-btn focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7] active:scale-[0.96]"
             style={{
-              padding: '1rem 2.5rem',
-              fontSize: '1.1rem',
+              minHeight: '44px',
+              padding: '0.9rem 2.25rem',
+              fontSize: '1.05rem',
               display: 'flex',
               alignItems: 'center',
               gap: '0.8rem',
-              background: 'rgba(88, 101, 242, 0.2)',
-              border: '1px solid rgba(88, 101, 242, 0.5)',
+              background: 'rgba(88, 101, 242, 0.24)',
+              border: '1px solid rgba(121, 132, 247, 0.55)',
               color: '#fff',
               borderRadius: '12px',
               textTransform: 'uppercase',
@@ -220,23 +223,28 @@ function Breadcrumbs() {
   const { t } = useTranslation();
 
   return (
-    <div
+    <nav
+      aria-label="Breadcrumb"
       className="breadcrumbs"
       style={{
-        margin: '2rem 0',
+        margin: '1.5rem 0',
         display: 'flex',
         alignItems: 'center',
-        gap: '0.5rem',
+        gap: '0.25rem',
         color: THEME.MUTED,
         fontSize: '0.9rem',
       }}
     >
-      <Link to={ROUTES.HOME} style={{ color: 'inherit', textDecoration: 'none' }}>
+      <Link
+        to={ROUTES.HOME}
+        className="focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-lg px-2.5 focus-visible:outline-2 focus-visible:outline-offset-2"
+        style={{ color: 'inherit', textDecoration: 'none' }}
+      >
         {t('navbar.home')}
       </Link>
-      <ChevronRight size={10} />
-      <span style={{ color: THEME.ACCENT }}>{t('navbar.support')}</span>
-    </div>
+      <ChevronRight size={12} aria-hidden="true" />
+      <span style={{ color: THEME.ACCENT, padding: '0 0.25rem' }}>{t('navbar.support')}</span>
+    </nav>
   );
 }
 
@@ -247,24 +255,31 @@ function LoginPrompt() {
     <div
       className="login-prompt"
       style={{
-        background: 'rgba(231, 76, 60, 0.1)',
-        border: '1px solid rgba(231, 76, 60, 0.2)',
+        background: 'rgba(231, 76, 60, 0.12)',
+        border: '1px solid rgba(248, 113, 113, 0.35)',
         padding: '1.5rem',
         borderRadius: '1rem',
         display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'center',
         gap: '1rem',
         marginBottom: '2rem',
       }}
     >
-      <AlertCircle style={{ color: '#e74c3c' }} size={24} />
+      <AlertCircle style={{ color: '#f87171', flexShrink: 0 }} size={24} aria-hidden="true" />
       <div>
-        <h4 style={{ margin: 0 }}>{t('support.login_required')}</h4>
-        <p style={{ margin: 0, fontSize: '0.9rem', color: THEME.MUTED }}>
+        <h2 style={{ margin: 0, fontSize: '1.05rem', color: '#fff' }}>
+          {t('support.login_required')}
+        </h2>
+        <p style={{ margin: '0.25rem 0 0', fontSize: '0.9rem', color: '#d4d4d8' }}>
           {t('support.login_hint')}
         </p>
       </div>
-      <Link to={ROUTES.LOGIN} className="nav-btn primary" style={{ marginLeft: 'auto' }}>
+      <Link
+        to={ROUTES.LOGIN}
+        className="nav-btn primary focus-visible:outline-(--accent) inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+        style={{ marginLeft: 'auto', padding: '0.65rem 1.4rem', borderRadius: '12px' }}
+      >
         {t('login.submit')}
       </Link>
     </div>
@@ -279,21 +294,24 @@ function EmptyTicketsState({ onCreateTicket }: Readonly<EmptyTicketsStateProps>)
   const { t } = useTranslation();
 
   return (
-    <motion.div
+    <motion.output
+      aria-live="polite"
       initial={{ opacity: 0, scale: 0.98 }}
       animate={{ opacity: 1, scale: 1 }}
       className="empty-state"
       style={{
+        display: 'block',
         textAlign: 'center',
-        padding: '6rem 2rem',
+        padding: '5rem 2rem',
         background:
           'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%)',
         borderRadius: '2rem',
-        border: '1px dashed rgba(255,255,255,0.1)',
+        border: '1px dashed rgba(255,255,255,0.18)',
         boxShadow: '0 20px 40px rgba(0,0,0,0.2)',
       }}
     >
       <div
+        aria-hidden="true"
         style={{
           width: '100px',
           height: '100px',
@@ -305,29 +323,31 @@ function EmptyTicketsState({ onCreateTicket }: Readonly<EmptyTicketsStateProps>)
           margin: '0 auto 2rem',
         }}
       >
-        <TicketIcon size={48} style={{ color: THEME.ACCENT, opacity: 0.5 }} />
+        <TicketIcon size={48} style={{ color: THEME.ACCENT, opacity: 0.7 }} />
       </div>
-      <h3 style={{ fontSize: '1.8rem', marginBottom: '1rem' }}>{t('support.no_tickets')}</h3>
+      <h3 style={{ fontSize: '1.8rem', marginBottom: '1rem', textWrap: 'balance' }}>
+        {t('support.no_tickets')}
+      </h3>
       <p
         style={{
-          color: THEME.MUTED,
-          marginBottom: '2.5rem',
+          color: '#d4d4d8',
           fontSize: '1.1rem',
           maxWidth: '400px',
           margin: '0 auto 2.5rem',
+          textWrap: 'pretty',
         }}
       >
         {t('support.create_first')}
       </p>
       <button
         type="button"
-        className="nav-btn primary"
+        className="nav-btn primary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
         onClick={onCreateTicket}
-        style={{ padding: '1rem 3rem', borderRadius: '12px', fontSize: '1.1rem' }}
+        style={{ minHeight: '44px', padding: '0.9rem 2.75rem', borderRadius: '12px', fontSize: '1.05rem' }}
       >
         {t('support.create_first_btn')}
       </button>
-    </motion.div>
+    </motion.output>
   );
 }
 
@@ -349,9 +369,10 @@ function TicketCard({ ticket, index, onClick }: Readonly<TicketCardProps>) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.05 }}
-      className="ticket-card-premium"
+      className="ticket-card-premium focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.99]"
       style={{
         width: '100%',
+        minHeight: '44px',
         textAlign: 'left',
         background: 'rgba(255,255,255,0.02)',
         padding: '2rem',
@@ -422,12 +443,12 @@ function TicketCard({ ticket, index, onClick }: Readonly<TicketCardProps>) {
               color: THEME.MUTED,
               display: 'flex',
               alignItems: 'center',
-              gap: '1.5rem',
+              gap: '1rem',
               flexWrap: 'wrap',
             }}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Clock size={14} style={{ opacity: 0.5 }} />{' '}
+            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontVariantNumeric: 'tabular-nums' }}>
+              <Clock size={14} style={{ opacity: 0.75 }} aria-hidden="true" />{' '}
               {new Date(ticket.created_at).toLocaleDateString('es-ES', {
                 timeZone: 'UTC',
                 year: 'numeric',
@@ -435,10 +456,10 @@ function TicketCard({ ticket, index, onClick }: Readonly<TicketCardProps>) {
                 day: '2-digit',
               })}
             </span>
-            <span style={{ color: 'rgba(255,255,255,0.1)' }}>|</span>
+            <span style={{ color: 'rgba(255,255,255,0.2)' }} aria-hidden="true">|</span>
             <span style={{ color: THEME.ACCENT, fontWeight: 600 }}>{formattedCategory}</span>
-            <span style={{ color: 'rgba(255,255,255,0.1)' }}>|</span>
-            <span style={{ fontFamily: 'monospace', opacity: 0.4 }}>
+            <span style={{ color: 'rgba(255,255,255,0.2)' }} aria-hidden="true">|</span>
+            <span style={{ fontFamily: 'monospace', color: '#d4d4d8', fontVariantNumeric: 'tabular-nums' }}>
               #{String(ticket.id).slice(0, 8).toUpperCase()}
             </span>
           </div>
@@ -446,6 +467,7 @@ function TicketCard({ ticket, index, onClick }: Readonly<TicketCardProps>) {
       </div>
       <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
         <div
+          aria-hidden="true"
           className="arrow-icon"
           style={{
             width: '3rem',
@@ -485,8 +507,10 @@ function TicketsSection({
       <div
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
           justifyContent: 'space-between',
           alignItems: 'center',
+          gap: '1rem',
           marginBottom: '2rem',
         }}
       >
@@ -500,6 +524,7 @@ function TicketsSection({
           }}
         >
           <div
+            aria-hidden="true"
             style={{
               width: '3rem',
               height: '3rem',
@@ -518,9 +543,11 @@ function TicketsSection({
           style={{
             padding: '0.5rem 1rem',
             background: THEME.BORDER_MUTED,
+            border: '1px solid rgba(255,255,255,0.16)',
             borderRadius: '50px',
             fontSize: '0.9rem',
-            color: THEME.MUTED,
+            fontVariantNumeric: 'tabular-nums',
+            color: '#e4e4e7',
           }}
         >
           {tickets.length} {t('support.total')}
@@ -569,17 +596,15 @@ function CreateTicketModal({ isOpen, onClose, onSubmit }: Readonly<CreateTicketM
           className="modal-overlay"
           style={{
             position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
+            inset: 0,
             background: 'rgba(0,0,0,0.85)',
             backdropFilter: 'blur(8px)',
             zIndex: 10000,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '1.5rem',
+            padding: '1rem',
+            overscrollBehavior: 'contain',
           }}
           onClick={(e) => {
             if (e.target === e.currentTarget) {
@@ -587,7 +612,7 @@ function CreateTicketModal({ isOpen, onClose, onSubmit }: Readonly<CreateTicketM
             }
           }}
           onKeyDown={(e) => {
-            if ((e.key === 'Escape' || e.key === 'Enter') && e.target === e.currentTarget) {
+            if (e.key === 'Escape' && e.target === e.currentTarget) {
               onClose();
             }
           }}
@@ -606,8 +631,9 @@ export default function Support() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [tickets, setTickets] = useState<Ticket[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => Boolean(user));
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [createError, setCreateError] = useState('');
 
   const fetchTickets = useCallback(async () => {
     if (!user) return;
@@ -644,6 +670,7 @@ export default function Support() {
 
   const handleCreateTicket = async (data: CreateTicketFormValues) => {
     if (!user) return;
+    setCreateError('');
 
     try {
       await createTicketRecord(user.id, data);
@@ -651,7 +678,7 @@ export default function Support() {
       fetchTickets();
     } catch (error) {
       console.error('Error creating ticket:', error);
-      alert(t('support.error_create', 'Error creating ticket. Please try again.'));
+      setCreateError(t('support.error_create', 'Error creating ticket. Please try again.'));
     }
   };
 
@@ -668,13 +695,31 @@ export default function Support() {
   return (
     <div
       className="support-page"
-      style={{ marginBottom: '4rem', minHeight: '100vh', display: 'flex', flexDirection: 'column' }}
+      style={{ marginBottom: '4rem', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
     >
       <SupportHero onOpenCreateModal={handleOpenCreateModal} />
       <SectionDivider />
 
       <div className="container">
         <Breadcrumbs />
+
+        {createError && (
+          <div
+            role="alert"
+            aria-live="polite"
+            style={{
+              marginBottom: '1.5rem',
+              padding: '0.85rem 1rem',
+              borderRadius: '12px',
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(248, 113, 113, 0.35)',
+              color: '#fca5a5',
+              fontSize: '0.9rem',
+            }}
+          >
+            {createError}
+          </div>
+        )}
 
         {!user && <LoginPrompt />}
 

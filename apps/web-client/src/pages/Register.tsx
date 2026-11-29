@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { User, Mail, Lock, UserPlus, Eye, EyeOff } from 'lucide-react';
+import { User, Mail, Lock, UserPlus, Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -10,15 +10,15 @@ import { registerSchema, RegisterFormValues } from '../schemas/user';
 
 const STYLES = {
   input:
-    'w-full px-4 py-3 bg-black/40 border border-white/10 rounded-2xl text-white placeholder-gray-500 text-sm focus:outline-none focus:border-(--accent) focus:ring-1 focus:ring-(--accent) transition-colors',
+    'w-full min-h-11 px-4 py-3 bg-black/45 border border-white/25 rounded-2xl text-white placeholder:text-gray-400 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) focus:border-(--accent) [&:user-invalid]:border-rose-400 [&:user-valid]:border-emerald-400/60 transition-[border-color,background-color,box-shadow] disabled:opacity-60',
   inputPassword:
-    'w-full px-4 py-3 bg-black/40 border border-white/10 rounded-2xl text-white placeholder-gray-500 text-sm focus:outline-none focus:border-(--accent) focus:ring-1 focus:ring-(--accent) transition-colors pr-12',
-  label: 'flex items-center gap-2 text-xs font-bold text-gray-300 uppercase tracking-wider',
-  errorText: 'text-rose-400 text-xs font-bold block pt-1',
+    'w-full min-h-11 px-4 py-3 bg-black/45 border border-white/25 rounded-2xl text-white placeholder:text-gray-400 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) focus:border-(--accent) [&:user-invalid]:border-rose-400 [&:user-valid]:border-emerald-400/60 transition-[border-color,background-color,box-shadow] pr-12 disabled:opacity-60',
+  label: 'flex items-center gap-2 text-xs font-bold text-gray-200 uppercase tracking-wider',
+  errorText: 'text-rose-300 text-xs font-bold flex items-center gap-1.5 pt-1',
   toggleVisibilityBtn:
-    'absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white p-1 transition-colors cursor-pointer',
+    'absolute right-1.5 top-1/2 -translate-y-1/2 flex size-11 items-center justify-center rounded-xl text-gray-300 hover:text-white transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-(--accent)',
   socialBtn:
-    'flex items-center justify-center gap-2 py-3 px-4 rounded-2xl text-white font-bold text-xs hover:scale-105 active:scale-95 transition-colors cursor-pointer disabled:opacity-50',
+    'flex min-h-11 items-center justify-center gap-2 py-3 px-4 rounded-2xl text-white font-bold text-xs hover:scale-[1.02] active:scale-[0.96] transition-[transform,background-color,border-color,opacity] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)',
 } as const;
 
 const PASSWORD_MASK = '••••••••';
@@ -56,35 +56,60 @@ interface PasswordFieldProps {
   registration: UseFormRegisterReturn;
   error?: string;
   disabled?: boolean;
+  toggleLabelShow: string;
+  toggleLabelHide: string;
 }
 
-function PasswordField({ id, label, registration, error, disabled }: Readonly<PasswordFieldProps>) {
+function PasswordField({
+  id,
+  label,
+  registration,
+  error,
+  disabled,
+  toggleLabelShow,
+  toggleLabelHide,
+}: Readonly<PasswordFieldProps>) {
   const [showPassword, setShowPassword] = useState(false);
 
   return (
     <div className="space-y-1.5">
       <label htmlFor={id} className={STYLES.label}>
-        <Lock className="text-(--accent) size-4" /> {label}
+        <Lock className="text-(--accent) size-4" aria-hidden="true" /> {label}
       </label>
       <div className="relative">
         <input
           id={id}
           type={showPassword ? 'text' : 'password'}
+          autoComplete="new-password"
+          required
+          minLength={6}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
           placeholder={PASSWORD_MASK}
           className={STYLES.inputPassword}
           {...registration}
           disabled={disabled}
         />
         <button
-          aria-label="Action"
+          aria-label={showPassword ? toggleLabelHide : toggleLabelShow}
+          aria-pressed={showPassword}
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
           className={STYLES.toggleVisibilityBtn}
         >
-          {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+          {showPassword ? (
+            <EyeOff className="size-4" aria-hidden="true" />
+          ) : (
+            <Eye className="size-4" aria-hidden="true" />
+          )}
         </button>
       </div>
-      {error && <span className={STYLES.errorText}>{error}</span>}
+      {error && (
+        <span id={`${id}-error`} role="alert" className={STYLES.errorText}>
+          <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+          <span>{error}</span>
+        </span>
+      )}
     </div>
   );
 }
@@ -109,7 +134,12 @@ export default function Register() {
     } catch (err) {
       console.error(err);
       const message = err instanceof Error ? err.message : String(err);
-      setGeneralError(`Error al iniciar con ${provider}: ${message}`);
+      setGeneralError(
+        t('login.error_provider', 'Error al iniciar con {{provider}}: {{message}}', {
+          provider,
+          message,
+        }),
+      );
     }
   };
 
@@ -133,65 +163,80 @@ export default function Register() {
   };
 
   return (
-    <div className="relative z-10 flex min-h-[calc(100vh-80px)] w-full items-start justify-center px-4 pb-16 pt-32 md:items-center">
+    <div className="relative z-10 flex min-h-[calc(100dvh-80px)] w-full items-start justify-center px-4 pb-16 pt-32 md:items-center">
       {/* Ambient Background Glow */}
       <div className="bg-(--accent)/10 -translate-1/2 pointer-events-none absolute left-1/2 top-1/2 size-96 rounded-full blur-3xl" />
 
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/10 bg-white/5 p-8 text-left shadow-2xl backdrop-blur-2xl">
-        {/* Top Accent Line */}
-        <div className="bg-linear-to-r via-(--accent) absolute inset-x-0 top-0 h-1 from-transparent to-transparent opacity-50" />
-
+      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-white/5 p-8 text-left shadow-2xl backdrop-blur-2xl">
         <div className="mb-8 text-center">
-          <span className="text-(--accent) mb-1 block text-[10px] font-black uppercase tracking-widest">
-            CrystalTides SMP
-          </span>
-          <h2 className="text-3xl font-black uppercase tracking-tight text-white">
+          <h1 className="text-3xl font-black uppercase tracking-tight text-white">
             {t('register.title', 'Crear Cuenta')}
-          </h2>
-          <p className="mt-1 text-xs font-medium text-gray-400">
+          </h1>
+          <p className="mt-1.5 text-sm font-medium text-gray-300">
             {t('register.subtitle', 'Únete a la aventura hoy mismo')}
           </p>
         </div>
 
         {generalError && (
-          <div className="mb-6 rounded-2xl border border-rose-500/20 bg-rose-500/10 p-3.5 text-center text-xs font-bold text-rose-300">
-            {generalError}
+          <div
+            role="alert"
+            className="mb-6 flex items-center justify-center gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/15 p-3.5 text-center text-xs font-bold text-rose-200"
+          >
+            <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span>{generalError}</span>
           </div>
         )}
 
         <form className="space-y-4" onSubmit={handleSubmit(onSubmit)}>
           <div className="space-y-1.5">
             <label htmlFor="register-username" className={STYLES.label}>
-              <User className="text-(--accent) size-4" /> {t('register.username_label', 'Usuario')}
+              <User className="text-(--accent) size-4" aria-hidden="true" />{' '}
+              {t('register.username_label', 'Usuario')}
             </label>
             <input
               id="register-username"
               type="text"
+              autoComplete="username"
+              required
+              minLength={3}
+              maxLength={20}
+              aria-invalid={Boolean(errors.username)}
+              aria-describedby={errors.username ? 'register-username-error' : undefined}
               placeholder={t('register.username_placeholder', 'Tu usuario en la web')}
               className={STYLES.input}
               {...registerField('username')}
               disabled={isSubmitting}
             />
             {errors.username?.message && (
-              <span className={STYLES.errorText}>{errors.username.message}</span>
+              <span id="register-username-error" role="alert" className={STYLES.errorText}>
+                <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{errors.username.message}</span>
+              </span>
             )}
           </div>
 
           <div className="space-y-1.5">
             <label htmlFor="register-email" className={STYLES.label}>
-              <Mail className="text-(--accent) size-4" />{' '}
+              <Mail className="text-(--accent) size-4" aria-hidden="true" />{' '}
               {t('register.email_label', 'Correo Electrónico')}
             </label>
             <input
               id="register-email"
               type="email"
+              autoComplete="email"
+              required
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'register-email-error' : undefined}
               placeholder={t('register.email_placeholder', 'correo@ejemplo.com')}
               className={STYLES.input}
               {...registerField('email')}
               disabled={isSubmitting}
             />
             {errors.email?.message && (
-              <span className={STYLES.errorText}>{errors.email.message}</span>
+              <span id="register-email-error" role="alert" className={STYLES.errorText}>
+                <AlertCircle className="size-3.5 shrink-0" aria-hidden="true" />
+                <span>{errors.email.message}</span>
+              </span>
             )}
           </div>
 
@@ -201,6 +246,8 @@ export default function Register() {
             registration={registerField('password')}
             error={errors.password?.message}
             disabled={isSubmitting}
+            toggleLabelShow={t('auth.show_key', 'Mostrar contraseña')}
+            toggleLabelHide={t('auth.hide_key', 'Ocultar contraseña')}
           />
 
           <PasswordField
@@ -209,18 +256,20 @@ export default function Register() {
             registration={registerField('confirmPassword')}
             error={errors.confirmPassword?.message}
             disabled={isSubmitting}
+            toggleLabelShow={t('auth.show_key', 'Mostrar contraseña')}
+            toggleLabelHide={t('auth.hide_key', 'Ocultar contraseña')}
           />
 
           <button
             type="submit"
             disabled={isSubmitting}
-            className="bg-(--accent) mt-2 flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:scale-[1.02] active:scale-95 disabled:opacity-50"
+            className="bg-(--accent) focus-visible:outline-(--accent) mt-2 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-black uppercase tracking-widest text-black shadow-xl transition-[transform,background-color,opacity] hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {isSubmitting ? (
               <span>{t('register.loading', 'Creando cuenta...')}</span>
             ) : (
               <>
-                <UserPlus className="size-4" />
+                <UserPlus className="size-4" aria-hidden="true" />
                 <span>{t('register.submit', 'Registrarse')}</span>
               </>
             )}
@@ -228,11 +277,11 @@ export default function Register() {
         </form>
 
         <div className="my-6 flex items-center gap-3">
-          <div className="h-px flex-1 bg-white/10" />
-          <span className="text-xs font-bold uppercase tracking-wider text-gray-500">
+          <div className="h-px flex-1 bg-white/15" />
+          <span className="text-xs font-bold uppercase tracking-wider text-gray-300">
             {t('register.or_register_with', 'O regístrate con')}
           </span>
-          <div className="h-px flex-1 bg-white/10" />
+          <div className="h-px flex-1 bg-white/15" />
         </div>
 
         <div className="mb-6 grid grid-cols-2 gap-3">
@@ -257,16 +306,19 @@ export default function Register() {
           </button>
         </div>
 
-        <div className="space-y-2 border-t border-white/10 pt-4 text-center">
-          <p className="text-xs text-gray-400">
+        <div className="space-y-2 border-t border-white/15 pt-4 text-center">
+          <p className="text-xs text-gray-300">
             {t('register.already_have_account', '¿Ya tienes una cuenta?')}{' '}
-            <Link to="/login" className="text-(--accent) font-bold hover:underline">
+            <Link
+              to="/login"
+              className="text-(--accent) focus-visible:outline-(--accent) font-bold underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
               {t('register.sign_in', 'Inicia Sesión')}
             </Link>
           </p>
           <Link
             to="/"
-            className="inline-block pt-2 text-xs text-gray-500 transition-colors hover:text-white"
+            className="focus-visible:outline-(--accent) inline-flex min-h-11 items-center px-2 pt-1 text-xs text-gray-300 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             ← {t('register.back_home', 'Volver al inicio')}
           </Link>

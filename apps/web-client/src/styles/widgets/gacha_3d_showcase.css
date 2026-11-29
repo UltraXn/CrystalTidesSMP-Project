@@ -88,6 +88,13 @@
 
 @media (max-width: 1200px) {
     .gacha-3d-showcase {
-        display: none;
+        display: block;
+        width: min(100%, 340px);
+        height: clamp(240px, 42vw, 320px);
+        margin: 0 auto 0.5rem;
+    }
+
+    .gacha-3d-showcase .showcase-pedestal {
+        bottom: 24px;
     }
 }

@@ -74,30 +74,42 @@ const MicrosoftDeviceCodeDialog: React.FC<Readonly<MicrosoftDeviceCodeDialogProp
   copiedCode,
   statusMsg,
   onCopy,
-}) => (
-  <div className="animate-fade-in space-y-3 rounded-3xl border border-emerald-500/40 bg-black/60 p-5 text-center">
-    <p className="text-[11px] font-bold uppercase tracking-widest text-gray-300">
-      Introduce este código en Microsoft:
-    </p>
-    <code className="block rounded-xl border border-emerald-500/30 bg-emerald-950/60 py-2.5 text-xl font-black tracking-widest text-emerald-300">
-      {deviceCode.user_code}
-    </code>
-    <button
-      aria-label="Action"
-      type="button"
-      onClick={onCopy}
-      className="flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/20 py-2.5 text-xs font-extrabold text-emerald-300 transition-colors hover:bg-emerald-500/30"
-    >
-      {copiedCode ? <Check size={14} /> : <Copy size={14} />}
-      <span>{copiedCode ? '¡Código copiado!' : 'Copiar e ir a Microsoft'}</span>
-      <ExternalLink size={14} />
-    </button>
-    <div className="flex items-center justify-center gap-2 pt-1 text-[10.5px] text-gray-400">
-      <Loader minimal />
-      <span>{statusMsg || 'Esperando autorización...'}</span>
+}) => {
+  const { t } = useTranslation();
+
+  return (
+    <div className="animate-fade-in space-y-3 rounded-3xl border border-emerald-500/40 bg-black/60 p-5 text-center">
+      <p className="text-[11px] font-bold uppercase tracking-widest text-gray-300">
+        {t('account.connections.enter_ms_code', 'Introduce este código en Microsoft:')}
+      </p>
+      <code className="block rounded-xl border border-emerald-500/30 bg-emerald-950/60 py-2.5 text-xl font-black tracking-widest text-emerald-300">
+        {deviceCode.user_code}
+      </code>
+      <button
+        aria-label={t('account.connections.copy_ms_code', 'Copiar código e ir a Microsoft')}
+        type="button"
+        onClick={onCopy}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-emerald-400/50 bg-emerald-500/20 py-2.5 text-xs font-extrabold text-emerald-200 transition-colors hover:bg-emerald-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 active:scale-[0.96]"
+      >
+        {copiedCode ? (
+          <Check size={14} aria-hidden="true" />
+        ) : (
+          <Copy size={14} aria-hidden="true" />
+        )}
+        <span>
+          {copiedCode
+            ? t('account.connections.code_copied', '¡Código copiado!')
+            : t('account.connections.copy_and_go_ms', 'Copiar e ir a Microsoft')}
+        </span>
+        <ExternalLink size={14} aria-hidden="true" />
+      </button>
+      <div className="flex items-center justify-center gap-2 pt-1 text-[10.5px] text-gray-300">
+        <Loader minimal />
+        <span>{statusMsg || t('account.connections.waiting_auth', 'Esperando autorización...')}</span>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 interface NoPremiumSectionProps {
   linkCode: string | null;
@@ -122,16 +134,16 @@ const NoPremiumSection: React.FC<Readonly<NoPremiumSectionProps>> = ({
 
   if (linkCode) {
     return (
-      <div className="animate-fade-in rounded-3xl border border-dashed border-green-500/40 bg-white/5 p-5 text-center">
-        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-gray-400">
-          Escribe esto en el chat del servidor:
+      <div className="animate-fade-in rounded-3xl border border-dashed border-green-400/50 bg-white/5 p-5 text-center">
+        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-gray-300">
+          {t('account.connections.type_in_chat', 'Escribe esto en el chat del servidor:')}
         </p>
-        <code className="mb-3 block rounded-xl border border-green-500/20 bg-black/60 py-2.5 text-base font-black tracking-widest text-green-400 shadow-2xl">
+        <code className="mb-3 block rounded-xl border border-green-500/30 bg-black/60 py-2.5 text-base font-black tracking-widest text-green-300 shadow-2xl">
           /link {linkCode}
         </code>
         <div className="flex items-center justify-center gap-2">
           <Loader minimal />
-          <span className="text-[10px] font-black uppercase tracking-widest text-gray-500">
+          <span className="text-[10px] font-black uppercase tracking-widest text-gray-300">
             {t('account.connections.waiting')}
           </span>
         </div>
@@ -142,30 +154,34 @@ const NoPremiumSection: React.FC<Readonly<NoPremiumSectionProps>> = ({
   return (
     <div className="animate-fade-in mt-3 space-y-4">
       <button
-        aria-label="Action"
         type="button"
         onClick={onGenerateCode}
         disabled={linkLoading}
-        className="w-full rounded-2xl bg-white/10 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/20 disabled:opacity-50"
+        className="focus-visible:outline-(--accent) min-h-11 w-full rounded-2xl border border-white/15 bg-white/10 py-3 text-[11px] font-bold uppercase tracking-widest text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:opacity-50"
       >
-        {linkLoading ? <Loader minimal /> : 'Generar código en servidor (/link)'}
+        {linkLoading ? (
+          <Loader minimal />
+        ) : (
+          t('account.connections.generate_server_code', 'Generar código en servidor (/link)')
+        )}
       </button>
 
       <div className="flex gap-2">
         <input
-          aria-label="Input field"
+          aria-label={t('account.connections.mc_code_label', 'Código de verificación de Minecraft (6 dígitos)')}
           type="text"
-          placeholder="CÓDIGO 6 DÍGITOS"
+          autoComplete="off"
+          placeholder={t('account.connections.mc_code_placeholder', 'CÓDIGO 6 DÍGITOS')}
           value={manualCode}
           onChange={(e) => onManualCodeChange?.(e.target.value)}
-          className="flex-1 rounded-2xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs font-bold text-white transition-colors placeholder:text-gray-600 focus:border-white/20 focus:outline-none"
+          className="focus-visible:outline-(--accent) min-h-11 flex-1 rounded-2xl border border-white/20 bg-white/5 px-4 py-2.5 text-xs font-bold tabular-nums text-white transition-colors placeholder:text-gray-400 focus:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-2"
         />
         <button
-          aria-label="Action"
+          aria-label={t('account.connections.verify_mc_code', 'Verificar código de Minecraft')}
           type="button"
           onClick={onVerifyCode}
           disabled={isVerifying || !manualCode}
-          className="rounded-2xl bg-white/10 px-5 text-[10px] font-black uppercase tracking-widest text-white transition-colors hover:bg-white/20 disabled:opacity-30"
+          className="focus-visible:outline-(--accent) min-h-11 min-w-11 rounded-2xl border border-white/15 bg-white/10 px-5 text-[10px] font-black uppercase tracking-widest text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:opacity-40"
         >
           {isVerifying ? <Loader minimal /> : '✓'}
         </button>
@@ -305,7 +321,7 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
 
         <div>
           <h3 className="text-xl font-black uppercase tracking-tighter text-white">Minecraft</h3>
-          <p className="text-sm font-bold uppercase tracking-widest text-gray-500">
+          <p className="text-sm font-bold uppercase tracking-widest text-gray-300">
             {isLinked ? mcUsername : t('account.connections.not_linked')}
           </p>
         </div>
@@ -316,7 +332,7 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
           <button
             type="button"
             onClick={onUnlinkMinecraft}
-            className={CONSTANTS.UNLINK_BUTTON_CLASS}
+            className={`${CONSTANTS.UNLINK_BUTTON_CLASS} min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]`}
           >
             {t(CONSTANTS.UNLINK_KEY)}
           </button>
@@ -327,13 +343,13 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
                 type="button"
                 onClick={handleStartMicrosoftLink}
                 disabled={msAuthLoading}
-                className="flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-4 text-xs font-black uppercase tracking-widest text-black shadow-xl shadow-emerald-500/20 transition-colors hover:scale-[1.02] hover:bg-emerald-400 active:scale-95 disabled:opacity-50"
+                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-4 text-xs font-black uppercase tracking-widest text-black shadow-xl shadow-emerald-500/20 transition-colors hover:scale-[1.02] hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 active:scale-[0.96] disabled:opacity-50"
               >
                 {msAuthLoading ? (
                   <Loader minimal />
                 ) : (
                   <>
-                    <svg width="16" height="16" viewBox="0 0 23 23" fill="currentColor">
+                    <svg width="16" height="16" viewBox="0 0 23 23" fill="currentColor" aria-hidden="true">
                       <path fill="#f35325" d="M1 1h10v10H1z" />
                       <path fill="#81bc06" d="M12 1h10v10H12z" />
                       <path fill="#05a6f0" d="M1 12h10v10H1z" />
@@ -353,7 +369,7 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
             )}
 
             {msErrorMsg && (
-              <div className="rounded-xl border border-red-500/20 bg-red-500/10 p-3 text-center text-xs font-semibold text-red-400">
+              <div role="alert" className="rounded-xl border border-red-400/30 bg-red-500/15 p-3 text-center text-xs font-semibold text-red-300">
                 ⚠️ {msErrorMsg}
               </div>
             )}
@@ -363,8 +379,7 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
                 type="button"
                 onClick={() => setShowNoPremiumSection(!showNoPremiumSection)}
                 aria-expanded={showNoPremiumSection}
-                aria-label="Alternar sección de cuenta No-Premium"
-                className="flex w-full items-center justify-between p-1 text-[11px] font-bold text-gray-400 transition-colors hover:text-white"
+                className="focus-visible:outline-(--accent) flex min-h-11 w-full items-center justify-between rounded-xl px-2 py-1 text-[11px] font-bold text-gray-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 <span>¿Usas cuenta No-Premium / Offline?</span>
                 {showNoPremiumSection ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
@@ -460,7 +475,7 @@ const DiscordCard: React.FC<Readonly<DiscordCardProps>> = ({
 
         <div>
           <h3 className="text-xl font-black uppercase tracking-tighter text-white">Discord</h3>
-          <p className="max-w-37.5 truncate text-sm font-bold uppercase tracking-widest text-gray-500">
+          <p className="max-w-37.5 truncate text-sm font-bold uppercase tracking-widest text-gray-300">
             {isDiscordLinked ? accountName : t(CONSTANTS.DISCONNECTED_KEY)}
           </p>
         </div>
@@ -468,7 +483,11 @@ const DiscordCard: React.FC<Readonly<DiscordCardProps>> = ({
 
       <div className="mt-auto space-y-4">
         {isDiscordLinked ? (
-          <button type="button" onClick={handleUnlink} className={CONSTANTS.UNLINK_BUTTON_CLASS}>
+          <button
+            type="button"
+            onClick={handleUnlink}
+            className={`${CONSTANTS.UNLINK_BUTTON_CLASS} min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]`}
+          >
             {t(CONSTANTS.UNLINK_KEY)}
           </button>
         ) : (
@@ -476,34 +495,36 @@ const DiscordCard: React.FC<Readonly<DiscordCardProps>> = ({
             <button
               type="button"
               onClick={() => onLinkProvider('discord')}
-              className="w-full rounded-2xl bg-[#5865F2] py-4 text-xs font-black uppercase tracking-widest text-white shadow-xl shadow-[#5865f2]/10 transition-colors hover:scale-[1.02] hover:bg-[#4752c4] active:scale-95"
+              className="min-h-11 w-full rounded-2xl bg-[#5865F2] py-4 text-xs font-black uppercase tracking-widest text-white shadow-xl shadow-[#5865f2]/10 transition-colors hover:scale-[1.02] hover:bg-[#4752c4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7] active:scale-[0.96]"
             >
               {t('account.connections.connect_discord')}
             </button>
 
             <div className="relative flex items-center justify-center py-4">
-              <span className="relative z-10 rounded-full bg-[#0a0a0a]/50 px-4 text-[10px] font-black uppercase tracking-widest text-gray-500 backdrop-blur-sm">
+              <span className="relative z-10 rounded-full bg-[#0a0a0a]/80 px-4 text-[10px] font-black uppercase tracking-widest text-gray-300 backdrop-blur-sm">
                 {t('account.connections.or_bot_code', 'O CÓDIGO DE BOT')}
               </span>
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-white/5" />
+                <div className="w-full border-t border-white/10" />
               </div>
             </div>
 
             <div className="group/input relative">
               <input
-                aria-label="Input field"
+                aria-label={t('account.connections.discord_code_label', 'Código de verificación de Discord')}
                 type="text"
-                placeholder="CÓDIGO (EJ: AB12CD)"
+                autoComplete="off"
+                placeholder={t('account.connections.discord_code_placeholder', 'CÓDIGO (EJ: AB12CD)')}
                 value={discordManualCode}
                 onChange={(e) => onDiscordManualCodeChange?.(e.target.value.toUpperCase())}
-                className="w-full rounded-xl border border-white/10 bg-[#111] py-3.5 pl-4 pr-14 text-sm font-bold uppercase tracking-widest text-white outline-none transition-colors placeholder:text-gray-700 focus:border-[#5865F2]/50 focus:bg-[#161616] focus:shadow-[0_0_20px_rgba(88,101,242,0.1)]"
+                className="min-h-11 w-full rounded-xl border border-white/20 bg-[#111] py-3.5 pl-4 pr-16 text-sm font-bold uppercase tabular-nums tracking-widest text-white transition-colors placeholder:text-gray-400 focus:border-[#5865F2]/70 focus:bg-[#161616] focus:shadow-[0_0_20px_rgba(88,101,242,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7]"
               />
               <button
+                aria-label={t('account.connections.verify_discord_code', 'Verificar código de Discord')}
                 type="button"
                 onClick={onVerifyDiscordCode}
                 disabled={isVerifyingDiscord || !discordManualCode}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg bg-[#5865F2] px-3 py-1.5 text-white shadow-lg shadow-[#5865F2]/20 transition-colors hover:bg-[#4752c4] hover:shadow-[#5865F2]/40 active:scale-95 disabled:scale-75 disabled:opacity-0"
+                className="absolute right-1.5 top-1/2 min-h-10 min-w-11 -translate-y-1/2 rounded-lg bg-[#5865F2] px-3 py-1.5 text-white shadow-lg shadow-[#5865F2]/20 transition-colors hover:bg-[#4752c4] hover:shadow-[#5865F2]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7] active:scale-[0.96] disabled:opacity-35"
               >
                 {isVerifyingDiscord ? (
                   <Loader minimal />
@@ -562,7 +583,7 @@ const TwitchCard: React.FC<Readonly<TwitchCardProps>> = ({
 
         <div>
           <h3 className="text-xl font-black uppercase tracking-tighter text-white">Twitch</h3>
-          <p className="max-w-37.5 truncate text-sm font-bold uppercase tracking-widest text-gray-500">
+          <p className="max-w-37.5 truncate text-sm font-bold uppercase tracking-widest text-gray-300">
             {twitchIdentity ? accountName : t(CONSTANTS.DISCONNECTED_KEY)}
           </p>
         </div>
@@ -573,7 +594,7 @@ const TwitchCard: React.FC<Readonly<TwitchCardProps>> = ({
           <button
             type="button"
             onClick={() => onUnlinkProvider(twitchIdentity)}
-            className={CONSTANTS.UNLINK_BUTTON_CLASS}
+            className={`${CONSTANTS.UNLINK_BUTTON_CLASS} min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]`}
           >
             {t(CONSTANTS.UNLINK_KEY)}
           </button>
@@ -581,7 +602,7 @@ const TwitchCard: React.FC<Readonly<TwitchCardProps>> = ({
           <button
             type="button"
             onClick={() => onLinkProvider('twitch')}
-            className="w-full rounded-2xl bg-[#9146FF] py-4 text-xs font-black uppercase tracking-widest text-white shadow-xl shadow-[#9146ff]/10 transition-colors hover:scale-[1.02] hover:bg-[#772ce8] active:scale-95"
+            className="min-h-11 w-full rounded-2xl bg-[#9146FF] py-4 text-xs font-black uppercase tracking-widest text-white shadow-xl shadow-[#9146ff]/10 transition-colors hover:scale-[1.02] hover:bg-[#772ce8] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a970ff] active:scale-[0.96]"
           >
             {t('account.connections.connect_twitch')}
           </button>

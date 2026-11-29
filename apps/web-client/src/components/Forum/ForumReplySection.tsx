@@ -42,7 +42,10 @@ export default function ForumReplySection({
         <p style={{ color: 'var(--muted)', marginBottom: '1rem' }}>
           {t('forum_thread.login_to_reply')}
         </p>
-        <Link to="/login" className="btn-secondary">
+        <Link
+          to="/login"
+          className="btn-secondary focus-visible:outline-(--accent) inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
           {t('forum_thread.login')}
         </Link>
       </div>
@@ -55,15 +58,20 @@ export default function ForumReplySection({
         style={{
           textAlign: 'center',
           padding: '2rem',
-          background: 'rgba(239, 68, 68, 0.05)',
-          borderRadius: '8px',
-          border: '1px solid rgba(239, 68, 68, 0.2)',
+          background: 'rgba(239, 68, 68, 0.08)',
+          borderRadius: '12px',
+          border: '1px solid rgba(248, 113, 113, 0.3)',
         }}
       >
-        <Lock size={30} style={{ color: '#ef4444', marginBottom: '1rem' }} />
-        <h4 style={{ color: '#fff', margin: '0 0 0.5rem 0' }}>Tema Cerrado</h4>
-        <p style={{ color: '#888', margin: 0 }}>
-          Este tema ha sido bloqueado por un moderador y no admite más respuestas.
+        <Lock size={30} style={{ color: '#f87171', marginBottom: '1rem' }} aria-hidden="true" />
+        <h3 style={{ color: '#fff', margin: '0 0 0.5rem 0' }}>
+          {t('forum_thread.locked_title', 'Tema Cerrado')}
+        </h3>
+        <p style={{ color: '#d4d4d8', margin: 0 }}>
+          {t(
+            'forum_thread.locked_desc',
+            'Este tema ha sido bloqueado por un moderador y no admite más respuestas.',
+          )}
         </p>
       </div>
     );
@@ -97,19 +105,19 @@ export default function ForumReplySection({
         )}
       </div>
       <div
-        className="focus-within:border-white/30"
+        className="focus-within:border-white/40"
         style={{
           flexGrow: 1,
-          background: 'rgba(0,0,0,0.3)',
-          border: '1px solid rgba(255,255,255,0.1)',
-          borderRadius: '8px',
+          background: 'rgba(0,0,0,0.35)',
+          border: '1px solid rgba(255,255,255,0.2)',
+          borderRadius: '10px',
           overflow: 'hidden',
           transition: 'border-color 0.2s',
         }}
       >
         <textarea
           aria-label={t('forum_thread.write_reply', 'Escribir respuesta...')}
-          className="form-textarea"
+          className="form-textarea focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:-outline-offset-2"
           placeholder={t('forum_thread.write_reply')}
           rows={3}
           value={newComment}
@@ -122,7 +130,6 @@ export default function ForumReplySection({
             color: '#fff',
             resize: 'vertical',
             minHeight: '80px',
-            outline: 'none',
           }}
         />
 
@@ -131,7 +138,7 @@ export default function ForumReplySection({
             <div
               style={{
                 background: 'rgba(255,255,255,0.05)',
-                borderRadius: '4px',
+                borderRadius: '8px',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '1rem',
@@ -148,23 +155,30 @@ export default function ForumReplySection({
                 }}
                 alt="preview"
               />
-              <div style={{ fontSize: '0.8rem', color: '#ccc' }}>
-                <div style={{ fontWeight: 'bold', color: '#fff' }}>Imagen lista</div>
+              <div style={{ fontSize: '0.8rem', color: '#e4e4e7' }}>
+                <div style={{ fontWeight: 'bold', color: '#fff' }}>
+                  {t('forum_thread.image_ready', 'Imagen lista')}
+                </div>
               </div>
               <button
                 aria-label={t('common.remove', 'Eliminar imagen')}
                 type="button"
                 onClick={clearReplImage}
+                className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#ef4444',
+                  color: '#f87171',
                   cursor: 'pointer',
-                  padding: '0 0.5rem',
+                  minWidth: '44px',
+                  minHeight: '44px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                   fontSize: '1.1rem',
                 }}
               >
-                <X />
+                <X aria-hidden="true" />
               </button>
             </div>
           </div>
@@ -176,18 +190,19 @@ export default function ForumReplySection({
             justifyContent: 'space-between',
             alignItems: 'center',
             padding: '0.5rem 1rem',
-            background: 'rgba(255,255,255,0.02)',
-            borderTop: '1px solid rgba(255,255,255,0.05)',
+            background: 'rgba(255,255,255,0.03)',
+            borderTop: '1px solid rgba(255,255,255,0.1)',
           }}
         >
           <label
-            title="Adjuntar imagen"
-            className="hover:bg-white/10 hover:text-white"
+            title={t('create_thread.form.attach_image', 'Adjuntar imagen')}
+            className="focus-within:outline-(--accent) hover:bg-white/10 hover:text-white focus-within:outline-2 focus-within:outline-offset-2"
             style={{
               cursor: 'pointer',
-              color: pendingImageRepl ? 'var(--accent)' : '#aaa',
+              color: pendingImageRepl ? 'var(--accent)' : '#d4d4d8',
               fontSize: '1.2rem',
-              padding: '0.5rem',
+              minWidth: '44px',
+              minHeight: '44px',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
@@ -195,35 +210,37 @@ export default function ForumReplySection({
               transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
             }}
           >
-            <ImageIcon />
+            <ImageIcon aria-hidden="true" />
             <input
               aria-label={t('create_thread.form.attach_image', 'Adjuntar imagen')}
               type="file"
               accept="image/*"
               onChange={handleReplImageSelect}
-              style={{ display: 'none' }}
+              className="sr-only"
             />
           </label>
 
           <button
             type="submit"
             disabled={isSubmitDisabled}
+            className="focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             style={{
-              background: isSubmitDisabled ? '#444' : 'var(--accent)',
-              color: isSubmitDisabled ? '#888' : '#000',
+              background: isSubmitDisabled ? '#3f3f46' : 'var(--accent)',
+              color: isSubmitDisabled ? '#d4d4d8' : '#000',
               border: 'none',
-              padding: '0.4rem 1.2rem',
-              borderRadius: '4px',
+              minHeight: '44px',
+              padding: '0.5rem 1.25rem',
+              borderRadius: '8px',
               fontWeight: 'bold',
               fontSize: '0.9rem',
               cursor: isSubmitDisabled ? 'not-allowed' : 'pointer',
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem',
-              transition: 'transform 0.1s',
+              transition: 'background-color 0.2s, transform 0.15s',
             }}
           >
-            <Send size={12} /> {t('forum_thread.publish')}
+            <Send size={14} aria-hidden="true" /> {t('forum_thread.publish')}
           </button>
         </div>
       </div>

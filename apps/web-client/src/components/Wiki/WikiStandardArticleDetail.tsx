@@ -11,17 +11,17 @@ export function WikiStandardArticleDetail({ article }: Readonly<WikiStandardArti
   return (
     <div className="space-y-6 rounded-2xl border border-neutral-800 bg-neutral-900 p-8 shadow-xl md:p-10">
       <header className="space-y-3 border-b border-neutral-800 pb-5">
-        <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-400">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-300">
           <span className="flex items-center gap-1.5 rounded-sm border border-neutral-700 bg-neutral-800 px-2.5 py-0.5 font-bold capitalize text-neutral-200">
-            <Tag size={11} />
+            <Tag size={11} aria-hidden="true" />
             {article.category.replaceAll('_', ' ')}
           </span>
-          <span className="ml-auto flex items-center gap-1 text-[11px] text-neutral-500">
-            <Clock size={11} /> {article.updated_at ? formatDate(article.updated_at) : 'Oficial'}
+          <span className="ml-auto flex items-center gap-1 text-[11px] tabular-nums text-neutral-300">
+            <Clock size={11} aria-hidden="true" /> {article.updated_at ? formatDate(article.updated_at) : 'Oficial'}
           </span>
         </div>
 
-        <h1 className="text-2xl/tight font-black tracking-tight text-white sm:text-4xl">
+        <h1 className="text-2xl/tight font-black tracking-tight text-balance text-white sm:text-4xl">
           {article.title}
         </h1>
       </header>

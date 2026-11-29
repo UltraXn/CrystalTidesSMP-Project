@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import { useTranslation } from 'react-i18next';
 import { Download, X } from 'lucide-react';
@@ -25,6 +25,16 @@ const ShareableCard: React.FC<Readonly<ShareableCardProps>> = ({
   const [generating, setGenerating] = useState(false);
   const { t } = useTranslation();
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
+
   const handleDownload = async () => {
     if (!cardRef.current) return;
     setGenerating(true);
@@ -47,34 +57,47 @@ const ShareableCard: React.FC<Readonly<ShareableCardProps>> = ({
 
   return (
     <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shareable-card-title"
       style={{
         position: 'fixed',
         inset: 0,
         zIndex: 1000,
-        background: 'rgba(0,0,0,0.8)',
-        backdropFilter: 'blur(5px)',
+        background: 'rgba(0,0,0,0.85)',
+        backdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
+        padding: '1rem',
+        overflowY: 'auto',
+        overscrollBehavior: 'contain',
+        scrollbarGutter: 'stable',
       }}
     >
       <div style={{ position: 'relative', width: '90%', maxWidth: '600px' }}>
         <button
-          aria-label="Action"
+          aria-label={t('common.close', 'Cerrar')}
           type="button"
           onClick={onClose}
+          className="focus-visible:outline-(--accent) rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             position: 'absolute',
-            top: -40,
+            top: -52,
             right: 0,
-            background: 'none',
-            border: 'none',
+            minWidth: '44px',
+            minHeight: '44px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            background: 'rgba(255,255,255,0.08)',
+            border: '1px solid rgba(255,255,255,0.16)',
             color: '#fff',
-            fontSize: '1.5rem',
+            fontSize: '1.25rem',
             cursor: 'pointer',
           }}
         >
-          <X />
+          <X aria-hidden="true" />
         </button>
 
         {/* The Exportable Area */}
@@ -165,12 +188,15 @@ const ShareableCard: React.FC<Readonly<ShareableCardProps>> = ({
                 )}
               </div>
               <div>
-                <h2 style={{ color: '#fff', margin: 0, fontSize: '2rem', fontWeight: 800 }}>
+                <h2
+                  id="shareable-card-title"
+                  style={{ color: '#fff', margin: 0, fontSize: '2rem', fontWeight: 800 }}
+                >
                   {achievement.title}
                 </h2>
               </div>
             </div>
-            <p style={{ color: '#ccc', fontSize: '1.1rem', lineHeight: '1.5' }}>
+            <p style={{ color: '#d4d4d8', fontSize: '1.1rem', lineHeight: '1.5' }}>
               {achievement.description}
             </p>
 
@@ -180,9 +206,9 @@ const ShareableCard: React.FC<Readonly<ShareableCardProps>> = ({
               <img
                 src="/images/ui/logo.png"
                 alt="CrystalTides"
-                style={{ height: '24px', opacity: 0.8 }}
+                style={{ height: '24px', opacity: 0.9 }}
               />
-              <span style={{ color: '#666', fontSize: '0.9rem' }}>mc.crystaltidesSMP.net</span>
+              <span style={{ color: '#a1a1aa', fontSize: '0.9rem' }}>mc.crystaltidesSMP.net</span>
             </div>
           </div>
         </div>
@@ -200,10 +226,11 @@ const ShareableCard: React.FC<Readonly<ShareableCardProps>> = ({
             type="button"
             onClick={handleDownload}
             disabled={generating}
-            className="btn-primary"
+            className="btn-primary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
-              padding: '1rem 2rem',
-              fontSize: '1.1rem',
+              padding: '0.9rem 2rem',
+              minHeight: '44px',
+              fontSize: '1.05rem',
               display: 'flex',
               alignItems: 'center',
               gap: '0.8rem',

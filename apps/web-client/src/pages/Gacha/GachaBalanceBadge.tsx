@@ -24,8 +24,8 @@ export function GachaBalanceBadge({ killuBalance }: Readonly<GachaBalanceBadgePr
       </div>
       <div className="flex items-center gap-1.5 font-mono text-sm font-extrabold tabular-nums text-amber-300">
         <span>{killuBalance.toLocaleString()}</span>
-        <span className="text-[10px] font-black text-amber-400/80">KC</span>
-        <Sparkles size={12} aria-hidden="true" className="text-amber-400" />
+        <span className="text-[10px] font-black text-amber-300">KC</span>
+        <Sparkles size={12} aria-hidden="true" className="text-amber-300" />
       </div>
     </output>
   );

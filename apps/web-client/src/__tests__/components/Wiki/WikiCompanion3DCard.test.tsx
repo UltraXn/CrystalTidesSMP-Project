@@ -108,7 +108,7 @@ describe('WikiCompanion3DCard Component', () => {
     );
 
     expect(screen.getByRole('region', { name: /Visualizador 3D Mascota/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: /Red Panda/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Red Panda/i })).toBeInTheDocument();
     expect(screen.getByText(/Fauna Domésticable/i)).toBeInTheDocument();
     expect(screen.getByText(/Criatura dócil y juguetona/)).toBeInTheDocument();
     expect(screen.getByText('Bamboo, Sweet Berries')).toBeInTheDocument();
@@ -122,7 +122,7 @@ describe('WikiCompanion3DCard Component', () => {
   it('renders correctly in minimal3dOnly mode', () => {
     renderWithProviders(<WikiCompanion3DCard minimal3dOnly bossName="Red Panda" />);
 
-    expect(screen.queryByRole('heading', { level: 2, name: /Red Panda/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { level: 1, name: /Red Panda/i })).not.toBeInTheDocument();
     expect(
       screen.queryByRole('region', { name: /Visualizador 3D Mascota/i }),
     ).not.toBeInTheDocument();
