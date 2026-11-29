@@ -1,6 +1,7 @@
 import { BarChart3, X, Plus, Loader2, Check } from 'lucide-react';
 
 import { useTranslation } from 'react-i18next';
+import { useAdminDialog } from '../useAdminDialog';
 import { Poll } from './types';
 import { usePollForm } from './usePollForm';
 import { PollOptionCard } from './PollOptionCard';
@@ -40,6 +41,7 @@ export default function PollFormModal({
   translatedValues,
 }: Readonly<PollFormModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: true, onClose });
   const isEdit = !!poll;
 
   const {
@@ -62,12 +64,12 @@ export default function PollFormModal({
 
   const renderSubmitContent = () => {
     if (creating) {
-      return <Loader2 className="spin" />;
+      return <Loader2 className="spin" aria-hidden="true" />;
     }
     if (buttonSuccess) {
       return (
         <>
-          <Check /> {t('admin.polls.form.success')}
+          <Check aria-hidden="true" /> {t('admin.polls.form.success')}
         </>
       );
     }
@@ -76,14 +78,17 @@ export default function PollFormModal({
       : t('admin.polls.form.submit');
     return (
       <>
-        <Check /> {actionLabel}
+        <Check aria-hidden="true" /> {actionLabel}
       </>
     );
   };
 
   return (
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="poll-form-modal-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -93,8 +98,8 @@ export default function PollFormModal({
       style={{
         position: 'fixed',
         inset: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         background: 'rgba(0, 0, 0, 0.8)',
         display: 'flex',
         alignItems: 'center',
@@ -139,7 +144,7 @@ export default function PollFormModal({
           </button>
         </div>
 
-        <div className="poll-form-body" style={{ overflowY: 'auto', maxHeight: '75vh' }}>
+        <div className="poll-form-body" style={{ overflowY: 'auto', maxHeight: '75dvh' }}>
           <form onSubmit={handleSubmit} className="poll-form-container">
             <PollBasicFields
               title={title}
@@ -182,7 +187,8 @@ export default function PollFormModal({
                   fontWeight: '800',
                 }}
               >
-                <Plus style={{ marginRight: '10px' }} /> {t('admin.polls.form.add_option')}
+                <Plus style={{ marginRight: '10px' }} aria-hidden="true" />{' '}
+                {t('admin.polls.form.add_option')}
               </button>
             </div>
 
@@ -244,7 +250,8 @@ export default function PollFormModal({
                 style={{
                   height: '50px',
                   padding: '0 2.5rem',
-                  background: buttonSuccess ? '#22c55e' : '',
+                  background: buttonSuccess ? '#22c55e' : undefined,
+                  color: buttonSuccess ? '#000' : undefined,
                 }}
                 disabled={creating || buttonSuccess}
               >

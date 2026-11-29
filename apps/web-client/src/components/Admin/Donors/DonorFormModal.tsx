@@ -6,6 +6,7 @@ import { getAuthHeaders } from '../../../services/adminAuth';
 import { DonorBasicFields } from './DonorBasicFields';
 import { DonorDescriptionFields } from './DonorDescriptionFields';
 import { DonorPreviewCard } from './DonorPreviewCard';
+import { useAdminDialog } from '../useAdminDialog';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -35,6 +36,7 @@ export default function DonorFormModal({
   saving,
 }: Readonly<DonorFormModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: Boolean(donor), onClose });
   const [formData, setFormData] = useState<Donor>({
     id: '',
     name: '',
@@ -94,7 +96,10 @@ export default function DonorFormModal({
 
   return (
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="donor-modal-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -104,8 +109,8 @@ export default function DonorFormModal({
       style={{
         position: 'fixed',
         inset: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         background: 'rgba(0, 0, 0, 0.8)',
         display: 'flex',
         alignItems: 'center',
@@ -150,7 +155,7 @@ export default function DonorFormModal({
 
         <div
           className="poll-form-body"
-          style={{ overflowY: 'auto', maxHeight: '70vh', padding: '0.5rem' }}
+          style={{ overflowY: 'auto', maxHeight: '70dvh', padding: '0.5rem' }}
         >
           <div
             style={{

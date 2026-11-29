@@ -40,15 +40,22 @@ export default function PollHistoryTable({
           />
         </div>
       ) : (
-        <div className="admin-table-container">
+        <div
+          className="admin-table-container"
+          tabIndex={0}
+          role="region"
+          aria-label={t('admin.polls.history_table_label', 'Historial de encuestas')}
+        >
           <table className="admin-table">
             <thead>
               <tr>
-                <th>{t('admin.polls.table.title')}</th>
-                <th>{t('admin.polls.table.date')}</th>
-                <th>{t('admin.polls.table.votes')}</th>
-                <th>{t('admin.polls.table.status')}</th>
-                <th style={{ textAlign: 'right' }}>{t('admin.polls.table.actions', 'Acciones')}</th>
+                <th scope="col">{t('admin.polls.table.title')}</th>
+                <th scope="col">{t('admin.polls.table.date')}</th>
+                <th scope="col">{t('admin.polls.table.votes')}</th>
+                <th scope="col">{t('admin.polls.table.status')}</th>
+                <th scope="col" style={{ textAlign: 'right' }}>
+                  {t('admin.polls.table.actions', 'Acciones')}
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -58,17 +65,23 @@ export default function PollHistoryTable({
                     <td style={{ fontWeight: '800', color: '#fff', fontSize: '1.05rem' }}>
                       {poll.title}
                     </td>
-                    <td style={{ color: 'rgba(255,255,255,0.4)', fontWeight: '600' }}>
+                    <td
+                      style={{
+                        color: 'rgba(255,255,255,0.74)',
+                        fontWeight: '600',
+                        fontVariantNumeric: 'tabular-nums',
+                      }}
+                    >
                       {poll.created_at ? formatDate(poll.created_at) : '-'}
                     </td>
-                    <td>
+                    <td style={{ fontVariantNumeric: 'tabular-nums' }}>
                       <span style={{ fontWeight: '900', color: 'var(--accent)' }}>
                         {poll.totalVotes}
                       </span>
                       <span
                         style={{
                           fontSize: '0.8rem',
-                          color: 'rgba(255,255,255,0.3)',
+                          color: 'rgba(255,255,255,0.74)',
                           marginLeft: '6px',
                           textTransform: 'uppercase',
                         }}
@@ -81,10 +94,10 @@ export default function PollHistoryTable({
                         className={`status-chip ${poll.is_active ? 'active' : 'inactive'}`}
                         style={{
                           background: poll.is_active
-                            ? 'rgba(34, 197, 94, 0.1)'
-                            : 'rgba(255, 255, 255, 0.05)',
-                          color: poll.is_active ? '#4ade80' : 'rgba(255,255,255,0.3)',
-                          border: `1px solid ${poll.is_active ? 'rgba(34, 197, 94, 0.2)' : 'rgba(255, 255, 255, 0.1)'}`,
+                            ? 'rgba(34, 197, 94, 0.12)'
+                            : 'rgba(255, 255, 255, 0.08)',
+                          color: poll.is_active ? '#4ade80' : '#cbd5e1',
+                          border: `1px solid ${poll.is_active ? 'rgba(34, 197, 94, 0.25)' : 'rgba(255, 255, 255, 0.16)'}`,
                         }}
                       >
                         {poll.is_active
@@ -125,7 +138,7 @@ export default function PollHistoryTable({
                     style={{
                       textAlign: 'center',
                       padding: '6rem',
-                      color: 'rgba(255,255,255,0.2)',
+                      color: 'rgba(255,255,255,0.74)',
                       fontWeight: '700',
                     }}
                   >

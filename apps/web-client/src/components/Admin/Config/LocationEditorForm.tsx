@@ -7,7 +7,7 @@ import { LocationAuthorsSection } from './LocationAuthorsSection';
 const LABEL_STYLE = {
   display: 'block',
   marginBottom: '0.8rem',
-  color: 'rgba(255,255,255,0.7)',
+  color: 'rgba(255,255,255,0.86)',
   fontSize: '0.9rem',
   fontWeight: '700',
 } as const;
@@ -62,12 +62,12 @@ export function LocationEditorForm({
         >
           {editingId ? (
             <>
-              <Edit2 style={{ color: '#facc15' }} />{' '}
+              <Edit2 style={{ color: '#facc15' }} aria-hidden="true" />{' '}
               {t('locations_manager.edit_title', 'Editar Registro')}
             </>
           ) : (
             <>
-              <Plus style={{ color: 'var(--accent)' }} />{' '}
+              <Plus style={{ color: 'var(--accent)' }} aria-hidden="true" />{' '}
               {t('locations_manager.create_title', 'Nuevo Registro')}
             </>
           )}
@@ -79,8 +79,13 @@ export function LocationEditorForm({
           style={{
             background: 'none',
             border: 'none',
-            color: 'rgba(255,255,255,0.3)',
+            color: 'rgba(255,255,255,0.78)',
             cursor: 'pointer',
+            minWidth: '40px',
+            minHeight: '40px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <X size={20} aria-hidden="true" />
@@ -169,113 +174,116 @@ export function LocationEditorForm({
                     height: '50px',
                   }}
                 >
-                  <span
-                    style={{
-                      fontSize: '0.8rem',
-                      fontWeight: '700',
-                      color: formData.is_coming_soon ? '#4ade80' : 'rgba(255,255,255,0.4)',
-                    }}
-                  >
-                    {t('locations_manager.secret', 'Secret?')}
-                  </span>
-                  <label
-                    className="switch"
-                    htmlFor="location-secret-toggle"
-                    style={{ transform: 'scale(0.8)' }}
-                  >
-                    <input
-                      id="location-secret-toggle"
-                      type="checkbox"
-                      checked={formData.is_coming_soon ?? false}
-                      aria-label={t('locations_manager.secret', 'Secret?')}
-                      onChange={(e) =>
-                        setFormData({ ...formData, is_coming_soon: e.target.checked })
-                      }
-                    />
-                    <span className="slider round"></span>
-                  </label>
+                    <span
+                      style={{
+                        fontSize: '0.8rem',
+                        fontWeight: '700',
+                        color: formData.is_coming_soon ? '#4ade80' : 'rgba(255,255,255,0.74)',
+                      }}
+                    >
+                      {t('locations_manager.secret', 'Secret?')}
+                    </span>
+                    <label
+                      className="switch"
+                      htmlFor="location-secret-toggle"
+                      style={{ transform: 'scale(0.8)' }}
+                    >
+                      <input
+                        id="location-secret-toggle"
+                        type="checkbox"
+                        checked={formData.is_coming_soon ?? false}
+                        aria-label={t('locations_manager.secret', 'Secret?')}
+                        onChange={(e) =>
+                          setFormData({ ...formData, is_coming_soon: e.target.checked })
+                        }
+                      />
+                      <span className="slider round"></span>
+                    </label>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div>
-          <label htmlFor="location-description" style={LABEL_STYLE}>
-            {t('locations_manager.form.desc', 'Descripción Corta (Resumen)')}
-          </label>
-          <input
-            id="location-description"
-            className="admin-input-premium"
-            value={formData.description ?? ''}
-            onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-            style={{ width: '100%', padding: '1rem' }}
+          <div>
+            <label htmlFor="location-description" style={LABEL_STYLE}>
+              {t('locations_manager.form.desc', 'Descripción Corta (Resumen)')}
+            </label>
+            <input
+              id="location-description"
+              className="admin-input-premium"
+              value={formData.description ?? ''}
+              onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+              style={{ width: '100%', padding: '1rem' }}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="location-lore" style={LABEL_STYLE}>
+              {t('locations_manager.form.lore', 'Historia / Lore Detallado')}
+            </label>
+            <textarea
+              id="location-lore"
+              className="admin-textarea-premium"
+              rows={5}
+              value={formData.long_description ?? ''}
+              onChange={(e) => setFormData({ ...formData, long_description: e.target.value })}
+              style={{ width: '100%', padding: '1.2rem', borderRadius: '16px' }}
+            />
+          </div>
+
+          {/* Authors Section */}
+          <LocationAuthorsSection
+            authors={formData.authors}
+            newAuthor={newAuthor}
+            setNewAuthor={setNewAuthor}
+            onAddAuthor={onAddAuthor}
+            onRemoveAuthor={onRemoveAuthor}
           />
         </div>
 
-        <div>
-          <label htmlFor="location-lore" style={LABEL_STYLE}>
-            {t('locations_manager.form.lore', 'Historia / Lore Detallado')}
-          </label>
-          <textarea
-            id="location-lore"
-            className="admin-textarea-premium"
-            rows={5}
-            value={formData.long_description ?? ''}
-            onChange={(e) => setFormData({ ...formData, long_description: e.target.value })}
-            style={{ width: '100%', padding: '1.2rem', borderRadius: '16px' }}
-          />
+        <div className="form-actions">
+          <button
+            type="button"
+            onClick={onCancel}
+            style={{
+              minHeight: '44px',
+              padding: '0.85rem 2rem',
+              borderRadius: '16px',
+              background: 'rgba(255,255,255,0.06)',
+              color: '#fff',
+              fontWeight: '700',
+              cursor: 'pointer',
+              border: '1px solid rgba(255,255,255,0.16)',
+            }}
+          >
+            {t('admin.locations.form.cancel', 'Cancelar')}
+          </button>
+          <button
+            type="button"
+            onClick={onSave}
+            disabled={saving}
+            className="modal-btn-primary hover-lift"
+            style={{
+              minHeight: '44px',
+              padding: '0.85rem 3rem',
+              borderRadius: '16px',
+              fontWeight: '800',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '10px',
+            }}
+          >
+            {saving ? (
+              t('admin.locations.form.saving', 'Guardando...')
+            ) : (
+              <>
+                <Save aria-hidden="true" /> {t('admin.locations.form.save', 'Guardar Registro')}
+              </>
+            )}
+          </button>
         </div>
-
-        {/* Authors Section */}
-        <LocationAuthorsSection
-          authors={formData.authors}
-          newAuthor={newAuthor}
-          setNewAuthor={setNewAuthor}
-          onAddAuthor={onAddAuthor}
-          onRemoveAuthor={onRemoveAuthor}
-        />
-      </div>
-
-      <div className="form-actions">
-        <button
-          type="button"
-          onClick={onCancel}
-          style={{
-            padding: '1rem 2rem',
-            borderRadius: '16px',
-            background: 'rgba(255,255,255,0.05)',
-            color: '#fff',
-            fontWeight: '700',
-            cursor: 'pointer',
-            border: 'none',
-          }}
-        >
-          {t('admin.locations.form.cancel', 'Cancelar')}
-        </button>
-        <button
-          type="button"
-          onClick={onSave}
-          disabled={saving}
-          className="modal-btn-primary hover-lift"
-          style={{
-            padding: '1rem 3rem',
-            borderRadius: '16px',
-            fontWeight: '800',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '10px',
-          }}
-        >
-          {saving ? (
-            t('admin.locations.form.saving', 'Guardando...')
-          ) : (
-            <>
-              <Save /> {t('admin.locations.form.save', 'Guardar Registro')}
-            </>
-          )}
-        </button>
-      </div>
     </div>
   );
 }

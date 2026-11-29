@@ -1,126 +1,161 @@
-import { useMemo } from 'react'
-import { useAuth } from '../../context/AuthContext'
-import Loader from "../UI/Loader"
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../context/AuthContext';
+import Loader from '../UI/Loader';
 import KPIStats from './Dashboard/KPIStats';
 import ResourceUsage from './Dashboard/ResourceUsage';
 import StaffActivity, { StaffMember } from './Dashboard/StaffActivity';
-import { 
-    useServerResources, 
-    useServerLiveStatus, 
-    useStaffOnlineStatus, 
-    useTicketStats, 
-    useDonationStats 
+import {
+  useServerResources,
+  useServerLiveStatus,
+  useStaffOnlineStatus,
+  useTicketStats,
+  useDonationStats,
 } from '../../hooks/useAdminData';
 
 interface ServerStats {
-    online: boolean;
-    status: string;
-    memory: { current: number; limit: number };
-    cpu: number;
-    players: { online: number; max: number };
-    global: { total: number; new: number; playtime: number };
+  online: boolean;
+  status: string;
+  memory: { current: number; limit: number };
+  cpu: number;
+  players: { online: number; max: number };
+  global: { total: number; new: number; playtime: number };
 }
 
 interface DashboardOverviewProps {
-    mockServerStats?: ServerStats;
-    mockStaffOnline?: StaffMember[];
-    mockTicketStats?: { open: number, urgent: number };
-    mockDonationStats?: { currentMonth: string, percentChange: number };
+  mockServerStats?: ServerStats;
+  mockStaffOnline?: StaffMember[];
+  mockTicketStats?: { open: number; urgent: number };
+  mockDonationStats?: { currentMonth: string; percentChange: number };
 }
 
-export default function DashboardOverview({ mockServerStats, mockStaffOnline, mockTicketStats, mockDonationStats }: DashboardOverviewProps = {}) {
-    useAuth()
-    
-    // TanStack Query Hooks
-    const { data: resources, isLoading: loadingResources } = useServerResources();
-    const { data: liveStatus, isLoading: loadingLive } = useServerLiveStatus();
-    const { data: staffListRaw, isLoading: loadingStaff } = useStaffOnlineStatus();
-    const { data: ticketStatsData, isLoading: loadingTickets } = useTicketStats();
-    const { data: donationStatsData, isLoading: loadingDonations } = useDonationStats();
+function toSafeNumber(value: unknown, fallback = 0): number {
+  if (typeof value === 'number') {
+    return Number.isFinite(value) ? value : fallback;
+  }
+  if (typeof value === 'string' && value.trim() !== '') {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : fallback;
+  }
+  return fallback;
+}
 
-    // Derived states and data mapping
-    const serverStats = useMemo(() => {
-        if (mockServerStats) return mockServerStats;
-        
-        return {
-            online: liveStatus?.online ?? (resources?.status === 'running'),
-            status: resources?.status || (liveStatus?.online ? 'running' : 'offline'),
-            memory: { 
-                current: resources?.memory?.current || 0, 
-                limit: resources?.memory?.limit || 24576 
-            },
-            cpu: resources?.cpu || 0,
-            players: { 
-                online: liveStatus?.players?.online ?? (resources?.online || 0), 
-                max: liveStatus?.players?.max ?? 100 
-            },
-            global: {
-                total: resources?.total_players || 0,
-                new: resources?.new_players || 0,
-                playtime: resources?.total_playtime_hours || 0
-            }
-        };
-    }, [resources, liveStatus, mockServerStats]);
+const ADMIN_STAFF_ROLES = ['neroferno', 'killuwu', 'developer', 'admin', 'staff', 'moderator', 'mod', 'helper'];
 
-    const staffOnline = useMemo(() => {
-        if (mockStaffOnline) return mockStaffOnline;
-        if (!staffListRaw || !Array.isArray(staffListRaw)) return [];
+export default function DashboardOverview({
+  mockServerStats,
+  mockStaffOnline,
+  mockTicketStats,
+  mockDonationStats,
+}: Readonly<DashboardOverviewProps> = {}) {
+  const { t } = useTranslation();
+  useAuth();
 
-        const adminRoles = ['neroferno', 'killuwu', 'developer', 'admin', 'staff'];
-        const otherStaffRoles = ['moderator', 'mod', 'helper', 'staff'];
-        const allAllowed = [...new Set([...adminRoles, ...otherStaffRoles])];
-        
-        return staffListRaw.filter((s: StaffMember) => 
-            allAllowed.some(role => s.role.toLowerCase().includes(role)) &&
-            (s.mc_status === 'online' || s.discord_status !== 'offline')
-        );
-    }, [staffListRaw, mockStaffOnline]);
+  const { data: resources, isLoading: loadingResources, isError: errorResources } = useServerResources();
+  const { data: liveStatus, isLoading: loadingLive, isError: errorLive } = useServerLiveStatus();
+  const { data: staffListRaw, isLoading: loadingStaff, isError: errorStaff } = useStaffOnlineStatus();
+  const { data: ticketStatsData, isLoading: loadingTickets, isError: errorTickets } = useTicketStats();
+  const { data: donationStatsData, isLoading: loadingDonations, isError: errorDonations } = useDonationStats();
 
-    const ticketStats = useMemo(() => {
-        if (mockTicketStats) return mockTicketStats;
-        return ticketStatsData || { open: 0, urgent: 0 };
-    }, [ticketStatsData, mockTicketStats]);
+  const serverStats = useMemo(() => {
+    if (mockServerStats) return mockServerStats;
 
-    const donationStats = useMemo(() => {
-        if (mockDonationStats) return mockDonationStats;
-        return donationStatsData || { currentMonth: "0.00", percentChange: 0 };
-    }, [donationStatsData, mockDonationStats]);
+    const online = liveStatus?.online ?? resources?.status === 'running';
+    return {
+      online,
+      status: resources?.status ?? (online ? 'running' : 'offline'),
+      memory: {
+        current: toSafeNumber(resources?.memory?.current, 0),
+        limit: toSafeNumber(resources?.memory?.limit, 24576),
+      },
+      cpu: toSafeNumber(resources?.cpu, 0),
+      players: {
+        online: toSafeNumber(liveStatus?.players?.online ?? resources?.online, 0),
+        max: toSafeNumber(liveStatus?.players?.max, 100),
+      },
+      global: {
+        total: toSafeNumber(resources?.total_players, 0),
+        new: toSafeNumber(resources?.new_players, 0),
+        playtime: toSafeNumber(resources?.total_playtime_hours, 0),
+      },
+    };
+  }, [resources, liveStatus, mockServerStats]);
 
-    const isLoading = loadingResources || loadingLive || loadingStaff || loadingTickets || loadingDonations;
+  const staffOnline = useMemo(() => {
+    if (mockStaffOnline) return mockStaffOnline;
+    if (!Array.isArray(staffListRaw)) return [];
 
-    if (isLoading && !mockServerStats) {
-        return (
-            <div style={{ padding: '5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <Loader style={{ height: 'auto', minHeight: '150px' }} />
-            </div>
-        )
-    }
+    return staffListRaw.filter((s: StaffMember) => {
+      const role = typeof s?.role === 'string' ? s.role.toLowerCase() : '';
+      return (
+        ADMIN_STAFF_ROLES.some((allowed) => role.includes(allowed)) &&
+        (s.mc_status === 'online' || s.discord_status !== 'offline')
+      );
+    });
+  }, [staffListRaw, mockStaffOnline]);
 
+  const ticketStats = useMemo(() => {
+    const source = mockTicketStats ?? ticketStatsData;
+    return {
+      open: toSafeNumber(source?.open, 0),
+      urgent: toSafeNumber(source?.urgent, 0),
+    };
+  }, [ticketStatsData, mockTicketStats]);
+
+  const donationStats = useMemo(() => {
+    const source = mockDonationStats ?? donationStatsData;
+    const rawMonth = typeof source?.currentMonth === 'string' ? source.currentMonth : String(toSafeNumber(source?.currentMonth, 0).toFixed(2));
+    return {
+      currentMonth: Number.isFinite(Number.parseFloat(rawMonth)) ? rawMonth : '0.00',
+      percentChange: toSafeNumber(source?.percentChange, 0),
+    };
+  }, [donationStatsData, mockDonationStats]);
+
+  const isLoading = loadingResources || loadingLive || loadingStaff || loadingTickets || loadingDonations;
+  const hasPartialError =
+    !mockServerStats && (errorResources || errorLive || errorStaff || errorTickets || errorDonations);
+
+  if (isLoading && !mockServerStats) {
     return (
-        <div className="dashboard-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <div style={{ padding: '5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+        <Loader style={{ height: 'auto', minHeight: '150px' }} />
+      </div>
+    );
+  }
 
-            {/* KPI CARDS */}
-            <KPIStats 
-                serverStats={serverStats} 
-                ticketStats={ticketStats} 
-                donationStats={donationStats} 
-            />
+  return (
+    <div className="dashboard-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      {hasPartialError && (
+        <output
+          style={{
+            padding: '0.85rem 1.25rem',
+            borderRadius: '12px',
+            background: 'rgba(250, 204, 21, 0.1)',
+            border: '1px solid rgba(250, 204, 21, 0.35)',
+            color: '#fde68a',
+            fontSize: '0.9rem',
+            fontWeight: 600,
+          }}
+        >
+          {t(
+            'admin.dashboard.partial_error',
+            'Algunas métricas del servidor no pudieron cargarse; mostrando valores seguros.',
+          )}
+        </output>
+      )}
 
-            {/* ANALYTICS SECTION */}
-            <div className="admin-analytics-grid">
-                {/* Resource Usage */}
-                <ResourceUsage 
-                    cpu={serverStats.cpu} 
-                    memory={serverStats.memory} 
-                />
+      {/* KPI CARDS */}
+      <KPIStats
+        serverStats={serverStats}
+        ticketStats={ticketStats}
+        donationStats={donationStats}
+      />
 
-                {/* Staff Activity */}
-                <StaffActivity 
-                    staffOnline={staffOnline} 
-                    serverOnline={serverStats.online} 
-                />
-            </div>
-
-        </div>
-    )
+      {/* ANALYTICS SECTION */}
+      <div className="admin-analytics-grid">
+        <ResourceUsage cpu={serverStats.cpu} memory={serverStats.memory} />
+        <StaffActivity staffOnline={staffOnline} serverOnline={serverStats.online} />
+      </div>
+    </div>
+  );
 }

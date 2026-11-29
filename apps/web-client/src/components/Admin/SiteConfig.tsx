@@ -32,7 +32,7 @@ import PoliciesManager from './Config/PoliciesManager';
 
 // Define the settings interface to cover all known keys
 const THEME_SETTING_KEY = 'theme';
-const TEXT_MUTED_COLOR = 'rgba(255,255,255,0.5)';
+const TEXT_MUTED_COLOR = 'rgba(255,255,255,0.74)';
 
 interface Rule {
   id: number;
@@ -218,9 +218,9 @@ function ThemeSelectionCard({
         <ThemeCard
           active={theme === 'christmas'}
           onClick={() => onSelectTheme('christmas')}
-          icon={<TreePine size={24} color="#ef4444" />}
+          icon={<TreePine size={24} color="#f87171" aria-hidden="true" />}
           title={t('admin.settings.theme.christmas')}
-          color="#ef4444"
+          color="#f87171"
           loading={isPending && pendingKey === THEME_SETTING_KEY}
         />
       </div>
@@ -277,7 +277,7 @@ function MaintenanceCard({
               justifyContent: 'center',
             }}
           >
-            <Settings style={{ color: maintenanceMode ? '#ef4444' : '#fff' }} />
+            <Settings style={{ color: maintenanceMode ? '#f87171' : '#fff' }} aria-hidden="true" />
           </div>
           {t('admin.settings.maintenance_label')}
         </h3>
@@ -286,11 +286,12 @@ function MaintenanceCard({
             color: maintenanceMode ? '#fca5a5' : TEXT_MUTED_COLOR,
             margin: 0,
             fontSize: '0.8rem',
+            textWrap: 'pretty',
           }}
         >
           {maintenanceMode
-            ? 'El sitio está inaccesible para usuarios normales.'
-            : 'El sitio está activo y visible.'}
+            ? t('admin.settings.maintenance.desc_on', 'El sitio está inaccesible para usuarios normales.')
+            : t('admin.settings.maintenance.desc_off', 'El sitio está activo y visible.')}
         </p>
       </div>
 
@@ -443,7 +444,7 @@ export default function SiteConfig() {
                       display: 'block',
                       fontWeight: '800',
                       fontSize: '1.1rem',
-                      color: settings.recruitment_status === 'true' ? '#4CAF50' : '#ef4444',
+                      color: settings.recruitment_status === 'true' ? '#4ade80' : '#f87171',
                       marginBottom: '4px',
                     }}
                   >
@@ -534,7 +535,7 @@ export default function SiteConfig() {
       </ConfigSection>
 
       {/* 2. BROADCAST (Alertas) */}
-      <ConfigSection title={t('admin.settings.sections.broadcast')} icon={<Megaphone />}>
+      <ConfigSection title={t('admin.settings.sections.broadcast')} icon={<Megaphone aria-hidden="true" />}>
         <BroadcastManager
           settings={settings}
           onUpdate={handleUpdate}
@@ -543,7 +544,7 @@ export default function SiteConfig() {
       </ConfigSection>
 
       {/* 3. HERO BANNER */}
-      <ConfigSection title={t('admin.settings.sections.hero')} icon={<Image />}>
+      <ConfigSection title={t('admin.settings.sections.hero')} icon={<Image aria-hidden="true" />}>
         <HeroBannerManager
           settings={settings}
           onUpdate={handleUpdate}
@@ -552,19 +553,19 @@ export default function SiteConfig() {
       </ConfigSection>
 
       {/* 4. REGLAS */}
-      <ConfigSection title={t('admin.settings.sections.rules')} icon={<Gavel />}>
+      <ConfigSection title={t('admin.settings.sections.rules')} icon={<Gavel aria-hidden="true" />}>
         <RulesEditor />
       </ConfigSection>
 
       {/* 5. DONADORES */}
-      <ConfigSection title={t('admin.settings.sections.donors')} icon={<Users />}>
+      <ConfigSection title={t('admin.settings.sections.donors')} icon={<Users aria-hidden="true" />}>
         <DonorsManager />
       </ConfigSection>
 
       {/* 8. POLÍTICAS LEGALES */}
       <ConfigSection
         title={t('admin.settings.sections.policies', 'Políticas del Sitio')}
-        icon={<Shield />}
+        icon={<Shield aria-hidden="true" />}
       >
         <PoliciesManager />
       </ConfigSection>
@@ -652,7 +653,7 @@ function ConfigSection({
         <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
           <div
             style={{
-              color: isOpen ? 'var(--accent)' : 'rgba(255,255,255,0.4)',
+              color: isOpen ? 'var(--accent)' : 'rgba(255,255,255,0.72)',
               transition: 'color 0.3s',
               fontSize: '1.3rem',
               display: 'flex',
@@ -660,7 +661,7 @@ function ConfigSection({
           >
             {icon}
           </div>
-          <span style={{ letterSpacing: '0.5px' }}>{title}</span>
+          <span style={{ letterSpacing: '0.5px', textAlign: 'left' }}>{title}</span>
         </div>
         <div
           style={{

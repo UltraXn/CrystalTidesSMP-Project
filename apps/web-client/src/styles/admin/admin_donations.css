@@ -12,7 +12,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  transition: all 0.3s ease;
+  transition: opacity 0.3s ease;
   width: 100% !important;
   min-width: 100% !important;
   max-width: 100% !important;
@@ -23,37 +23,39 @@
   left: 1.25rem;
   font-size: 1.1rem;
   pointer-events: none;
-  transition: all 0.3s ease;
+  color: rgba(255, 255, 255, 0.65);
+  transition: color 0.3s ease, transform 0.3s ease;
   z-index: 2;
 }
 
 .poll-search-input {
   width: 100%;
   height: 52px;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 18px;
   padding: 0 1.5rem 0 3.5rem;
   color: #fff;
   font-size: 0.95rem;
   font-weight: 600;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   backdrop-filter: blur(10px);
-  line-height: 50px; /* Aligns text vertically better */
+  line-height: 50px;
 }
 
 .poll-search-input::placeholder {
-  color: rgba(255, 255, 255, 0.3); /* Slightly more visible */
+  color: rgba(255, 255, 255, 0.65);
   font-weight: 500;
 }
 
-.poll-search-input:focus {
+.poll-search-input:focus,
+.poll-search-input:focus-visible {
   outline: none;
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(var(--accent-rgb), 0.3);
+  background: rgba(255, 255, 255, 0.05);
+  border-color: color-mix(in oklab, var(--accent) 55%, transparent);
   box-shadow:
     0 10px 30px rgba(0, 0, 0, 0.2),
-    0 0 0 4px rgba(var(--accent-rgb), 0.05);
+    0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
 }
 
 .poll-search-wrapper:focus-within .search-icon {
@@ -77,13 +79,15 @@
   font-weight: 950;
   color: #fff;
   letter-spacing: -0.02em;
+  text-wrap: balance;
 }
 
 .donations-subtitle {
   margin: 0.5rem 0 0;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.74);
   font-size: 0.95rem;
   font-weight: 500;
+  text-wrap: pretty;
 }
 
 .donations-actions {
@@ -104,19 +108,19 @@
 .donation-stat-card {
   background: rgba(255, 255, 255, 0.02);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 28px;
   padding: 1.75rem;
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.35s ease;
 }
 
 .donation-stat-card:hover {
   background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(var(--accent-rgb), 0.3);
-  transform: translateY(-8px) scale(1.02);
+  border-color: color-mix(in oklab, var(--accent) 35%, transparent);
+  transform: translateY(-6px);
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
 }
 
@@ -142,11 +146,12 @@
   color: #fff;
   line-height: 1;
   font-family: 'Outfit', sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.74);
   font-weight: 800;
   margin-top: 0.5rem;
   text-transform: uppercase;
@@ -155,9 +160,9 @@
 
 /* Table Area */
 .donations-table-wrapper {
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.25);
   backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 32px;
   overflow: hidden;
   display: flex;
@@ -174,27 +179,28 @@
 }
 
 .premium-table th {
-  background: rgba(255, 255, 255, 0.02);
-  padding: 1.5rem;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1.35rem 1.5rem;
   text-align: left;
-  font-size: 0.7rem;
-  font-weight: 1000;
-  color: rgba(255, 255, 255, 0.2);
+  font-size: 0.75rem;
+  font-weight: 900;
+  color: #cbd5e1;
   text-transform: uppercase;
-  letter-spacing: 0.15em;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  letter-spacing: 0.12em;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  text-wrap: balance;
 }
 
 .premium-table td {
-  padding: 1.5rem;
-  color: rgba(255, 255, 255, 0.8);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  padding: 1.35rem 1.5rem;
+  color: rgba(255, 255, 255, 0.88);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
   vertical-align: middle;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .premium-table tr:hover td {
-  background: rgba(255, 255, 255, 0.01);
+  background: rgba(255, 255, 255, 0.02);
   color: #fff;
 }
 
@@ -209,13 +215,13 @@
   width: 48px;
   height: 48px;
   border-radius: 16px;
-  background: linear-gradient(135deg, rgba(var(--accent-rgb), 0.2), rgba(var(--accent-rgb), 0.05));
+  background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 22%, transparent), color-mix(in oklab, var(--accent) 6%, transparent));
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--accent);
   font-weight: 950;
-  border: 1px solid rgba(var(--accent-rgb), 0.1);
+  border: 1px solid color-mix(in oklab, var(--accent) 20%, transparent);
   font-size: 1.25rem;
 }
 
@@ -223,6 +229,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  min-inline-size: 0;
 }
 
 .donor-name-text {
@@ -233,7 +240,7 @@
 
 .donor-email-text {
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.72);
   font-weight: 600;
 }
 
@@ -241,21 +248,22 @@
 .donation-amount-badge {
   padding: 0.6rem 1.25rem;
   border-radius: 14px;
-  background: rgba(16, 185, 129, 0.07);
-  color: #10b981;
+  background: rgba(16, 185, 129, 0.1);
+  color: #34d399;
   font-weight: 950;
   font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  border: 1px solid rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(52, 211, 153, 0.22);
 }
 
 .donation-amount-badge.high {
-  background: rgba(250, 204, 21, 0.07);
-  color: #facc15;
-  border-color: rgba(250, 204, 21, 0.15);
-  box-shadow: 0 0 30px rgba(250, 204, 21, 0.05);
+  background: rgba(250, 204, 21, 0.1);
+  color: #fde047;
+  border-color: rgba(250, 204, 21, 0.25);
+  box-shadow: 0 0 30px rgba(250, 204, 21, 0.08);
 }
 
 /* Message Cell */
@@ -263,27 +271,27 @@
   max-width: 320px;
   font-size: 0.85rem;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.8);
   font-weight: 500;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.04);
   padding: 0.8rem 1.1rem;
   border-radius: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
 }
 
 .premium-table tr:hover .message-cell {
-  background: rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.8);
-  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .message-cell.empty {
-  opacity: 0.3;
+  color: rgba(255, 255, 255, 0.72);
   font-style: italic;
   background: transparent;
-  border: 1px dashed rgba(255, 255, 255, 0.1);
+  border: 1px dashed rgba(255, 255, 255, 0.2);
   box-shadow: none;
 }
 
@@ -294,7 +302,7 @@
   gap: 0.6rem;
   padding: 0.5rem 1rem;
   border-radius: 10px;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
   font-weight: 950;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -302,48 +310,48 @@
 }
 
 .visibility-badge.public {
-  background: rgba(59, 130, 246, 0.08);
-  color: #3b82f6;
-  border-color: rgba(59, 130, 246, 0.1);
+  background: rgba(59, 130, 246, 0.14);
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.28);
 }
 
 .visibility-badge.private {
-  background: rgba(100, 116, 139, 0.08);
-  color: #94a3b8;
-  border-color: rgba(100, 116, 139, 0.1);
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border-color: rgba(203, 213, 225, 0.24);
 }
 
 /* Action Buttons */
 .donor-btn-action {
-  width: 42px;
-  height: 42px;
+  min-width: 42px;
+  min-height: 42px;
   border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  border: 1px solid transparent;
-  background: rgba(255, 255, 255, 0.03);
-  color: rgba(255, 255, 255, 0.4);
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .donor-btn-action:hover {
-  transform: scale(1.1) translateY(-2px);
+  transform: translateY(-2px);
   color: #fff;
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .donor-btn-action.edit:hover {
   background: rgba(59, 130, 246, 0.2);
-  color: #3b82f6;
-  border-color: rgba(59, 130, 246, 0.2);
+  color: #60a5fa;
+  border-color: rgba(96, 165, 250, 0.35);
 }
 
 .donor-btn-action.delete:hover {
   background: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
-  border-color: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
 }
 
 /* Pagination */
@@ -354,21 +362,21 @@
   gap: 0.75rem;
   padding: 1.5rem;
   background: rgba(255, 255, 255, 0.02);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .page-btn {
   width: 42px;
   height: 42px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
 }
 
 .page-btn:hover:not(:disabled) {
@@ -378,14 +386,15 @@
 }
 
 .page-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.45;
   cursor: not-allowed;
 }
 
 .page-info {
   font-weight: 800;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.74);
   font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .page-info span {
@@ -400,14 +409,19 @@
 }
 
 @media (max-width: 900px) {
-  /* Donations Header Mobile */
-
   .poll-new-btn {
     width: 100% !important;
     justify-content: center;
   }
+}
 
-  /* Stats Grid Mobile */
+@media (max-width: 768px) {
+  .donor-btn-action,
+  .page-btn,
+  .btn-close-mini {
+    min-width: 44px;
+    min-height: 44px;
+  }
 }
 
 /* --- Premium Form Elements --- */
@@ -416,7 +430,7 @@
   align-items: center;
   gap: 0.75rem;
   margin-bottom: 0.75rem;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.78);
   font-size: 0.8rem;
   font-weight: 800;
   text-transform: uppercase;
@@ -427,23 +441,38 @@
 .admin-textarea-premium,
 .admin-select-premium {
   width: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 16px;
-  padding: 1.1rem 1.25rem;
+  padding: 1rem 1.25rem;
   color: #fff;
   font-size: 1rem;
   font-weight: 500;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.admin-input-premium::placeholder,
+.admin-textarea-premium::placeholder {
+  color: rgba(255, 255, 255, 0.6);
 }
 
 .admin-input-premium:focus,
 .admin-textarea-premium:focus,
-.admin-select-premium:focus {
-  background: rgba(255, 255, 255, 0.03);
+.admin-select-premium:focus,
+.admin-input-premium:focus-visible,
+.admin-textarea-premium:focus-visible,
+.admin-select-premium:focus-visible {
+  background: rgba(255, 255, 255, 0.04);
   border-color: var(--accent);
-  box-shadow: 0 0 25px rgba(var(--accent-rgb), 0.15);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
   outline: none;
+}
+
+.admin-input-premium:user-invalid,
+.admin-textarea-premium:user-invalid,
+.admin-select-premium:user-invalid {
+  border-color: #f87171;
+  box-shadow: 0 0 0 3px rgba(248, 113, 113, 0.2);
 }
 
 .admin-textarea-premium {
@@ -462,6 +491,7 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  overscroll-behavior: contain;
   animation: modalFadeIn 0.3s ease-out;
 }
 
@@ -477,14 +507,15 @@
 }
 
 .sync-modal-content {
-  background: rgba(10, 10, 15, 0.95);
+  background: rgba(10, 10, 15, 0.96);
   backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 36px;
   width: 100%;
   position: relative;
   box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.8);
   overflow: hidden;
+  overscroll-behavior: contain;
   animation: modalSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -523,7 +554,7 @@
 .poll-form-footer {
   padding: 2rem 2.5rem;
   background: rgba(255, 255, 255, 0.02);
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   display: flex;
   justify-content: flex-end;
   gap: 1.25rem;
@@ -533,20 +564,20 @@
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 1.2rem;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
 }
 
 .btn-close-mini:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
   transform: rotate(90deg);
 }
 
@@ -558,39 +589,39 @@
   background: rgba(255, 255, 255, 0.03);
   padding: 1.25rem 1.5rem;
   border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   cursor: pointer;
-  transition: all 0.3s;
+  transition: background-color 0.25s, border-color 0.25s;
 }
 
 .custom-checkbox-premium:hover {
   background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(var(--accent-rgb), 0.2);
+  border-color: color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
 .checkbox-visual {
   width: 28px;
   height: 28px;
   border-radius: 8px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 2px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   color: #000;
   font-size: 0.9rem;
-  transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transition: background-color 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
 
 .custom-checkbox-premium.checked {
-  background: rgba(var(--accent-rgb), 0.05);
-  border-color: rgba(var(--accent-rgb), 0.3);
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
 }
 
 .custom-checkbox-premium.checked .checkbox-visual {
   background: var(--accent);
   border-color: var(--accent);
-  box-shadow: 0 0 15px rgba(var(--accent-rgb), 0.4);
+  box-shadow: 0 0 15px color-mix(in oklab, var(--accent) 40%, transparent);
 }
 
 .checkbox-label-text {
@@ -604,7 +635,8 @@
 
 /* Premium Buttons */
 .modal-btn-primary {
-  height: 56px;
+  min-height: 48px;
+  height: 52px;
   padding: 0 2.5rem;
   border-radius: 18px;
   background: var(--accent);
@@ -616,36 +648,43 @@
   letter-spacing: 1px;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 0.75rem;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 15px 30px rgba(var(--accent-rgb), 0.2);
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s, filter 0.2s;
+  box-shadow: 0 15px 30px color-mix(in oklab, var(--accent) 22%, transparent);
 }
 
 .modal-btn-primary:hover:not(:disabled) {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 40px rgba(var(--accent-rgb), 0.3);
-  filter: brightness(1.1);
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px color-mix(in oklab, var(--accent) 32%, transparent);
+  filter: brightness(1.08);
+}
+
+.modal-btn-primary:active:not(:disabled),
+.modal-btn-secondary:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .modal-btn-secondary {
-  height: 56px;
+  min-height: 48px;
+  height: 52px;
   padding: 0 2rem;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 0.95rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 1px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .modal-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 /* DateTime Input Styling */
@@ -670,7 +709,7 @@ input[type='datetime-local'].admin-input-premium {
   width: 100px;
   height: 100px;
   border-radius: 30px;
-  background: rgba(var(--accent-rgb), 0.05);
+  background: color-mix(in oklab, var(--accent) 8%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;

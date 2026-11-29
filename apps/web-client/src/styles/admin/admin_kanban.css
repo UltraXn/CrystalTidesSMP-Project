@@ -82,17 +82,18 @@
 .view-mode-toggle button {
   background: transparent;
   border: none;
-  color: #888;
+  color: #cbd5e1;
   border-radius: 8px;
   cursor: pointer;
   display: flex;
   align-items: center;
   gap: 8px;
   font-weight: 800;
-  transition: all 0.3s;
+  transition: background-color 0.25s, color 0.25s, box-shadow 0.25s;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  padding: 12px;
+  min-height: 44px;
+  padding: 10px 12px;
   font-size: 0.75rem;
   flex: 1;
   justify-content: center;
@@ -104,7 +105,7 @@
 .view-mode-toggle button.active {
   background: var(--accent);
   color: #000;
-  box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.2);
+  box-shadow: 0 4px 15px color-mix(in oklab, var(--accent) 24%, transparent);
 }
 
 /* Sync Buttons */
@@ -115,39 +116,40 @@
   align-items: center;
   gap: 8px;
   font-weight: 800;
-  transition: all 0.3s;
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   width: 100%;
+  min-height: 44px;
   justify-content: center;
-  padding: 14px;
+  padding: 12px 14px;
   font-size: 0.8rem;
 }
 
 .sync-btn.google {
-  background: rgba(66, 133, 244, 0.1);
-  border: 1px solid rgba(66, 133, 244, 0.2);
-  color: #4285f4;
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.3);
+  color: #60a5fa;
 }
 
 .sync-btn.google:hover {
-  background: rgba(66, 133, 244, 0.2);
+  background: rgba(59, 130, 246, 0.24);
 }
 
 .sync-btn.notion {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
 }
 
 .sync-btn.notion:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .sync-btn.secondary {
   background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ccc;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e2e8f0;
 }
 
 .sync-btn.secondary:hover {
@@ -167,19 +169,20 @@
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.2);
+  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s;
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--accent) 22%, transparent);
   width: 100%;
+  min-height: 44px;
   justify-content: center;
-  padding: 16px;
+  padding: 14px 16px;
   font-size: 0.9rem;
   margin-top: 0.5rem;
   border-radius: 12px;
 }
 
 .new-task-btn:hover {
-  transform: scale(1.02) translateY(-1px);
-  box-shadow: 0 8px 20px rgba(var(--accent-rgb), 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px color-mix(in oklab, var(--accent) 32%, transparent);
 }
 
 /* --- Kanban Board Container --- */
@@ -188,19 +191,22 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  scrollbar-width: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
 
-/* Custom Scrollbar for Kanban */
-.kanban-board-container::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-.kanban-board-container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 10px;
-}
-.kanban-board-container::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+@supports not (scrollbar-color: auto) {
+  .kanban-board-container::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  .kanban-board-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+  }
+  .kanban-board-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.5);
+  }
 }
 
 /* --- Kanban Grid --- */
@@ -220,7 +226,7 @@
   border: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   flex-direction: column;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1);
   box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
   width: 100% !important;
   min-width: 0 !important;
@@ -246,7 +252,7 @@
   justify-content: space-between;
   cursor: pointer;
   user-select: none;
-  transition: all 0.3s;
+  transition: color 0.3s, background-color 0.3s, border-color 0.3s, opacity 0.3s;
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid rgba(255, 255, 255, 0.05);
@@ -300,25 +306,26 @@
 }
 
 .column-count-premium {
-  background: rgba(255, 255, 255, 0.03);
-  color: #555;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
   border-radius: 100px;
   font-weight: 900;
-  border: 1px solid rgba(255, 255, 255, 0.03);
-  transition: all 0.3s;
-  width: 24px;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background-color 0.25s, color 0.25s, transform 0.25s;
+  min-width: 24px;
   height: 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0;
-  font-size: 0.65rem;
+  padding: 0 6px;
+  font-size: 0.7rem;
 }
 
 .column-header-premium:hover .column-count-premium {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.14);
   color: #fff;
-  transform: scale(1.1);
+  transform: scale(1.06);
 }
 
 /* --- Kanban Cards Container --- */
@@ -330,28 +337,32 @@
   flex-direction: column; /* Increased gap between cards */
   padding: 1rem 0;
   gap: 1rem;
+  scrollbar-width: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
 
-.kanban-cards-container::-webkit-scrollbar {
-  width: 4px;
-}
+@supports not (scrollbar-color: auto) {
+  .kanban-cards-container::-webkit-scrollbar {
+    width: 6px;
+  }
 
-.kanban-cards-container::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
+  .kanban-cards-container::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.35);
+    border-radius: 10px;
+  }
 }
 
 /* --- Kanban Card --- */
 .kanban-card-premium {
-  background: rgba(25, 25, 30, 0.4);
-  backdrop-filter: blur(10px); /* Slightly reduced to fit narrow columns */
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(25, 25, 30, 0.45);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: grab;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.25s, border-color 0.25s, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s;
   position: relative;
   z-index: 10;
   padding: 1.25rem;
@@ -401,33 +412,33 @@
 }
 
 .card-action-btn {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  color: rgba(255, 255, 255, 0.25);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s, color 0.2s;
+  color: rgba(255, 255, 255, 0.78);
 }
 
 .card-action-btn.edit:hover {
-  background: rgba(var(--accent-rgb), 0.15);
-  border-color: rgba(var(--accent-rgb), 0.2);
+  background: color-mix(in oklab, var(--accent) 18%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 35%, transparent);
   color: var(--accent);
 }
 
 .card-action-btn.delete:hover {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.2);
-  color: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fca5a5;
 }
 
 .card-grip {
-  color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.45);
   cursor: grab;
   display: flex;
   align-items: center;
@@ -436,7 +447,7 @@
 }
 
 .kanban-card-premium:hover .card-grip {
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.8);
 }
 
 .card-tags {
@@ -479,24 +490,25 @@
 
 .card-assignee-name {
   font-size: 0.8rem;
-  color: #777;
+  color: #cbd5e1;
   font-weight: 700;
 }
 
 .card-date-badge {
-  font-size: 0.7rem;
-  color: #666;
+  font-size: 0.72rem;
+  color: #cbd5e1;
+  font-variant-numeric: tabular-nums;
   display: flex;
   align-items: center;
   gap: 6px;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.28);
   padding: 4px 10px;
   border-radius: 6px;
 }
 
 .card-date-badge.backlog {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .empty-column-placeholder {
@@ -505,22 +517,22 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #333;
+  color: #cbd5e1;
   font-size: 0.8rem;
-  border: 2px dashed rgba(255, 255, 255, 0.05);
+  border: 2px dashed rgba(255, 255, 255, 0.12);
   border-radius: 20px;
   gap: 10px;
-  transition: all 0.3s;
+  transition: border-color 0.25s, color 0.25s;
 }
 
 .empty-column-placeholder svg {
   font-size: 1.5rem;
-  opacity: 0.5;
+  opacity: 0.65;
 }
 
 .kanban-column:hover .empty-column-placeholder {
-  border-color: rgba(255, 255, 255, 0.1);
-  color: #444;
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #fff;
 }
 
 /* --- Staff Notes --- */
@@ -552,17 +564,17 @@
   gap: 1.75rem;
   overflow-y: auto;
   padding: 0.5rem 0.5rem 1.5rem 0.5rem;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.05) transparent;
+  scrollbar-width: auto;
+  scrollbar-color: rgba(255, 255, 255, 0.35) transparent;
 }
 
 .staff-note-card {
   background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   padding: 1.75rem;
   border-radius: 24px;
   backdrop-filter: blur(10px);
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.25s, border-color 0.25s, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -573,8 +585,8 @@
 
 .staff-note-card:hover {
   background: rgba(255, 255, 255, 0.06);
-  transform: translateY(-5px);
-  border-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.14);
   box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
 }
 
@@ -583,7 +595,7 @@
   font-size: 0.95rem;
   white-space: pre-wrap;
   line-height: 1.6;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.88);
 }
 
 .note-footer-premium {
@@ -592,33 +604,34 @@
   align-items: center;
   margin-top: 1.5rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .note-date-premium {
   font-size: 0.75rem;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.72);
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .note-delete-btn {
-  background: rgba(255, 255, 255, 0.03);
-  border: none;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
   cursor: pointer;
-  color: #666;
-  width: 32px;
-  height: 32px;
+  color: #cbd5e1;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .note-delete-btn:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
-  transform: scale(1.1);
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
+  border-color: rgba(248, 113, 113, 0.35);
 }
 
 /* Mobile Adjustments for Kanban */
@@ -637,11 +650,20 @@
   }
 
   .toggle-icon-premium {
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.76);
     display: flex;
     align-items: center;
     width: 24px;
     justify-content: flex-end;
+  }
+}
+
+@media (max-width: 768px) {
+  .card-action-btn,
+  .note-delete-btn,
+  .btn-close-premium {
+    min-width: 44px;
+    min-height: 44px;
   }
 }
 
@@ -658,22 +680,24 @@
   padding: 2rem;
   border: none;
   margin: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100dvh;
   max-width: none;
   max-height: none;
+  overscroll-behavior: contain;
 }
 
 .premium-modal-content {
-  background: rgba(10, 10, 15, 0.95);
+  background: rgba(10, 10, 15, 0.96);
   backdrop-filter: blur(30px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 36px;
   width: 100%;
   max-width: 550px;
   position: relative;
   box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.8);
   overflow: hidden;
+  overscroll-behavior: contain;
   animation: modalSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -734,25 +758,29 @@
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 500;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.admin-input-premium:focus,
-.admin-select-premium:focus,
-.admin-textarea-premium:focus {
+.staff-workspace-container .admin-input-premium:focus,
+.staff-workspace-container .admin-select-premium:focus,
+.staff-workspace-container .admin-textarea-premium:focus,
+.staff-workspace-container .admin-input-premium:focus-visible,
+.staff-workspace-container .admin-select-premium:focus-visible,
+.staff-workspace-container .admin-textarea-premium:focus-visible {
   outline: none;
   border-color: var(--accent);
-  background: rgba(255, 255, 255, 0.03);
-  box-shadow: 0 0 25px rgba(var(--accent-rgb), 0.15);
+  background: rgba(255, 255, 255, 0.04);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
 }
 
-.admin-textarea-premium {
+.staff-workspace-container .admin-textarea-premium {
   resize: vertical;
   min-height: 100px;
 }
 
-.modal-btn-primary {
-  height: 56px;
+.staff-workspace-container .modal-btn-primary {
+  height: 52px;
+  min-height: 44px;
   padding: 0 2.5rem;
   border-radius: 18px;
   background: var(--accent);
@@ -766,56 +794,57 @@
   align-items: center;
   gap: 0.75rem;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-  box-shadow: 0 15px 30px rgba(var(--accent-rgb), 0.2);
+  transition: transform 0.2s, box-shadow 0.25s, filter 0.2s;
+  box-shadow: 0 15px 30px color-mix(in oklab, var(--accent) 22%, transparent);
 }
 
-.modal-btn-primary:hover:not(:disabled) {
-  transform: translateY(-5px);
-  box-shadow: 0 20px 40px rgba(var(--accent-rgb), 0.3);
-  filter: brightness(1.1);
+.staff-workspace-container .modal-btn-primary:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 40px color-mix(in oklab, var(--accent) 32%, transparent);
+  filter: brightness(1.08);
 }
 
-.modal-btn-secondary {
-  height: 56px;
+.staff-workspace-container .modal-btn-secondary {
+  height: 52px;
+  min-height: 44px;
   padding: 0 2rem;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.06);
   color: #fff !important;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-size: 0.95rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 1px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.modal-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+.staff-workspace-container .modal-btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
 }
 
 .btn-close-premium {
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  color: rgba(255, 255, 255, 0.4);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.78);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s;
 }
 
 .btn-close-premium:hover {
-  background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
   transform: rotate(90deg);
 }
 

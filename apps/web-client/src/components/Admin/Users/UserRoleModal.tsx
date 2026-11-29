@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UserDefinition } from './types';
+import { useAdminDialog } from '../useAdminDialog';
 
 interface UserRoleModalProps {
   user: UserDefinition;
@@ -16,9 +17,22 @@ export default function UserRoleModal({
   onConfirm,
 }: Readonly<UserRoleModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: true, onClose });
 
   return (
-    <div className="premium-modal-overlay">
+    <dialog
+      ref={dialogRef}
+      open
+      tabIndex={-1}
+      aria-modal="true"
+      aria-labelledby="user-role-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      className="premium-modal-overlay"
+      style={{ margin: 0, width: '100%', maxWidth: 'none', maxHeight: 'none', border: 'none' }}
+    >
       <div className="premium-modal-content" style={{ maxWidth: '450px' }}>
         <div
           className="modal-accent-line"
@@ -35,7 +49,7 @@ export default function UserRoleModal({
               width: '80px',
               height: '80px',
               background: 'rgba(239, 68, 68, 0.1)',
-              color: '#ef4444',
+              color: '#f87171',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
@@ -44,16 +58,16 @@ export default function UserRoleModal({
               boxShadow: '0 0 30px rgba(239, 68, 68, 0.2)',
             }}
           >
-            <Check />
+            <Check aria-hidden="true" />
           </div>
 
-          <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.5rem', fontWeight: '900' }}>
+          <h3 id="user-role-modal-title" style={{ margin: '0 0 1rem 0', fontSize: '1.5rem', fontWeight: '900' }}>
             {t('admin.users.role_modal.title')}
           </h3>
 
           <p
             style={{
-              color: 'rgba(255, 255, 255, 0.6)',
+              color: 'rgba(255, 255, 255, 0.78)',
               marginBottom: '2rem',
               lineHeight: '1.6',
               fontSize: '0.95rem',
@@ -79,7 +93,7 @@ export default function UserRoleModal({
               type="button"
               className="modal-btn-secondary"
               onClick={onClose}
-              style={{ flex: 1, height: '48px' }}
+              style={{ flex: 1, minHeight: '48px' }}
             >
               {t('admin.users.role_modal.cancel')}
             </button>
@@ -89,9 +103,9 @@ export default function UserRoleModal({
               onClick={onConfirm}
               style={{
                 flex: 1,
-                height: '48px',
-                background: '#ef4444',
-                boxShadow: '0 10px 20px rgba(239, 68, 68, 0.2)',
+                minHeight: '48px',
+                background: '#b91c1c',
+                boxShadow: '0 10px 20px rgba(185, 28, 28, 0.28)',
                 color: '#fff',
               }}
             >
@@ -100,6 +114,6 @@ export default function UserRoleModal({
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

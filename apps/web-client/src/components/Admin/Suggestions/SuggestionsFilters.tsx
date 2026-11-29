@@ -38,16 +38,17 @@ const FilterButton = ({
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
+        minHeight: '42px',
         padding: '8px 16px',
         borderRadius: '50px',
-        border: `1px solid ${isActive ? colors.border : 'transparent'}`,
-        background: isActive ? colors.bg : 'rgba(0,0,0,0.2)',
-        color: isActive ? '#fff' : '#aaa',
+        border: `1px solid ${isActive ? colors.border : 'rgba(255,255,255,0.1)'}`,
+        background: isActive ? colors.bg : 'rgba(0,0,0,0.28)',
+        color: isActive ? '#fff' : '#cbd5e1',
         cursor: 'pointer',
         transition:
           'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease',
         fontSize: '0.85rem',
-        fontWeight: isActive ? 600 : 400,
+        fontWeight: isActive ? 600 : 500,
       }}
     >
       <span aria-hidden="true">{icon}</span>
@@ -83,16 +84,17 @@ const StatusFilterButton = ({
         display: 'flex',
         alignItems: 'center',
         gap: '8px',
-        padding: '6px 14px',
+        minHeight: '42px',
+        padding: '8px 14px',
         borderRadius: '8px',
-        border: `1px solid ${isActive ? colors.border : 'transparent'}`,
-        background: isActive ? colors.bg : 'rgba(0,0,0,0.2)',
-        color: isActive ? colors.text : '#888',
+        border: `1px solid ${isActive ? colors.border : 'rgba(255,255,255,0.1)'}`,
+        background: isActive ? colors.bg : 'rgba(0,0,0,0.28)',
+        color: isActive ? colors.text : '#cbd5e1',
         cursor: 'pointer',
         transition:
           'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease',
         fontSize: '0.8rem',
-        fontWeight: isActive ? 600 : 400,
+        fontWeight: isActive ? 600 : 500,
       }}
     >
       {label}
@@ -121,15 +123,14 @@ export default function SuggestionsFilters({
             alignItems: 'center',
             gap: '12px',
             fontSize: '1.8rem',
-            background: 'linear-gradient(90deg, #fff, #aaa)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
+            color: '#fff',
+            textWrap: 'balance',
           }}
         >
-          <Inbox style={{ color: 'var(--accent)' }} />
+          <Inbox style={{ color: 'var(--accent)' }} aria-hidden="true" />
           {t('admin.suggestions.title')}
         </h2>
-        <p style={{ margin: '5px 0 0 0', color: '#666', fontSize: '0.9rem' }}>
+        <p style={{ margin: '5px 0 0 0', color: '#cbd5e1', fontSize: '0.9rem', textWrap: 'pretty' }}>
           {t('admin.suggestions.subtitle', 'Gestione el feedback de la comunidad')}
         </p>
       </div>
@@ -145,12 +146,12 @@ export default function SuggestionsFilters({
             background: 'rgba(255,255,255,0.03)',
             padding: '16px',
             borderRadius: '16px',
-            border: '1px solid rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.08)',
           }}
         >
           <div
             style={{
-              color: '#888',
+              color: '#cbd5e1',
               fontSize: '0.85rem',
               fontWeight: '600',
               textTransform: 'uppercase',
@@ -215,12 +216,12 @@ export default function SuggestionsFilters({
             background: 'rgba(0,0,0,0.2)',
             padding: '16px',
             borderRadius: '16px',
-            border: '1px solid rgba(255,255,255,0.03)',
+            border: '1px solid rgba(255,255,255,0.08)',
           }}
         >
           <div
             style={{
-              color: '#888',
+              color: '#cbd5e1',
               fontSize: '0.85rem',
               fontWeight: '600',
               textTransform: 'uppercase',

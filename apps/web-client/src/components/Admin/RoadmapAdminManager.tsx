@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Gift, Save, RefreshCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { supabase } from '../../services/supabaseClient';
 import { getAuthHeaders } from '../../services/adminAuth';
 import { RoadmapDayCard } from './Roadmap/RoadmapDayCard';
@@ -17,6 +18,7 @@ export interface RoadmapDayConfig {
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
 export default function RoadmapAdminManager() {
+  const { t } = useTranslation();
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -60,18 +62,20 @@ export default function RoadmapAdminManager() {
         body: JSON.stringify({ days }),
       });
       if (!res.ok) {
-        setMsg('❌ Error guardando configuración.');
+        setMsg(t('admin.roadmap.save_error', '❌ Error guardando configuración.'));
         return;
       }
       const data = await res.json();
       if (data.success) {
-        setMsg('✅ Configuración de Roadmap actualizada correctamente.');
+        setMsg(
+          t('admin.roadmap.save_success', '✅ Configuración de Roadmap actualizada correctamente.'),
+        );
       } else {
-        setMsg('❌ Error guardando configuración.');
+        setMsg(t('admin.roadmap.save_error', '❌ Error guardando configuración.'));
       }
     } catch (err) {
       console.error('Save error:', err);
-      setMsg('❌ Error de conexión al guardar.');
+      setMsg(t('admin.roadmap.save_conn_error', '❌ Error de conexión al guardar.'));
     } finally {
       setSaving(false);
     }
@@ -80,8 +84,13 @@ export default function RoadmapAdminManager() {
   if (loading) {
     return (
       <div style={{ padding: 40, textAlign: 'center', color: '#2DD4BF' }}>
-        <RefreshCw className="animate-spin" size={32} style={{ margin: '0 auto 12px' }} />
-        Cargando Gestor de Recompensas del Roadmap...
+        <RefreshCw
+          className="animate-spin"
+          size={32}
+          style={{ margin: '0 auto 12px' }}
+          aria-hidden="true"
+        />
+        {t('admin.roadmap.loading', 'Cargando Gestor de Recompensas del Roadmap...')}
       </div>
     );
   }
@@ -93,6 +102,8 @@ export default function RoadmapAdminManager() {
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: 16,
           marginBottom: 24,
         }}
       >
@@ -105,18 +116,29 @@ export default function RoadmapAdminManager() {
               display: 'flex',
               alignItems: 'center',
               gap: 10,
+              textWrap: 'balance',
             }}
           >
-            <Gift size={24} /> Gestor de Recompensas y Roadmap Mensual (30 Días)
+            <Gift size={24} aria-hidden="true" />{' '}
+            {t('admin.roadmap.title', 'Gestor de Recompensas y Roadmap Mensual (30 Días)')}
           </h2>
-          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'rgba(255,255,255,0.6)' }}>
-            Configura los KilluCoins, tiradas de Gacha y el Logro Único Legendario del Día 30 para
-            el Launcher.
+          <p
+            style={{
+              margin: '4px 0 0',
+              fontSize: 13,
+              color: 'rgba(255,255,255,0.74)',
+              textWrap: 'pretty',
+            }}
+          >
+            {t(
+              'admin.roadmap.subtitle',
+              'Configura los KilluCoins, tiradas de Gacha y el Logro Único Legendario del Día 30 para el Launcher.',
+            )}
           </p>
         </div>
 
         <button
-          aria-label="Guardar configuración del roadmap"
+          aria-label={t('admin.roadmap.save_aria', 'Guardar configuración del roadmap')}
           aria-busy={saving}
           type="button"
           onClick={handleSave}
@@ -125,6 +147,7 @@ export default function RoadmapAdminManager() {
             display: 'flex',
             alignItems: 'center',
             gap: 8,
+            minHeight: 44,
             padding: '10px 20px',
             borderRadius: 10,
             background: 'linear-gradient(135deg, #2DD4BF 0%, #0D9488 100%)',
@@ -133,10 +156,14 @@ export default function RoadmapAdminManager() {
             fontSize: 13,
             border: 'none',
             cursor: 'pointer',
+            transition: 'transform 0.2s, filter 0.2s',
             boxShadow: '0 4px 16px rgba(45, 212, 191, 0.3)',
           }}
         >
-          <Save size={16} aria-hidden="true" /> {saving ? 'Guardando...' : 'Guardar Cambios'}
+          <Save size={16} aria-hidden="true" />{' '}
+          {saving
+            ? t('admin.roadmap.saving', 'Guardando...')
+            : t('admin.roadmap.save_btn', 'Guardar Cambios')}
         </button>
       </div>
 

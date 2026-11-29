@@ -7,7 +7,7 @@ import { PriorityBadge, StatusBadge } from './Shared';
 import Loader from '../../UI/Loader';
 
 const CELL_PADDING = '1.5rem 1rem';
-const TEXT_MUTED_50 = 'rgba(255,255,255,0.5)';
+const TEXT_MUTED_75 = 'rgba(255,255,255,0.75)';
 
 interface TicketTableProps {
   tickets: Ticket[];
@@ -39,8 +39,8 @@ export default function TicketTable({
 
   if (tickets.length === 0) {
     return (
-      <div style={{ padding: '4rem', textAlign: 'center', color: 'rgba(255,255,255,0.3)' }}>
-        <TicketIcon size={48} style={{ marginBottom: '1rem', opacity: 0.5 }} />
+      <div style={{ padding: '4rem', textAlign: 'center', color: 'rgba(255,255,255,0.72)' }}>
+        <TicketIcon size={48} style={{ marginBottom: '1rem', opacity: 0.7 }} aria-hidden="true" />
         <p style={{ fontSize: '1.1rem' }}>
           {t('admin.tickets.empty', 'No se encontraron tickets')}
         </p>
@@ -49,16 +49,16 @@ export default function TicketTable({
   }
 
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div style={{ overflowX: 'auto', scrollbarGutter: 'stable', overscrollBehaviorX: 'contain' }}>
       <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr
             style={{
-              borderBottom: '1px solid rgba(255,255,255,0.05)',
+              borderBottom: '1px solid rgba(255,255,255,0.08)',
               background: 'rgba(255,255,255,0.02)',
             }}
           >
-            <th style={{ width: '50px', padding: CELL_PADDING, textAlign: 'center' }}>
+            <th scope="col" style={{ width: '50px', padding: CELL_PADDING, textAlign: 'center' }}>
               <input
                 aria-label={t('admin.tickets.select_all', 'Seleccionar todos los tickets')}
                 type="checkbox"
@@ -68,10 +68,11 @@ export default function TicketTable({
               />
             </th>
             <th
+              scope="col"
               style={{
                 padding: CELL_PADDING,
                 textAlign: 'left',
-                color: TEXT_MUTED_50,
+                color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
                 textTransform: 'uppercase',
                 letterSpacing: '1px',
@@ -80,10 +81,11 @@ export default function TicketTable({
               {t('admin.tickets.table.id', 'ID')}
             </th>
             <th
+              scope="col"
               style={{
                 padding: CELL_PADDING,
                 textAlign: 'left',
-                color: TEXT_MUTED_50,
+                color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
                 textTransform: 'uppercase',
                 letterSpacing: '1px',
@@ -92,10 +94,11 @@ export default function TicketTable({
               {t('admin.tickets.table.user', 'Usuario')}
             </th>
             <th
+              scope="col"
               style={{
                 padding: CELL_PADDING,
                 textAlign: 'left',
-                color: TEXT_MUTED_50,
+                color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
                 textTransform: 'uppercase',
                 letterSpacing: '1px',
@@ -104,10 +107,11 @@ export default function TicketTable({
               {t('admin.tickets.table.subject', 'Asunto')}
             </th>
             <th
+              scope="col"
               style={{
                 padding: CELL_PADDING,
                 textAlign: 'left',
-                color: TEXT_MUTED_50,
+                color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
                 textTransform: 'uppercase',
                 letterSpacing: '1px',
@@ -117,10 +121,11 @@ export default function TicketTable({
               {t('admin.tickets.table.priority', 'Prioridad')}
             </th>
             <th
+              scope="col"
               style={{
                 padding: CELL_PADDING,
                 textAlign: 'left',
-                color: TEXT_MUTED_50,
+                color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
                 textTransform: 'uppercase',
                 letterSpacing: '1px',
@@ -130,10 +135,11 @@ export default function TicketTable({
               {t('admin.tickets.table.status', 'Estado')}
             </th>
             <th
+              scope="col"
               style={{
                 padding: CELL_PADDING,
                 textAlign: 'left',
-                color: TEXT_MUTED_50,
+                color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
                 textTransform: 'uppercase',
                 letterSpacing: '1px',
@@ -143,10 +149,11 @@ export default function TicketTable({
               {t('admin.tickets.table.date', 'Fecha')}
             </th>
             <th
+              scope="col"
               style={{
                 padding: CELL_PADDING,
                 textAlign: 'right',
-                color: TEXT_MUTED_50,
+                color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
                 textTransform: 'uppercase',
                 letterSpacing: '1px',
@@ -165,11 +172,11 @@ export default function TicketTable({
               className="hover-bg-glass"
               style={{
                 cursor: 'pointer',
-                borderBottom: '1px solid rgba(255,255,255,0.03)',
+                borderBottom: '1px solid rgba(255,255,255,0.04)',
                 background: selectedSet.has(ticketItem.id)
-                  ? 'rgba(var(--accent-rgb), 0.05)'
+                  ? 'color-mix(in oklab, var(--accent) 8%, transparent)'
                   : 'transparent',
-                transition: 'background 0.2s',
+                transition: 'background-color 0.2s ease',
               }}
             >
               <td style={{ textAlign: 'center', padding: '1rem' }}>
@@ -188,6 +195,7 @@ export default function TicketTable({
               <td
                 style={{
                   fontFamily: 'monospace',
+                  fontVariantNumeric: 'tabular-nums',
                   color: 'var(--accent)',
                   fontWeight: 'bold',
                   padding: '1rem',
@@ -221,7 +229,7 @@ export default function TicketTable({
                         justifyContent: 'center',
                       }}
                     >
-                      <Users size={14} color="#666" />
+                      <Users size={14} color="#cbd5e1" aria-hidden="true" />
                     </div>
                   )}
                   <span style={{ fontWeight: '500' }}>
@@ -238,28 +246,41 @@ export default function TicketTable({
               <td style={{ padding: '1rem' }}>
                 <StatusBadge status={ticketItem.status} />
               </td>
-              <td style={{ color: TEXT_MUTED_50, fontSize: '0.85rem', padding: '1rem' }}>
+              <td
+                style={{
+                  color: TEXT_MUTED_75,
+                  fontSize: '0.85rem',
+                  fontVariantNumeric: 'tabular-nums',
+                  padding: '1rem',
+                }}
+              >
                 {formatDate(ticketItem.created_at)}
               </td>
               <td style={{ padding: '1rem', textAlign: 'right' }}>
                 <button
                   type="button"
+                  aria-label={`${t('admin.tickets.view_details_tooltip', 'Ver detalles')} #${ticketItem.id}`}
                   onClick={(e) => {
                     e.stopPropagation();
                     onViewTicket(ticketItem);
                   }}
                   className="hover-scale"
                   style={{
+                    minWidth: '40px',
+                    minHeight: '40px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                     padding: '0.5rem',
-                    border: '1px solid rgba(255,255,255,0.1)',
-                    background: 'rgba(255,255,255,0.05)',
+                    border: '1px solid rgba(255,255,255,0.16)',
+                    background: 'rgba(255,255,255,0.06)',
                     borderRadius: '8px',
                     cursor: 'pointer',
                     color: 'var(--accent)',
                   }}
                   title={t('admin.tickets.view_details_tooltip', 'Ver detalles')}
                 >
-                  <Eye size={16} />
+                  <Eye size={16} aria-hidden="true" />
                 </button>
               </td>
             </tr>

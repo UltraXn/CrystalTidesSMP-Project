@@ -46,6 +46,8 @@
 /* Tablas Administrativas */
 .admin-table-container {
   overflow-x: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior-x: contain;
   border-radius: var(--radius);
   border: 1px solid #333;
 }
@@ -59,12 +61,13 @@
 
 .admin-table th {
   background: #252525;
-  color: var(--muted);
+  color: #e2e8f0;
   padding: 1rem;
   font-weight: 600;
   text-transform: uppercase;
   font-size: 0.8rem;
   letter-spacing: 1px;
+  text-wrap: balance;
   border-bottom: 2px solid #333;
 }
 
@@ -73,6 +76,7 @@
   border-bottom: 1px solid #333;
   color: #eee;
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
 }
 
 .admin-table tr:last-child td {
@@ -157,9 +161,11 @@
 
 /* Botones de Acción (Admin Actions) */
 .btn-action {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.5rem;
+  min-height: 40px;
   padding: 0.6rem 1.2rem;
   border: none;
   border-radius: 6px;
@@ -167,24 +173,28 @@
   color: #fff;
   font-weight: bold;
   font-size: 0.9rem;
-  transition: all 0.2s;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
 }
 
-.btn-action:hover {
+.btn-action:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
-.btn-action.ban { background: #ef4444; }
-.btn-action.resolve { background: #10b981; }
-.btn-action.close { background: #6b7280; }
+.btn-action:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-action.ban { background: #b91c1c; }
+.btn-action.resolve { background: #047857; }
+.btn-action.close { background: #4b5563; }
 .btn-action.delete { background: #991b1b; }
 
 /* Form Elements */
 .admin-label {
   display: block;
   margin-bottom: 0.5rem;
-  color: #ccc;
+  color: #e2e8f0;
   font-size: 0.9rem;
   font-weight: 600;
   letter-spacing: 0.5px;
@@ -194,31 +204,40 @@
   width: 100%;
   padding: 0.8rem 1rem;
   background-color: #252525;
-  border: 1px solid #555;
-  border-radius: 2px;
+  border: 1px solid #6b7280;
+  border-radius: 6px;
   color: #fff;
   font-family: inherit;
   font-size: 0.95rem;
-  outline: none;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.admin-input:hover {
-  border-color: #555;
+.admin-input:hover:not(:disabled) {
+  border-color: #9ca3af;
   background-color: #2a2a2a;
 }
 
-.admin-input:focus {
+.admin-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
   border-color: var(--accent);
   background-color: #2a2a2a;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.05);
 }
 
-.admin-input::placeholder { color: #666; }
+.admin-input:not([type="range"]):user-invalid {
+  border-color: #f87171;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
+}
+
+.admin-input:not([type="range"]):user-valid {
+  border-color: #34d399;
+}
+
+.admin-input::placeholder { color: #9ca3af; }
 
 select.admin-input {
   cursor: pointer;
-  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") !important;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23cbd5e1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e") !important;
   background-repeat: no-repeat !important;
   background-position: right 1rem center !important;
   background-size: 1.2em !important;
@@ -233,8 +252,9 @@ textarea.admin-input { resize: vertical; }
 input[type="checkbox"] {
   appearance: none;
   -webkit-appearance: none;
+  accent-color: var(--accent);
   background-color: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.45);
   width: 20px;
   height: 20px;
   border-radius: 6px;
@@ -243,14 +263,19 @@ input[type="checkbox"] {
   justify-content: center;
   cursor: pointer;
   position: relative;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   margin: 0;
+}
+
+input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 input[type="checkbox"]:checked {
   background-color: var(--accent);
   border-color: var(--accent);
-  box-shadow: 0 0 10px rgba(0, 255, 255, 0.2);
+  box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 28%, transparent);
 }
 
 input[type="checkbox"]::after {
@@ -266,7 +291,7 @@ input[type="checkbox"]::after {
   left: 50%;
   transform-origin: center;
   translate: -50% -60%;
-  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 input[type="checkbox"]:checked::after {
@@ -279,7 +304,7 @@ input[type="checkbox"]:checked::after {
 .staff-workspace-container {
   display: flex;
   gap: 1.5rem;
-  height: calc(100vh - 120px);
+  height: calc(100dvh - 120px);
   overflow: hidden;
 }
 
@@ -378,11 +403,15 @@ input[type="checkbox"]:checked::after {
     display: none !important;
   }
 
+  .btn-action {
+    min-height: 44px;
+  }
+
   /* Fullscreen Modals on Mobile */
   .modal-content, .sync-modal-content {
     width: 100% !important;
     height: auto !important;
-    min-height: 0 !important;
+    min-height: 100dvh !important;
     max-width: none !important;
     max-height: none !important;
     border-radius: 0 !important;
@@ -395,6 +424,7 @@ input[type="checkbox"]:checked::after {
     padding: 0 !important;
     align-items: flex-start !important;
     background: #000 !important;
+    min-height: 100dvh !important;
     overflow-y: auto !important;
   }
 
@@ -477,6 +507,7 @@ input[type="checkbox"]:checked::after {
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
+    min-height: 44px;
     padding: 0.8rem 1.6rem;
     background: var(--accent);
     color: #000;
@@ -485,16 +516,20 @@ input[type="checkbox"]:checked::after {
     font-weight: 700;
     font-size: 0.95rem;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.2);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.2s ease, opacity 0.2s ease;
+    box-shadow: 0 4px 15px color-mix(in oklab, var(--accent) 22%, transparent);
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(var(--accent-rgb), 0.4);
-    filter: brightness(1.1);
+    box-shadow: 0 8px 25px color-mix(in oklab, var(--accent) 40%, transparent);
+    filter: brightness(1.08);
+}
+
+.btn-primary:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
 .btn-primary:disabled {
@@ -535,33 +570,43 @@ input[type="checkbox"]:checked::after {
   align-items: center;
   gap: 0.5rem;
   background: rgba(255, 255, 255, 0.05);
+  min-height: 44px;
   padding: 0.6rem 1rem;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   width: 300px;
-  transition: all 0.2s;
+  max-width: 100%;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .search-box:focus-within {
   background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
+  border-color: var(--accent);
+}
+
+.search-box:has(:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .search-icon {
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.65);
 }
 
 .search-box input {
   background: none;
   border: none;
   color: #fff;
-  outline: none;
   width: 100%;
   font-size: 0.95rem;
 }
 
+.search-box input:focus-visible {
+  outline: none;
+}
+
 .search-box input::placeholder {
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.58);
 }
 
 /* Wiki Mobile Responsiveness */
@@ -596,14 +641,14 @@ input[type="checkbox"]:checked::after {
    PREMIUM MODAL BUTTONS
    ========================================= */
 .modal-btn-primary {
-    height: 52px;
+    min-height: 52px;
     padding: 0 2.5rem;
     border-radius: 18px;
     background: var(--accent);
     color: #000;
     border: none;
     font-size: 0.95rem;
-    font-weight: 1000;
+    font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 1px;
     display: inline-flex;
@@ -611,19 +656,19 @@ input[type="checkbox"]:checked::after {
     justify-content: center;
     gap: 0.75rem;
     cursor: pointer;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    box-shadow: 0 10px 20px rgba(var(--accent-rgb), 0.2);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.2s ease;
+    box-shadow: 0 10px 20px color-mix(in oklab, var(--accent) 22%, transparent);
     flex-shrink: 0;
 }
 
 .modal-btn-primary:hover:not(:disabled) {
-    transform: translateY(-4px);
-    box-shadow: 0 15px 30px rgba(var(--accent-rgb), 0.4);
-    filter: brightness(1.1);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px color-mix(in oklab, var(--accent) 38%, transparent);
+    filter: brightness(1.08);
 }
 
 .modal-btn-primary:active:not(:disabled) {
-    transform: translateY(-1px);
+    transform: scale(0.97);
 }
 
 .modal-btn-primary:disabled {
@@ -634,12 +679,12 @@ input[type="checkbox"]:checked::after {
 }
 
 .modal-btn-secondary {
-    height: 52px;
+    min-height: 52px;
     padding: 0 2rem;
     border-radius: 18px;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.06);
     color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     font-size: 0.9rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -648,17 +693,17 @@ input[type="checkbox"]:checked::after {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
 }
 
-.modal-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.1);
-    border-color: rgba(255, 255, 255, 0.2);
+.modal-btn-secondary:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.12);
+    border-color: rgba(255, 255, 255, 0.28);
     transform: translateY(-2px);
 }
 
-.modal-btn-secondary:active {
-    transform: translateY(0);
+.modal-btn-secondary:active:not(:disabled) {
+    transform: scale(0.97);
 }
 
 /* --- Mini Premium Buttons (Translation, etc) --- */
@@ -667,32 +712,57 @@ input[type="checkbox"]:checked::after {
     align-items: center;
     gap: 8px;
     padding: 6px 12px;
-    height: 32px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
+    min-height: 40px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.18);
     border-radius: 10px;
-    color: rgba(255, 255, 255, 0.6);
+    color: rgba(255, 255, 255, 0.8);
     font-size: 0.75rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .btn-premium-mini:hover:not(:disabled) {
-    background: rgba(var(--accent-rgb), 0.1);
-    border-color: rgba(var(--accent-rgb), 0.3);
+    background: color-mix(in oklab, var(--accent) 12%, transparent);
+    border-color: color-mix(in oklab, var(--accent) 40%, transparent);
     color: var(--accent);
     transform: translateY(-2px);
 }
 
+.btn-premium-mini:active:not(:disabled) {
+    transform: scale(0.97);
+}
+
 .btn-premium-mini:disabled {
-    opacity: 0.3;
+    opacity: 0.45;
     cursor: not-allowed;
 }
 
 .btn-premium-mini svg {
     width: 14px;
     height: 14px;
+}
+
+.admin-2fa-input::placeholder {
+    color: rgba(255, 255, 255, 0.58);
+}
+
+/* Global Admin Keyboard Focus & User Validation */
+:where(.admin-layout-container, .modal-overlay, .sync-modal-overlay, .premium-modal-overlay, .admin-modal-overlay) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+:where(.admin-layout-container, .modal-overlay, .sync-modal-overlay, .premium-modal-overlay, .admin-modal-overlay) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):user-invalid {
+    border-color: #f87171;
+    box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
+}
+
+@media (max-width: 768px) {
+    .btn-premium-mini {
+        min-height: 44px;
+    }
 }

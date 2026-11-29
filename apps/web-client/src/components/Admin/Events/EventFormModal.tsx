@@ -77,7 +77,8 @@ export default function EventFormModal({
         <form onSubmit={onSave} className="event-form-grid">
           <div className="event-form-section">
             <h4>
-              <Dices /> {t('admin.events.form_extras.info_basic', 'Información Básica')}
+              <Dices aria-hidden="true" />{' '}
+              {t('admin.events.form_extras.info_basic', 'Información Básica')}
             </h4>
 
             <div className="form-group">
@@ -112,15 +113,15 @@ export default function EventFormModal({
                 <button
                   type="button"
                   className="btn-secondary"
-                  style={{ fontSize: '0.7rem', padding: '0.3rem 0.8rem', height: 'auto' }}
+                  style={{ fontSize: '0.75rem', padding: '0.45rem 0.9rem', minHeight: '40px' }}
                   onClick={() => handleTranslate(currentEvent.title, 'title')}
                   disabled={translating === 'title'}
                 >
                   {translating === 'title' ? (
-                    <Loader2 className="spin" />
+                    <Loader2 className="spin" aria-hidden="true" />
                   ) : (
                     <>
-                      <Languages /> {t('admin.events.form_extras.translate_btn')}
+                      <Languages aria-hidden="true" /> {t('admin.events.form_extras.translate_btn')}
                     </>
                   )}
                 </button>
@@ -185,7 +186,8 @@ export default function EventFormModal({
 
           <div className="event-form-section">
             <h4>
-              <Edit /> {t('admin.events.form_extras.description', 'Descripción Detallada')}
+              <Edit aria-hidden="true" />{' '}
+              {t('admin.events.form_extras.description', 'Descripción Detallada')}
             </h4>
 
             <div className="form-group">
@@ -222,15 +224,15 @@ export default function EventFormModal({
                 <button
                   type="button"
                   className="btn-secondary"
-                  style={{ fontSize: '0.7rem', padding: '0.3rem 0.8rem', height: 'auto' }}
+                  style={{ fontSize: '0.75rem', padding: '0.45rem 0.9rem', minHeight: '40px' }}
                   onClick={() => handleTranslate(currentEvent.description, 'description')}
                   disabled={translating === 'description'}
                 >
                   {translating === 'description' ? (
-                    <Loader2 className="spin" />
+                    <Loader2 className="spin" aria-hidden="true" />
                   ) : (
                     <>
-                      <Languages /> {t('admin.events.form_extras.translate_btn')}
+                      <Languages aria-hidden="true" /> {t('admin.events.form_extras.translate_btn')}
                     </>
                   )}
                 </button>
@@ -275,10 +277,10 @@ export default function EventFormModal({
               style={{ flex: '1 1 auto', minWidth: '140px', height: '54px', padding: '0 2rem' }}
             >
               {saving ? (
-                <Loader2 className="spin" />
+                <Loader2 className="spin" aria-hidden="true" />
               ) : (
                 <>
-                  <CheckCircle size={18} />{' '}
+                  <CheckCircle size={18} aria-hidden="true" />{' '}
                   {currentEvent.id ? t('admin.events.form.save') : t('admin.events.form.create')}
                 </>
               )}

@@ -34,7 +34,7 @@ export default function RulesEditor() {
 
   if (loading) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center', color: 'rgba(255,255,255,0.5)' }}>
+      <div style={{ padding: '2rem', textAlign: 'center', color: 'rgba(255,255,255,0.78)' }}>
         {t('admin.settings.rules.loading', 'Cargando reglas del servidor...')}
       </div>
     );
@@ -58,7 +58,7 @@ export default function RulesEditor() {
           <h3 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 900, color: '#fff' }}>
             {t('admin.settings.rules.title_editor', 'Editor de Reglas del Servidor')}
           </h3>
-          <p style={{ margin: '0.5rem 0 0', color: 'rgba(255,255,255,0.4)', fontSize: '0.9rem' }}>
+          <p style={{ margin: '0.5rem 0 0', color: 'rgba(255,255,255,0.74)', fontSize: '0.9rem' }}>
             {t(
               'admin.settings.rules.desc_editor',
               'Gestiona las normativas que se muestran en /reglas',
@@ -80,7 +80,8 @@ export default function RulesEditor() {
             }}
             title={t('admin.settings.rules.export_title')}
           >
-            <FileOutput size={18} /> {t('admin.settings.rules.export_btn', 'Exportar')}
+            <FileOutput size={18} aria-hidden="true" />{' '}
+            {t('admin.settings.rules.export_btn', 'Exportar')}
           </button>
           <label
             className="modal-btn-secondary"
@@ -95,7 +96,8 @@ export default function RulesEditor() {
             }}
             title={t('admin.settings.rules.import_title')}
           >
-            <FileInput size={18} /> {t('admin.settings.rules.import_btn', 'Importar')}
+            <FileInput size={18} aria-hidden="true" />{' '}
+            {t('admin.settings.rules.import_btn', 'Importar')}
             <input
               aria-label={t('admin.settings.rules.import_btn', 'Importar normativas')}
               type="file"
@@ -118,7 +120,8 @@ export default function RulesEditor() {
                 gap: '0.5rem',
               }}
             >
-              <Plus size={18} /> {t('admin.settings.rules.new_rule', 'Nueva Regla')}
+              <Plus size={18} aria-hidden="true" />{' '}
+              {t('admin.settings.rules.new_rule', 'Nueva Regla')}
             </button>
           )}
         </div>
@@ -151,7 +154,7 @@ export default function RulesEditor() {
               textAlign: 'center',
             }}
           >
-            <p style={{ color: 'rgba(255,255,255,0.3)', fontSize: '1rem' }}>
+            <p style={{ color: 'rgba(255,255,255,0.74)', fontSize: '1rem', textWrap: 'pretty' }}>
               {t(
                 'admin.settings.rules.no_rules',
                 'No hay reglas definidas. Crea la primera regla.',

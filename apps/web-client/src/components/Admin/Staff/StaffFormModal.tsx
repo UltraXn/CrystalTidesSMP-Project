@@ -1,5 +1,6 @@
 import { X, Save, UserPen } from 'lucide-react';
 import Loader from '../../UI/Loader';
+import { useAdminDialog } from '../useAdminDialog';
 import { StaffCardData } from './types';
 import { useStaffFormModal } from './useStaffFormModal';
 import { StaffFormPreview } from './StaffFormPreview';
@@ -33,10 +34,24 @@ export default function StaffFormModal({
     handleSubmit,
   } = useStaffFormModal(userData, isNew, onSave);
 
+  const isDialogOpen = Boolean(userData || isNew);
+  const { dialogRef } = useAdminDialog({ isOpen: isDialogOpen, onClose });
+
   if (!userData && !isNew) return null;
 
   return (
-    <dialog open aria-labelledby="staff-form-title" className="staff-form-container">
+    <dialog
+      ref={dialogRef}
+      open
+      tabIndex={-1}
+      aria-labelledby="staff-form-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      className="staff-form-container"
+      style={{ width: '100%', maxWidth: 'none', color: 'inherit' }}
+    >
       <div className="staff-form-header">
         <h4 id="staff-form-title">
           <UserPen style={{ marginRight: '8px', color: 'var(--accent)' }} aria-hidden="true" />
@@ -80,14 +95,17 @@ export default function StaffFormModal({
 
           <div className="full-width">
             <label htmlFor="staff-mc-nick" className="admin-label-premium">
-              Nick MC (Opcional - Para Skin/Status)
+              {t('admin.staff.form.mc_nick_label', 'Nick MC (Opcional - Para Skin/Status)')}
             </label>
             <input
               id="staff-mc-nick"
               className="admin-input-premium"
               value={formData.mc_nickname ?? ''}
               onChange={(e) => handleChange('mc_nickname', e.target.value)}
-              placeholder="Ej: Neroferno (Dejar vacío si es igual al nombre)"
+              placeholder={t(
+                'admin.staff.form.mc_nick_ph',
+                'Ej: Neroferno (Dejar vacío si es igual al nombre)',
+              )}
             />
           </div>
 
@@ -150,7 +168,10 @@ export default function StaffFormModal({
                   }}
                 />
               </div>
-              <span style={{ color: '#aaa', fontFamily: 'monospace', fontWeight: '800' }}>
+              <span
+                className="tabular-nums"
+                style={{ color: '#cbd5e1', fontFamily: 'monospace', fontWeight: '800' }}
+              >
                 {formData.color.toUpperCase()}
               </span>
             </div>
@@ -192,15 +213,25 @@ export default function StaffFormModal({
           <StaffSocialInputs socials={formData.socials} onChange={handleSocialChange} />
 
           <div className="staff-form-footer">
-            <button type="button" className="btn-secondary" onClick={onClose}>
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ minHeight: '44px' }}
+              onClick={onClose}
+            >
               {t('admin.staff.form.cancel')}
             </button>
-            <button type="submit" className="btn-primary" disabled={saving}>
+            <button
+              type="submit"
+              className="btn-primary"
+              style={{ minHeight: '44px' }}
+              disabled={saving}
+            >
               {saving ? (
                 <Loader style={{ width: '20px', height: '20px' }} />
               ) : (
                 <>
-                  <Save style={{ marginRight: '8px' }} size={16} />{' '}
+                  <Save style={{ marginRight: '8px' }} size={16} aria-hidden="true" />{' '}
                   {t('admin.staff.form.save_changes')}
                 </>
               )}

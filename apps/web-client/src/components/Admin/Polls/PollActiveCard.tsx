@@ -38,10 +38,11 @@ export default function PollActiveCard({
           </h3>
           <p
             style={{
-              color: 'rgba(255,255,255,0.4)',
+              color: 'rgba(255,255,255,0.74)',
               maxWidth: '400px',
               margin: '0 auto 2.5rem',
               lineHeight: '1.6',
+              textWrap: 'pretty',
             }}
           >
             {t(
@@ -56,7 +57,8 @@ export default function PollActiveCard({
               className="btn-primary"
               style={{ padding: '1rem 2.5rem', fontSize: '1rem' }}
             >
-              <Plus style={{ marginRight: '10px' }} /> {t('admin.polls.create_now_btn')}
+              <Plus style={{ marginRight: '10px' }} aria-hidden="true" />{' '}
+              {t('admin.polls.create_now_btn')}
             </button>
           )}
         </div>
@@ -89,13 +91,15 @@ export default function PollActiveCard({
             <div
               style={{
                 fontSize: '0.95rem',
-                color: 'rgba(255,255,255,0.4)',
+                color: 'rgba(255,255,255,0.74)',
                 fontWeight: '800',
                 letterSpacing: '0.5px',
               }}
             >
               {t('admin.polls.ends_in', 'Finaliza en')}:{' '}
-              <span style={{ color: 'var(--accent)' }}>{poll.closesIn}</span>
+              <span style={{ color: 'var(--accent)' }} className="tabular-nums">
+                {poll.closesIn}
+              </span>
             </div>
           </div>
 
@@ -105,16 +109,18 @@ export default function PollActiveCard({
               onClick={() => onEdit(poll)}
               className="poll-btn-action"
               title={t('admin.polls.edit_btn')}
+              aria-label={t('admin.polls.edit_btn')}
             >
-              <Edit2 size={18} />
+              <Edit2 size={18} aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={() => onDelete(poll.id)}
               className="poll-btn-action delete"
               title={t('admin.polls.delete_tooltip')}
+              aria-label={t('admin.polls.delete_tooltip')}
             >
-              <Trash2 size={18} />
+              <Trash2 size={18} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -143,10 +149,10 @@ export default function PollActiveCard({
                 <div className="poll-option-content">
                   <span className="poll-option-label">{opt.label}</span>
                   <div className="poll-option-stats">
-                    <span className="poll-votes-count">
+                    <span className="poll-votes-count tabular-nums">
                       {opt.votes} {t('admin.polls.votes')}
                     </span>
-                    <span className="poll-percent">{opt.percent}%</span>
+                    <span className="poll-percent tabular-nums">{opt.percent}%</span>
                   </div>
                 </div>
               </div>
@@ -154,8 +160,8 @@ export default function PollActiveCard({
         </div>
 
         <div className="poll-active-footer">
-          <div className="poll-total-votes">
-            <BarChart2 size={20} />
+          <div className="poll-total-votes tabular-nums">
+            <BarChart2 size={20} aria-hidden="true" />
             {t('admin.polls.total_votes', { count: poll.totalVotes })}
           </div>
           <button type="button" onClick={() => onClose(poll.id)} className="poll-btn-close">

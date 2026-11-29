@@ -344,15 +344,22 @@ export default function HeroBannerManager({
         }}
       >
         <h3 style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Image /> {t('admin.settings.hero.title')}
+          <Image aria-hidden="true" /> {t('admin.settings.hero.title')}
         </h3>
         <button
           type="button"
           onClick={handleCreate}
           className="btn-primary"
-          style={{ padding: '0.4rem 0.8rem', fontSize: '0.9rem' }}
+          style={{
+            padding: '0.5rem 1rem',
+            minHeight: '42px',
+            fontSize: '0.9rem',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '0.4rem',
+          }}
         >
-          <Plus /> {t('admin.settings.hero.new_slide')}
+          <Plus aria-hidden="true" /> {t('admin.settings.hero.new_slide')}
         </button>
       </div>
 
@@ -387,7 +394,9 @@ export default function HeroBannerManager({
               }}
             >
               <h4 style={{ margin: '0 0 0.3rem', fontSize: '1rem' }}>{slide.title}</h4>
-              <p style={{ margin: 0, fontSize: '0.8rem', color: '#888' }}>{slide.text}</p>
+              <p style={{ margin: 0, fontSize: '0.8rem', color: '#cbd5e1', textWrap: 'pretty' }}>
+                {slide.text}
+              </p>
               {slide.buttonText && (
                 <span
                   style={{
@@ -399,24 +408,29 @@ export default function HeroBannerManager({
                     gap: '4px',
                   }}
                 >
-                  <Link size={10} /> {slide.buttonText} ({slide.link})
+                  <Link size={12} aria-hidden="true" /> {slide.buttonText} ({slide.link})
                 </span>
               )}
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', borderLeft: '1px solid #333' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', borderLeft: '1px solid rgba(255,255,255,0.12)' }}>
               <button
                 aria-label={t('admin.settings.hero.edit_slide', `Editar slide: ${slide.title}`)}
                 type="button"
                 onClick={() => handleEdit(i)}
                 style={{
                   flex: 1,
-                  padding: '0 1rem',
+                  minWidth: '44px',
+                  minHeight: '44px',
+                  padding: '0 0.9rem',
                   background: 'transparent',
                   border: 'none',
                   color: '#fff',
                   cursor: 'pointer',
-                  borderBottom: '1px solid #333',
+                  borderBottom: '1px solid rgba(255,255,255,0.12)',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
                 <Edit2 aria-hidden="true" />
@@ -427,11 +441,16 @@ export default function HeroBannerManager({
                 onClick={() => handleDelete(i)}
                 style={{
                   flex: 1,
-                  padding: '0 1rem',
+                  minWidth: '44px',
+                  minHeight: '44px',
+                  padding: '0 0.9rem',
                   background: 'transparent',
                   border: 'none',
-                  color: '#ef4444',
+                  color: '#f87171',
                   cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
                 }}
               >
                 <Trash2 aria-hidden="true" />
@@ -445,8 +464,8 @@ export default function HeroBannerManager({
             style={{
               textAlign: 'center',
               padding: '2rem',
-              color: '#666',
-              border: '1px dashed #444',
+              color: '#cbd5e1',
+              border: '1px dashed rgba(255,255,255,0.22)',
               borderRadius: '8px',
             }}
           >

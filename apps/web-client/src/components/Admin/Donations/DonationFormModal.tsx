@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { CircleDollarSign, X, User, Mail, Clock, CheckCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Donation } from './types';
+import { useAdminDialog } from '../useAdminDialog';
 
 interface DonationFormModalProps {
   isOpen: boolean;
@@ -19,6 +20,7 @@ export default function DonationFormModal({
   saving,
 }: Readonly<DonationFormModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen, onClose });
   const [formData, setFormData] = useState<Donation>({
     id: 0,
     amount: 0,
@@ -66,15 +68,22 @@ export default function DonationFormModal({
 
   return (
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="donation-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
       className="sync-modal-overlay"
       style={{
         border: 'none',
         margin: 0,
         padding: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         maxWidth: 'none',
         maxHeight: 'none',
         background: 'transparent',
@@ -114,7 +123,7 @@ export default function DonationFormModal({
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               <div className="form-group">
                 <label htmlFor="donation-donor-name" className="admin-label-premium">
-                  <User size={12} /> {t('admin.donations.form.donor_name')}
+                  <User size={12} aria-hidden="true" /> {t('admin.donations.form.donor_name')}
                 </label>
                 <input
                   id="donation-donor-name"
@@ -127,7 +136,7 @@ export default function DonationFormModal({
 
               <div className="form-group">
                 <label htmlFor="donation-email" className="admin-label-premium">
-                  <Mail size={12} /> {t('admin.donations.form.email_label')}
+                  <Mail size={12} aria-hidden="true" /> {t('admin.donations.form.email_label')}
                 </label>
                 <input
                   id="donation-email"
@@ -196,14 +205,16 @@ export default function DonationFormModal({
                     checked={formData.is_public}
                     onChange={(e) => setFormData({ ...formData, is_public: e.target.checked })}
                   />
-                  <div className="checkbox-visual">{formData.is_public && <CheckCircle />}</div>
+                  <div className="checkbox-visual">
+                    {formData.is_public && <CheckCircle aria-hidden="true" />}
+                  </div>
                   <div className="checkbox-label-text">{t('admin.donations.form.is_public')}</div>
                 </label>
               </div>
 
               <div className="form-group">
                 <label htmlFor="donation-date" className="admin-label-premium">
-                  <Clock size={12} /> {t('admin.tickets.table.date')}
+                  <Clock size={12} aria-hidden="true" /> {t('admin.tickets.table.date')}
                 </label>
                 <input
                   id="donation-date"
@@ -228,10 +239,10 @@ export default function DonationFormModal({
             </button>
             <button type="submit" className="modal-btn-primary" disabled={saving || isSubmitting}>
               {saving || isSubmitting ? (
-                <Loader2 className="spin" />
+                <Loader2 className="spin" aria-hidden="true" />
               ) : (
                 <>
-                  <CheckCircle /> {t('admin.donations.form.save')}
+                  <CheckCircle aria-hidden="true" /> {t('admin.donations.form.save')}
                 </>
               )}
             </button>

@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
 import Loader from "../UI/Loader"
 import "../../styles/admin/suggestions_manager.css"
 
@@ -14,6 +15,7 @@ import SuggestionDeleteModal from './Suggestions/SuggestionDeleteModal';
 import SuggestionsFilters from './Suggestions/SuggestionsFilters';
 
 export default function SuggestionsManager() {
+    const { t } = useTranslation();
     const { data: suggestionsData, isLoading: loading } = useAdminSuggestions();
     const updateStatusMutation = useUpdateSuggestionStatus();
     const deleteMutation = useDeleteSuggestion();
@@ -87,12 +89,12 @@ export default function SuggestionsManager() {
                         </div>
                     ) : (
                         <div style={{ 
-                            background: 'rgba(255,255,255,0.02)', borderRadius: '16px', padding: '4rem', 
+                            background: 'rgba(255,255,255,0.03)', borderRadius: '16px', padding: '4rem', 
                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                            border: '2px dashed rgba(255,255,255,0.05)'
+                            border: '2px dashed rgba(255,255,255,0.1)'
                         }}>
-                            <h3 style={{ margin: 0, color: '#888' }}>No hay sugerencias</h3>
-                            <p style={{ color: '#555', fontSize: '0.9rem' }}>No hay sugerencias que coincidan con los filtros actuales.</p>
+                            <h3 style={{ margin: 0, color: '#cbd5e1' }}>{t('admin.suggestions.empty_title', 'No hay sugerencias')}</h3>
+                            <p style={{ color: 'rgba(255,255,255,0.74)', fontSize: '0.9rem', textWrap: 'pretty' }}>{t('admin.suggestions.empty_desc', 'No hay sugerencias que coincidan con los filtros actuales.')}</p>
                         </div>
                     )}
                 </>

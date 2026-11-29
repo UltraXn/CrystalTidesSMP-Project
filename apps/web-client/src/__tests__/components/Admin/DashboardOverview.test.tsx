@@ -168,4 +168,36 @@ describe("Admin/DashboardOverview", () => {
     expect(screen.getByText("10%")).toBeInTheDocument();
     expect(screen.getByText(/1024/)).toBeInTheDocument();
   });
+
+  it("never renders NaN or undefined when API hooks return empty or partial objects", () => {
+    vi.mocked(adminDataHooks.useServerResources).mockReturnValue({
+      data: {},
+      isLoading: false,
+    } as unknown as ReturnType<typeof adminDataHooks.useServerResources>);
+
+    vi.mocked(adminDataHooks.useServerLiveStatus).mockReturnValue({
+      data: {},
+      isLoading: false,
+    } as unknown as ReturnType<typeof adminDataHooks.useServerLiveStatus>);
+
+    vi.mocked(adminDataHooks.useStaffOnlineStatus).mockReturnValue({
+      data: [],
+      isLoading: false,
+    } as unknown as ReturnType<typeof adminDataHooks.useStaffOnlineStatus>);
+
+    vi.mocked(adminDataHooks.useTicketStats).mockReturnValue({
+      data: {},
+      isLoading: false,
+    } as unknown as ReturnType<typeof adminDataHooks.useTicketStats>);
+
+    vi.mocked(adminDataHooks.useDonationStats).mockReturnValue({
+      data: {},
+      isLoading: false,
+    } as unknown as ReturnType<typeof adminDataHooks.useDonationStats>);
+
+    const { container } = renderWithProviders(<DashboardOverview />);
+    expect(container.textContent).not.toContain("NaN");
+    expect(container.textContent).not.toContain("undefined");
+    expect(screen.getByText("+0% admin.dashboard.stats.vs_prev_month")).toBeInTheDocument();
+  });
 });

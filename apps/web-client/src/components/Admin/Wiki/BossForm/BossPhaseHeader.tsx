@@ -21,6 +21,8 @@ export function BossPhaseHeader({
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        flexWrap: 'wrap',
+        gap: '0.5rem',
         marginBottom: '0.8rem',
         borderBottom: '1px solid rgba(255,255,255,0.1)',
         paddingBottom: '0.6rem',
@@ -31,16 +33,18 @@ export function BossPhaseHeader({
           <button
             key={`phase-selector-${phase.phase_number}-${pIdx}`}
             type="button"
+            aria-pressed={selectedPhaseIdx === pIdx}
             onClick={() => onSelectPhase(pIdx)}
             style={{
-              padding: '0.35rem 0.7rem',
+              minHeight: '40px',
+              padding: '0.35rem 0.75rem',
               borderRadius: '6px',
-              fontSize: '0.75rem',
+              fontSize: '0.78rem',
               fontWeight: 'bold',
               border: '1px solid',
-              borderColor: selectedPhaseIdx === pIdx ? '#ef4444' : 'rgba(255,255,255,0.1)',
-              background: selectedPhaseIdx === pIdx ? 'rgba(239, 68, 68, 0.25)' : 'rgba(0,0,0,0.3)',
-              color: selectedPhaseIdx === pIdx ? '#fca5a5' : '#888',
+              borderColor: selectedPhaseIdx === pIdx ? '#f87171' : 'rgba(255,255,255,0.16)',
+              background: selectedPhaseIdx === pIdx ? 'rgba(239, 68, 68, 0.25)' : 'rgba(0,0,0,0.35)',
+              color: selectedPhaseIdx === pIdx ? '#fca5a5' : '#cbd5e1',
               cursor: 'pointer',
             }}
           >
@@ -53,12 +57,13 @@ export function BossPhaseHeader({
         type="button"
         onClick={onAddPhase}
         style={{
+          minHeight: '40px',
           background: 'rgba(34, 197, 94, 0.2)',
-          border: '1px solid rgba(34, 197, 94, 0.4)',
+          border: '1px solid rgba(74, 222, 128, 0.45)',
           color: '#86efac',
-          padding: '0.35rem 0.7rem',
+          padding: '0.35rem 0.8rem',
           borderRadius: '6px',
-          fontSize: '0.75rem',
+          fontSize: '0.78rem',
           fontWeight: 'bold',
           cursor: 'pointer',
         }}

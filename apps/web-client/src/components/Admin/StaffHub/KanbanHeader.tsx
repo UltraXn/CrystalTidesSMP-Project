@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 const GoogleIcon = () => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={16}
     height={16}
@@ -43,17 +44,19 @@ export function KanbanHeader({
         <div className="view-mode-toggle">
           <button
             type="button"
+            aria-pressed={viewMode === 'board'}
             onClick={() => setViewMode('board')}
             className={viewMode === 'board' ? 'active' : ''}
           >
-            <List /> {t('admin.staff_hub.kanban.view_board', 'Board')}
+            <List aria-hidden="true" /> {t('admin.staff_hub.kanban.view_board', 'Board')}
           </button>
           <button
             type="button"
+            aria-pressed={viewMode === 'calendar'}
             onClick={() => setViewMode('calendar')}
             className={viewMode === 'calendar' ? 'active' : ''}
           >
-            <Calendar /> {t('admin.staff_hub.kanban.view_calendar', 'Calendar')}
+            <Calendar aria-hidden="true" /> {t('admin.staff_hub.kanban.view_calendar', 'Calendar')}
           </button>
         </div>
 
@@ -74,9 +77,13 @@ export function KanbanHeader({
               type="button"
               onClick={onSubscribeToCalendar}
               className="sync-btn secondary"
-              title="Add CrystalTides Calendar to your Google Calendar"
+              title={t(
+                'admin.staff_hub.kanban.add_to_calendar_title',
+                'Add CrystalTides Calendar to your Google Calendar',
+              )}
             >
-              <Plus /> {t('admin.staff_hub.kanban.add_to_calendar', 'Add to My Calendar')}
+              <Plus aria-hidden="true" />{' '}
+              {t('admin.staff_hub.kanban.add_to_calendar', 'Add to My Calendar')}
             </button>
             <button
               type="button"
@@ -84,7 +91,7 @@ export function KanbanHeader({
               disabled={notionSyncing}
               className="sync-btn notion"
             >
-              <Target />{' '}
+              <Target aria-hidden="true" />{' '}
               {notionSyncing
                 ? t('admin.staff_hub.kanban.syncing', 'Syncing...')
                 : t('admin.staff_hub.kanban.sync_notion', 'Sync Notion')}
@@ -93,7 +100,7 @@ export function KanbanHeader({
         )}
 
         <button type="button" onClick={onOpenNewTaskModal} className="new-task-btn">
-          <Plus /> {t('admin.staff_hub.kanban.new_task_btn', 'Nueva Tarea')}
+          <Plus aria-hidden="true" /> {t('admin.staff_hub.kanban.new_task_btn', 'Nueva Tarea')}
         </button>
       </div>
     </div>

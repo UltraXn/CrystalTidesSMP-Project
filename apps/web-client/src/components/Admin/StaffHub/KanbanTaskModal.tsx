@@ -1,6 +1,7 @@
 import { Plus, X, Layers, Tag, User, Calendar, Target, Clock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { KanbanTask, TaskPriority } from '@crystaltides/shared';
+import { useAdminDialog } from '../useAdminDialog';
 
 interface KanbanTaskModalProps {
   isOpen: boolean;
@@ -40,12 +41,16 @@ export function KanbanTaskModal({
   onSave,
 }: Readonly<KanbanTaskModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen, onClose });
 
   if (!isOpen) return null;
 
   return (
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="kanban-modal-title"
       onCancel={(e) => {
         e.preventDefault();
@@ -55,8 +60,8 @@ export function KanbanTaskModal({
       style={{
         position: 'fixed',
         inset: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         background: 'rgba(0, 0, 0, 0.8)',
         display: 'flex',
         alignItems: 'center',
@@ -99,9 +104,10 @@ export function KanbanTaskModal({
             <p
               style={{
                 margin: '0.5rem 0 0',
-                color: 'rgba(255,255,255,0.4)',
+                color: 'rgba(255,255,255,0.74)',
                 fontSize: '0.9rem',
                 fontWeight: 500,
+                textWrap: 'pretty',
               }}
             >
               {editingTask
@@ -128,7 +134,7 @@ export function KanbanTaskModal({
         <div className="modal-body-premium">
           <div className="form-group">
             <label htmlFor="kanban-task-title" className="admin-label-premium">
-              <Target size={12} />{' '}
+              <Target size={12} aria-hidden="true" />{' '}
               {t('admin.staff_hub.kanban.create_modal.task_title', 'TÍTULO DE LA TAREA')}
             </label>
             <input
@@ -147,28 +153,29 @@ export function KanbanTaskModal({
           </div>
 
           {dateError && (
-            <div
+            <output
               style={{
-                background: 'rgba(255, 68, 68, 0.1)',
-                color: '#ff4444',
+                background: 'rgba(239, 68, 68, 0.14)',
+                color: '#fca5a5',
                 padding: '12px 16px',
                 borderRadius: '14px',
                 fontSize: '0.85rem',
                 fontWeight: '700',
-                border: '1px solid rgba(255, 68, 68, 0.2)',
+                border: '1px solid rgba(248, 113, 113, 0.3)',
                 display: 'flex',
                 alignItems: 'center',
                 gap: '10px',
               }}
             >
-              <X /> {dateError}
-            </div>
+              <X aria-hidden="true" /> {dateError}
+            </output>
           )}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
             <div className="form-group">
               <label htmlFor="kanban-task-priority" className="admin-label-premium">
-                <Tag size={12} /> {t('admin.staff_hub.kanban.create_modal.priority', 'Prioridad')}
+                <Tag size={12} aria-hidden="true" />{' '}
+                {t('admin.staff_hub.kanban.create_modal.priority', 'Prioridad')}
               </label>
               <select
                 id="kanban-task-priority"
@@ -187,7 +194,8 @@ export function KanbanTaskModal({
             </div>
             <div className="form-group">
               <label htmlFor="kanban-task-type" className="admin-label-premium">
-                <Layers size={12} /> {t('admin.staff_hub.kanban.create_modal.type', 'Tipo')}
+                <Layers size={12} aria-hidden="true" />{' '}
+                {t('admin.staff_hub.kanban.create_modal.type', 'Tipo')}
               </label>
               <select
                 id="kanban-task-type"
@@ -239,7 +247,7 @@ export function KanbanTaskModal({
             )}
             <div className="form-group">
               <label htmlFor="kanban-task-start" className="admin-label-premium">
-                <Calendar size={12} />{' '}
+                <Calendar size={12} aria-hidden="true" />{' '}
                 {t('admin.staff_hub.kanban.create_modal.start_date', 'Inicio')}
               </label>
               <input
@@ -255,7 +263,8 @@ export function KanbanTaskModal({
             </div>
             <div className="form-group">
               <label htmlFor="kanban-task-end" className="admin-label-premium">
-                <Clock size={12} /> {t('admin.staff_hub.kanban.create_modal.end_date', 'Fin')}
+                <Clock size={12} aria-hidden="true" />{' '}
+                {t('admin.staff_hub.kanban.create_modal.end_date', 'Fin')}
               </label>
               <input
                 id="kanban-task-end"
@@ -263,18 +272,20 @@ export function KanbanTaskModal({
                 className="admin-input-premium"
                 value={newTask.end_date}
                 min={newTask.due_date}
+                aria-invalid={Boolean(dateError)}
                 onChange={(e) => {
                   setNewTask((prev) => ({ ...prev, end_date: e.target.value }));
                   setDateError(null);
                 }}
-                style={dateError ? { borderColor: 'rgba(255, 68, 68, 0.5)' } : {}}
+                style={dateError ? { borderColor: '#f87171' } : {}}
               />
             </div>
           </div>
 
           <div className="form-group">
             <label htmlFor="kanban-task-assignee" className="admin-label-premium">
-              <User size={12} /> {t('admin.staff_hub.kanban.create_modal.assignee', 'Asignado a')}
+              <User size={12} aria-hidden="true" />{' '}
+              {t('admin.staff_hub.kanban.create_modal.assignee', 'Asignado a')}
             </label>
             <input
               id="kanban-task-assignee"

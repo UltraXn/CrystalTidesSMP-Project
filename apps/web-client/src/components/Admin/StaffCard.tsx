@@ -1,8 +1,10 @@
 import React from 'react';
 import { CheckCircle, Edit, Trash2, GripVertical } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const DiscordIcon = ({ size = 20 }: { size?: number }) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
@@ -15,6 +17,7 @@ const DiscordIcon = ({ size = 20 }: { size?: number }) => (
 
 const TwitchIcon = ({ size = 20 }: { size?: number }) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
@@ -27,6 +30,7 @@ const TwitchIcon = ({ size = 20 }: { size?: number }) => (
 
 const TwitterIcon = ({ size = 20 }: { size?: number }) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
@@ -39,6 +43,7 @@ const TwitterIcon = ({ size = 20 }: { size?: number }) => (
 
 const YoutubeIcon = ({ size = 20 }: { size?: number }) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
@@ -84,6 +89,8 @@ const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
   draggableProps,
   style,
 }) => {
+  const { t } = useTranslation();
+
   return (
     <div
       ref={innerRef}
@@ -94,15 +101,19 @@ const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
         ...style,
       }}
     >
-      <div {...dragHandleProps} className="staff-card-drag-handle" title="Drag to reorder">
-        <GripVertical />
+      <div
+        {...dragHandleProps}
+        className="staff-card-drag-handle"
+        title={t('admin.staff.drag_reorder', 'Arrastrar para reordenar')}
+      >
+        <GripVertical aria-hidden="true" />
       </div>
 
       <div className="staff-avatar-wrapper">
         <div className="staff-avatar-ring" style={{ boxShadow: `0 0 20px ${data.color}20` }}>
           <div className="staff-avatar-content">
             <MinecraftAvatar
-              src={data.image ?? data.mc_nickname ?? data.name}
+              src={data.image || data.mc_nickname || data.name}
               alt={data.name}
               size={128}
             />
@@ -149,13 +160,15 @@ const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
         )}
       </div>
 
-      <p className="staff-description">{data.description || 'No description'}</p>
+      <p className="staff-description">
+        {data.description || t('admin.staff.no_description', 'Sin descripción')}
+      </p>
 
       <div className="staff-social-strip">
         {data.socials?.discord && (
           <div title={`Discord: ${data.socials.discord}`} className="staff-social-link discord">
             <DiscordIcon size={20} />
-            <CheckCircle className="verified-dot" size={14} />
+            <CheckCircle className="verified-dot" size={14} aria-hidden="true" />
           </div>
         )}
         {data.socials?.twitch && (
@@ -167,7 +180,7 @@ const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
             className="staff-social-link twitch"
           >
             <TwitchIcon size={20} />
-            <CheckCircle className="verified-dot" size={14} />
+            <CheckCircle className="verified-dot" size={14} aria-hidden="true" />
           </a>
         )}
         {data.socials?.twitter && (
@@ -195,26 +208,28 @@ const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
         {!data.socials?.twitter &&
           !data.socials?.discord &&
           !data.socials?.youtube &&
-          !data.socials?.twitch && <span className="no-socials-msg">No socials</span>}
+          !data.socials?.twitch && (
+            <span className="no-socials-msg">{t('admin.staff.no_socials', 'No socials')}</span>
+          )}
       </div>
 
       <div className="staff-card-actions">
         <button
           type="button"
           onClick={onEdit}
-          aria-label={`Editar a ${data.name}`}
+          aria-label={`${t('admin.staff.edit_member', 'Editar a')} ${data.name}`}
           className="staff-btn-edit"
         >
-          <Edit size={16} /> Edit
+          <Edit size={16} aria-hidden="true" /> {t('admin.staff.edit_btn', 'Edit')}
         </button>
         <button
           type="button"
           onClick={onDelete}
-          aria-label={`Eliminar a ${data.name}`}
+          aria-label={`${t('admin.staff.delete_member', 'Eliminar a')} ${data.name}`}
           className="staff-btn-delete"
-          title="Delete"
+          title={t('admin.staff.delete_btn', 'Delete')}
         >
-          <Trash2 size={16} />
+          <Trash2 size={16} aria-hidden="true" />
         </button>
       </div>
     </div>

@@ -28,13 +28,14 @@ export default function WikiArticleList({
         style={{
           textAlign: 'center',
           padding: '4rem',
-          opacity: 0.4,
-          border: '1px dashed rgba(255,255,255,0.1)',
+          border: '1px dashed rgba(255,255,255,0.14)',
           borderRadius: '16px',
         }}
       >
-        <Book size={48} style={{ marginBottom: '1rem', color: '#888' }} />
-        <p style={{ fontSize: '0.95rem', color: '#aaa' }}>{t('admin.wiki.no_articles')}</p>
+        <Book size={48} aria-hidden="true" style={{ marginBottom: '1rem', color: '#94a3b8' }} />
+        <p style={{ fontSize: '0.95rem', color: '#cbd5e1', textWrap: 'pretty' }}>
+          {t('admin.wiki.no_articles')}
+        </p>
       </div>
     );
   }
@@ -145,12 +146,17 @@ export default function WikiArticleList({
                   type="button"
                   onClick={() => onEdit(article)}
                   style={{
+                    minWidth: '40px',
+                    minHeight: '40px',
                     padding: '0.4rem',
-                    background: 'rgba(255,255,255,0.05)',
+                    background: 'rgba(255,255,255,0.06)',
                     borderRadius: '6px',
-                    border: '1px solid rgba(255,255,255,0.1)',
+                    border: '1px solid rgba(255,255,255,0.14)',
                     color: '#fff',
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                   className="hover:text-amber-400"
                 >
@@ -161,12 +167,17 @@ export default function WikiArticleList({
                   type="button"
                   onClick={() => onDelete(article.id)}
                   style={{
+                    minWidth: '40px',
+                    minHeight: '40px',
                     padding: '0.4rem',
-                    background: 'rgba(239,68,68,0.1)',
+                    background: 'rgba(239,68,68,0.12)',
                     borderRadius: '6px',
-                    border: '1px solid rgba(239,68,68,0.2)',
+                    border: '1px solid rgba(248,113,113,0.28)',
                     color: '#fca5a5',
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                   className="hover:text-red-400"
                 >
@@ -190,7 +201,7 @@ export default function WikiArticleList({
             <p
               style={{
                 fontSize: '0.75rem',
-                color: '#888',
+                color: '#cbd5e1',
                 marginBottom: '0.8rem',
                 fontFamily: 'monospace',
               }}
@@ -205,8 +216,8 @@ export default function WikiArticleList({
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 fontSize: '0.72rem',
-                color: '#666',
-                borderTop: '1px solid rgba(255,255,255,0.05)',
+                color: '#cbd5e1',
+                borderTop: '1px solid rgba(255,255,255,0.08)',
                 paddingTop: '0.6rem',
               }}
             >

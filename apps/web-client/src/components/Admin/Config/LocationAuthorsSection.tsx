@@ -34,12 +34,12 @@ export function LocationAuthorsSection({
         style={{
           display: 'block',
           marginBottom: '1rem',
-          color: 'rgba(255,255,255,0.7)',
+          color: 'rgba(255,255,255,0.86)',
           fontSize: '0.9rem',
           fontWeight: '700',
         }}
       >
-        <Users style={{ marginRight: '8px' }} />{' '}
+        <Users style={{ marginRight: '8px' }} aria-hidden="true" />{' '}
         {t('locations_manager.form.authors', 'Arquitectos / Autores')}
       </div>
 
@@ -58,10 +58,10 @@ export function LocationAuthorsSection({
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              background: 'rgba(59, 130, 246, 0.1)',
-              padding: '0.4rem 0.8rem',
+              background: 'rgba(59, 130, 246, 0.14)',
+              padding: '0.4rem 0.5rem 0.4rem 0.8rem',
               borderRadius: '50px',
-              border: '1px solid rgba(59, 130, 246, 0.2)',
+              border: '1px solid rgba(59, 130, 246, 0.25)',
             }}
           >
             <img
@@ -89,12 +89,17 @@ export function LocationAuthorsSection({
               style={{
                 background: 'none',
                 border: 'none',
-                color: 'rgba(255,255,255,0.3)',
+                color: 'rgba(255,255,255,0.78)',
                 cursor: 'pointer',
-                display: 'flex',
+                minWidth: '40px',
+                minHeight: '40px',
+                margin: '-8px -4px -8px 0',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
               }}
             >
-              <X size={12} aria-hidden="true" />
+              <X size={14} aria-hidden="true" />
             </button>
           </div>
         ))}
@@ -132,7 +137,15 @@ export function LocationAuthorsSection({
           type="button"
           onClick={onAddAuthor}
           className="modal-btn-primary hover-lift"
-          style={{ padding: '0 1.2rem', borderRadius: '12px' }}
+          style={{
+            minWidth: '44px',
+            minHeight: '44px',
+            padding: '0 1.2rem',
+            borderRadius: '12px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
         >
           <Plus aria-hidden="true" />
         </button>
