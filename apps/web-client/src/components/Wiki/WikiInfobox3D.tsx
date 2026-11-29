@@ -25,9 +25,11 @@ export default function WikiInfobox3D({ article }: Readonly<WikiInfobox3DProps>)
           <Sparkles size={11} aria-hidden="true" />
           <span>Ficha de Entidad Oficial</span>
         </div>
-        <h2 className="text-lg/tight font-black tracking-tight text-white">{article.title}</h2>
+        <h2 className="text-lg/tight font-black tracking-tight text-balance text-white">
+          {article.title}
+        </h2>
         {article.boss_mod_name && (
-          <p className="mt-0.5 flex items-center justify-center gap-1 text-xs font-semibold text-white/60">
+          <p className="mt-0.5 flex items-center justify-center gap-1 text-xs font-semibold text-neutral-300">
             <Layers size={12} aria-hidden="true" className="text-(--accent)" />
             <span>{article.boss_mod_name}</span>
           </p>

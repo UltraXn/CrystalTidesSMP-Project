@@ -2,26 +2,38 @@
   color: #fff;
 }
 
-.custom-scrollbar::-webkit-scrollbar {
-  width: 4px;
+.custom-scrollbar {
+  --scrollbar-thumb: rgba(226, 232, 240, 0.38);
+  --scrollbar-track: rgba(255, 255, 255, 0.04);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
 }
 
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
+@supports not (scrollbar-color: auto) {
+  .custom-scrollbar {
+    scrollbar-width: auto;
+  }
 
-.custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
-  border-radius: 4px;
-}
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
 
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 4px;
+  }
 }
 
 .article-content {
   line-height: 1.8;
-  color: #d4d4d8;
+  color: #e4e4e7;
 }
 
 .article-content h1,
@@ -31,33 +43,48 @@
   margin-top: 2rem;
   margin-bottom: 1rem;
   font-weight: 800;
+  text-wrap: balance;
+}
+
+.article-content p,
+.article-content li,
+.article-content blockquote {
+  text-wrap: pretty;
 }
 
 .article-content a {
   color: #38bdf8;
   text-decoration: none;
+  border-radius: 4px;
 }
 
 .article-content a:hover {
   text-decoration: underline;
 }
 
+.article-content a:focus-visible {
+  outline: 2px solid var(--accent, #38bdf8);
+  outline-offset: 2px;
+}
+
 .article-content code {
-  background: rgba(255, 255, 255, 0.06);
-  padding: 0.2rem 0.4rem;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.2rem 0.45rem;
   border-radius: 6px;
   font-family: monospace;
   font-size: 0.9em;
   color: #f4f4f5;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .article-content blockquote {
-  border-left: 3px solid #71717a;
-  padding-left: 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 12px;
+  padding: 1rem 1.25rem;
   margin-left: 0;
   font-style: italic;
-  color: #d4d4d8;
+  color: #e4e4e7;
 }
 
 .article-content ul,

@@ -93,19 +93,19 @@ export const WikiCompanion3DCard: React.FC<Readonly<WikiCompanion3DCardProps>> =
                 type="button"
                 onClick={resetView}
                 aria-label="Reiniciar cámara"
-                className="cursor-pointer rounded-lg border border-emerald-500/30 bg-black/60 p-1.5 text-emerald-400 transition-colors hover:bg-emerald-500/20"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-emerald-400/40 bg-black/70 text-emerald-300 transition-colors hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 active:scale-[0.96]"
                 title="Reiniciar Cámara"
               >
-                <RotateCcw aria-hidden="true" className="size-3.5" />
+                <RotateCcw aria-hidden="true" className="size-4" />
               </button>
               <button
                 type="button"
                 onClick={toggleFullscreen}
                 aria-label="Pantalla completa"
-                className="cursor-pointer rounded-lg border border-emerald-500/30 bg-black/60 p-1.5 text-emerald-400 transition-colors hover:bg-emerald-500/20"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-emerald-400/40 bg-black/70 text-emerald-300 transition-colors hover:bg-emerald-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 active:scale-[0.96]"
                 title="Pantalla Completa"
               >
-                <Maximize2 aria-hidden="true" className="size-3.5" />
+                <Maximize2 aria-hidden="true" className="size-4" />
               </button>
             </div>
           </section>
@@ -113,77 +113,77 @@ export const WikiCompanion3DCard: React.FC<Readonly<WikiCompanion3DCardProps>> =
           {/* Stats & Description Column */}
           <div className="flex flex-col justify-between space-y-3 p-5 lg:col-span-7">
             <div>
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-emerald-400">
-                <Heart className="size-3" /> Critters & Companions • {subtitle}
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-lg border border-emerald-400/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-emerald-300">
+                <Heart className="size-3" aria-hidden="true" /> Critters & Companions • {subtitle}
               </div>
 
-              <h2 className="mb-1 text-xl font-black uppercase tracking-tight text-white">
+              <h1 className="mb-1 text-xl font-black uppercase tracking-tight text-balance text-white">
                 {bossName}
-              </h2>
+              </h1>
 
               {description && (
-                <div className="mb-3 space-y-1.5 text-[11px] font-medium leading-relaxed text-gray-300 [&_p]:mb-1">
+                <div className="mb-3 space-y-1.5 text-[11px] text-pretty font-medium leading-relaxed text-gray-200 [&_p]:mb-1">
                   <ReactMarkdown>{description.replaceAll('\\n', '\n')}</ReactMarkdown>
                 </div>
               )}
 
               {/* Attributes Grid */}
               <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-400">
+                <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-emerald-500/15 p-1.5 text-emerald-300" aria-hidden="true">
                     <Heart className="size-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-gray-400">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-gray-300">
                       Domesticación
                     </div>
-                    <div className="text-[11px] font-bold text-emerald-300">
+                    <div className="text-[11px] font-bold text-emerald-200">
                       {tamingItems.join(', ')}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-teal-500/10 p-1.5 text-teal-400">
+                <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-teal-500/15 p-1.5 text-teal-300" aria-hidden="true">
                     <Smile className="size-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-gray-400">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-gray-300">
                       Temperamento
                     </div>
                     <div className="text-[11px] font-bold text-white">Pasivo & Dócil (Mascota)</div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-red-500/10 p-1.5 text-red-400">
+                <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-red-500/15 p-1.5 text-red-300" aria-hidden="true">
                     <Shield className="size-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-gray-400">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-gray-300">
                       Salud de Mascota
                     </div>
-                    <div className="text-[11px] font-bold text-white">{hp}</div>
+                    <div className="text-[11px] font-bold tabular-nums text-white">{hp}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-cyan-500/10 p-1.5 text-cyan-400">
+                <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-cyan-500/15 p-1.5 text-cyan-300" aria-hidden="true">
                     <Compass className="size-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-gray-400">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-gray-300">
                       Marcha & Agilidad
                     </div>
-                    <div className="text-[11px] font-bold text-white">{speed}</div>
+                    <div className="text-[11px] font-bold tabular-nums text-white">{speed}</div>
                   </div>
                 </div>
               </div>
 
               {/* Companion Trait */}
-              <div className="mb-2 space-y-1 rounded-xl border border-emerald-500/10 bg-emerald-500/5 p-2.5">
-                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                  <Sparkles size={12} /> Beneficio de Mascota
+              <div className="mb-2 space-y-1 rounded-xl bg-emerald-500/10 p-2.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-300">
+                  <Sparkles size={12} aria-hidden="true" /> Beneficio de Mascota
                 </div>
                 <p className="text-[10px] font-medium leading-tight text-gray-300">
                   <strong className="text-white">Domesticable:</strong> Al alimentarlo con su comida
