@@ -41,15 +41,15 @@ const WEBP_QUALITY = 0.8;
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
 const UI_COLORS = {
-  darkBg: '#222',
+  darkBg: '#1c1d22',
   lightText: '#fff',
-  mutedText: '#ccc',
-  subtleMuted: '#aaa',
-  borderMuted: '1px solid #444',
-  borderInput: '1px solid #555',
-  inputBg: 'rgba(255,255,255,0.05)',
+  mutedText: '#e4e4e7',
+  subtleMuted: '#d4d4d8',
+  borderMuted: '1px solid rgba(255, 255, 255, 0.22)',
+  borderInput: '1px solid rgba(255, 255, 255, 0.28)',
+  inputBg: 'rgba(255,255,255,0.06)',
   accent: 'var(--accent)',
-  danger: '#ef4444',
+  danger: '#f87171',
 } as const;
 
 const CATEGORIES: readonly CategoryOption[] = [
@@ -197,16 +197,18 @@ function CategoryPicker({ value, onChange }: Readonly<CategoryPickerProps>) {
       </label>
       <select
         id="thread-category"
-        className="form-input"
+        className="form-input focus-visible:outline-(--accent) min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         style={{
           width: '100%',
-          padding: '0.8rem',
+          minHeight: '44px',
+          padding: '0.75rem',
           background: UI_COLORS.darkBg,
           color: UI_COLORS.lightText,
-          border: UI_COLORS.borderMuted,
-          borderRadius: '6px',
+          border: UI_COLORS.borderInput,
+          borderRadius: '8px',
+          colorScheme: 'dark',
         }}
       >
         {CATEGORIES.map((cat) => (
@@ -269,9 +271,13 @@ function ImagePreview({ pendingImage, onRemove }: Readonly<ImagePreviewProps>) {
       <button
         type="button"
         onClick={onRemove}
+        className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
         style={{
           background: 'transparent',
-          border: 'none',
+          border: '1px solid rgba(248, 113, 113, 0.35)',
+          borderRadius: '8px',
+          padding: '0.5rem 0.85rem',
+          minHeight: '44px',
           color: UI_COLORS.danger,
           cursor: 'pointer',
           display: 'flex',
@@ -279,7 +285,7 @@ function ImagePreview({ pendingImage, onRemove }: Readonly<ImagePreviewProps>) {
           gap: '0.5rem',
         }}
       >
-        <X size={16} /> {t('create_thread.form.remove_image')}
+        <X size={16} aria-hidden="true" /> {t('create_thread.form.remove_image')}
       </button>
     </div>
   );
@@ -316,30 +322,28 @@ function MarkdownContentEditor({
         <label htmlFor="create-thread-content">{t('create_thread.form.content')}</label>
         {!pendingImage && (
           <label
-            className="btn-secondary"
+            className="btn-secondary focus-within:outline-(--accent) inline-flex min-h-11 items-center focus-within:outline-2 focus-within:outline-offset-2"
             style={{
-              padding: '0.2rem 0.5rem',
-              fontSize: '0.8rem',
+              padding: '0.5rem 0.9rem',
+              fontSize: '0.85rem',
               cursor: 'pointer',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.4rem',
             }}
           >
-            <ImageIcon size={14} /> {t('create_thread.form.attach_image')}
+            <ImageIcon size={14} aria-hidden="true" /> {t('create_thread.form.attach_image')}
             <input
               aria-label={t('create_thread.form.attach_image', 'Adjuntar imagen')}
               type="file"
               accept="image/*"
               onChange={onSelectImage}
-              style={{ display: 'none' }}
+              className="sr-only"
             />
           </label>
         )}
       </div>
       <textarea
         id="create-thread-content"
-        className="form-input"
+        className="form-input focus-visible:outline-(--accent) user-invalid:border-red-400/70 user-valid:border-emerald-400/50 focus-visible:outline-2 focus-visible:outline-offset-2"
         value={content}
         onChange={(e) => onChangeContent(e.target.value)}
         placeholder={t('create_thread.form.content_placeholder')}
@@ -347,11 +351,11 @@ function MarkdownContentEditor({
         rows={8}
         style={{
           width: '100%',
-          padding: '0.8rem',
+          padding: '0.85rem',
           background: UI_COLORS.inputBg,
           color: UI_COLORS.lightText,
-          border: UI_COLORS.borderMuted,
-          borderRadius: '6px',
+          border: UI_COLORS.borderInput,
+          borderRadius: '8px',
           resize: 'vertical',
         }}
       />
@@ -383,16 +387,20 @@ function DiscordPollInput({ discordLink, onChangeDiscordLink }: Readonly<Discord
       </label>
       <input
         id="thread-discord-link"
+        type="url"
+        autoComplete="off"
         value={discordLink}
         onChange={(e) => onChangeDiscordLink(e.target.value)}
         placeholder="https://discord.com/channels/..."
+        className="focus-visible:outline-(--accent) user-invalid:border-red-400/70 focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{
           width: '100%',
+          minHeight: '44px',
           padding: '0.7rem',
           background: UI_COLORS.darkBg,
           border: UI_COLORS.borderInput,
           color: UI_COLORS.lightText,
-          borderRadius: '4px',
+          borderRadius: '8px',
         }}
       />
       <p style={{ fontSize: '0.8rem', color: 'var(--muted)', marginTop: '0.5rem' }}>
@@ -438,73 +446,84 @@ function StandardPollInput({
         id="thread-poll-question"
         value={pollQuestion}
         onChange={(e) => onChangePollQuestion(e.target.value)}
-        placeholder="¿Pregunta?"
+        placeholder={t('create_thread.form.poll_question_ph', '¿Pregunta?')}
+        className="focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{
           width: '100%',
+          minHeight: '44px',
           padding: '0.7rem',
           background: UI_COLORS.darkBg,
           border: UI_COLORS.borderInput,
           color: UI_COLORS.lightText,
-          borderRadius: '4px',
+          borderRadius: '8px',
           marginBottom: '1rem',
         }}
       />
 
-      <div
-        style={{
-          display: 'block',
-          marginBottom: '0.5rem',
-          fontSize: '0.9rem',
-          color: UI_COLORS.subtleMuted,
-        }}
-      >
-        {t('create_thread.form.options')}
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
-        {pollOptions.map((opt, idx) => (
-          <div key={opt.id} style={{ display: 'flex', gap: '0.5rem' }}>
-            <input
-              aria-label={`Opción ${idx + 1}`}
-              value={opt.text}
-              onChange={(e) => onUpdateOption(opt.id, e.target.value)}
-              placeholder={`Opción ${idx + 1}`}
-              style={{
-                flexGrow: 1,
-                padding: '0.6rem',
-                background: UI_COLORS.darkBg,
-                border: UI_COLORS.borderInput,
-                color: UI_COLORS.lightText,
-                borderRadius: '4px',
-              }}
-            />
-            {pollOptions.length > 2 && (
-              <button
-                aria-label={t('common.delete', 'Eliminar')}
-                type="button"
-                onClick={() => onRemoveOption(opt.id)}
-                className="btn-icon delete"
-                style={{
-                  background: '#333',
-                  border: 'none',
-                  color: UI_COLORS.danger,
-                  cursor: 'pointer',
-                  padding: '0 1rem',
-                }}
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-        ))}
-        <button
-          type="button"
-          onClick={onAddOption}
-          className="btn-secondary"
-          style={{ fontSize: '0.8rem', padding: '0.4rem' }}
+      <fieldset style={{ border: 'none', padding: 0, margin: 0 }}>
+        <legend
+          style={{
+            display: 'block',
+            marginBottom: '0.5rem',
+            fontSize: '0.9rem',
+            color: UI_COLORS.subtleMuted,
+          }}
         >
-          <Plus size={14} /> {t('create_thread.form.add_option')}
-        </button>
-      </div>
+          {t('create_thread.form.options')}
+        </legend>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+          {pollOptions.map((opt, idx) => (
+            <div key={opt.id} style={{ display: 'flex', gap: '0.5rem' }}>
+              <input
+                aria-label={`Opción ${idx + 1}`}
+                value={opt.text}
+                onChange={(e) => onUpdateOption(opt.id, e.target.value)}
+                placeholder={`Opción ${idx + 1}`}
+                className="focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2"
+                style={{
+                  flexGrow: 1,
+                  minHeight: '44px',
+                  padding: '0.6rem 0.75rem',
+                  background: UI_COLORS.darkBg,
+                  border: UI_COLORS.borderInput,
+                  color: UI_COLORS.lightText,
+                  borderRadius: '8px',
+                }}
+              />
+              {pollOptions.length > 2 && (
+                <button
+                  aria-label={t('common.delete', 'Eliminar')}
+                  type="button"
+                  onClick={() => onRemoveOption(opt.id)}
+                  className="btn-icon delete focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
+                  style={{
+                    background: '#333',
+                    border: '1px solid rgba(255,255,255,0.16)',
+                    borderRadius: '8px',
+                    color: UI_COLORS.danger,
+                    cursor: 'pointer',
+                    minWidth: '44px',
+                    minHeight: '44px',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <X size={16} aria-hidden="true" />
+                </button>
+              )}
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={onAddOption}
+            className="btn-secondary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+            style={{ fontSize: '0.85rem', padding: '0.5rem 0.75rem', minHeight: '44px' }}
+          >
+            <Plus size={14} aria-hidden="true" /> {t('create_thread.form.add_option')}
+          </button>
+        </div>
+      </fieldset>
     </div>
   );
 }
@@ -552,6 +571,8 @@ function PollManager({
     >
       <button
         type="button"
+        aria-expanded={showPoll}
+        className="focus-visible:outline-(--accent) min-h-11 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{
           display: 'flex',
           width: '100%',
@@ -560,7 +581,7 @@ function PollManager({
           cursor: 'pointer',
           background: 'none',
           border: 'none',
-          padding: 0,
+          padding: '0.25rem 0',
           textAlign: 'inherit',
           font: 'inherit',
           color: 'inherit',
@@ -657,16 +678,18 @@ export default function CreateThread() {
   const [isDiscordPoll, setIsDiscordPoll] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [pendingImage, setPendingImage] = useState<PendingImage | null>(null);
+  const [formError, setFormError] = useState('');
 
   const handleImageSelection = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
     if (file.size > MAX_IMAGE_FILE_SIZE_BYTES) {
-      alert('La imagen es demasiado pesada. Máximo 20MB.');
+      setFormError(t('create_thread.form.image_too_large', 'La imagen es demasiado pesada. Máximo 20MB.'));
       return;
     }
 
+    setFormError('');
     try {
       const compressedBlob = await compressImage(file);
       const previewUrl = URL.createObjectURL(compressedBlob);
@@ -679,7 +702,7 @@ export default function CreateThread() {
       e.target.value = '';
     } catch (error) {
       console.error('Compression Error:', error);
-      alert('Error al procesar la imagen.');
+      setFormError(t('create_thread.form.image_error', 'Error al procesar la imagen.'));
     }
   };
 
@@ -747,14 +770,15 @@ export default function CreateThread() {
       const data: { id: string | number } = await res.json();
       navigate(`/forum/thread/topic/${data.id}`);
     } else {
-      alert(t('create_thread.form.error_create'));
+      setFormError(t('create_thread.form.error_create'));
     }
   };
 
   const handleSubmit = async (e: SyntheticEvent) => {
     e.preventDefault();
+    setFormError('');
     if (!user) {
-      alert(t('create_thread.form.error_login'));
+      setFormError(t('create_thread.form.error_login'));
       return;
     }
 
@@ -764,86 +788,107 @@ export default function CreateThread() {
     } catch (err) {
       console.error(err);
       const message = err instanceof Error ? err.message : String(err);
-      alert(`Error al crear el tema o subir la imagen: ${message}`);
+      setFormError(
+        t('create_thread.form.error_submit', 'Error al crear el tema o subir la imagen: {{message}}', {
+          message,
+        }),
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <Section title={t('create_thread.title')}>
-      <Section>
-        <form
-          onSubmit={handleSubmit}
-          style={{
-            maxWidth: '800px',
-            margin: '0 auto',
-            background: 'rgba(0,0,0,0.4)',
-            padding: '2rem',
-            borderRadius: '12px',
-          }}
-        >
-          <CategoryPicker value={categoryId} onChange={setCategoryId} />
-
-          <div className="form-group" style={{ marginBottom: '1.5rem' }}>
-            <label
-              htmlFor="thread-title"
-              className="form-label"
-              style={{ display: 'block', marginBottom: '0.5rem', color: UI_COLORS.mutedText }}
-            >
-              {t('create_thread.form.title')}
-            </label>
-            <input
-              id="thread-title"
-              className="form-input"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder={t('create_thread.form.title_placeholder')}
-              required
-              style={{
-                width: '100%',
-                padding: '0.8rem',
-                background: UI_COLORS.inputBg,
-                color: UI_COLORS.lightText,
-                border: UI_COLORS.borderMuted,
-                borderRadius: '6px',
-              }}
-            />
-          </div>
-
-          <MarkdownContentEditor
-            content={content}
-            onChangeContent={setContent}
-            pendingImage={pendingImage}
-            onSelectImage={handleImageSelection}
-            onRemoveImage={clearPendingImage}
-          />
-
-          <PollManager
-            showPoll={showPoll}
-            onToggleShowPoll={() => setShowPoll(!showPoll)}
-            isDiscordPoll={isDiscordPoll}
-            onToggleDiscordPoll={setIsDiscordPoll}
-            discordLink={discordLink}
-            onChangeDiscordLink={setDiscordLink}
-            pollQuestion={pollQuestion}
-            onChangePollQuestion={setPollQuestion}
-            pollOptions={pollOptions}
-            onUpdateOption={updateOption}
-            onAddOption={addOption}
-            onRemoveOption={removeOption}
-          />
-
-          <button
-            type="submit"
-            className="btn-primary"
-            style={{ width: '100%', padding: '1rem', fontSize: '1.1rem' }}
-            disabled={submitting}
+    <Section title={t('create_thread.title')} headingLevel="h1">
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          maxWidth: '800px',
+          margin: '0 auto',
+          background: 'rgba(0,0,0,0.45)',
+          border: '1px solid rgba(255,255,255,0.12)',
+          padding: '2rem',
+          borderRadius: '16px',
+        }}
+      >
+        {formError && (
+          <div
+            role="alert"
+            aria-live="polite"
+            style={{
+              marginBottom: '1.5rem',
+              padding: '0.85rem 1rem',
+              borderRadius: '10px',
+              background: 'rgba(239, 68, 68, 0.14)',
+              border: '1px solid rgba(248, 113, 113, 0.35)',
+              color: '#fca5a5',
+              fontSize: '0.9rem',
+            }}
           >
-            {submitting ? t('create_thread.form.submitting') : t('create_thread.form.submit')}
-          </button>
-        </form>
-      </Section>
+            {formError}
+          </div>
+        )}
+        <CategoryPicker value={categoryId} onChange={setCategoryId} />
+
+        <div className="form-group" style={{ marginBottom: '1.5rem' }}>
+          <label
+            htmlFor="thread-title"
+            className="form-label"
+            style={{ display: 'block', marginBottom: '0.5rem', color: UI_COLORS.mutedText }}
+          >
+            {t('create_thread.form.title')}
+          </label>
+          <input
+            id="thread-title"
+            className="form-input focus-visible:outline-(--accent) user-invalid:border-red-400/70 user-valid:border-emerald-400/50 focus-visible:outline-2 focus-visible:outline-offset-2"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder={t('create_thread.form.title_placeholder')}
+            required
+            style={{
+              width: '100%',
+              minHeight: '44px',
+              padding: '0.8rem',
+              background: UI_COLORS.inputBg,
+              color: UI_COLORS.lightText,
+              border: UI_COLORS.borderInput,
+              borderRadius: '8px',
+            }}
+          />
+        </div>
+
+        <MarkdownContentEditor
+          content={content}
+          onChangeContent={setContent}
+          pendingImage={pendingImage}
+          onSelectImage={handleImageSelection}
+          onRemoveImage={clearPendingImage}
+        />
+
+        <PollManager
+          showPoll={showPoll}
+          onToggleShowPoll={() => setShowPoll(!showPoll)}
+          isDiscordPoll={isDiscordPoll}
+          onToggleDiscordPoll={setIsDiscordPoll}
+          discordLink={discordLink}
+          onChangeDiscordLink={setDiscordLink}
+          pollQuestion={pollQuestion}
+          onChangePollQuestion={setPollQuestion}
+          pollOptions={pollOptions}
+          onUpdateOption={updateOption}
+          onAddOption={addOption}
+          onRemoveOption={removeOption}
+        />
+
+        <button
+          type="submit"
+          className="btn-primary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+          style={{ width: '100%', minHeight: '48px', padding: '0.9rem 1rem', fontSize: '1.05rem' }}
+          disabled={submitting}
+        >
+          {submitting ? t('create_thread.form.submitting') : t('create_thread.form.submit')}
+        </button>
+      </form>
     </Section>
   );
 }

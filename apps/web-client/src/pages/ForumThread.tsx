@@ -66,14 +66,18 @@ export default function ForumThread() {
     return (
       <div
         style={{
-          minHeight: '80vh',
+          minHeight: '80dvh',
           paddingTop: '100px',
           textAlign: 'center',
           color: '#fff',
         }}
       >
-        <h2>{error ?? t('forum_thread.not_found')}</h2>
-        <Link to="/forum" className="btn-secondary" style={{ marginTop: '1rem' }}>
+        <h1>{error ?? t('forum_thread.not_found')}</h1>
+        <Link
+          to="/forum"
+          className="btn-secondary focus-visible:outline-(--accent) inline-flex min-h-11 items-center focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ marginTop: '1rem' }}
+        >
           {t('forum_thread.back_forum')}
         </Link>
       </div>
@@ -83,7 +87,7 @@ export default function ForumThread() {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100dvh',
         paddingTop: '8rem',
         paddingBottom: '4rem',
         background: '#050505',
@@ -93,16 +97,14 @@ export default function ForumThread() {
         <div style={{ marginBottom: '2rem' }}>
           <Link
             to={isTopic ? `/forum/${getCategorySlug(thread.category_id)}` : '/forum/announcements'}
+            className="focus-visible:outline-(--accent) inline-flex min-h-11 items-center gap-2 rounded-lg px-2 focus-visible:outline-2 focus-visible:outline-offset-2"
             style={{
               color: 'var(--muted)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
               textDecoration: 'none',
               marginBottom: '1rem',
             }}
           >
-            <ArrowLeft /> {t('forum_thread.back_link')}
+            <ArrowLeft aria-hidden="true" /> {t('forum_thread.back_link')}
           </Link>
         </div>
 
@@ -129,20 +131,21 @@ export default function ForumThread() {
             padding: '2rem',
             background: 'rgba(255,255,255,0.02)',
             borderRadius: '16px',
-            border: '1px solid rgba(255,255,255,0.05)',
+            border: '1px solid rgba(255,255,255,0.12)',
           }}
         >
-          <h3
+          <h2
             style={{
               color: '#fff',
               marginBottom: '2rem',
               display: 'flex',
               alignItems: 'center',
               gap: '0.5rem',
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
-            <Reply /> {t('forum_thread.comments')} ({comments.length})
-          </h3>
+            <Reply aria-hidden="true" /> {t('forum_thread.comments')} ({comments.length})
+          </h2>
 
           <div
             className="comments-list"
