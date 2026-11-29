@@ -19,7 +19,7 @@ Referencias relacionadas:
     - PR #21 `feat/launcher-landing-redesign` (rediseño landing alrededor de Launcher Lite — `OPEN`, `MERGEABLE`, checks verdes).
     - PR #24 `fix/web-server-link-balance-idor-freeroll` (preservar balances al re-vincular, cerrar IDOR y lock en gacha rolls — `OPEN`, `MERGEABLE`, checks verdes).
   - Revisar y resolver los cambios pendientes en el worktree principal (`C:/Users/nacho/Desktop/Portafolio/crystaltides`, rama `fix/web-contrast-tokens`, 96 archivos modificados locales + 179 eliminaciones staged en `apps/web-client/public/models/gacha/`).
-  - Revisar los 2 commits locales en `develop` que no están en `origin/develop` (`ahead 2, behind 5`) y consolidar.
+  - Revisar `develop` local (`ahead 2, behind 5` respecto a `origin/develop`): sus 2 commits (`902f77b` y `dec4fdf`) ya forman parte de la historia base de `experimental/native-gpu-p1-p3` y `fix/web-contrast-tokens`, por lo que se consolidan al integrar esas ramas.
 - [ ] **[IA] Fase 0 del plan de Orion (`AI_SYSTEM.md` §6)** *(código y SQL completados en `git_cleanup_repo`; resta aplicar SQL en Supabase y programar Cloud Scheduler)*:
   - [x] Validar con Zod las salidas de Dungeon Master, Encuesta de Jefes y Cronista (`packages/shared/src/schemas/ai.ts`) + plantillas deterministas de respaldo.
   - [x] Calcular recompensas (`QUEST_REWARD_TABLE`) y multiplicadores (`2.0x`/`2.5x`/`3.0x KC`) estrictamente en el servidor y dejar de publicar `world_modifier_recommendation`.
