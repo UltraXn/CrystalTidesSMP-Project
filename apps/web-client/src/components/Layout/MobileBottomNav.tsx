@@ -300,7 +300,7 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
                 <span>ESPAÑOL</span>
               </button>
               <button
-                aria-label={t('common.change_language_en', 'Switch language to English')}
+                aria-label={t('common.change_language_en', 'Change language to English')}
                 aria-pressed={i18n.resolvedLanguage === 'en'}
                 type="button"
                 onClick={() => i18n.changeLanguage('en')}

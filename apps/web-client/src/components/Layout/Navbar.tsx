@@ -106,7 +106,9 @@ export default function Navbar() {
                 />
               </div>
               <span className="relative flex items-center text-sm font-black uppercase tracking-tight sm:text-lg md:text-xl">
-                <span className="brand-text-shimmer hidden xl:inline-block">CrystalTides</span>
+                <span className="brand-text-shimmer inline-block lg:hidden xl:inline-block">
+                  CrystalTides
+                </span>
                 <span className="ml-1.5 hidden text-xs text-gray-300 2xl:inline">SMP</span>
               </span>
             </Link>
@@ -204,7 +206,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => changeLanguage('en')}
-                aria-label={t('common.change_language_en', 'Switch language to English')}
+                aria-label={t('common.change_language_en', 'Change language to English')}
                 aria-pressed={i18n.resolvedLanguage === 'en'}
                 className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] xl:gap-2 xl:px-3 ${i18n.resolvedLanguage === 'en' ? 'bg-(--accent) shadow-(--accent)/20 text-black shadow-lg' : 'text-gray-300 hover:text-white'}`}
               >
