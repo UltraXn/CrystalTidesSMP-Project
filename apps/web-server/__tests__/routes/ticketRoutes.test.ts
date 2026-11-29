@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
 import * as ticketService from '../../services/ticketService.js';
+import * as discordNotifyService from '../../services/discordNotifyService.js';
 import supabase from '../../config/supabaseClient.js';
 import type { UserResponse } from '@supabase/supabase-js';
 
@@ -155,6 +156,9 @@ describe('Ticket Routes (/api/tickets)', () => {
         created_at: '2026-09-02T10:00:00Z',
         updated_at: '2026-09-02T10:00:00Z',
       });
+      const notifySpy = vi
+        .spyOn(discordNotifyService, 'notifyDiscordTicket')
+        .mockResolvedValueOnce({ sent: true, skipped: false, status: 200 });
 
       // Act
       const res = await request(app)
@@ -172,6 +176,12 @@ describe('Ticket Routes (/api/tickets)', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.data.id).toBe(202);
       expect(res.body.data.subject).toBe('No puedo reclamar rango Donador');
+      expect(notifySpy).toHaveBeenCalledWith({
+        ticketId: 202,
+        subject: 'No puedo reclamar rango Donador',
+        user: 'player',
+        action: 'Creado',
+      });
     });
   });
 });
