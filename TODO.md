@@ -14,27 +14,32 @@ Referencias relacionadas:
 
 - [ ] **[Repo / Git] Integrar las ramas pendientes hacia `develop`**:
   - Revisar y mergear en orden hacia `develop`:
-    - `experimental/native-gpu-p1-p3` (9 commits: tablero unificado `TODO.md`, `AI_SYSTEM.md`, ADR-003, observabilidad OTLP/Prometheus/Grafana, `Lazy3DContainer` + caché local R2, crash pipeline y benchmark dinámico del Mercader).
-    - `fix/web-contrast-tokens` (tokens WCAG, galería 3D, migración `oxlint`/scripts raíz y esquemas Zod estrictos).
-    - `feat/launcher-landing-redesign` (rediseño landing alrededor de Launcher Lite).
-    - `fix/web-server-link-balance-idor-freeroll` (preservar balances al re-vincular, cerrar IDOR y lock en gacha rolls).
-  - Revisar y resolver los cambios pendientes en el worktree principal (`C:/Users/nacho/Desktop/Portafolio/crystaltides`, rama `fix/web-contrast-tokens`, 278 cambios locales incluyendo eliminaciones staged en `apps/web-client/public/models/gacha/`).
+    - `experimental/native-gpu-p1-p3` (9 commits: tablero unificado `TODO.md`, `AI_SYSTEM.md`, ADR-003, observabilidad OTLP/Prometheus/Grafana, `Lazy3DContainer` + caché local R2, crash pipeline y benchmark dinámico del Mercader — `merge-tree` conflictúa hoy en `pnpm-lock.yaml` y `pnpm-workspace.yaml`; además corregir `anti_fuzzing` en `deploy/oracle-cloud/Caddyfile` porque RE2 rechaza `path_regexp dotfiles /\.(?!well-known/)`).
+    - `fix/web-contrast-tokens` (15 commits en total desde `origin/develop`: tokens WCAG, galería 3D, migración `oxlint`/scripts raíz y esquemas Zod estrictos — conflictúa también en `pnpm-lock.yaml` / `pnpm-workspace.yaml`).
+    - PR #21 `feat/launcher-landing-redesign` (rediseño landing alrededor de Launcher Lite — `OPEN`, `MERGEABLE`, checks verdes).
+    - PR #24 `fix/web-server-link-balance-idor-freeroll` (preservar balances al re-vincular, cerrar IDOR y lock en gacha rolls — `OPEN`, `MERGEABLE`, checks verdes).
+  - Revisar y resolver los cambios pendientes en el worktree principal (`C:/Users/nacho/Desktop/Portafolio/crystaltides`, rama `fix/web-contrast-tokens`, 96 archivos modificados locales + 179 eliminaciones staged en `apps/web-client/public/models/gacha/`).
   - Revisar los 2 commits locales en `develop` que no están en `origin/develop` (`ahead 2, behind 5`) y consolidar.
-- [ ] **[IA] Fase 0 del plan de Orion (`AI_SYSTEM.md` §6)**:
-  - Validar con Zod la salida del LLM.
-  - Calcular recompensas y multiplicadores estrictamente en el servidor.
-  - Configurar Cloud Scheduler + `background_jobs` (colas persistentes en PostgreSQL, Mejora P3).
-  - Unificar en una sola carpeta de migraciones y actualizar a los modelos de Gemini vigentes.
-  - Conectar `startAICronJobs()` en `apps/web-server/services/aiCronService.ts` (hoy definido pero sin llamadores; desbloquea periódico, misiones y encuestas automáticas).
+- [ ] **[IA] Fase 0 del plan de Orion (`AI_SYSTEM.md` §6)** *(código y SQL completados en `git_cleanup_repo`; resta aplicar SQL en Supabase y programar Cloud Scheduler)*:
+  - [x] Validar con Zod las salidas de Dungeon Master, Encuesta de Jefes y Cronista (`packages/shared/src/schemas/ai.ts`) + plantillas deterministas de respaldo.
+  - [x] Calcular recompensas (`QUEST_REWARD_TABLE`) y multiplicadores (`2.0x`/`2.5x`/`3.0x KC`) estrictamente en el servidor y dejar de publicar `world_modifier_recommendation`.
+  - [x] Unificar reglas anti-alucinación y aislamiento `<untrusted_player_data>` en `services/prompts/loreRules.ts` y actualizar Gemini a modelos vigentes (`gemini-3.5-flash-lite`, `gemini-3.8-flash`).
+  - [x] Endpoint interno autenticado `POST /api/ai/internal/run-pipeline` + `backgroundJobService.ts` (`claim_background_job` con `FOR UPDATE SKIP LOCKED`) + conexión opt-in `ENABLE_LOCAL_AI_CRON` para `startAICronJobs()` en `index.ts`.
+  - [x] Consolidar migraciones en [`database/web-server/migrations/`](database/web-server/migrations/README.md) (`005`–`008` movidos + `20261128_background_jobs_queue.sql` y `20261128_deduplicate_mod_knowledge_base.sql`) y cambiar `ragController.ts` a `.upsert()`.
+  - [ ] Aplicar manualmente en Supabase (`gyoqnqvqhuxlcbrvtfia`) las migraciones `20261128_background_jobs_queue.sql` y `20261128_deduplicate_mod_knowledge_base.sql` (elimina las 106 copias duplicadas de `cataclysm:ignis` en `mod_knowledge_base` y crea la cola `background_jobs`; bloqueado vía MCP por cancelación automática de confirmación DDL).
+  - [ ] Crear el job en GCP Cloud Scheduler apuntando a `POST /api/ai/internal/run-pipeline` con cabecera `x-scheduler-secret`.
 - [ ] **[Lore] Cerrar el diseño de Orion (`AI_SYSTEM.md` §7)**:
   - Responder preguntas abiertas de lore y de Orion.
   - Elegir nombres canónicos del cronista, del señor del gremio y del periódico del pulpo.
-- [ ] **[Bot] Avisos de tickets (`/ticket/notify`)**:
-  - Hacer que `apps/web-server` llame a `/ticket/notify` de `apps/discord-bot` cuando se crea o responde un ticket en la web (el endpoint del bot y `/ticket close <id>` ya existen).
+- [x] **[Bot] Avisos de tickets (`/ticket/notify`)**:
+  - `apps/web-server` (`services/discordNotifyService.ts`) conectado en `ticketController.ts` para creación, cambio de estado y nuevos mensajes hacia `POST /ticket/notify` de `apps/discord-bot` (fail-open con timeout de 4 s; asegurar `DISCORD_BOT_URL` y `BOT_API_KEY` en el entorno de Cloud Run/Vault).
 - [ ] **[Infra] Desplegar la observabilidad en la VM (`deploy/oracle-cloud/observability/README.md`)**:
-  - Validar configuración con `promtool` y `caddy validate` y activar el stack OTLP / Prometheus / Grafana (el código base vive en `experimental/native-gpu-p1-p3`, apagado por defecto).
+  - Validar en producción cuando se configure lo faltante: en OCI (`150.136.151.234`) aún faltan registros DNS (`grafana.crystaltidessmp.net` y `metrics.crystaltidessmp.net` retornan `NXDOMAIN`), archivo `.env` (`OTLP_INGEST_USER`, `OTLP_INGEST_PASSWORD_HASH`, `GRAFANA_ADMIN_PASSWORD`), `observability/` + `secrets/crystalcore_metrics_token`, y fusionar rutas activas en OCI (`sonar`, `mochi`, `neroultranix.dev`) con el `Caddyfile` RE2 válido.
 - [ ] **[Infra] Cierre de la migración a bare metal**:
-  - Primer arranque oficial en el nodo nuevo con Pelican + Tailscale, `.env` apuntando a la IP de Tailscale y prueba de lectura de extremo a extremo desde la web.
+  - Primer arranque oficial en el nodo nuevo con Pelican + Tailscale, `.env` apuntando a la IP de Tailscale y prueba de lectura de extremo a extremo desde la web *(nodo `desktop-830lf08` offline en Tailscale y SSH `192.168.100.52:22` sin respuesta durante auditoría)*.
+- [ ] **[DB / CDN] Higiene pendiente en Supabase y Cloudflare R2**:
+  - **Supabase (`gyoqnqvqhuxlcbrvtfia`)**: consolidar políticas RLS heredadas que disparan `37` warnings `auth_rls_initplan` y `128` `multiple_permissive_policies`; evaluar mover extensión `vector` fuera de `public` y habilitar `Leaked Password Protection` + MFA en Auth.
+  - **Cloudflare R2 (`crystaltides-assets` / `ctlauncher`)**: ambos buckets están activos (`773` objetos / `14.3 MB` en `cdn.crystaltidessmp.net`, HTTP 200 verificado; `185` JARs / `407.45 MB` en `ctlauncher`), pero `apps/web-server/services/r2Service.ts` usa defaults obsoletos (`crystaltides-mods` / `mods.crystaltidessmp.net`) y aún quedan `353` archivos trackeados bajo `apps/web-client/public/models/` en `develop` para limpiar con `git rm --cached` coordinado tras integrar `fix/web-contrast-tokens`.
 
 ---
 
