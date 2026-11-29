@@ -13,56 +13,60 @@ export const DesignSystemShowcase: React.FC = () => {
           <Palette className="size-3.5 text-teal-400" />
           <span>SISTEMA DE DISEÑO & WIREFRAMES</span>
         </div>
-        <h2 className="text-3xl font-black tracking-tight text-white sm:text-4xl md:text-5xl">
-          Anatomía Visual del{' '}
-          <span className="bg-linear-to-r from-teal-400 via-purple-400 to-teal-300 bg-clip-text text-transparent">
-            Cliente
-          </span>
+        <h2 className="text-[clamp(1.85rem,1.25rem+2.5vw,3rem)] font-black tracking-tight text-white text-balance">
+          Anatomía Visual del <span className="text-teal-300">Cliente</span>
         </h2>
-        <p className="text-sm/relaxed text-slate-400 sm:text-base">
+        <p className="text-sm/relaxed text-slate-300 text-pretty sm:text-base">
           Diseñado con estándares de precisión militar y estética de lujo oscuro (*Dark Luxury*):
           contraste óptico perfecto, cristal esmerilado y micro-interacciones de 60 FPS.
         </p>
 
         {/* Tab Selector */}
         <div className="flex justify-center pt-4">
-          <div className="inline-flex gap-1 rounded-xl border border-white/10 bg-[#0e0717] p-1.5 shadow-2xl">
+          <div
+            role="group"
+            aria-label="Secciones del sistema de diseño"
+            className="inline-flex flex-wrap justify-center gap-1 rounded-xl border border-white/15 bg-[#0e0717] p-1.5 shadow-2xl"
+          >
             <button
               type="button"
+              aria-pressed={activeTab === 'palette'}
               onClick={() => setActiveTab('palette')}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-colors ${
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10 ${
                 activeTab === 'palette'
                   ? 'bg-linear-to-r border border-teal-500/40 from-teal-500/20 to-purple-500/20 text-teal-300 shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Palette className="size-3.5" />
+              <Palette className="size-3.5" aria-hidden="true" />
               <span>Paleta Cromática</span>
             </button>
 
             <button
               type="button"
+              aria-pressed={activeTab === 'typography'}
               onClick={() => setActiveTab('typography')}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-colors ${
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10 ${
                 activeTab === 'typography'
                   ? 'bg-linear-to-r border border-teal-500/40 from-teal-500/20 to-purple-500/20 text-teal-300 shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Type className="size-3.5" />
+              <Type className="size-3.5" aria-hidden="true" />
               <span>Tipografía & Jerarquía</span>
             </button>
 
             <button
               type="button"
+              aria-pressed={activeTab === 'components'}
               onClick={() => setActiveTab('components')}
-              className={`flex cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-colors ${
+              className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10 ${
                 activeTab === 'components'
                   ? 'bg-linear-to-r border border-teal-500/40 from-teal-500/20 to-purple-500/20 text-teal-300 shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  : 'text-slate-300 hover:text-white'
               }`}
             >
-              <Layers className="size-3.5" />
+              <Layers className="size-3.5" aria-hidden="true" />
               <span>Componentes Atómicos UI</span>
             </button>
           </div>

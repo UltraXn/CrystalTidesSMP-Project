@@ -106,9 +106,9 @@ export const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="group relative flex flex-col items-center rounded-2xl border border-white/5 bg-white/5 p-8 text-center transition-colors hover:-translate-y-2 hover:bg-white/10 hover:shadow-2xl hover:shadow-black/50"
+      className="group relative flex min-w-0 flex-col items-center rounded-2xl border bg-white/5 p-6 text-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-colors hover:-translate-y-2 hover:bg-white/10 hover:shadow-2xl hover:shadow-black/50 sm:p-8"
       style={{
-        borderTop: `4px solid ${member.color}`,
+        borderColor: `${member.color}4D`,
       }}
     >
       <CardBubbles color={member.color} />

@@ -48,15 +48,15 @@ export const VersionCard: React.FC<Readonly<VersionCardProps>> = ({
           aria-label="Seleccionar subversión"
           value={item.selectedSub}
           onChange={(e) => onSubChange(index, e.target.value)}
+          className="launcher-nav-btn"
           style={{
             backgroundColor: 'rgba(0, 0, 0, 0.6)',
-            border: '1px solid rgba(255, 255, 255, 0.15)',
+            border: '1px solid rgba(255, 255, 255, 0.18)',
             color: '#FFF',
             fontSize: 11,
             fontWeight: 800,
             padding: '4px 8px',
             borderRadius: 8,
-            outline: 'none',
             cursor: 'pointer',
           }}
         >
@@ -70,7 +70,7 @@ export const VersionCard: React.FC<Readonly<VersionCardProps>> = ({
         {item.tag && (
           <span
             style={{
-              fontSize: 9.5,
+              fontSize: 10.5,
               fontWeight: 900,
               padding: '3px 8px',
               borderRadius: 999,

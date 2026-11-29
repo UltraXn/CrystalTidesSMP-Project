@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Play, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +23,18 @@ export function Stage3Card({
   selectedPhotoModal: string | null;
 }>) {
   const { t } = useTranslation();
+
+  useEffect(() => {
+    if (!showWitherVideo && !selectedPhotoModal) return undefined;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setShowWitherVideo(false);
+        setSelectedPhotoModal(null);
+      }
+    };
+    globalThis.addEventListener('keydown', handleKeyDown);
+    return () => globalThis.removeEventListener('keydown', handleKeyDown);
+  }, [showWitherVideo, selectedPhotoModal, setShowWitherVideo, setSelectedPhotoModal]);
   return (
     <div className="bg-linear-to-b relative space-y-8 overflow-hidden rounded-3xl border border-white/10 from-[#101726]/90 via-[#090d16]/95 to-[#0b1320]/95 p-8 shadow-[0_0_50px_rgba(137,217,209,0.15)] md:p-10">
       <div className="pointer-events-none absolute inset-0 z-0 flex size-full items-center justify-center opacity-100">
@@ -163,19 +176,22 @@ export function Stage3Card({
             onClick={() => setShowWitherVideo(false)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Forgotten Terror Wither Boss Fight"
               initial={{ opacity: 0, scale: 0.9, y: 20 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 0 }}
               transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-4xl overflow-hidden rounded-3xl border border-[#ef4444]/50 bg-[#090b10] shadow-[0_0_60px_rgba(239,68,68,0.35)]"
+              className="relative max-h-[90dvh] w-full max-w-4xl overflow-y-auto overscroll-contain rounded-3xl border border-[#ef4444]/50 bg-[#090b10] shadow-[0_0_60px_rgba(239,68,68,0.35)]"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between border-b border-[#ef4444]/20 bg-black/60 p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3 border-b border-[#ef4444]/20 bg-black/60 p-4 sm:p-5">
                 <div className="flex items-center gap-3">
-                  <span className="size-3 animate-ping rounded-full bg-[#ef4444]" />
+                  <span aria-hidden="true" className="size-3 shrink-0 animate-ping rounded-full bg-[#ef4444]" />
                   <div className="text-left">
-                    <span className="block font-mono text-[10px] font-black uppercase tracking-wider text-[#ef4444]">
-                      🔴 REGISTRO DE COMBATE EN VIVO
+                    <span className="block font-mono text-[11px] font-black uppercase tracking-wider text-red-400">
+                      {t('history_section.combat_log_badge', 'REGISTRO DE COMBATE EN VIVO')}
                     </span>
                     <h4 className="text-sm font-black uppercase tracking-tight text-white sm:text-base">
                       Forgotten Terror Wither Boss Fight
@@ -183,12 +199,12 @@ export function Stage3Card({
                   </div>
                 </div>
                 <button
-                  aria-label="Action"
+                  aria-label={t('common.close_modal', 'Cerrar modal')}
                   type="button"
                   onClick={() => setShowWitherVideo(false)}
-                  className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/10 text-white transition-colors hover:bg-[#ef4444]"
+                  className="flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition-colors hover:bg-[#ef4444] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:size-10"
                 >
-                  <X className="size-5" />
+                  <X className="size-5" aria-hidden="true" />
                 </button>
               </div>
               <div className="relative aspect-video w-full bg-black">
@@ -218,24 +234,27 @@ export function Stage3Card({
             onClick={() => setSelectedPhotoModal(null)}
           >
             <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-label={t('history_section.memory_preview', 'Vista previa de recuerdo')}
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.9 }}
-              className="relative w-full max-w-3xl overflow-hidden rounded-2xl border border-white/20 bg-black shadow-2xl"
+              className="relative max-h-[90dvh] w-full max-w-3xl overflow-hidden overscroll-contain rounded-2xl border border-white/20 bg-black shadow-2xl"
               onClick={(e) => e.stopPropagation()}
             >
               <button
-                aria-label="Action"
+                aria-label={t('common.close_modal', 'Cerrar modal')}
                 type="button"
                 onClick={() => setSelectedPhotoModal(null)}
-                className="absolute right-3 top-3 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/80 text-white transition-colors hover:bg-white/20"
+                className="absolute right-3 top-3 z-10 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/80 text-white transition-colors hover:bg-white/20 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:size-10"
               >
-                <X className="size-4" />
+                <X className="size-4" aria-hidden="true" />
               </button>
               <img
                 src={selectedPhotoModal}
                 alt="Memoria Minecraft"
-                className="mx-auto h-auto max-h-[70vh] w-full object-contain"
+                className="mx-auto h-auto max-h-[70dvh] w-full object-contain"
               />
             </motion.div>
           </motion.div>

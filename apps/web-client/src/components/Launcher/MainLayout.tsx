@@ -67,65 +67,71 @@ export const MainLayout: React.FC = () => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        width: '100%',
-        height: '100%',
-        background: 'radial-gradient(ellipse at 50% 0%, #0d121c 0%, #060305 100%)',
-        overflow: 'hidden',
-        position: 'relative',
-      }}
-    >
-      <WindowTitleBar />
-
+    <div className="launcher-container launcher-shell-container" style={{ width: '100%', height: '100%' }}>
       <div
+        className="launcher-window-root"
         style={{
           display: 'flex',
-          flex: 1,
+          flexDirection: 'column',
           width: '100%',
-          height: 'calc(100% - 32px)',
+          height: '100%',
+          background: 'radial-gradient(ellipse at 50% 0%, #0d121c 0%, #060305 100%)',
           overflow: 'hidden',
           position: 'relative',
         }}
       >
-        {/* Ambient Particles */}
-        <AmbientBubbles />
+        <WindowTitleBar />
 
-        {/* Sidebar */}
-        <LauncherSidebar
-          activePage={activePage}
-          showVersionSwitcher={showVersionSwitcher}
-          showSocial={showSocial}
-          onNavigatePage={handleNavigatePage}
-          onToggleVersionSwitcher={() => setShowVersionSwitcher(!showVersionSwitcher)}
-          onToggleSocial={() => setShowSocial(!showSocial)}
-          onOpenCrashModal={() => setShowCrashModal(true)}
-        />
-
-        {/* Main Content */}
-        <main
+        <div
+          className="launcher-window-body"
           style={{
+            display: 'flex',
             flex: 1,
+            width: '100%',
+            height: 'calc(100% - 32px)',
             overflow: 'hidden',
             position: 'relative',
-            zIndex: 2,
-            background: 'transparent',
           }}
         >
-          {renderPage()}
-        </main>
+          {/* Ambient Particles */}
+          <AmbientBubbles />
 
-        {/* Social Panel */}
-        <SocialPanel isOpen={showSocial} onClose={() => setShowSocial(false)} />
+          {/* Sidebar */}
+          <LauncherSidebar
+            activePage={activePage}
+            showVersionSwitcher={showVersionSwitcher}
+            showSocial={showSocial}
+            onNavigatePage={handleNavigatePage}
+            onToggleVersionSwitcher={() => setShowVersionSwitcher(!showVersionSwitcher)}
+            onToggleSocial={() => setShowSocial(!showSocial)}
+            onOpenCrashModal={() => setShowCrashModal(true)}
+          />
 
-        {/* Crash Diagnostic Modal */}
-        <CrashModal
-          isOpen={showCrashModal}
-          onClose={() => setShowCrashModal(false)}
-          onRelaunch={() => setShowCrashModal(false)}
-        />
+          {/* Main Content */}
+          <main
+            className="launcher-window-main"
+            style={{
+              flex: 1,
+              minWidth: 0,
+              overflow: 'hidden',
+              position: 'relative',
+              zIndex: 2,
+              background: 'transparent',
+            }}
+          >
+            {renderPage()}
+          </main>
+
+          {/* Social Panel */}
+          <SocialPanel isOpen={showSocial} onClose={() => setShowSocial(false)} />
+
+          {/* Crash Diagnostic Modal */}
+          <CrashModal
+            isOpen={showCrashModal}
+            onClose={() => setShowCrashModal(false)}
+            onRelaunch={() => setShowCrashModal(false)}
+          />
+        </div>
       </div>
     </div>
   );

@@ -32,8 +32,8 @@ export function Stage4Card({
                 className="size-full object-contain"
               />
             </div>
-            <div className="min-w-0 whitespace-nowrap pr-1 text-left">
-              <span className="block font-mono text-[9px] font-black uppercase tracking-wider text-[#e95420]">
+            <div className="min-w-0 pr-1 text-left">
+              <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#ff7d4d]">
                 {t('history_section.stage4.new_hosting', 'NUEVO HOSTING')}
               </span>
               <h6 className="text-xs font-black text-white">
@@ -49,11 +49,13 @@ export function Stage4Card({
               <img
                 src="/images/items/xp_bottle.webp"
                 alt="Recompensas Diarias"
+                width={36}
+                height={36}
                 className="size-full object-contain"
               />
             </div>
-            <div className="min-w-0 whitespace-nowrap pr-1 text-left">
-              <span className="block font-mono text-[9px] font-black uppercase tracking-wider text-[#10b981]">
+            <div className="min-w-0 pr-1 text-left">
+              <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#34d399]">
                 {t('history_section.stage4.daily_rewards', 'RECOMPENSAS DIARIAS')}
               </span>
               <h6 className="text-xs font-black text-white">
@@ -72,11 +74,13 @@ export function Stage4Card({
               <img
                 src="/images/items/enchanted_book.webp"
                 alt="Nuevas Estadisticas"
+                width={36}
+                height={36}
                 className="size-full object-contain"
               />
             </div>
-            <div className="min-w-0 whitespace-nowrap pr-1 text-left">
-              <span className="block font-mono text-[9px] font-black uppercase tracking-wider text-[#00e5ff]">
+            <div className="min-w-0 pr-1 text-left">
+              <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#38bdf8]">
                 {t('history_section.stage4.new_stats', 'NUEVAS ESTADÍSTICAS')}
               </span>
               <h6 className="text-xs font-black text-white">
@@ -92,11 +96,13 @@ export function Stage4Card({
               <img
                 src="/images/killucoin.png"
                 alt="Economia Mejorada"
+                width={36}
+                height={36}
                 className="size-full object-contain"
               />
             </div>
-            <div className="min-w-0 whitespace-nowrap pr-1 text-left">
-              <span className="block font-mono text-[9px] font-black uppercase tracking-wider text-[#a855f7]">
+            <div className="min-w-0 pr-1 text-left">
+              <span className="block font-mono text-[11px] font-bold uppercase tracking-wider text-[#c084fc]">
                 {t('history_section.stage4.improved_economy', 'ECONOMÍA MEJORADA')}
               </span>
               <h6 className="text-xs font-black text-white">
@@ -106,7 +112,7 @@ export function Stage4Card({
           </motion.div>
         </div>
       </div>
-      <p className="relative z-10 mx-auto max-w-4xl rounded-2xl border border-white/10 bg-black/60 p-5 text-sm/relaxed font-medium text-gray-200 shadow-2xl backdrop-blur-md sm:p-6 md:text-base">
+      <p className="relative z-10 mx-auto max-w-4xl rounded-2xl border border-white/15 bg-black/65 p-5 text-sm/relaxed font-medium text-slate-200 shadow-2xl backdrop-blur-md text-pretty sm:p-6 md:text-base">
         {stage.narrativeSummary}
       </p>
       {stage.features && <StageFeatures features={stage.features} />}

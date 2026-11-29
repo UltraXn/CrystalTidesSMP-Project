@@ -1,10 +1,9 @@
 /* 🌊 Ambient Pixel Art Bubbles for CrystalTides Launcher */
 .ambient-bubbles-container {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100vw;
-  height: 100vh;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100dvh;
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
@@ -30,17 +29,17 @@
     opacity: 0.75;
   }
   25% {
-    transform: translateY(-25vh) translateX(16px);
+    transform: translateY(-25dvh) translateX(16px);
   }
   50% {
-    transform: translateY(-55vh) translateX(-16px);
+    transform: translateY(-55dvh) translateX(-16px);
     opacity: 0.9;
   }
   75% {
-    transform: translateY(-82vh) translateX(16px);
+    transform: translateY(-82dvh) translateX(16px);
   }
   100% {
-    transform: translateY(-112vh) translateX(0);
+    transform: translateY(-112dvh) translateX(0);
     opacity: 0;
   }
 }

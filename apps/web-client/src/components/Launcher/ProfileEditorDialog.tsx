@@ -61,19 +61,20 @@ export const ProfileEditorDialog: React.FC<Readonly<ProfileEditorDialogProps>> =
       style={{
         border: 'none',
         margin: 0,
-        padding: 0,
-        width: '100vw',
-        height: '100vh',
+        padding: '1rem',
+        width: '100%',
+        height: '100dvh',
         maxWidth: 'none',
         maxHeight: 'none',
         background: 'transparent',
+        overscrollBehavior: 'contain',
       }}
     >
       <CrystalCard
         className="modal-content"
         style={{
-          width: 520,
-          maxHeight: '90vh',
+          width: 'min(520px, calc(100vw - 2rem))',
+          maxHeight: '90dvh',
           display: 'flex',
           flexDirection: 'column',
           padding: 0,
@@ -83,7 +84,7 @@ export const ProfileEditorDialog: React.FC<Readonly<ProfileEditorDialogProps>> =
       >
         <div
           style={{
-            padding: '24px 32px',
+            padding: '20px 24px',
             borderBottom: '1px solid var(--border-low)',
             display: 'flex',
             justifyContent: 'space-between',
@@ -103,17 +104,19 @@ export const ProfileEditorDialog: React.FC<Readonly<ProfileEditorDialogProps>> =
             style={{
               background: 'none',
               border: 'none',
-              color: 'rgba(255, 255, 255, 0.45)',
+              color: 'rgba(226, 232, 240, 0.8)',
               fontSize: 18,
+              minWidth: 40,
+              minHeight: 40,
               cursor: 'pointer',
               transition:
                 'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease',
             }}
             onMouseEnter={(e) => {
-              e.currentTarget.style.color = 'var(--danger)';
+              e.currentTarget.style.color = 'var(--error, #ef4444)';
             }}
             onMouseLeave={(e) => {
-              e.currentTarget.style.color = 'rgba(255, 255, 255, 0.45)';
+              e.currentTarget.style.color = 'rgba(226, 232, 240, 0.8)';
             }}
           >
             ✕
@@ -122,8 +125,9 @@ export const ProfileEditorDialog: React.FC<Readonly<ProfileEditorDialogProps>> =
 
         <div
           style={{
-            padding: 32,
+            padding: 24,
             overflowY: 'auto',
+            overscrollBehavior: 'contain',
             display: 'flex',
             flexDirection: 'column',
             gap: 20,

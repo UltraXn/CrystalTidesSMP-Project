@@ -99,39 +99,40 @@ export default function Suggestions() {
 
   return (
     <Section title={t('suggestions.title')}>
-      <Section>
-        <div className="max-w-350 mx-auto grid grid-cols-1 gap-12 px-4 lg:grid-cols-5">
-          {/* IZQUIERDA: FORMULARIO Y MURO (3/5) */}
-          <div className="suggestion-column flex flex-col gap-12 lg:col-span-3">
-            <SuggestionForm onSuggestionCreated={handleSuggestionCreated} />
-            <SuggestionsWall
-              suggestions={suggestions}
-              votedSuggestions={votedSuggestions}
-              onVoteSuggestion={handleVoteSuggestion}
-            />
-          </div>
-
-          {/* DERECHA: VOTACIONES Y FAQ (2/5) */}
-          <div className="polls-column flex flex-col gap-10 lg:col-span-2">
-            {(poll || loadingPoll) && (
-              <div>
-                <div className="mb-6 flex items-center gap-3">
-                  <div className="bg-(--accent)/10 text-(--accent) border-(--accent)/20 flex size-12 items-center justify-center rounded-2xl border text-xl">
-                    <BarChart2 />
-                  </div>
-                  <h3 className="text-3xl font-black uppercase tracking-tighter text-white">
-                    {t('suggestions.poll_title')}
-                  </h3>
-                </div>
-
-                <PollWidget poll={poll} isLoading={loadingPoll} voted={voted} onVote={handleVote} />
-              </div>
-            )}
-
-            <FaqSection embedded />
-          </div>
+      <div className="max-w-350 mx-auto grid grid-cols-1 gap-12 px-2 sm:px-4 lg:grid-cols-5">
+        {/* IZQUIERDA: FORMULARIO Y MURO (3/5) */}
+        <div className="suggestion-column flex min-w-0 flex-col gap-12 lg:col-span-3">
+          <SuggestionForm onSuggestionCreated={handleSuggestionCreated} />
+          <SuggestionsWall
+            suggestions={suggestions}
+            votedSuggestions={votedSuggestions}
+            onVoteSuggestion={handleVoteSuggestion}
+          />
         </div>
-      </Section>
+
+        {/* DERECHA: VOTACIONES Y FAQ (2/5) */}
+        <div className="polls-column flex min-w-0 flex-col gap-10 lg:col-span-2">
+          {(poll || loadingPoll) && (
+            <div>
+              <div className="mb-6 flex items-center gap-3">
+                <div
+                  aria-hidden="true"
+                  className="bg-(--accent)/10 text-(--accent) border-(--accent)/25 flex size-12 shrink-0 items-center justify-center rounded-2xl border text-xl"
+                >
+                  <BarChart2 />
+                </div>
+                <h3 className="text-2xl font-black uppercase tracking-tighter text-white text-balance sm:text-3xl">
+                  {t('suggestions.poll_title')}
+                </h3>
+              </div>
+
+              <PollWidget poll={poll} isLoading={loadingPoll} voted={voted} onVote={handleVote} />
+            </div>
+          )}
+
+          <FaqSection embedded />
+        </div>
+      </div>
     </Section>
   );
 }

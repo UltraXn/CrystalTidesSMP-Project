@@ -25,6 +25,8 @@ export const LauncherSidebar: React.FC<Readonly<LauncherSidebarProps>> = ({
 
   return (
     <nav
+      className="launcher-sidebar"
+      aria-label="Navegación del launcher"
       style={{
         width: 74,
         minWidth: 74,
@@ -33,7 +35,7 @@ export const LauncherSidebar: React.FC<Readonly<LauncherSidebarProps>> = ({
         alignItems: 'center',
         paddingTop: 16,
         paddingBottom: 16,
-        borderRight: '1px solid rgba(255, 255, 255, 0.06)',
+        borderRight: '1px solid rgba(255, 255, 255, 0.08)',
         backgroundColor: 'rgba(7, 4, 10, 0.95)',
         backdropFilter: 'blur(16px)',
         boxSizing: 'border-box',
@@ -43,16 +45,17 @@ export const LauncherSidebar: React.FC<Readonly<LauncherSidebarProps>> = ({
       {/* Logo */}
       <button
         type="button"
-        className="octopus-logo-box"
+        className="octopus-logo-box launcher-nav-btn"
         style={{
           width: 44,
           height: 44,
+          flexShrink: 0,
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           borderRadius: 12,
           background: 'rgba(255, 255, 255, 0.04)',
-          border: '1px solid rgba(255, 255, 255, 0.09)',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
           marginBottom: 16,
           cursor: 'pointer',
           userSelect: 'none',
@@ -64,7 +67,9 @@ export const LauncherSidebar: React.FC<Readonly<LauncherSidebarProps>> = ({
         onClick={() => onNavigatePage('home')}
       >
         {logoFailed ? (
-          <span style={{ fontSize: 22, userSelect: 'none' }}>💎</span>
+          <span style={{ fontSize: 16, fontWeight: 900, color: '#2dd4bf', userSelect: 'none' }}>
+            CT
+          </span>
         ) : (
           <img
             src="/logo.png"
@@ -92,7 +97,7 @@ export const LauncherSidebar: React.FC<Readonly<LauncherSidebarProps>> = ({
       />
 
       {/* Spacer */}
-      <div style={{ flex: 1 }} />
+      <div className="launcher-sidebar-spacer" style={{ flex: 1 }} />
 
       {/* Social, Diagnostics, Avatar and Logout */}
       <SidebarUserFooter

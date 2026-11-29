@@ -10,10 +10,10 @@ export const ArchitectureInfographic: React.FC = () => {
           <Cpu className="size-3.5 text-teal-400" />
           <span>ARQUITECTURA DE ALTO RENDIMIENTO</span>
         </div>
-        <h2 className="text-3xl font-black tracking-tight text-white sm:text-4xl md:text-5xl">
-          Ingeniería de <span className="text-teal-400">Cero Bloat</span> en Rust
+        <h2 className="text-[clamp(1.85rem,1.25rem+2.5vw,3rem)] font-black tracking-tight text-white text-balance">
+          Ingeniería de <span className="text-teal-300">Cero Bloat</span> en Rust
         </h2>
-        <p className="text-sm/relaxed text-slate-400 sm:text-base">
+        <p className="text-sm/relaxed text-slate-300 text-pretty sm:text-base">
           Diseñado para erradicar el consumo excesivo de memoria de los launchers convencionales
           basados en Java o Electron.
         </p>
@@ -22,87 +22,96 @@ export const ArchitectureInfographic: React.FC = () => {
       {/* 3 Core Architecture Cards */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {/* Card 1: Native Rust Core */}
-        <div className="group relative space-y-5 overflow-hidden rounded-3xl border border-white/10 bg-[#0b0612] p-7 shadow-2xl transition-colors duration-300 hover:border-teal-500/40">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-teal-500/30 bg-teal-500/10 text-teal-400 transition-transform group-hover:scale-110">
+        <div className="group relative space-y-5 overflow-hidden rounded-3xl border border-white/15 bg-[#0b0612] p-6 shadow-2xl transition-colors duration-300 hover:border-teal-500/40 sm:p-7">
+          <div
+            aria-hidden="true"
+            className="flex size-12 items-center justify-center rounded-2xl border border-teal-500/30 bg-teal-500/10 text-teal-400 transition-transform group-hover:scale-110"
+          >
             <Zap className="size-6" />
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-lg font-black text-white transition-colors group-hover:text-teal-300">
+            <h3 className="text-lg font-black text-white transition-colors group-hover:text-teal-300 text-balance">
               Motor Nativo Tauri 2.0
             </h3>
-            <p className="text-xs/relaxed text-slate-400">
+            <p className="text-xs/relaxed text-slate-300 text-pretty">
               En lugar de empaquetar un navegador Chromium completo de 500MB, el cliente se compila
               en binario nativo de Rust y aprovecha la aceleración por GPU del sistema operativo.
             </p>
           </div>
 
-          <div className="bg-white/2 space-y-2 rounded-xl border border-white/5 p-3.5 font-mono text-[11px]">
-            <div className="flex justify-between text-slate-400">
-              <span>RAM en reposo:</span>
-              <span className="font-bold text-teal-300">&lt; 38.4 MB</span>
+          <dl className="divide-y divide-white/10 border-t border-white/10 pt-3 font-mono text-xs tabular-nums">
+            <div className="flex justify-between gap-2 py-2 text-slate-300">
+              <dt>RAM en reposo:</dt>
+              <dd className="font-bold text-teal-300">&lt; 38.4 MB</dd>
             </div>
-            <div className="flex justify-between text-slate-400">
-              <span>Tiempo de arranque:</span>
-              <span className="font-bold text-teal-300">~ 0.6 Seg</span>
+            <div className="flex justify-between gap-2 pt-2 text-slate-300">
+              <dt>Tiempo de arranque:</dt>
+              <dd className="font-bold text-teal-300">~ 0.6 Seg</dd>
             </div>
-          </div>
+          </dl>
         </div>
 
         {/* Card 2: SHA-256 Delta Sync */}
-        <div className="group relative space-y-5 overflow-hidden rounded-3xl border border-white/10 bg-[#0b0612] p-7 shadow-2xl transition-colors duration-300 hover:border-purple-500/40">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-purple-500/30 bg-purple-500/10 text-purple-400 transition-transform group-hover:scale-110">
+        <div className="group relative space-y-5 overflow-hidden rounded-3xl border border-white/15 bg-[#0b0612] p-6 shadow-2xl transition-colors duration-300 hover:border-purple-500/40 sm:p-7">
+          <div
+            aria-hidden="true"
+            className="flex size-12 items-center justify-center rounded-2xl border border-purple-500/30 bg-purple-500/10 text-purple-400 transition-transform group-hover:scale-110"
+          >
             <RefreshCw className="size-6" />
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-lg font-black text-white transition-colors group-hover:text-purple-300">
+            <h3 className="text-lg font-black text-white transition-colors group-hover:text-purple-300 text-balance">
               Sincronización Delta SHA-256
             </h3>
-            <p className="text-xs/relaxed text-slate-400">
+            <p className="text-xs/relaxed text-slate-300 text-pretty">
               Algoritmo de cálculo de hash en paralelo que verifica carpetas de juego contra el
               servidor y descarga únicamente los mods modificados en milisegundos.
             </p>
           </div>
 
-          <div className="bg-white/2 space-y-2 rounded-xl border border-white/5 p-3.5 font-mono text-[11px]">
-            <div className="flex justify-between text-slate-400">
-              <span>Ahorro de ancho de banda:</span>
-              <span className="font-bold text-purple-300">95.4%</span>
+          <dl className="divide-y divide-white/10 border-t border-white/10 pt-3 font-mono text-xs tabular-nums">
+            <div className="flex justify-between gap-2 py-2 text-slate-300">
+              <dt>Ahorro de ancho de banda:</dt>
+              <dd className="font-bold text-purple-300">95.4%</dd>
             </div>
-            <div className="flex justify-between text-slate-400">
-              <span>Verificación de integridad:</span>
-              <span className="font-bold text-purple-300">Criptográfica</span>
+            <div className="flex justify-between gap-2 pt-2 text-slate-300">
+              <dt>Verificación de integridad:</dt>
+              <dd className="font-bold text-purple-300">Criptográfica</dd>
             </div>
-          </div>
+          </dl>
         </div>
 
         {/* Card 3: Microsoft OAuth 2.0 PKCE */}
-        <div className="group relative space-y-5 overflow-hidden rounded-3xl border border-white/10 bg-[#0b0612] p-7 shadow-2xl transition-colors duration-300 hover:border-teal-500/40">
-          <div className="flex size-12 items-center justify-center rounded-2xl border border-teal-500/30 bg-teal-500/10 text-teal-400 transition-transform group-hover:scale-110">
+        <div className="group relative space-y-5 overflow-hidden rounded-3xl border border-white/15 bg-[#0b0612] p-6 shadow-2xl transition-colors duration-300 hover:border-teal-500/40 sm:p-7">
+          <div
+            aria-hidden="true"
+            className="flex size-12 items-center justify-center rounded-2xl border border-teal-500/30 bg-teal-500/10 text-teal-400 transition-transform group-hover:scale-110"
+          >
             <ShieldCheck className="size-6" />
           </div>
 
           <div className="space-y-2">
-            <h3 className="text-lg font-black text-white transition-colors group-hover:text-teal-300">
+            <h3 className="text-lg font-black text-white transition-colors group-hover:text-teal-300 text-balance">
               Bóveda PKCE & Cero Passwords
             </h3>
-            <p className="text-xs/relaxed text-slate-400">
+            <p className="text-xs/relaxed text-slate-300 text-pretty">
               Autenticación oficial directa con Xbox Live y Microsoft mediante tokens efímeros
               cifrados con AES-256-GCM. Tu contraseña nunca se almacena ni se transmite a terceros.
             </p>
           </div>
 
-          <div className="bg-white/2 space-y-2 rounded-xl border border-white/5 p-3.5 font-mono text-[11px]">
-            <div className="flex justify-between text-slate-400">
-              <span>Almacenamiento:</span>
-              <span className="font-bold text-teal-300">OS Credential Vault</span>
+          <dl className="divide-y divide-white/10 border-t border-white/10 pt-3 font-mono text-xs tabular-nums">
+            <div className="flex justify-between gap-2 py-2 text-slate-300">
+              <dt>Almacenamiento:</dt>
+              <dd className="font-bold text-teal-300">OS Credential Vault</dd>
             </div>
-            <div className="flex justify-between text-slate-400">
-              <span>Cumplimiento:</span>
-              <span className="font-bold text-teal-300">OAuth 2.0 RFC 7636</span>
+            <div className="flex justify-between gap-2 pt-2 text-slate-300">
+              <dt>Cumplimiento:</dt>
+              <dd className="font-bold text-teal-300">OAuth 2.0 RFC 7636</dd>
             </div>
-          </div>
+          </dl>
         </div>
       </div>
 

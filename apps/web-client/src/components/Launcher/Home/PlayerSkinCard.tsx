@@ -85,19 +85,9 @@ export const PlayerSkinCard: React.FC<Readonly<PlayerSkinCardProps>> = ({
           {username}
         </div>
         {role && <RoleBadge role={role} size="md" style={{ marginTop: 6, zIndex: 1 }} />}
-        <div
-          style={{
-            flex: 1,
-            width: '100%',
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'flex-end',
-            justifyContent: 'center',
-            zIndex: 1,
-            minHeight: 0,
-          }}
-        >
+        <div className="launcher-skin-stage">
           <div
+            aria-hidden="true"
             style={{
               position: 'absolute',
               bottom: 4,
@@ -110,7 +100,7 @@ export const PlayerSkinCard: React.FC<Readonly<PlayerSkinCardProps>> = ({
               filter: 'blur(6px)',
             }}
           />
-          <div className="float-anim" style={{ width: '100%', height: '100%', zIndex: 1 }}>
+          <div className="float-anim" style={{ width: '100%', height: '100%', minHeight: 220, zIndex: 1 }}>
             <SkinViewer
               username={username === 'Invitado' ? 'Steve' : username}
               uuid={uuid}
@@ -120,8 +110,8 @@ export const PlayerSkinCard: React.FC<Readonly<PlayerSkinCardProps>> = ({
         </div>
         <div
           style={{
-            fontSize: 10,
-            color: 'rgba(255,255,255,0.35)',
+            fontSize: 11,
+            color: 'rgba(226, 232, 240, 0.78)',
             letterSpacing: '0.06em',
             textTransform: 'uppercase',
             zIndex: 1,

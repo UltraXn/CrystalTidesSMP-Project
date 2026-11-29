@@ -136,13 +136,13 @@ export const ActiveChatOverlay: React.FC<Readonly<ActiveChatOverlayProps>> = ({
           placeholder={`Enviar mensaje a ${friend.name}...`}
           value={inputValue}
           onChange={(e) => onInputChange(e.target.value)}
+          className="launcher-nav-btn"
           style={{
             flex: 1,
             backgroundColor: 'transparent',
             border: 'none',
-            outline: 'none',
             color: '#FFF',
-            fontSize: 11,
+            fontSize: 12,
           }}
         />
         <button

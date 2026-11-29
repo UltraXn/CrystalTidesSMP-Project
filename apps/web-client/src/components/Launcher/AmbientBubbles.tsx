@@ -15,7 +15,7 @@ export const AmbientBubbles: React.FC = () => {
   });
 
   return (
-    <div className="ambient-bubbles-container">
+    <div className="ambient-bubbles-container" aria-hidden="true">
       {bubbles.map((b) => (
         <div
           key={b.id}

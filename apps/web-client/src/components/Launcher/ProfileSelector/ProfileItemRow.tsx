@@ -132,7 +132,7 @@ export const ProfileItemRow: React.FC<Readonly<ProfileItemRowProps>> = ({
               cursor: 'pointer',
               fontSize: 12,
               padding: 4,
-              color: 'var(--danger)',
+              color: 'var(--error, #ef4444)',
             }}
           >
             🗑️

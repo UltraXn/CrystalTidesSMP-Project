@@ -49,12 +49,15 @@ export const AccountSwitcherModal: React.FC<Readonly<AccountSwitcherModalProps>>
       {/* Popover Menu */}
       <section
         aria-labelledby="account-switcher-title"
-        className="reveal-up"
+        className="reveal-up custom-scrollbar"
         style={{
           position: 'fixed',
-          left: 92,
+          left: 'clamp(0.75rem, 4vw, 5.75rem)',
           bottom: 24,
-          width: 330,
+          width: 'min(330px, calc(100vw - 1.5rem))',
+          maxHeight: 'calc(100dvh - 3rem)',
+          overflowY: 'auto',
+          overscrollBehavior: 'contain',
           backgroundColor: 'rgba(13, 17, 23, 0.95)',
           backdropFilter: 'blur(16px)',
           border: '1px solid rgba(45, 212, 191, 0.25)',
@@ -79,7 +82,7 @@ export const AccountSwitcherModal: React.FC<Readonly<AccountSwitcherModalProps>>
               textTransform: 'uppercase',
             }}
           >
-            👤 Selector de Sesiones
+            Selector de Sesiones
           </span>
           <button
             aria-label="Cerrar selector de sesiones"
@@ -88,10 +91,12 @@ export const AccountSwitcherModal: React.FC<Readonly<AccountSwitcherModalProps>>
             style={{
               background: 'none',
               border: 'none',
-              color: 'rgba(255, 255, 255, 0.5)',
+              color: 'rgba(226, 232, 240, 0.8)',
               cursor: 'pointer',
               fontSize: 16,
-              padding: '2px 6px',
+              minWidth: 40,
+              minHeight: 40,
+              padding: '4px 8px',
             }}
           >
             ✕

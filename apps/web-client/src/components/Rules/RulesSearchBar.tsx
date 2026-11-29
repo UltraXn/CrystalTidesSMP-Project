@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface RulesSearchBarProps {
   searchTerm: string;
@@ -14,6 +15,8 @@ export const RulesSearchBar: React.FC<Readonly<RulesSearchBarProps>> = ({
   onClear,
   placeholderText,
 }) => {
+  const { t } = useTranslation();
+
   return (
     <div className="group relative mx-auto w-full max-w-2xl">
       <Search
@@ -21,21 +24,21 @@ export const RulesSearchBar: React.FC<Readonly<RulesSearchBarProps>> = ({
         size={20}
       />
       <input
-        aria-label="Input field"
-        type="text"
+        aria-label={t('rules.search_label', 'Buscar normativas del servidor')}
+        type="search"
         placeholder={placeholderText}
         value={searchTerm}
         onChange={(e) => onSearchChange(e.target.value)}
-        className="pl-13 focus:border-(--accent) focus:ring-(--accent)/20 w-full rounded-2xl border border-white/15 bg-black/60 py-4 pr-12 text-base text-white shadow-2xl backdrop-blur-xl transition-colors placeholder:text-gray-500 focus:outline-none focus:ring-2"
+        className="pl-13 focus:border-(--accent) w-full rounded-2xl border border-white/20 bg-black/60 py-4 pr-12 text-base text-white shadow-2xl backdrop-blur-xl transition-colors placeholder:text-slate-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
       />
       {searchTerm && (
         <button
-          aria-label="Action"
+          aria-label={t('rules.clear_search', 'Limpiar búsqueda')}
           type="button"
           onClick={onClear}
-          className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-500 transition-colors hover:text-white"
+          className="absolute right-3 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
         >
-          <X size={18} />
+          <X size={18} aria-hidden="true" />
         </button>
       )}
     </div>
