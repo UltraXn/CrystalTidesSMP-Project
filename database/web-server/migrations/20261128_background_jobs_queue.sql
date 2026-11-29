@@ -31,7 +31,7 @@ ON public.background_jobs (job_type, status, created_at DESC);
 
 ALTER TABLE public.background_jobs ENABLE ROW LEVEL SECURITY;
 
-REVOKE ALL ON TABLE public.background_jobs FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON TABLE public.background_jobs FROM public, anon, authenticated;
 GRANT ALL ON TABLE public.background_jobs TO service_role;
 
 CREATE OR REPLACE FUNCTION public.claim_background_job(
@@ -173,11 +173,11 @@ BEGIN
 END;
 $$;
 
-REVOKE ALL ON FUNCTION public.claim_background_job(TEXT, TEXT, TEXT, INT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.claim_background_job(TEXT, TEXT, TEXT, INT) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.claim_background_job(TEXT, TEXT, TEXT, INT) TO service_role;
 
-REVOKE ALL ON FUNCTION public.complete_background_job(BIGINT, TEXT, JSONB) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.complete_background_job(BIGINT, TEXT, JSONB) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.complete_background_job(BIGINT, TEXT, JSONB) TO service_role;
 
-REVOKE ALL ON FUNCTION public.fail_background_job(BIGINT, TEXT, TEXT) FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.fail_background_job(BIGINT, TEXT, TEXT) FROM public, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.fail_background_job(BIGINT, TEXT, TEXT) TO service_role;

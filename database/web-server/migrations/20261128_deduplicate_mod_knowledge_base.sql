@@ -17,10 +17,12 @@ WITH ranked AS (
         ) AS row_num
     FROM public.mod_knowledge_base
 )
+
 DELETE FROM public.mod_knowledge_base AS mk
 USING ranked
-WHERE mk.id = ranked.id
-  AND ranked.row_num > 1;
+WHERE
+    mk.id = ranked.id
+    AND ranked.row_num > 1;
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_mod_knowledge_unique_entity
 ON public.mod_knowledge_base (mod_id, entity_type, entity_name);
