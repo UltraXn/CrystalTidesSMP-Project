@@ -58,25 +58,19 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
               />
             </div>
             <div>
-              <span
-                className="mb-0.5 block text-[10px] font-black uppercase tracking-widest"
-                style={{ color: currentRole.colorHex }}
-              >
-                {t('about.roles.custom_branch', 'Rama de Progresión Custom')}
-              </span>
-              <h3 className="text-xl font-black text-white">
+              <h3 className="text-xl font-black text-white text-balance">
                 {t(`about.roles.branch.${currentRole.id}.title`, currentRole.title)}
               </h3>
             </div>
           </div>
 
-          <p className="text-xs/relaxed text-gray-300">
+          <p className="text-xs/relaxed text-slate-200 text-pretty">
             {t(`about.roles.branch.${currentRole.id}.desc`, currentRole.description)}
           </p>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="bg-white/3 inline-flex items-center gap-2 rounded-xl border border-white/5 px-3 py-1.5 text-xs">
-              <span className="font-medium text-gray-400">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs">
+              <span className="font-medium text-slate-300">
                 {t('about.roles.metric_label', 'Métrica:')}
               </span>
               <span className="font-extrabold text-white">
@@ -84,8 +78,7 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
               </span>
             </div>
 
-            <div className="bg-white/3 flex items-start gap-1.5 rounded-xl border border-white/5 px-3 py-1.5 text-[11px] leading-relaxed text-gray-300">
-              <span className="shrink-0 font-bold text-amber-400">💡</span>
+            <div className="flex items-start gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs leading-relaxed text-slate-200 text-pretty">
               <span>
                 {t(`about.roles.branch.${currentRole.id}.formula`, currentRole.formulaDesc)}
               </span>
@@ -94,14 +87,14 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
         </div>
 
         {/* Dedicated Radar Container */}
-        <div className="bg-white/3 relative flex h-48 flex-col items-center justify-center rounded-2xl border border-white/5 p-3 shadow-[0_2px_12px_rgba(0,0,0,0.15)]">
-          <span className="absolute left-3 top-2.5 text-[10px] font-black uppercase tracking-widest text-gray-400">
+        <div className="relative flex h-48 flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/5 p-3 shadow-[0_2px_12px_rgba(0,0,0,0.15)]">
+          <span className="absolute left-3 top-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-300">
             {t('about.roles.radar_view', 'Vista de Radar')}
           </span>
           <div className="h-40 w-full min-w-0">
             <Suspense
               fallback={
-                <div className="flex size-full items-center justify-center text-[10px] font-black uppercase tracking-wider text-gray-500">
+                <div className="flex size-full items-center justify-center text-xs font-bold uppercase tracking-wider text-slate-300">
                   {t('about.roles.loading_radar', 'Cargando radar...')}
                 </div>
               }
@@ -114,30 +107,36 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
         {/* PESTAÑAS: Títulos y Prestigio */}
         <div className="space-y-4 border-t border-white/10 pt-4">
           {/* Selector de Pestañas */}
-          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3">
-            <div className="bg-white/3 flex items-center gap-1.5 rounded-xl border border-white/5 p-1">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+            <div
+              role="group"
+              aria-label={t('about.roles.tabs_label', 'Detalles de progresión')}
+              className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 p-1"
+            >
               <button
                 type="button"
+                aria-pressed={activeDetailTab === 'titles'}
                 onClick={() => setActiveDetailTab('titles')}
-                className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition-colors ${
+                className={`flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
                   activeDetailTab === 'titles'
                     ? 'bg-white/15 text-white shadow-sm'
-                    : 'text-gray-400 hover:text-white'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
-                <Crown className="size-3.5 text-amber-400" />{' '}
+                <Crown className="size-3.5 text-amber-400" aria-hidden="true" />{' '}
                 {t('about.roles.titles_tab', 'Títulos (1-5)')}
               </button>
               <button
                 type="button"
+                aria-pressed={activeDetailTab === 'prestige'}
                 onClick={() => setActiveDetailTab('prestige')}
-                className={`flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition-colors ${
+                className={`flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
                   activeDetailTab === 'prestige'
-                    ? 'border border-purple-500/40 bg-purple-500/30 text-purple-300'
-                    : 'text-gray-400 hover:text-white'
+                    ? 'border border-purple-500/40 bg-purple-500/30 text-purple-200'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
-                <Trophy className="size-3.5 text-purple-400" />{' '}
+                <Trophy className="size-3.5 text-purple-400" aria-hidden="true" />{' '}
                 {t('about.roles.prestige_tab', 'Prestigios')}
               </button>
             </div>
@@ -159,20 +158,20 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
                   return (
                     <div
                       key={rank.levelNum}
-                      className={`flex flex-col items-center justify-between gap-2 rounded-2xl border p-3 text-center transition-colors hover:scale-[1.02] ${
+                      className={`flex flex-col items-center justify-between gap-2 rounded-2xl border p-3 text-center transition-colors ${
                         isTop
                           ? 'border-amber-500/30 bg-amber-500/10 shadow-[0_0_15px_rgba(245,158,11,0.15)]'
-                          : 'bg-white/3 border-white/5 hover:border-white/15 hover:bg-white/5'
+                          : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
                       }`}
                     >
                       <div>
                         <span
-                          className={`mb-0.5 block text-[9px] font-black uppercase tracking-wider ${
-                            isTop ? 'text-amber-400' : 'text-gray-400'
+                          className={`mb-0.5 block text-[11px] font-black uppercase tracking-wider tabular-nums ${
+                            isTop ? 'text-amber-300' : 'text-slate-300'
                           }`}
                         >
                           {isTop
-                            ? t('about.roles.top', '⭐ TOP')
+                            ? t('about.roles.top', 'TOP')
                             : t('about.roles.level', 'NIVEL {{level}}', { level: rank.levelNum })}
                         </span>
                         <span className="block text-xs/snug font-extrabold text-white">
@@ -186,14 +185,16 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
                         <img
                           src={rank.item}
                           alt={rank.rankName}
+                          width={28}
+                          height={28}
                           className="my-0.5 size-7 object-contain drop-shadow-md"
                         />
                       )}
                       <span
-                        className={`rounded-md px-2 py-0.5 text-[9.5px] font-bold ${
+                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold tabular-nums ${
                           isTop
-                            ? 'border border-amber-500/30 bg-amber-500/20 text-amber-300'
-                            : 'border border-white/5 bg-black/40 text-gray-400'
+                            ? 'border border-amber-500/30 bg-amber-500/20 text-amber-200'
+                            : 'border border-white/10 bg-black/50 text-slate-300'
                         }`}
                       >
                         {t(
@@ -232,11 +233,11 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
                       <span className="block text-xs font-black" style={{ color: tier.color }}>
                         {t(`about.roles.prestige.tier${tier.level}.badge`, tier.badge)}
                       </span>
-                      <span className="block text-[11px] font-extrabold text-white">
+                      <span className="block text-xs font-extrabold text-white">
                         {t(`about.roles.prestige.tier${tier.level}.name`, tier.name)}
                       </span>
-                      <span className="block text-[9.5px] font-medium text-gray-400">
-                        📍 {t(`about.roles.prestige.tier${tier.level}.req`, tier.req)}
+                      <span className="block text-[11px] font-medium text-slate-300">
+                        {t(`about.roles.prestige.tier${tier.level}.req`, tier.req)}
                       </span>
                     </div>
                   ))}
@@ -248,16 +249,16 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
       </div>
 
       {/* Barra Inferior Integrada con Acceso a Account */}
-      <div className="bg-white/3 mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border-t border-white/5 p-4 pt-4 sm:flex-row">
+      <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row">
         <div className="flex items-center gap-3 text-left">
-          <div className="rounded-xl bg-amber-500/20 p-2.5 text-amber-400">
+          <div aria-hidden="true" className="rounded-xl bg-amber-500/20 p-2.5 text-amber-400">
             <Trophy className="size-5" />
           </div>
           <div>
             <h5 className="text-xs font-black uppercase tracking-wider text-white">
               {t('about.roles.track_progress', 'Mide tu Progresión en Tiempo Real')}
             </h5>
-            <p className="text-[11px] text-gray-400">
+            <p className="text-xs text-slate-300 text-pretty">
               {t(
                 'about.roles.track_desc',
                 'Vincula tu cuenta de Minecraft para actualizar tus insignias.',
@@ -267,10 +268,10 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
         </div>
         <Link
           to="/account?tab=overview"
-          className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-black uppercase tracking-wider text-black shadow-md transition-colors hover:scale-105"
+          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-black uppercase tracking-wider text-black shadow-md transition-colors hover:brightness-110 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
           style={{ backgroundColor: currentRole.colorHex }}
         >
-          {t('about.roles.view_status', 'Ver Mi Estado')} <ArrowUpRight className="size-3.5" />
+          {t('about.roles.view_status', 'Ver Mi Estado')} <ArrowUpRight className="size-3.5" aria-hidden="true" />
         </Link>
       </div>
     </motion.div>

@@ -169,7 +169,7 @@ export default function Home() {
   }, [t]);
 
   return (
-    <div className="pb-16">
+    <div className="min-w-0 overflow-x-clip pb-16">
       <div id="hero">
         <Hero />
       </div>
@@ -189,7 +189,7 @@ export default function Home() {
       <SectionDivider />
 
       <SectionWithScroll id="rules" className="max-w-360 mx-auto w-full">
-        <LazyWrapper render={() => <Rules />} fallback={<RulesSkeleton />} />
+        <LazyWrapper render={() => <Rules embedded />} fallback={<RulesSkeleton />} />
       </SectionWithScroll>
 
       <SectionDivider />

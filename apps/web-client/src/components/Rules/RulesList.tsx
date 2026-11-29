@@ -38,14 +38,14 @@ export const RulesList: React.FC<Readonly<RulesListProps>> = ({
 
   if (rules.length === 0) {
     return (
-      <div className="py-20 text-center text-sm font-bold uppercase tracking-widest text-gray-500">
-        No se encontraron normas para tu búsqueda.
+      <div className="py-20 text-center text-sm font-bold uppercase tracking-widest text-slate-300 text-pretty">
+        {t('rules.no_results', 'No se encontraron normas para tu búsqueda.')}
       </div>
     );
   }
 
   return (
-    <div className="mx-auto grid w-full grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="mx-auto grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {rules.map((rule) => (
         <RuleCard
           key={rule.id}

@@ -41,17 +41,17 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
   const isUpdating = Boolean(editRuleId);
 
   return (
-    <div className="mx-auto mb-20 w-full max-w-4xl rounded-3xl border border-white/10 bg-[#0a0a0a] p-8 shadow-2xl backdrop-blur-3xl">
-      <div className="mb-10 flex items-center justify-between border-b border-white/5 pb-6">
-        <h3 className="text-(--accent) text-2xl font-black uppercase tracking-widest">
+    <div className="mx-auto mb-20 w-full max-w-4xl rounded-3xl border border-white/15 bg-[#0a0a0a] p-6 shadow-2xl backdrop-blur-3xl sm:p-8">
+      <div className="mb-10 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-6">
+        <h3 className="text-(--accent) text-2xl font-black uppercase tracking-widest text-balance">
           {isUpdating ? t('rules.editing', 'Editando Norma') : t('rules.new_norm', 'Nueva Norma')}
         </h3>
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-2 px-4 py-2 text-xs font-bold uppercase text-white/50 transition-colors hover:text-white"
+          className="flex min-h-10 cursor-pointer items-center gap-2 rounded-xl border border-white/15 px-4 py-2 text-xs font-bold uppercase text-slate-300 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
         >
-          <X size={14} /> {t('rules.close', 'Cerrar')}
+          <X size={14} aria-hidden="true" /> {t('rules.close', 'Cerrar')}
         </button>
       </div>
 
@@ -85,7 +85,7 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
           <input
             id="rules-sort-order"
             type="number"
-            className={UI_CLASSES.input}
+            className={`${UI_CLASSES.input} tabular-nums`}
             value={formData.sort_order}
             onChange={(e) =>
               onFormChange({
@@ -109,9 +109,9 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
               disabled={Boolean(translating) || !formData.title}
             >
               {translating === FIELD_TITLE_EN ? (
-                <Loader2 className="animate-spin" size={14} />
+                <Loader2 className="animate-spin" size={14} aria-hidden="true" />
               ) : (
-                <Languages className="mr-1 inline" size={14} />
+                <Languages className="mr-1 inline" size={14} aria-hidden="true" />
               )}{' '}
               {t('rules.translate_to_en', 'Traducir a EN')}
             </button>
@@ -131,7 +131,7 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
           <div className="flex items-center justify-between px-4">
             <label htmlFor="rules-title-en" className={UI_CLASSES.label}>
               {t('rules.title_en', 'Título (Inglés)')}{' '}
-              <span className="opacity-40">({t('common.optional', 'Opcional')})</span>
+              <span className="text-slate-400">({t('common.optional', 'Opcional')})</span>
             </label>
             <button
               type="button"
@@ -140,9 +140,9 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
               disabled={Boolean(translating) || !formData.title_en}
             >
               {translating === FIELD_TITLE ? (
-                <Loader2 className="animate-spin" size={14} />
+                <Loader2 className="animate-spin" size={14} aria-hidden="true" />
               ) : (
-                <Languages className="mr-1 inline" size={14} />
+                <Languages className="mr-1 inline" size={14} aria-hidden="true" />
               )}{' '}
               {t('rules.translate_to_es', 'Traducir a ES')}
             </button>
@@ -170,9 +170,9 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
               disabled={Boolean(translating) || !formData.content}
             >
               {translating === FIELD_CONTENT_EN ? (
-                <Loader2 className="animate-spin" size={14} />
+                <Loader2 className="animate-spin" size={14} aria-hidden="true" />
               ) : (
-                <Languages className="mr-1 inline" size={14} />
+                <Languages className="mr-1 inline" size={14} aria-hidden="true" />
               )}{' '}
               {t('rules.translate_to_en', 'Traducir a EN')}
             </button>
@@ -192,7 +192,7 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
           <div className="flex items-center justify-between px-4">
             <label htmlFor="rules-content-en" className={UI_CLASSES.label}>
               {t('rules.content_en', 'Contenido (Inglés)')}{' '}
-              <span className="opacity-40">({t('common.optional', 'Opcional')})</span>
+              <span className="text-slate-400">({t('common.optional', 'Opcional')})</span>
             </label>
             <button
               type="button"
@@ -201,9 +201,9 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
               disabled={Boolean(translating) || !formData.content_en}
             >
               {translating === FIELD_CONTENT ? (
-                <Loader2 className="animate-spin" size={14} />
+                <Loader2 className="animate-spin" size={14} aria-hidden="true" />
               ) : (
-                <Languages className="mr-1 inline" size={14} />
+                <Languages className="mr-1 inline" size={14} aria-hidden="true" />
               )}{' '}
               {t('rules.translate_to_es', 'Traducir a ES')}
             </button>
@@ -221,10 +221,10 @@ export const RuleEditorForm: React.FC<Readonly<RuleEditorFormProps>> = ({
         <button
           type="button"
           onClick={onSave}
-          className="bg-(--accent) shadow-(--accent)/20 mt-4 rounded-2xl py-5 font-black uppercase tracking-widest text-black shadow-lg transition-colors hover:scale-[1.02] active:scale-95 disabled:opacity-50 md:col-span-2"
+          className="bg-(--accent) shadow-(--accent)/20 mt-4 inline-flex min-h-12 cursor-pointer items-center justify-center rounded-2xl py-4 font-black uppercase tracking-widest text-black shadow-lg transition-colors hover:brightness-110 active:scale-[0.96] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent) md:col-span-2"
           disabled={Boolean(translating)}
         >
-          <Save className="mr-2 inline" size={18} />{' '}
+          <Save className="mr-2 inline" size={18} aria-hidden="true" />{' '}
           {isUpdating
             ? t('rules.update_btn', 'ACTUALIZAR NORMA')
             : t('rules.publish_btn', 'PUBLICAR NORMA')}

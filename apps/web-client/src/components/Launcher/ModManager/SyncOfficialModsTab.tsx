@@ -72,17 +72,18 @@ export const SyncOfficialModsTab: React.FC<Readonly<SyncOfficialModsTabProps>> =
 
             {syncError && (
               <div
+                role="alert"
                 style={{
                   padding: 12,
                   borderRadius: 8,
                   backgroundColor: 'rgba(239, 68, 68, 0.1)',
-                  border: '1px solid rgba(239, 68, 68, 0.3)',
-                  color: 'var(--danger)',
+                  border: '1px solid rgba(239, 68, 68, 0.35)',
+                  color: 'var(--error, #ef4444)',
                   fontSize: 13,
                   textAlign: 'left',
                 }}
               >
-                ⚠️ {syncError}
+                {syncError}
               </div>
             )}
 

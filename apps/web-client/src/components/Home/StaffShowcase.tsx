@@ -9,6 +9,7 @@ import type { StaffMember } from './Staff/staffData';
 import { FALLBACK_STAFF } from './Staff/staffData';
 import { StaffCard } from './Staff/StaffCard';
 import { StaffDiscordBanner } from './Staff/StaffDiscordBanner';
+import '../../styles/widgets/staff_showcase.css';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -161,15 +162,6 @@ export default function StaffShowcase({
         activeChannelIdx={activeChannelIdx}
         setActiveChannelIdx={setActiveChannelIdx}
       />
-
-      <style>{`
-        @keyframes card-float {
-          0% { transform: translateY(0) translateX(0); opacity: 0; }
-          20% { opacity: 1; }
-          50% { transform: translateY(-150px) translateX(10px); }
-          100% { transform: translateY(-300px) translateX(-10px); opacity: 0; }
-        }
-      `}</style>
     </Section>
   );
 }

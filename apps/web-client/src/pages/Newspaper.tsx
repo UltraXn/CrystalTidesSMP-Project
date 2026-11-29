@@ -151,8 +151,8 @@ function renderImageBlock(trimmed: string, key: string): ReactNode {
         className="max-h-137.5 w-full rounded-2xl border border-white/10 object-cover shadow-2xl transition-transform hover:scale-[1.01]"
       />
       {match[1] ? (
-        <figcaption className="text-center font-mono text-xs italic text-gray-400">
-          📷 {match[1]}
+        <figcaption className="text-center font-mono text-xs italic text-slate-300">
+          {match[1]}
         </figcaption>
       ) : null}
     </figure>
@@ -168,7 +168,7 @@ function renderHeading(trimmed: string, key: string): ReactNode {
   return (
     <h3
       key={key}
-      className="flex items-center gap-3 border-b border-white/10 pb-3 pt-8 text-2xl font-black tracking-tight text-white sm:text-3xl"
+      className="flex items-center gap-3 border-b border-white/15 pb-3 pt-8 text-2xl font-black tracking-tight text-white text-balance sm:text-3xl"
     >
       {cleanHeading}
     </h3>
@@ -178,13 +178,16 @@ function renderHeading(trimmed: string, key: string): ReactNode {
 function renderListBlock(trimmed: string, key: string): ReactNode {
   const items = trimmed.split('\n').filter(Boolean);
   return (
-    <ul key={key} className="border-(--accent)/40 my-4 space-y-2 border-l-2 pl-4">
+    <ul
+      key={key}
+      className="border-(--accent)/25 bg-(--accent)/5 my-4 list-disc space-y-2 rounded-2xl border p-4 ps-8"
+    >
       {items.map((it) => {
         const itemText = it.replace(/^[-*]\s*/, '').trim();
         return (
           <li
             key={`it_${itemText.slice(0, 20)}_${itemText.length}`}
-            className="text-sm text-gray-300 sm:text-base"
+            className="text-sm text-slate-200 text-pretty sm:text-base"
           >
             {itemText}
           </li>
@@ -226,7 +229,7 @@ function renderParagraph(trimmed: string, key: string): ReactNode {
   const content = parts.length > 0 ? parts : trimmed;
 
   return (
-    <p key={key} className="text-base/relaxed font-normal text-gray-300 sm:text-lg">
+    <p key={key} className="text-base/relaxed font-normal text-slate-200 text-pretty sm:text-lg">
       {content}
     </p>
   );
@@ -271,21 +274,21 @@ function DailyQuestCard({ quest }: Readonly<{ readonly quest: DailyQuest }>) {
     <div className={`rounded-3xl p-6 ${STYLES.GLASS_PANEL} space-y-4`}>
       <div className="flex items-center justify-between">
         <span
-          className={`bg-(--accent)/10 rounded-full px-3 py-1 ${STYLES.TEXT_ACCENT} border-(--accent)/30 border font-mono text-[10px] font-bold uppercase`}
+          className={`bg-(--accent)/10 rounded-full px-3 py-1 ${STYLES.TEXT_ACCENT} border-(--accent)/35 border font-mono text-[11px] font-bold uppercase`}
         >
           {quest.quest_type}
         </span>
-        <span className={`font-mono text-xs font-black ${STYLES.TEXT_ACCENT}`}>
+        <span className={`font-mono text-xs font-black tabular-nums ${STYLES.TEXT_ACCENT}`}>
           +{quest.reward_kc} KC
         </span>
       </div>
 
       <div>
-        <h3 className="mb-1 text-lg font-bold text-white">{quest.title}</h3>
-        <p className="text-xs/relaxed text-gray-300">{quest.description}</p>
+        <h3 className="mb-1 text-lg font-bold text-white text-balance">{quest.title}</h3>
+        <p className="text-xs/relaxed text-slate-300 text-pretty">{quest.description}</p>
       </div>
 
-      <div className="flex items-center justify-between border-t border-white/10 pt-3 font-mono text-[10px] text-gray-400">
+      <div className="flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[11px] text-slate-300 tabular-nums">
         <span>
           Objetivo: {quest.target} x{quest.amount}
         </span>
@@ -351,37 +354,40 @@ function ArticleReaderHeader({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <span
-          className={`bg-(--accent)/10 rounded-full px-3 py-1 ${STYLES.TEXT_ACCENT} border-(--accent)/30 border font-mono text-xs font-bold`}
+          className={`bg-(--accent)/10 rounded-full px-3 py-1 ${STYLES.TEXT_ACCENT} border-(--accent)/35 border font-mono text-xs font-bold tabular-nums`}
         >
           {UI_STRINGS.EDICION_PREFIX}
           {edition.issue_number}
         </span>
-        <span className="flex items-center gap-1 text-xs text-gray-400">
-          <Clock className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> {edition.issue_date}
+        <span className="flex items-center gap-1 text-xs text-slate-300 tabular-nums">
+          <Clock aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> {edition.issue_date}
         </span>
       </div>
 
-      <h1 className="text-3xl/tight font-black tracking-tight text-white sm:text-5xl">
+      <h1 className="text-[clamp(1.85rem,1.3rem+2.2vw,3rem)]/tight font-black tracking-tight text-white text-balance">
         {cleanTitle(edition.headline)}
       </h1>
 
-      <div className="flex items-center justify-between border-y border-white/10 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-y border-white/15 py-4">
         <div className="flex items-center gap-3">
-          <div className="bg-(--accent)/20 border-(--accent)/40 flex size-10 items-center justify-center rounded-full border font-bold text-white">
+          <div
+            aria-hidden="true"
+            className="bg-(--accent)/20 border-(--accent)/40 flex size-10 items-center justify-center rounded-full border font-bold text-white"
+          >
             <User className={`size-5 ${STYLES.TEXT_ACCENT}`} />
           </div>
           <div>
             <p className="text-xs font-bold uppercase tracking-wider text-white">Prensa Oficial</p>
-            <p className="text-[10px] text-gray-400">CrystalTides SMP</p>
+            <p className="text-[11px] text-slate-300">CrystalTides SMP</p>
           </div>
         </div>
 
         <button
           type="button"
           onClick={() => onLike(edition.id)}
-          className={`flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold transition-colors ${likeBtnClass}`}
+          className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-xs font-bold tabular-nums transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${likeBtnClass}`}
         >
-          <Flame className="size-4" />
+          <Flame aria-hidden="true" className="size-4" />
           {edition.likes_count + extraLikes} Likes
         </button>
       </div>
@@ -439,46 +445,46 @@ function HeroArticleCard({
         />
         <div className="bg-linear-to-t absolute inset-0 from-black via-black/30 to-transparent" />
         <span
-          className={`absolute left-6 top-6 rounded-full border border-white/10 bg-black/80 px-4 py-1.5 text-xs font-black backdrop-blur-md ${STYLES.TEXT_ACCENT} flex items-center gap-1.5 uppercase tracking-widest`}
+          className={`absolute left-4 top-4 rounded-full border border-white/15 bg-black/85 px-4 py-1.5 text-xs font-black backdrop-blur-md tabular-nums sm:left-6 sm:top-6 ${STYLES.TEXT_ACCENT} flex items-center gap-1.5 uppercase tracking-widest`}
         >
-          <NewspaperIcon className="size-3.5" /> EDICIÓN DESTACADA #{hero.issue_number}
+          <NewspaperIcon aria-hidden="true" className="size-3.5" /> EDICIÓN DESTACADA #{hero.issue_number}
         </span>
       </div>
 
       <div className="space-y-3">
-        <div className="flex items-center gap-4 font-mono text-xs text-gray-400">
+        <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-slate-300 tabular-nums">
           <span className="flex items-center gap-1">
-            <Calendar className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> {hero.issue_date}
+            <Calendar aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> {hero.issue_date}
           </span>
-          <span>•</span>
+          <span aria-hidden="true">•</span>
           <span className="flex items-center gap-1">
-            <User className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> Staff
+            <User aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> Staff
           </span>
         </div>
 
-        <h1 className="group-hover:text-(--accent) text-3xl/tight font-black tracking-tight text-white transition-colors sm:text-5xl">
+        <h1 className="group-hover:text-(--accent) text-[clamp(1.85rem,1.3rem+2.2vw,3rem)]/tight font-black tracking-tight text-white text-balance transition-colors">
           {headline}
         </h1>
 
-        <p className="text-base/relaxed font-normal text-gray-300 sm:text-lg">
+        <p className="text-base/relaxed font-normal text-slate-200 text-pretty sm:text-lg">
           {hero.front_page_summary}
         </p>
 
-        <div className="flex items-center gap-4 pt-2">
+        <div className="flex flex-wrap items-center gap-4 pt-2">
           <button
             type="button"
             onClick={() => onRead(hero)}
-            className={`inline-flex items-center gap-2 rounded-2xl px-6 py-3.5 ${STYLES.BG_ACCENT} shadow-(--accent)/20 cursor-pointer text-xs font-black uppercase tracking-widest text-black shadow-lg transition-transform hover:scale-105`}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-2xl px-6 py-3.5 ${STYLES.BG_ACCENT} shadow-(--accent)/20 cursor-pointer text-xs font-black uppercase tracking-widest text-black shadow-lg transition-transform hover:scale-105 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)`}
           >
-            Leer Artículo Completo <ArrowRight className="size-4" />
+            Leer Artículo Completo <ArrowRight aria-hidden="true" className="size-4" />
           </button>
 
           <button
             type="button"
             onClick={() => onLike(hero.id)}
-            className="flex cursor-pointer items-center gap-2 rounded-2xl bg-white/10 px-5 py-3.5 text-xs font-bold text-gray-300 transition-colors hover:bg-white/20"
+            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-5 py-3.5 text-xs font-bold text-slate-200 tabular-nums transition-colors hover:bg-white/20 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
           >
-            <Flame className="size-4 text-amber-500" />
+            <Flame aria-hidden="true" className="size-4 text-amber-400" />
             {likes} Likes
           </button>
         </div>
@@ -500,16 +506,18 @@ function CatalogCard({
     <button
       type="button"
       onClick={() => onSelect(art)}
-      className="hover:border-(--accent)/40 group flex cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-black/40 text-left shadow-xl backdrop-blur-xl transition-[border-color,transform] duration-300 hover:-translate-y-1"
+      className="hover:border-(--accent)/40 group flex min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/15 bg-black/45 text-left shadow-xl backdrop-blur-xl transition-[border-color,transform] duration-300 hover:-translate-y-1 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
     >
-      <div className="relative aspect-video overflow-hidden bg-black/50">
+      <div className="relative aspect-video w-full overflow-hidden bg-black/50">
         <img
           src={getCoverImage(art, idx + 1)}
           alt={art.headline}
+          loading="lazy"
+          decoding="async"
           className="group-hover:scale-108 size-full object-cover transition-transform duration-700"
         />
         <div
-          className={`absolute left-4 top-4 rounded-full border border-white/10 bg-black/80 px-3 py-1 text-[10px] font-black backdrop-blur-md ${STYLES.TEXT_ACCENT} uppercase tracking-widest`}
+          className={`absolute left-4 top-4 rounded-full border border-white/15 bg-black/85 px-3 py-1 text-[11px] font-black backdrop-blur-md tabular-nums ${STYLES.TEXT_ACCENT} uppercase tracking-widest`}
         >
           {UI_STRINGS.EDICION_PREFIX}
           {art.issue_number}
@@ -518,18 +526,20 @@ function CatalogCard({
 
       <div className="flex grow flex-col justify-between space-y-3 p-6">
         <div className="space-y-2">
-          <span className="font-mono text-[10px] text-gray-400">{art.issue_date}</span>
-          <h4 className="group-hover:text-(--accent) line-clamp-2 text-base/snug font-bold text-white transition-colors">
+          <span className="font-mono text-[11px] text-slate-300 tabular-nums">{art.issue_date}</span>
+          <h3 className="group-hover:text-(--accent) line-clamp-2 text-base/snug font-bold text-white text-balance transition-colors">
             {cleanTitle(art.headline)}
-          </h4>
-          <p className="line-clamp-3 text-xs/relaxed text-gray-400">{art.front_page_summary}</p>
+          </h3>
+          <p className="line-clamp-3 text-xs/relaxed text-slate-300 text-pretty">
+            {art.front_page_summary}
+          </p>
         </div>
 
         <div
-          className={`flex items-center justify-between border-t border-white/10 pt-3 text-xs font-bold ${STYLES.TEXT_ACCENT}`}
+          className={`flex items-center justify-between border-t border-white/15 pt-3 text-xs font-bold ${STYLES.TEXT_ACCENT}`}
         >
           <span>Leer Noticia</span>
-          <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
         </div>
       </div>
     </button>
@@ -604,9 +614,9 @@ function RecentEditionsList({
 
   return (
     <div className={`rounded-3xl p-6 ${STYLES.GLASS_PANEL} space-y-4`}>
-      <h4 className="flex items-center gap-2 border-b border-white/10 pb-3 text-base font-black uppercase tracking-wider text-white">
-        <BookOpen className={`size-4 ${STYLES.TEXT_ACCENT}`} /> Ediciones Recientes
-      </h4>
+      <h2 className="flex items-center gap-2 border-b border-white/15 pb-3 text-base font-black uppercase tracking-wider text-white">
+        <BookOpen aria-hidden="true" className={`size-4 ${STYLES.TEXT_ACCENT}`} /> Ediciones Recientes
+      </h2>
 
       <div className="space-y-3">
         {articles.slice(0, 4).map((art, idx) => (
@@ -614,22 +624,26 @@ function RecentEditionsList({
             type="button"
             key={art.id}
             onClick={() => onSelectArticle(art)}
-            className="group flex w-full cursor-pointer items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-white/5"
+            className="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
           >
             <img
               src={getCoverImage(art, idx + 1)}
               alt={art.headline}
-              className="size-14 shrink-0 rounded-xl border border-white/10 object-cover"
+              width={56}
+              height={56}
+              loading="lazy"
+              decoding="async"
+              className="size-14 shrink-0 rounded-xl border border-white/15 object-cover"
             />
             <div className="min-w-0 grow">
-              <span className={`font-mono text-[10px] ${STYLES.TEXT_ACCENT}`}>
+              <span className={`font-mono text-[11px] tabular-nums ${STYLES.TEXT_ACCENT}`}>
                 {UI_STRINGS.EDICION_PREFIX}
                 {art.issue_number}
               </span>
-              <h5 className="group-hover:text-(--accent) line-clamp-1 text-xs font-bold text-white transition-colors">
+              <h3 className="group-hover:text-(--accent) line-clamp-1 text-xs font-bold text-white transition-colors">
                 {cleanTitle(art.headline)}
-              </h5>
-              <span className="text-[10px] text-gray-500">{art.issue_date}</span>
+              </h3>
+              <span className="text-[11px] text-slate-300 tabular-nums">{art.issue_date}</span>
             </div>
           </button>
         ))}
@@ -652,12 +666,12 @@ function SidebarWidgets({
   return (
     <div className="sticky top-28 space-y-8 lg:col-span-4">
       <div className={`rounded-3xl p-6 ${STYLES.GLASS_PANEL} space-y-4`}>
-        <div className="flex items-center justify-between border-b border-white/10 pb-3">
-          <h4 className="flex items-center gap-2 text-base font-black uppercase tracking-wider text-white">
-            <Swords className={`size-4 ${STYLES.TEXT_ACCENT}`} /> Misiones Diarias
-          </h4>
+        <div className="flex items-center justify-between border-b border-white/15 pb-3">
+          <h2 className="flex items-center gap-2 text-base font-black uppercase tracking-wider text-white">
+            <Swords aria-hidden="true" className={`size-4 ${STYLES.TEXT_ACCENT}`} /> Misiones Diarias
+          </h2>
           <span
-            className={`font-mono text-[10px] ${STYLES.TEXT_ACCENT} bg-(--accent)/10 border-(--accent)/30 rounded-full border px-2 py-0.5`}
+            className={`font-mono text-[11px] ${STYLES.TEXT_ACCENT} bg-(--accent)/10 border-(--accent)/35 rounded-full border px-2 py-0.5`}
           >
             {UI_STRINGS.CMD_MISIONES}
           </span>
@@ -707,10 +721,10 @@ function MainArticlesFeed({
         <HeroArticleCard hero={activeHero} likes={likes} onRead={onSelectEdition} onLike={onLike} />
       )}
 
-      <div className="space-y-6 border-t border-white/10 pt-6">
-        <h3 className="flex items-center gap-2 text-2xl font-black uppercase tracking-tight text-white">
-          <BookOpen className={`size-6 ${STYLES.TEXT_ACCENT}`} /> Catálogo de Noticias
-        </h3>
+      <div className="space-y-6 border-t border-white/15 pt-6">
+        <h2 className="flex items-center gap-2 text-2xl font-black uppercase tracking-tight text-white text-balance">
+          <BookOpen aria-hidden="true" className={`size-6 ${STYLES.TEXT_ACCENT}`} /> Catálogo de Noticias
+        </h2>
 
         <ArticlesCatalog articles={allArticles} onSelect={onSelectEdition} />
       </div>
@@ -734,29 +748,31 @@ function TabNavigation({
   const blogTabStyle =
     activeTab === TABS.BLOG
       ? `${STYLES.BG_ACCENT} text-black shadow-lg shadow-(--accent)/20`
-      : 'bg-white/5 text-gray-300 hover:bg-white/10';
+      : 'border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10';
 
   const questsTabStyle =
     activeTab === TABS.QUESTS
       ? `${STYLES.BG_ACCENT} text-black shadow-lg shadow-(--accent)/20`
-      : 'bg-white/5 text-gray-300 hover:bg-white/10';
+      : 'border border-white/15 bg-white/5 text-slate-200 hover:bg-white/10';
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
-      <div className="flex items-center gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+      <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
+          aria-pressed={activeTab === TABS.BLOG}
           onClick={() => onTabChange(TABS.BLOG)}
-          className={`flex items-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase tracking-widest transition-colors ${blogTabStyle}`}
+          className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase tracking-widest transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${blogTabStyle}`}
         >
-          <NewspaperIcon className="size-4" /> Noticias & Artículos
+          <NewspaperIcon aria-hidden="true" className="size-4" /> Noticias & Artículos
         </button>
         <button
           type="button"
+          aria-pressed={activeTab === TABS.QUESTS}
           onClick={() => onTabChange(TABS.QUESTS)}
-          className={`flex items-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase tracking-widest transition-colors ${questsTabStyle}`}
+          className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase tracking-widest tabular-nums transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${questsTabStyle}`}
         >
-          <Swords className="size-4" /> Misiones del Gremio ({questCount})
+          <Swords aria-hidden="true" className="size-4" /> Misiones del Gremio ({questCount})
         </button>
       </div>
 
@@ -764,7 +780,7 @@ function TabNavigation({
         <button
           type="button"
           onClick={onReturn}
-          className={`font-mono text-xs ${STYLES.TEXT_ACCENT} flex items-center gap-1 hover:underline`}
+          className={`min-h-10 cursor-pointer font-mono text-xs ${STYLES.TEXT_ACCENT} flex items-center gap-1 rounded-lg px-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)`}
         >
           ← Volver a Portada
         </button>
@@ -875,7 +891,7 @@ export function NewspaperSection() {
 
 export default function NewspaperPage() {
   return (
-    <div className="min-h-screen bg-[#07090e] pb-16 pt-24 text-white">
+    <div className="min-h-dvh bg-[#07090e] px-4 pb-16 pt-24 text-white">
       <NewspaperSection />
     </div>
   );

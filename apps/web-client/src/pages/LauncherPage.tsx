@@ -8,9 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import {
   ChevronDown,
-  Sparkles,
   ArrowLeft,
-  HelpCircle,
   Monitor,
   Layers,
   Download,
@@ -57,13 +55,13 @@ const PLATFORM_DOWNLOADS: readonly PlatformDownloadInfo[] = [
     borderHoverClass: 'hover:border-teal-500/40',
     checkIconClass: 'text-teal-400',
     buttonClass:
-      'bg-linear-to-r flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl from-teal-400 to-teal-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg shadow-teal-500/20 transition-colors hover:from-teal-300 hover:to-teal-400',
+      'bg-linear-to-r flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl from-teal-400 to-teal-500 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-950 shadow-lg shadow-teal-500/20 transition-colors hover:from-teal-300 hover:to-teal-400 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)',
   },
   {
     id: 'mac',
     title: 'macOS Universal',
     badge: '.dmg',
-    badgeClass: 'bg-purple-500/10 text-purple-300',
+    badgeClass: 'bg-purple-500/15 text-purple-200',
     description:
       'Binario Universal compilado para Apple Silicon (M1/M2/M3/M4) y procesadores Intel.',
     hash: 'a8f5f167f44f4964e6c998dee827110cdeep68f9b940026e6e232924157d6205',
@@ -71,13 +69,13 @@ const PLATFORM_DOWNLOADS: readonly PlatformDownloadInfo[] = [
     borderHoverClass: 'hover:border-purple-500/40',
     checkIconClass: 'text-purple-400',
     buttonClass:
-      'flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-white/15',
+      'flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-white/20 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)',
   },
   {
     id: 'linux',
     title: 'Linux Universal',
     badge: '.AppImage / .deb',
-    badgeClass: 'bg-amber-500/10 text-amber-300',
+    badgeClass: 'bg-amber-500/15 text-amber-200',
     description:
       'Paquete independiente compatible con Ubuntu, Debian, Arch Linux, Fedora y Flatpak.',
     hash: '8f434346648f6b96df89dda901c5176b10a6d83961dd3c1ac88b59b2dc327aa4',
@@ -85,7 +83,7 @@ const PLATFORM_DOWNLOADS: readonly PlatformDownloadInfo[] = [
     borderHoverClass: 'hover:border-amber-500/40',
     checkIconClass: 'text-amber-400',
     buttonClass:
-      'flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-white/15',
+      'flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-xs font-bold uppercase tracking-wider text-white transition-colors hover:bg-white/20 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)',
   },
 ];
 
@@ -137,26 +135,26 @@ function NavigationBreadcrumb() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 rounded-lg border border-white/5 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-400 transition-colors hover:border-teal-500/30 hover:text-teal-400"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-300 transition-colors hover:border-teal-500/40 hover:text-teal-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10"
         >
-          <ArrowLeft className="size-3.5" />
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
           <span>Volver a CrystalTides Home</span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <a
             href={CONSTANTS.DISCORD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg border border-[#5865F2]/30 bg-[#5865F2]/10 px-3 py-1.5 text-xs font-bold text-[#5865F2] transition-colors hover:border-[#5865F2] hover:bg-[#5865F2] hover:text-white"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[#8ea1e1]/40 bg-[#5865F2]/20 px-4 py-2 text-xs font-bold text-[#aeb8ff] transition-colors hover:border-[#8ea1e1] hover:bg-[#5865F2] hover:text-white active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10"
           >
             <DiscordIcon className="size-3.5" />
             <span>Comunidad Discord</span>
           </a>
 
-          <div className="hidden items-center gap-2 text-xs text-slate-400 sm:flex">
-            <span className="size-2 animate-ping rounded-full bg-emerald-400" />
-            <span className="font-mono font-medium text-slate-300">v2.4.0 Estable</span>
+          <div className="hidden items-center gap-2 text-xs text-slate-300 sm:flex">
+            <span aria-hidden="true" className="size-2 animate-ping rounded-full bg-emerald-400" />
+            <span className="font-mono font-medium tabular-nums text-slate-200">v2.4.0 Estable</span>
           </div>
         </div>
       </div>
@@ -166,27 +164,27 @@ function NavigationBreadcrumb() {
 
 function HeroMetrics() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3 pt-2 font-mono text-xs">
-      <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-slate-300">
-        <HardDrive className="size-3.5 text-teal-400" />
+    <div className="flex flex-wrap items-center justify-center gap-3 pt-2 font-mono text-xs tabular-nums">
+      <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2 text-slate-200">
+        <HardDrive className="size-3.5 text-teal-400" aria-hidden="true" />
         <span>
           RAM: <strong className="font-bold text-white">&lt; 38.4 MB</strong>
         </span>
       </div>
-      <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-slate-300">
-        <Activity className="size-3.5 text-teal-400" />
+      <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2 text-slate-200">
+        <Activity className="size-3.5 text-teal-400" aria-hidden="true" />
         <span>
           Inicio: <strong className="font-bold text-white">0.6s</strong>
         </span>
       </div>
-      <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-slate-300">
-        <Cpu className="size-3.5 text-teal-400" />
+      <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2 text-slate-200">
+        <Cpu className="size-3.5 text-teal-400" aria-hidden="true" />
         <span>
           FPS Boost: <strong className="font-bold text-white">+140% FPS</strong>
         </span>
       </div>
-      <div className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3.5 py-2 text-slate-300">
-        <Layers className="size-3.5 text-teal-400" />
+      <div className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900/80 px-3.5 py-2 text-slate-200">
+        <Layers className="size-3.5 text-teal-400" aria-hidden="true" />
         <span>
           Sync: <strong className="font-bold text-white">SHA-256 Delta</strong>
         </span>
@@ -198,19 +196,11 @@ function HeroMetrics() {
 function HeroSection() {
   return (
     <header className="relative z-10 mx-auto max-w-6xl space-y-6 px-4 pb-14 pt-8 text-center sm:px-6 lg:px-8">
-      <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-slate-900/90 px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-teal-300 shadow-lg shadow-teal-500/10">
-        <Sparkles className="size-3.5 text-teal-400" />
-        <span>CLIENTE OFICIAL TAURI 2.0 • RUST CORE</span>
-      </div>
-
-      <h1 className="mx-auto max-w-4xl text-4xl/tight font-black tracking-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
-        El Launcher Definitivo para <br />
-        <span className="bg-linear-to-r from-teal-400 via-purple-300 to-teal-300 bg-clip-text text-transparent">
-          Minecraft Modded
-        </span>
+      <h1 className="mx-auto max-w-4xl text-[clamp(2.25rem,1.5rem+3vw,4.25rem)]/tight font-black tracking-tight text-white text-balance">
+        El Launcher Definitivo para <span className="text-teal-300">Minecraft Modded</span>
       </h1>
 
-      <p className="mx-auto max-w-2xl text-sm/relaxed text-slate-300 sm:text-base md:text-lg">
+      <p className="mx-auto max-w-2xl text-sm/relaxed text-slate-300 text-pretty sm:text-base md:text-lg">
         Arranque instantáneo en <strong className="font-bold text-white">0.6 segundos</strong>,
         consumo menor a <strong className="font-bold text-white">40MB de RAM</strong> y
         sincronización delta de mods en tiempo real.
@@ -221,14 +211,14 @@ function HeroSection() {
       <div className="flex flex-wrap items-center justify-center gap-4 pt-4">
         <a
           href="#downloads"
-          className="bg-linear-to-r flex cursor-pointer items-center gap-2.5 rounded-xl from-teal-400 to-teal-500 px-8 py-3.5 text-sm font-black tracking-wide text-slate-950 shadow-xl shadow-teal-500/25 transition-colors hover:scale-105 hover:from-teal-300 hover:to-teal-400"
+          className="bg-linear-to-r flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl from-teal-400 to-teal-500 px-8 py-3.5 text-sm font-black tracking-wide text-slate-950 shadow-xl shadow-teal-500/25 transition-colors hover:from-teal-300 hover:to-teal-400 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
         >
-          <Download className="size-4" />
+          <Download className="size-4" aria-hidden="true" />
           <span>DESCARGAR PARA TU PC</span>
         </a>
         <a
           href="#sandbox"
-          className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white/10"
+          className="flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white/15 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
         >
           <span>Explorar Simulador Web &darr;</span>
         </a>
@@ -240,43 +230,43 @@ function HeroSection() {
 function SystemRequirementsSection() {
   return (
     <section className="relative z-10 mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="rounded-3xl border border-white/10 bg-[#09050d] p-6 shadow-2xl sm:p-8">
+      <div className="rounded-3xl border border-white/15 bg-[#09050d] p-6 shadow-2xl sm:p-8">
         <div className="mb-6 flex items-center gap-3">
-          <Monitor className="size-5 text-teal-400" />
-          <h3 className="text-xl font-bold text-white">Requisitos del Sistema</h3>
+          <Monitor className="size-5 text-teal-400" aria-hidden="true" />
+          <h2 className="text-xl font-bold text-white text-balance">Requisitos del Sistema</h2>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-3 sm:text-sm">
-          <div className="bg-white/2 space-y-2 rounded-xl border border-white/5 p-4">
+        <div className="grid grid-cols-1 divide-y divide-white/10 text-xs sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:text-sm">
+          <div className="space-y-2 py-4 sm:py-0 sm:pr-6">
             <div className="flex items-center gap-2 font-bold text-white">
-              <span className="size-2 rounded-full bg-teal-400" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-teal-400" />
               <span>Windows</span>
             </div>
-            <div className="space-y-1 text-slate-400">
+            <div className="space-y-1 text-slate-300">
               <div>OS: Windows 10 / 11 (64-bit)</div>
               <div>RAM Mínima: 4 GB (8 GB recomendado)</div>
               <div>Almacenamiento: 250 MB libres</div>
             </div>
           </div>
 
-          <div className="bg-white/2 space-y-2 rounded-xl border border-white/5 p-4">
+          <div className="space-y-2 py-4 sm:px-6 sm:py-0">
             <div className="flex items-center gap-2 font-bold text-white">
-              <span className="size-2 rounded-full bg-purple-400" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-purple-400" />
               <span>macOS</span>
             </div>
-            <div className="space-y-1 text-slate-400">
+            <div className="space-y-1 text-slate-300">
               <div>OS: macOS 11.0 (Big Sur) o superior</div>
               <div>Arquitectura: Apple Silicon (M1/M2/M3/M4) & Intel</div>
               <div>Almacenamiento: 250 MB libres</div>
             </div>
           </div>
 
-          <div className="bg-white/2 space-y-2 rounded-xl border border-white/5 p-4">
+          <div className="space-y-2 py-4 sm:py-0 sm:pl-6">
             <div className="flex items-center gap-2 font-bold text-white">
-              <span className="size-2 rounded-full bg-amber-400" />
+              <span aria-hidden="true" className="size-2 rounded-full bg-amber-400" />
               <span>Linux</span>
             </div>
-            <div className="space-y-1 text-slate-400">
+            <div className="space-y-1 text-slate-300">
               <div>Distros: Ubuntu 20.04+, Debian 11+, Arch, Fedora</div>
               <div>Formato: AppImage universal / paquete .deb</div>
               <div>Librerías: webkit2gtk-4.1 / glibc 2.31+</div>
@@ -297,34 +287,35 @@ interface PlatformCardProps {
 function PlatformCard({ platform, isCopied, onCopyHash }: Readonly<PlatformCardProps>) {
   return (
     <div
-      className={`flex flex-col justify-between space-y-4 rounded-2xl border border-white/10 bg-[#0c0714] p-6 shadow-xl transition-colors ${platform.borderHoverClass}`}
+      className={`flex min-w-0 flex-col justify-between space-y-4 rounded-2xl border border-white/15 bg-[#0c0714] p-6 shadow-xl transition-colors ${platform.borderHoverClass}`}
     >
       <div className="space-y-2">
-        <div className="flex items-center justify-between text-sm font-bold text-white">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-white">
           <span>{platform.title}</span>
-          <span className={`rounded-sm px-2 py-0.5 font-mono text-[10px] ${platform.badgeClass}`}>
+          <span className={`rounded-sm px-2 py-0.5 font-mono text-[11px] ${platform.badgeClass}`}>
             {platform.badge}
           </span>
         </div>
-        <p className="text-xs text-slate-400">{platform.description}</p>
+        <p className="text-xs text-slate-300 text-pretty">{platform.description}</p>
       </div>
 
       <div className="space-y-3 pt-2">
         <button
           type="button"
           onClick={() => onCopyHash(platform.hash)}
-          className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-white/5 bg-white/5 px-3 py-2 font-mono text-[11px] text-slate-300 hover:bg-white/10"
+          aria-label={`Copiar SHA-256 para ${platform.title}`}
+          className="flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-white/15 bg-white/5 px-3 py-2 font-mono text-xs tabular-nums text-slate-200 transition-colors hover:bg-white/15 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
         >
           <span className="truncate">SHA-256: {platform.hash.slice(0, 16)}...</span>
           {isCopied ? (
-            <Check className={`size-3.5 ${platform.checkIconClass}`} />
+            <Check className={`size-3.5 shrink-0 ${platform.checkIconClass}`} aria-hidden="true" />
           ) : (
-            <Copy className="size-3.5 text-slate-500" />
+            <Copy className="size-3.5 shrink-0 text-slate-300" aria-hidden="true" />
           )}
         </button>
 
         <button type="button" className={platform.buttonClass}>
-          <Download className="size-3.5" />
+          <Download className="size-3.5" aria-hidden="true" />
           <span>{platform.downloadLabel}</span>
         </button>
       </div>
@@ -344,11 +335,10 @@ function DownloadSection({ copiedHash, onCopyHash }: Readonly<DownloadSectionPro
       className="relative z-10 mx-auto max-w-5xl space-y-8 px-4 py-16 sm:px-6 lg:px-8"
     >
       <div className="mx-auto max-w-2xl space-y-2 text-center">
-        <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-teal-400">
-          <Download className="size-4" /> DESCARGA DIRECTA MULTI-PLATAFORMA
-        </div>
-        <h2 className="text-3xl font-black text-white sm:text-4xl">Descarga Oficial Verificada</h2>
-        <p className="text-xs text-slate-400 sm:text-sm">
+        <h2 className="text-3xl font-black text-white text-balance sm:text-4xl">
+          Descarga Oficial Verificada
+        </h2>
+        <p className="text-xs text-slate-300 text-pretty sm:text-sm">
           Instaladores oficiales firmados digitalmente. Sin publicidad ni software secundario.
         </p>
       </div>
@@ -375,21 +365,23 @@ interface FaqAccordionItemProps {
 
 function FaqAccordionItem({ faq, isOpen, onToggle }: Readonly<FaqAccordionItemProps>) {
   return (
-    <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0a0610]/80 transition-colors">
+    <div className="overflow-hidden rounded-xl border border-white/15 bg-[#0a0610]/80 transition-colors">
       <button
         type="button"
+        aria-expanded={isOpen}
         onClick={onToggle}
-        className="hover:bg-white/2 flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors sm:p-5"
+        className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--accent) sm:p-5"
       >
-        <span className="text-sm font-bold text-white sm:text-base">{faq.q}</span>
+        <span className="text-sm font-bold text-white text-balance sm:text-base">{faq.q}</span>
         <ChevronDown
-          className={`size-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+          aria-hidden="true"
+          className={`size-4 shrink-0 text-slate-300 transition-transform duration-200 ${
             isOpen ? 'rotate-180 text-teal-400' : ''
           }`}
         />
       </button>
       {isOpen && (
-        <div className="border-t border-white/5 px-4 pb-5 pt-3 text-xs/relaxed text-slate-300 sm:px-5 sm:text-sm">
+        <div className="border-t border-white/10 px-4 pb-5 pt-3 text-xs/relaxed text-slate-200 text-pretty sm:px-5 sm:text-sm">
           {faq.a}
         </div>
       )}
@@ -407,10 +399,7 @@ function FaqSection({
   return (
     <section className="relative z-10 mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto mb-10 max-w-2xl space-y-2 text-center">
-        <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-teal-400">
-          <HelpCircle className="size-4" /> Preguntas Frecuentes
-        </div>
-        <h2 className="text-2xl font-black text-white sm:text-3xl">
+        <h2 className="text-2xl font-black text-white text-balance sm:text-3xl">
           ¿Tienes dudas sobre el cliente?
         </h2>
       </div>
@@ -432,24 +421,24 @@ function FaqSection({
 function FinalBannerCta() {
   return (
     <div className="relative z-10 mx-auto max-w-5xl px-4 pb-20 pt-8 text-center sm:px-6 lg:px-8">
-      <div className="bg-linear-to-r space-y-6 rounded-3xl border border-teal-500/20 from-teal-950/40 via-purple-950/30 to-teal-950/40 p-8 shadow-2xl sm:p-12">
-        <h3 className="text-2xl font-black tracking-tight text-white sm:text-3xl md:text-4xl">
+      <div className="bg-linear-to-r space-y-6 rounded-3xl border border-teal-500/25 from-teal-950/40 via-purple-950/30 to-teal-950/40 p-6 shadow-2xl sm:p-12">
+        <h2 className="text-2xl font-black tracking-tight text-white text-balance sm:text-3xl md:text-4xl">
           ¿Listo para experimentar Minecraft a máxima velocidad?
-        </h3>
-        <p className="mx-auto max-w-xl text-sm text-slate-300 sm:text-base">
+        </h2>
+        <p className="mx-auto max-w-xl text-sm text-slate-200 text-pretty sm:text-base">
           Descarga el instalador oficial, inicia sesión con un clic y únete a la comunidad de
           CrystalTides SMP.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-4">
           <a
             href="#downloads"
-            className="bg-linear-to-r cursor-pointer rounded-xl from-teal-400 to-teal-500 px-8 py-3.5 text-sm font-black tracking-wide text-slate-950 shadow-lg shadow-teal-500/20 transition-colors hover:scale-105 hover:from-teal-300 hover:to-teal-400"
+            className="bg-linear-to-r inline-flex min-h-12 cursor-pointer items-center justify-center rounded-xl from-teal-400 to-teal-500 px-8 py-3.5 text-sm font-black tracking-wide text-slate-950 shadow-lg shadow-teal-500/20 transition-colors hover:from-teal-300 hover:to-teal-400 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
           >
             DESCARGAR AHORA
           </a>
           <Link
             to="/wiki"
-            className="rounded-xl border border-white/10 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white/10"
+            className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-bold text-white transition-colors hover:bg-white/15 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
           >
             Ver Guía de Instalación
           </Link>
@@ -457,7 +446,7 @@ function FinalBannerCta() {
             href={CONSTANTS.DISCORD_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#5865F2]/40 bg-[#5865F2]/15 px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-colors hover:border-[#5865F2] hover:bg-[#5865F2] hover:shadow-[#5865F2]/25"
+            className="inline-flex min-h-12 cursor-pointer items-center gap-2.5 rounded-xl border border-[#8ea1e1]/40 bg-[#5865F2]/20 px-6 py-3.5 text-sm font-bold text-white shadow-lg transition-colors hover:border-[#8ea1e1] hover:bg-[#5865F2] hover:shadow-[#5865F2]/25 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
           >
             <DiscordIcon className="size-4" />
             <span>Comunidad Discord</span>
@@ -491,7 +480,7 @@ export default function LauncherPage() {
   }, []);
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-[#050206] text-white selection:bg-teal-500/30 selection:text-teal-200">
+    <div className="min-h-dvh overflow-x-clip bg-[#050206] text-white selection:bg-teal-500/30 selection:text-teal-200">
       {/* Top Glow & Ambient Accents */}
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="w-200 h-125 bg-linear-to-b absolute -top-40 left-1/2 -translate-x-1/2 rounded-full from-teal-500/10 via-purple-600/5 to-transparent blur-[140px]" />

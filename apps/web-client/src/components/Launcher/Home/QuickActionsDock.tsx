@@ -28,11 +28,8 @@ export const QuickActionsDock: React.FC<Readonly<QuickActionsDockProps>> = ({
 }) => {
   return (
     <section
-      className="reveal-up"
+      className="reveal-up launcher-actions-dock"
       style={{
-        display: 'flex',
-        alignItems: 'stretch',
-        gap: 12,
         animationDelay: '0.18s',
         position: 'relative',
         zIndex: 10,
@@ -40,7 +37,7 @@ export const QuickActionsDock: React.FC<Readonly<QuickActionsDockProps>> = ({
         backdropFilter: 'blur(16px)',
         padding: '10px 12px',
         borderRadius: 14,
-        border: '1px solid rgba(255, 255, 255, 0.08)',
+        border: '1px solid rgba(255, 255, 255, 0.12)',
         boxShadow: '0 4px 24px rgba(0, 0, 0, 0.4)',
       }}
     >

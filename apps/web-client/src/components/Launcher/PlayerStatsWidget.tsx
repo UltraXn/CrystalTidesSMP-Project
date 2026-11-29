@@ -1342,8 +1342,8 @@ function AscendConfirmModal({
         padding: 16,
         border: 'none',
         margin: 0,
-        width: '100vw',
-        height: '100vh',
+        width: '100%',
+        height: '100dvh',
         maxWidth: 'none',
         maxHeight: 'none',
       }}

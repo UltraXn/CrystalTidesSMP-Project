@@ -222,10 +222,10 @@ export const CrystalClientPreview: React.FC = () => {
             <span className="text-sm text-teal-400">💎</span>
             <span>CrystalTides Client</span>
           </div>
-          <span className="text-slate-600">|</span>
-          <span className="font-mono text-[11px] text-slate-400">Build 2.4.0</span>
-          <span className="text-slate-600">|</span>
-          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
+          <span className="text-slate-400" aria-hidden="true">|</span>
+          <span className="font-mono text-[11px] text-slate-300 tabular-nums">Build 2.4.0</span>
+          <span className="text-slate-400" aria-hidden="true">|</span>
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 tabular-nums">
             <span className="size-1.5 animate-pulse rounded-full bg-emerald-400" />
             <span>9,101 Online</span>
           </div>
@@ -504,9 +504,9 @@ export const CrystalClientPreview: React.FC = () => {
 
             {/* Widget 3: Partners / Servers Grid (Col 3) */}
             <div className="flex flex-col justify-between space-y-3 rounded-2xl border border-white/10 bg-[#090d16] p-4 md:col-span-3">
-              <div className="flex items-center justify-between font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              <div className="flex items-center justify-between font-mono text-[11px] font-extrabold uppercase tracking-wider text-slate-300 tabular-nums">
                 <span>SERVERS & PARTNERS</span>
-                <span className="text-[9px] text-slate-500">1/3</span>
+                <span className="text-[11px] text-slate-300">1/3</span>
               </div>
 
               <div className="grid grid-cols-4 gap-2">
@@ -545,15 +545,15 @@ export const CrystalClientPreview: React.FC = () => {
                     <span className="flex items-center gap-1.5 text-xs font-black text-white">
                       CHANGELOG
                     </span>
-                    <ExternalLink className="size-3 text-slate-500 transition-colors group-hover:text-teal-400" />
+                    <ExternalLink className="size-3 text-slate-300 transition-colors group-hover:text-teal-300" aria-hidden="true" />
                   </div>
-                  <div className="space-y-0.5 text-[11px] text-slate-400">
+                  <div className="space-y-0.5 text-[11px] text-slate-300">
                     <div>• Performance optimizations (+140% FPS)</div>
                     <div>• General bug fixes & stability</div>
                   </div>
                   <button
                     type="button"
-                    className="pt-1 text-[10px] font-bold uppercase tracking-wider text-teal-400 hover:underline"
+                    className="pt-1 text-xs font-bold uppercase tracking-wider text-teal-300 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
                   >
                     READ MORE &rarr;
                   </button>
@@ -642,22 +642,22 @@ export const CrystalClientPreview: React.FC = () => {
 
           {/* Search Input */}
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-slate-500" />
+            <Search className="absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-slate-300" aria-hidden="true" />
             <input
               type="text"
               aria-label="Buscar jugador" // React Doctor / a11y: campo con etiqueta accesible para lectores de pantalla
               placeholder="Find a player..."
               value={searchFriend}
               onChange={(e) => setSearchFriend(e.target.value)}
-              className="w-full rounded-lg border border-white/10 bg-white/5 py-1.5 pl-7 pr-3 text-xs text-white placeholder-slate-500 outline-none focus:border-teal-500/40"
+              className="w-full rounded-lg border border-white/15 bg-white/5 py-1.5 pl-7 pr-3 text-xs text-white placeholder-slate-400 focus:border-teal-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
             />
           </div>
 
           {/* Friends Lists */}
-          <div className="flex-1 space-y-4 overflow-y-auto pr-1">
+          <div className="custom-scrollbar flex-1 space-y-4 overflow-y-auto overscroll-contain pr-1">
             {/* Online List */}
             <div className="space-y-1.5">
-              <div className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-slate-300 tabular-nums">
                 {filteredOnline.length} Online
               </div>
 
@@ -671,9 +671,12 @@ export const CrystalClientPreview: React.FC = () => {
                       <img
                         src={friend.avatar}
                         alt={friend.name}
+                        width={24}
+                        height={24}
                         className="size-6 rounded-md bg-slate-800"
                       />
                       <span
+                        aria-hidden="true"
                         className={`absolute -bottom-0.5 -right-0.5 size-2 rounded-full border border-black ${getStatusBadgeColor(
                           friend.statusType,
                         )}`}
@@ -681,7 +684,7 @@ export const CrystalClientPreview: React.FC = () => {
                     </div>
                     <div className="min-w-0">
                       <div className="truncate text-xs font-bold text-white">{friend.name}</div>
-                      <div className="truncate text-[10px] text-slate-400">{friend.status}</div>
+                      <div className="truncate text-[11px] text-slate-300">{friend.status}</div>
                     </div>
                   </div>
 
@@ -692,34 +695,36 @@ export const CrystalClientPreview: React.FC = () => {
                       e.stopPropagation();
                       setActiveChatFriend(friend);
                     }}
-                    className="cursor-pointer p-1 text-slate-500 transition-colors hover:text-teal-400"
+                    className="cursor-pointer rounded-md p-2 text-slate-300 transition-colors hover:bg-white/10 hover:text-teal-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
                   >
-                    <MessageSquare className="size-3.5" />
+                    <MessageSquare className="size-3.5" aria-hidden="true" />
                   </button>
                 </div>
               ))}
             </div>
 
             {/* Offline List */}
-            <div className="space-y-1.5 border-t border-white/5 pt-2">
-              <div className="font-mono text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
+            <div className="space-y-1.5 border-t border-white/10 pt-2">
+              <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-slate-300 tabular-nums">
                 {SAMPLE_FRIENDS_OFFLINE.length} Offline
               </div>
 
               {SAMPLE_FRIENDS_OFFLINE.map((friend) => (
                 <div
                   key={friend.name}
-                  className="group flex cursor-pointer items-center justify-between rounded-lg p-1.5 opacity-50 transition-colors hover:bg-white/5 hover:opacity-100"
+                  className="group flex cursor-pointer items-center justify-between rounded-lg p-1.5 opacity-75 transition-colors hover:bg-white/5 hover:opacity-100"
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <img
                       src={friend.avatar}
                       alt={friend.name}
+                      width={24}
+                      height={24}
                       className="size-6 rounded-md bg-slate-800 grayscale"
                     />
                     <div className="min-w-0">
                       <div className="truncate text-xs font-bold text-white">{friend.name}</div>
-                      <div className="truncate text-[10px] text-slate-400">{friend.status}</div>
+                      <div className="truncate text-[11px] text-slate-300">{friend.status}</div>
                     </div>
                   </div>
 
@@ -730,9 +735,9 @@ export const CrystalClientPreview: React.FC = () => {
                       e.stopPropagation();
                       setActiveChatFriend(friend);
                     }}
-                    className="cursor-pointer p-1 text-slate-500 transition-colors hover:text-teal-400"
+                    className="cursor-pointer rounded-md p-2 text-slate-300 transition-colors hover:bg-white/10 hover:text-teal-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
                   >
-                    <MessageSquare className="size-3.5" />
+                    <MessageSquare className="size-3.5" aria-hidden="true" />
                   </button>
                 </div>
               ))}

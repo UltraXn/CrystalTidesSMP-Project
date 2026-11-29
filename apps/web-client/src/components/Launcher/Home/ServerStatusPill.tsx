@@ -20,10 +20,10 @@ const renderStatusMeta = (
   serverStatus: ServerStatus | null,
 ): React.ReactNode => {
   if (isLoading) {
-    return <span style={{ color: 'rgba(255,255,255,0.5)' }}>Consultando estado...</span>;
+    return <span style={{ color: 'rgba(226, 232, 240, 0.78)' }}>Consultando estado...</span>;
   }
   if (!serverStatus) {
-    return <span style={{ color: 'rgba(255,255,255,0.5)' }}>No disponible</span>;
+    return <span style={{ color: 'rgba(226, 232, 240, 0.78)' }}>No disponible</span>;
   }
   if (!serverStatus.online) {
     return <span style={{ color: '#FCA5A5' }}>Desconectado</span>;
@@ -35,7 +35,9 @@ const renderStatusMeta = (
   return (
     <>
       <span style={{ color: '#34D399', fontWeight: 600 }}>En línea</span>
-      <span style={{ color: LAUNCHER_HOME_CONSTANTS.TEXT_MUTED_55 }}>{players}</span>
+      <span style={{ color: 'rgba(226, 232, 240, 0.8)', fontVariantNumeric: 'tabular-nums' }}>
+        {players}
+      </span>
     </>
   );
 };
@@ -52,20 +54,25 @@ export const ServerStatusPill: React.FC<Readonly<ServerStatusPillProps>> = ({
     <div
       style={{
         display: 'flex',
+        flexWrap: 'wrap',
         alignItems: 'center',
-        gap: 14,
-        background: 'rgba(255, 255, 255, 0.03)',
+        gap: 12,
+        minWidth: 0,
+        maxWidth: '100%',
+        background: 'rgba(255, 255, 255, 0.04)',
         border: `1px solid ${LAUNCHER_HOME_CONSTANTS.BORDER_LOW}`,
         borderRadius: 14,
-        padding: '10px 12px 10px 16px',
+        padding: '10px 12px 10px 14px',
+        boxSizing: 'border-box',
       }}
     >
       <div
         className="pulse-dot"
-        style={{ backgroundColor: dotColor, boxShadow: `0 0 8px ${dotColor}` }}
+        aria-hidden="true"
+        style={{ backgroundColor: dotColor, boxShadow: `0 0 8px ${dotColor}`, flexShrink: 0 }}
       />
-      <div>
-        <div style={{ fontSize: 13, fontWeight: 600, color: '#FFF' }}>
+      <div style={{ minWidth: 0, flex: '1 1 auto' }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: '#FFF', overflowWrap: 'anywhere' }}>
           {LAUNCHER_HOME_CONSTANTS.SERVER_IP}
         </div>
         <div style={{ fontSize: 11, marginTop: 1 }}>{renderStatusMeta(isLoading, status)}</div>
@@ -73,11 +80,13 @@ export const ServerStatusPill: React.FC<Readonly<ServerStatusPillProps>> = ({
       <button
         aria-label={ipCopied ? 'IP copiada al portapapeles' : 'Copiar IP del servidor'}
         type="button"
+        className="launcher-nav-btn"
         onClick={onCopyIp}
         title="Copiar IP"
         style={{
-          width: 34,
-          height: 34,
+          width: 40,
+          height: 40,
+          flexShrink: 0,
           borderRadius: 10,
           background: LAUNCHER_HOME_CONSTANTS.BG_WHITE_05,
           border: `1px solid ${LAUNCHER_HOME_CONSTANTS.BORDER_LOW}`,

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { AnimatePresence } from 'framer-motion';
-import { Code2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { roles } from './aboutRolesData';
@@ -46,14 +45,10 @@ export default function AboutRoles() {
     <div className="max-w-400 mx-auto w-full space-y-10 px-4 py-8 lg:px-8">
       {/* Encabezado Principal y Filosofía del Servidor */}
       <div className="mx-auto max-w-5xl space-y-4 text-center">
-        <div className="text-(--accent) inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-1.5 text-xs font-black uppercase tracking-widest shadow-[0_2px_12px_rgba(0,0,0,0.3)]">
-          <Code2 className="size-3.5 text-cyan-400" />{' '}
-          {t('about.roles.badge', 'Sistema Custom de Mecánicas Creado a Medida')}
-        </div>
-        <h2 className="text-3xl font-black uppercase tracking-tighter text-white md:text-5xl">
+        <h2 className="text-[clamp(1.85rem,1.25rem+2.5vw,3rem)] font-black uppercase tracking-tighter text-white text-balance">
           {t('about.roles.title', 'Elige tu Camino en CrystalTides')}
         </h2>
-        <p className="mx-auto max-w-3xl text-sm/relaxed text-gray-300 md:text-base">
+        <p className="mx-auto max-w-3xl text-sm/relaxed text-slate-300 text-pretty md:text-base">
           {t(
             'about.roles.subtitle',
             'El servidor tiene el objetivo principal de ser divertido y pasársela genial jugando, ya sea de manera relajada (chill) con amigos o tryhardeando para subir en los rankings. Tu progreso en el juego te permite desbloquear títulos cosméticos y ascender de prestigio.',

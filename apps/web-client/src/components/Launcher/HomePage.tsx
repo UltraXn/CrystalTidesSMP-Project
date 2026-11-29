@@ -75,17 +75,7 @@ export const HomePage: React.FC<Readonly<HomePageProps>> = ({ onNavigate }) => {
     useGameLaunch(currentSession);
 
   return (
-    <div
-      style={{
-        padding: '26px 28px 22px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 18,
-        height: '100%',
-        boxSizing: 'border-box',
-        overflow: 'hidden',
-      }}
-    >
+    <div className="launcher-home-scroll custom-scrollbar">
       {/* Hero Greeting & Server Status */}
       <HeroGreetingBar
         username={crystalSession?.username ?? currentSession?.username ?? 'Invitado'}
@@ -98,7 +88,7 @@ export const HomePage: React.FC<Readonly<HomePageProps>> = ({ onNavigate }) => {
       />
 
       {/* Main Content: News & Player Card */}
-      <section style={{ flex: 1, display: 'flex', gap: 18, minHeight: 0 }}>
+      <section className="launcher-split-stage">
         <NewsBanner
           news={news}
           activeIndex={activeNewsIndex}
@@ -127,9 +117,10 @@ export const HomePage: React.FC<Readonly<HomePageProps>> = ({ onNavigate }) => {
       {/* Launch Error */}
       {launchError && (
         <div
+          role="alert"
           style={{
             backgroundColor: 'rgba(239, 68, 68, 0.1)',
-            border: '1px solid var(--danger)',
+            border: '1px solid var(--error, #ef4444)',
             borderRadius: 10,
             padding: '10px 14px',
             color: '#FFBABA',
@@ -137,7 +128,7 @@ export const HomePage: React.FC<Readonly<HomePageProps>> = ({ onNavigate }) => {
             textAlign: 'left',
           }}
         >
-          ⚠️ {launchError}
+          {launchError}
         </div>
       )}
 

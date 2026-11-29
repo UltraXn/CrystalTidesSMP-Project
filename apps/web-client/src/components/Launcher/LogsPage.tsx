@@ -85,13 +85,15 @@ export const LogsPage: React.FC = () => {
             <button
               aria-label="Limpiar registros"
               type="button"
+              className="launcher-nav-btn"
               onClick={handleClear}
               style={{
                 background: 'none',
-                border: '1px solid var(--danger)',
-                color: 'var(--danger)',
+                border: '1px solid var(--error, #ef4444)',
+                color: 'var(--error, #ef4444)',
                 borderRadius: 8,
                 padding: '6px 12px',
+                minHeight: 40,
                 cursor: 'pointer',
                 fontSize: 13,
               }}

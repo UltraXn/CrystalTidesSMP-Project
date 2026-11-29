@@ -187,14 +187,15 @@ function DonorsSectionTitle({ title }: Readonly<{ title: string }>) {
     <div className="flex items-center justify-center gap-3">
       <img
         src="/skins/kiru.png"
-        alt="icon"
+        alt=""
+        aria-hidden="true"
         width={24}
         height={24}
         loading="lazy"
         decoding="async"
         className="h-[1.5em] w-auto animate-pulse"
       />
-      <span className="uppercase tracking-widest">{title}</span>
+      <span className="uppercase tracking-widest text-balance">{title}</span>
     </div>
   );
 }
@@ -284,10 +285,10 @@ export default function Donors() {
   }, [settingsData, hardcodedDonors, hardcodedDescriptions, i18n.language, t]);
 
   return (
-    <div className="min-h-screen pt-24">
+    <div className="min-h-dvh pt-24">
       <Section title={<DonorsSectionTitle title={t('donors.title')} />}>
         <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="text-lg/relaxed text-gray-400">{t('donors.intro')}</p>
+          <p className="text-lg/relaxed text-slate-300 text-pretty">{t('donors.intro')}</p>
         </div>
 
         <RecentPerkLedger title={t('donors.latest_title')} />

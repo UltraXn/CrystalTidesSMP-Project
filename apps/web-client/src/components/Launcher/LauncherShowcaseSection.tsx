@@ -180,45 +180,53 @@ const LauncherSandbox: React.FC<Readonly<SandboxProps>> = ({
   >
     <div className="flex w-full flex-col overflow-hidden border border-slate-700/80 bg-[#0B0F17] shadow-2xl">
       <div
-        className="relative w-full overflow-hidden bg-[#070A0F] text-left"
-        style={{ height: isFullscreen ? 'calc(100vh - 60px)' : '720px' }}
+        className={`relative w-full bg-[#070A0F] text-left ${
+          isFullscreen
+            ? 'overflow-y-auto'
+            : 'min-h-[620px] overflow-x-clip overflow-y-auto md:h-[720px] md:overflow-hidden'
+        }`}
+        style={isFullscreen ? { height: 'calc(100dvh - 60px)' } : undefined}
       >
         <AuthProvider key={simKey}>
           <MainLayout />
         </AuthProvider>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 bg-[#0D111A] px-4 py-2.5 text-xs text-slate-400">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 bg-[#0D111A] px-4 py-2.5 text-xs text-slate-300">
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 border border-slate-700 bg-slate-800 px-2 py-0.5 font-mono text-[11px] font-medium text-teal-300">
-            <span className="size-1.5 animate-pulse rounded-full bg-teal-400" />
+            <span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-teal-400" />
             <span>SIMULADOR EN VIVO</span>
           </span>
           <span className="hidden sm:inline">Navega por Mods, Perfiles, Ajustes y Logs.</span>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={onReset}
             title="Reiniciar datos de prueba"
-            className="flex cursor-pointer items-center gap-1.5 border border-slate-700/50 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+            className="flex min-h-10 cursor-pointer items-center gap-1.5 border border-slate-700/80 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-200 transition-colors hover:bg-slate-700 hover:text-white active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
           >
-            <RefreshCw className="size-3" />
+            <RefreshCw className="size-3" aria-hidden="true" />
             <span>Reiniciar</span>
           </button>
           <button
             type="button"
             onClick={onToggleFullscreen}
             title={isFullscreen ? 'Salir de pantalla completa' : 'Pantalla completa'}
-            className="flex cursor-pointer items-center gap-1.5 border border-slate-700/50 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300 transition-colors hover:bg-slate-700 hover:text-white"
+            className="flex min-h-10 cursor-pointer items-center gap-1.5 border border-slate-700/80 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-200 transition-colors hover:bg-slate-700 hover:text-white active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
           >
-            {isFullscreen ? <Minimize2 className="size-3" /> : <Maximize2 className="size-3" />}
+            {isFullscreen ? (
+              <Minimize2 className="size-3" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="size-3" aria-hidden="true" />
+            )}
             <span>{isFullscreen ? 'Reducir' : 'Pantalla Completa'}</span>
           </button>
           <a
             href="#downloads"
-            className="ml-1 shrink-0 font-semibold text-teal-400 hover:text-teal-300 hover:underline"
+            className="ml-1 inline-flex min-h-10 shrink-0 items-center font-semibold text-teal-300 hover:text-teal-200 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
           >
             Descargar para PC &rarr;
           </a>
@@ -238,30 +246,35 @@ const LauncherBenchmark: React.FC<Readonly<BenchmarkProps>> = ({ metric, onSelec
   const currentData = BENCHMARK_DATA[metric];
 
   const getMetricButtonClass = (target: BenchmarkMetric) =>
-    `cursor-pointer px-3 py-1.5 transition-colors ${
+    `min-h-10 cursor-pointer px-3 py-1.5 transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
       metric === target
-        ? 'border border-slate-700 bg-slate-800 text-teal-400'
-        : 'text-slate-400 hover:text-white'
+        ? 'border border-slate-600 bg-slate-800 text-teal-300'
+        : 'text-slate-300 hover:text-white'
     }`;
 
   return (
     <div className="relative z-10 mx-auto max-w-5xl space-y-6 border border-slate-800 bg-slate-950/70 p-6 shadow-xl sm:p-8">
       <div className="flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
         <div className="space-y-1">
-          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-400">
-            <Activity className="size-3.5" /> Comparativa de Rendimiento
+          <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-teal-300">
+            <Activity className="size-3.5" aria-hidden="true" /> Comparativa de Rendimiento
           </span>
-          <h3 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
+          <h3 className="text-xl font-bold tracking-tight text-white text-balance sm:text-2xl">
             Consumo Real de Recursos
           </h3>
-          <p className="text-xs text-slate-400 sm:text-sm">
+          <p className="text-xs text-slate-300 text-pretty sm:text-sm">
             Medición de impacto en memoria y tiempos de respuesta frente a launchers clásicos.
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-1 border border-slate-800 bg-slate-900 p-1 text-xs font-semibold">
+        <div
+          role="group"
+          aria-label="Seleccionar métrica comparativa"
+          className="flex flex-wrap gap-1 border border-slate-800 bg-slate-900 p-1 text-xs font-semibold"
+        >
           <button
             type="button"
+            aria-pressed={metric === METRICS.RAM}
             onClick={() => onSelectMetric(METRICS.RAM)}
             className={getMetricButtonClass(METRICS.RAM)}
           >
@@ -269,6 +282,7 @@ const LauncherBenchmark: React.FC<Readonly<BenchmarkProps>> = ({ metric, onSelec
           </button>
           <button
             type="button"
+            aria-pressed={metric === METRICS.STARTUP}
             onClick={() => onSelectMetric(METRICS.STARTUP)}
             className={getMetricButtonClass(METRICS.STARTUP)}
           >
@@ -276,6 +290,7 @@ const LauncherBenchmark: React.FC<Readonly<BenchmarkProps>> = ({ metric, onSelec
           </button>
           <button
             type="button"
+            aria-pressed={metric === METRICS.FPS}
             onClick={() => onSelectMetric(METRICS.FPS)}
             className={getMetricButtonClass(METRICS.FPS)}
           >
@@ -286,9 +301,11 @@ const LauncherBenchmark: React.FC<Readonly<BenchmarkProps>> = ({ metric, onSelec
 
       <div className="space-y-4 pt-1">
         <div className="space-y-1.5">
-          <div className="flex justify-between text-xs font-semibold">
-            <span className="text-teal-400">CrystalTides Launcher (Tauri 2.0 + Rust)</span>
-            <span className="font-mono font-bold text-teal-300">{currentData.crystal.value}</span>
+          <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold">
+            <span className="text-teal-300">CrystalTides Launcher (Tauri 2.0 + Rust)</span>
+            <span className="font-mono font-bold tabular-nums text-teal-300">
+              {currentData.crystal.value}
+            </span>
           </div>
           <div className="h-3 w-full border border-slate-800 bg-slate-900 p-0.5">
             <div
@@ -299,22 +316,26 @@ const LauncherBenchmark: React.FC<Readonly<BenchmarkProps>> = ({ metric, onSelec
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-400">
+          <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold text-slate-300">
             <span>Launcher Oficial de Mojang (Java/Chromium)</span>
-            <span className="font-mono text-slate-400">{currentData.mojang.value}</span>
+            <span className="font-mono tabular-nums text-slate-300">
+              {currentData.mojang.value}
+            </span>
           </div>
           <div className="h-3 w-full border border-slate-800 bg-slate-900 p-0.5">
             <div
-              className="h-full bg-slate-700 transition-[width] duration-500"
+              className="h-full bg-slate-600 transition-[width] duration-500"
               style={{ width: currentData.mojang.width }}
             />
           </div>
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex justify-between text-xs font-semibold text-slate-400">
+          <div className="flex flex-wrap justify-between gap-2 text-xs font-semibold text-slate-300">
             <span>Otros Clientes de Terceros</span>
-            <span className="font-mono text-slate-400">{currentData.thirdParty.value}</span>
+            <span className="font-mono tabular-nums text-slate-300">
+              {currentData.thirdParty.value}
+            </span>
           </div>
           <div className="h-3 w-full border border-slate-800 bg-slate-900 p-0.5">
             <div

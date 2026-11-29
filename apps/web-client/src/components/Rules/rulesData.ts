@@ -35,13 +35,13 @@ export interface RuleExamplesData {
 }
 
 export const UI_CLASSES = {
-  label: 'text-[10px] font-black uppercase tracking-widest text-gray-500',
+  label: 'text-xs font-bold uppercase tracking-wider text-slate-300',
   input:
-    'focus:border-(--accent) rounded-xl border border-white/10 bg-white/5 px-5 py-4 text-white transition-colors focus:outline-none',
+    'focus:border-(--accent) rounded-xl border border-white/15 bg-white/5 px-5 py-4 text-white transition-colors placeholder:text-slate-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)',
   textarea:
-    'focus:border-(--accent) resize-none rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-white transition-colors focus:outline-none',
+    'focus:border-(--accent) min-h-28 resize-y rounded-2xl border border-white/15 bg-white/5 px-5 py-4 text-white transition-colors placeholder:text-slate-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)',
   translateBtn:
-    'bg-(--accent)/10 text-(--accent) border-(--accent)/20 hover:bg-(--accent) rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest transition-colors hover:text-black disabled:opacity-50',
+    'bg-(--accent)/10 text-(--accent) border-(--accent)/30 hover:bg-(--accent) inline-flex min-h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold uppercase tracking-wider transition-colors hover:text-black disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)',
 } as const;
 
 export const CATEGORY_COLORS: Record<string, string> = {

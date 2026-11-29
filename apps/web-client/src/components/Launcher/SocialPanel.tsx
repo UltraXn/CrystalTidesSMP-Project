@@ -63,9 +63,9 @@ export const SocialPanel: React.FC<{
         top: 0,
         right: 0,
         bottom: 0,
-        width: 320,
+        width: 'min(320px, 100%)',
         backgroundColor: '#070409',
-        borderLeft: '1px solid rgba(45, 212, 191, 0.2)',
+        border: '1px solid rgba(45, 212, 191, 0.2)',
         display: 'flex',
         flexDirection: 'column',
         zIndex: 50,
@@ -91,13 +91,12 @@ export const SocialPanel: React.FC<{
           onChange={(e) => setSearchQuery(e.target.value)}
           style={{
             width: '100%',
-            backgroundColor: 'rgba(255, 255, 255, 0.04)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            backgroundColor: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.16)',
             borderRadius: 10,
             padding: '8px 12px',
             color: '#FFF',
             fontSize: 12,
-            outline: 'none',
             boxSizing: 'border-box',
           }}
         />
@@ -105,9 +104,11 @@ export const SocialPanel: React.FC<{
 
       {/* Friends List */}
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           overflowY: 'auto',
+          overscrollBehavior: 'contain',
           padding: '0 12px 16px',
           display: 'flex',
           flexDirection: 'column',
@@ -116,11 +117,11 @@ export const SocialPanel: React.FC<{
       >
         <div
           style={{
-            fontSize: 10,
+            fontSize: 11,
             fontWeight: 800,
             letterSpacing: '0.08em',
             textTransform: 'uppercase',
-            color: 'rgba(255, 255, 255, 0.4)',
+            color: 'rgba(226, 232, 240, 0.78)',
             padding: '8px 4px 4px',
           }}
         >
@@ -141,11 +142,11 @@ export const SocialPanel: React.FC<{
           <>
             <div
               style={{
-                fontSize: 10,
+                fontSize: 11,
                 fontWeight: 800,
                 letterSpacing: '0.08em',
                 textTransform: 'uppercase',
-                color: 'rgba(255, 255, 255, 0.3)',
+                color: 'rgba(226, 232, 240, 0.72)',
                 padding: '16px 4px 4px',
               }}
             >
@@ -159,7 +160,7 @@ export const SocialPanel: React.FC<{
                   alignItems: 'center',
                   gap: 10,
                   padding: '6px 10px',
-                  opacity: 0.45,
+                  opacity: 0.72,
                 }}
               >
                 <img
@@ -172,9 +173,9 @@ export const SocialPanel: React.FC<{
                     filter: 'grayscale(1)',
                   }}
                 />
-                <div style={{ display: 'flex', flexDirection: 'column' }}>
-                  <span style={{ fontSize: 11, fontWeight: 600, color: '#FFF' }}>{f.name}</span>
-                  <span style={{ fontSize: 9.5, color: '#888' }}>{f.activity}</span>
+                <div style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                  <span style={{ fontSize: 12, fontWeight: 600, color: '#FFF' }}>{f.name}</span>
+                  <span style={{ fontSize: 11, color: '#CBD5E1' }}>{f.activity}</span>
                 </div>
               </div>
             ))}

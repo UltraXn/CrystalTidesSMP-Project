@@ -64,13 +64,13 @@ export const SearchModForm: React.FC<Readonly<SearchModFormProps>> = ({
           placeholder={`Buscar mods en ${selectedSource === 'curseforge' ? 'CurseForge' : 'Modrinth'}...`}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
+          className="launcher-nav-btn"
           style={{
             flex: 1,
             background: 'none',
             border: 'none',
             color: '#FFFFFF',
             fontSize: 13,
-            outline: 'none',
             padding: 0,
             width: '100%',
           }}
@@ -90,25 +90,25 @@ export const SearchModForm: React.FC<Readonly<SearchModFormProps>> = ({
           boxSizing: CONSTANTS.BOX_BORDER_BOX,
         }}
       >
-        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: 12, color: 'rgba(226,232,240,0.8)', whiteSpace: 'nowrap' }}>
           Ordenar:
         </span>
         <select
           aria-label="Ordenar resultados de búsqueda"
           value={selectedSort}
           onChange={(e) => setSelectedSort(e.target.value)}
+          className="launcher-nav-btn"
           style={{
             width: 'auto',
             background: 'none',
             border: 'none',
             color: '#FFFFFF',
             fontSize: 13,
-            outline: 'none',
             cursor: 'pointer',
             padding: '0 24px 0 0',
             height: '100%',
             backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.45)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\")",
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='rgba(226,232,240,0.8)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\")",
             backgroundRepeat: 'no-repeat',
             backgroundPosition: 'right 0 center',
           }}
@@ -138,25 +138,25 @@ export const SearchModForm: React.FC<Readonly<SearchModFormProps>> = ({
           boxSizing: CONSTANTS.BOX_BORDER_BOX,
         }}
       >
-        <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.35)', whiteSpace: 'nowrap' }}>
+        <span style={{ fontSize: 12, color: 'rgba(226,232,240,0.8)', whiteSpace: 'nowrap' }}>
           Cantidad:
         </span>
         <select
           aria-label="Cantidad de mods por página"
           value={pageSize}
           onChange={(e) => setPageSize(Number(e.target.value))}
+          className="launcher-nav-btn"
           style={{
             width: 'auto',
             background: 'none',
             border: 'none',
             color: '#FFFFFF',
             fontSize: 13,
-            outline: 'none',
             cursor: 'pointer',
             padding: '0 24px 0 0',
             height: '100%',
             backgroundImage:
-              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='rgba(255,255,255,0.45)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\")",
+              "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='rgba(226,232,240,0.8)' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E\")",
             backgroundRepeat: 'no-repeat',
             backgroundPosition: 'right 0 center',
           }}
