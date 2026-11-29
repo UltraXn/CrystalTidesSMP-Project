@@ -4,7 +4,7 @@ import path from 'path';
 const R2_ENDPOINT = process.env.R2_ENDPOINT ?? '';
 const R2_ACCESS_KEY = process.env.R2_ACCESS_KEY ?? '';
 const R2_SECRET_KEY = process.env.R2_SECRET_KEY ?? '';
-const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME ?? 'crystaltides-mods';
+const R2_BUCKET_NAME = process.env.R2_BUCKET_NAME ?? 'ctlauncher';
 const PUBLIC_URL_BASE = process.env.R2_PUBLIC_URL ?? 'https://mods.crystaltidessmp.net';
 
 const s3Client = new S3Client({
