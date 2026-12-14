@@ -10,8 +10,13 @@ ARG PNPM_VERSION=10.29.3
 # Stage 1: Pruner - minimal workspace slice for @crystaltides/client (same as web-server)
 FROM ${NODE_IMAGE} AS pruner
 ARG TURBO_VERSION
+ARG PNPM_VERSION
 WORKDIR /app
-RUN --mount=type=cache,target=/root/.npm npm install -g turbo@${TURBO_VERSION} --no-audit --no-fund
+# pnpm también para turbo: el monorepo no usa npm.
+ENV PNPM_HOME=/pnpm
+ENV PATH=$PNPM_HOME:$PATH
+RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate \
+    && pnpm add -g turbo@${TURBO_VERSION}
 COPY . .
 RUN turbo prune --scope=@crystaltides/client --docker
 

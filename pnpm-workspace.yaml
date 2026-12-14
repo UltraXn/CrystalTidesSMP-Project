@@ -45,7 +45,9 @@ overrides:
   'postcss@<8.5.18': ^8.5.18
   'serialize-javascript@<7.0.3': ^7.0.3 # mocha (cypress-cucumber, solo tests)
   'source-map-js@<1.2.2': ^1.2.2
-  'dompurify@<3.4.17': ^3.4.17 # launcher-lite
+  'dompurify@<3.5.0': ^3.5.1 # launcher-lite
+  'cross-spawn@>=7.0.0 <7.1.1': ^7.1.2 # transitiva de varias herramientas
+  'ws@>=8.0.0 <8.23.0': ^8.23.2 # @vitest/browser (solo tests)
   'follow-redirects@<1.16.2': ^1.16.2 # node-vault > axios (web-server)
   'toml@<5.0.1': ^5.0.1 # effect (opencode-plugin-llama.cpp, solo desarrollo)
   'body-parser@>=2.0.0 <2.4.0': ^2.4.0 # express: DoS

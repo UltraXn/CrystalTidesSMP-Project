@@ -20,33 +20,39 @@ import {
 }
 
 import {
-  to = google_cloud_run_v2_service_iam_member.backend_public[0]
-  id = "${local.run_service_prefix}/${var.backend_service_name} roles/run.invoker allUsers"
+  for_each = var.enable_public_access ? toset(["0"]) : toset([])
+  to       = google_cloud_run_v2_service_iam_member.backend_public[0]
+  id       = "${local.run_service_prefix}/${var.backend_service_name} roles/run.invoker allUsers"
 }
 
 import {
-  to = google_cloud_run_v2_service_iam_member.frontend_public[0]
-  id = "${local.run_service_prefix}/${var.frontend_service_name} roles/run.invoker allUsers"
+  for_each = var.enable_public_access ? toset(["0"]) : toset([])
+  to       = google_cloud_run_v2_service_iam_member.frontend_public[0]
+  id       = "${local.run_service_prefix}/${var.frontend_service_name} roles/run.invoker allUsers"
 }
 
 import {
-  to = google_service_account.github_deployer[0]
-  id = "projects/${var.project_id}/serviceAccounts/${local.deployer_email}"
+  for_each = var.create_github_deployer_sa ? toset(["0"]) : toset([])
+  to       = google_service_account.github_deployer[0]
+  id       = "projects/${var.project_id}/serviceAccounts/${local.deployer_email}"
 }
 
 import {
-  to = google_project_iam_member.deployer_run_admin[0]
-  id = "${var.project_id} roles/run.admin serviceAccount:${local.deployer_email}"
+  for_each = var.create_github_deployer_sa ? toset(["0"]) : toset([])
+  to       = google_project_iam_member.deployer_run_admin[0]
+  id       = "${var.project_id} roles/run.admin serviceAccount:${local.deployer_email}"
 }
 
 import {
-  to = google_project_iam_member.deployer_artifact_writer[0]
-  id = "${var.project_id} roles/artifactregistry.writer serviceAccount:${local.deployer_email}"
+  for_each = var.create_github_deployer_sa ? toset(["0"]) : toset([])
+  to       = google_project_iam_member.deployer_artifact_writer[0]
+  id       = "${var.project_id} roles/artifactregistry.writer serviceAccount:${local.deployer_email}"
 }
 
 import {
-  to = google_project_iam_member.deployer_sa_user[0]
-  id = "${var.project_id} roles/iam.serviceAccountUser serviceAccount:${local.deployer_email}"
+  for_each = var.create_github_deployer_sa ? toset(["0"]) : toset([])
+  to       = google_project_iam_member.deployer_sa_user[0]
+  id       = "${var.project_id} roles/iam.serviceAccountUser serviceAccount:${local.deployer_email}"
 }
 
 import {

@@ -117,7 +117,7 @@ describe('deploy.yml - security and auth', () => {
   // turbo prune only needs apps/web-*, packages/ and the lockfile: cloning every
   // submodule (launchers, mods, plugins) only slowed the deploy down.
   it('should NOT clone submodules in deployment jobs', () => {
-    expect(workflowContent).not.toContain('submodules: recursive');
+    expect(workflowContent).not.toMatch(/submodules:\s*(true|recursive)/);
   });
 
   it('should cap Cloud Run instances on both services', () => {

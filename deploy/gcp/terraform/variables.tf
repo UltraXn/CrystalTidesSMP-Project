@@ -99,6 +99,8 @@ variable "github_deployer_sa_name" {
   default     = "github-deployer"
 }
 
+# CPU, memoria y max_instances solo valen al crear el servicio: después Terraform ignora
+# `template` y cada deploy de deploy.yml fija esos valores. Para cambiarlos, cambiar ambos.
 variable "max_instances" {
   description = "Tope de instancias por servicio de Cloud Run (acota el gasto ante picos o abuso)"
   type        = number

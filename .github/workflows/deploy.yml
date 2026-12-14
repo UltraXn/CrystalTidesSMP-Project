@@ -8,6 +8,9 @@ on:
       - 'apps/**'
       - 'packages/**'
       - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
       - 'turbo.json'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
@@ -22,11 +25,6 @@ on:
         required: true
         type: boolean
         default: true
-
-# Deploys en cola, nunca en paralelo ni cancelados a medias.
-concurrency:
-  group: deploy-${{ github.ref }}
-  cancel-in-progress: false
 
 env:
   PROJECT_ID: crystaltides-prod
@@ -56,10 +54,16 @@ jobs:
               - 'apps/web-server/**'
               - 'packages/**'
               - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
             frontend:
               - 'apps/web-client/**'
               - 'packages/**'
               - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -73,9 +77,9 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      # launcher-lite es un submódulo con CI propio (y aquí no se clona).
+      # launcher-lite es un submódulo con CI propio: aquí no se clona, así que no entra en turbo.
       - name: Run Unit Tests
-        run: pnpm turbo run test --filter=!@crystaltides/launcher-lite
+        run: pnpm turbo run test
 
   deploy-backend:
     name: Deploy Backend

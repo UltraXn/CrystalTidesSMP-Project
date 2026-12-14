@@ -10,6 +10,7 @@ on:
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - .npmrc
       - turbo.json
       - eslint.config.js
       - .github/workflows/ci-web.yml
@@ -22,6 +23,7 @@ on:
       - package.json
       - pnpm-lock.yaml
       - pnpm-workspace.yaml
+      - .npmrc
       - turbo.json
       - eslint.config.js
       - .github/workflows/ci-web.yml
