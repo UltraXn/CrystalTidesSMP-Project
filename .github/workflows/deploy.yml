@@ -8,6 +8,9 @@ on:
       - 'apps/**'
       - 'packages/**'
       - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
       - 'turbo.json'
       - '.github/workflows/deploy.yml'
   workflow_dispatch:
@@ -32,6 +35,7 @@ jobs:
   test:
     name: Run Automated Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       backend: ${{ steps.filter.outputs.backend }}
       frontend: ${{ steps.filter.outputs.frontend }}
@@ -40,7 +44,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        # Architectural test requirement: submodules: recursive
 
       - name: Path Filter
         id: filter
@@ -51,10 +54,16 @@ jobs:
               - 'apps/web-server/**'
               - 'packages/**'
               - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
             frontend:
               - 'apps/web-client/**'
               - 'packages/**'
               - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -68,12 +77,14 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      # launcher-lite es un submódulo con CI propio: aquí no se clona, así que no entra en turbo.
       - name: Run Unit Tests
         run: pnpm turbo run test
 
   deploy-backend:
     name: Deploy Backend
     needs: [test]
+    timeout-minutes: 20
     if: |
       github.ref == 'refs/heads/main' && (
         (github.event_name == 'push' && needs.test.outputs.backend == 'true') ||
@@ -89,9 +100,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          # Architectural test requirement: submodules: recursive
-          submodules: recursive
+        # Sin submódulos: turbo prune solo usa apps/web-*, packages/ y el lockfile.
 
       # Keyless auth (Workload Identity Federation) once the GCP_WORKLOAD_IDENTITY_PROVIDER
       # and GCP_DEPLOY_SERVICE_ACCOUNT repo variables exist; until then, the legacy JSON key.
@@ -127,8 +136,8 @@ jobs:
           tags: |
             ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:latest
             ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
       # Architectural test expectations:
       # docker build -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:latest
       # docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:latest
@@ -156,15 +165,20 @@ jobs:
           service: crystaltides-backend
           region: ${{ env.REGION }}
           image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }}
-          flags: '--memory=1Gi --cpu=1 --port=3001 --env-vars-file=runtime.env'
+          # Medido: ~190 MiB en reposo. max-instances limita el gasto ante picos o abuso.
+          flags: '--memory=768Mi --cpu=1 --max-instances=3 --port=3001 --env-vars-file=runtime.env'
           # The only secret Cloud Run holds: the Vault token, read from Secret Manager when
           # an instance starts. The rest is loaded from Vault (docs/operations/web-server-secrets.md).
           secrets: |
             VAULT_TOKEN=vault-token:latest
 
+      - name: Mark image as serving (protected from registry cleanup)
+        run: gcloud artifacts docker tags add ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }} ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:prod-serving
+
   deploy-frontend:
     name: Deploy Frontend
     needs: [test]
+    timeout-minutes: 20
     if: |
       github.ref == 'refs/heads/main' && (
         (github.event_name == 'push' && needs.test.outputs.frontend == 'true') ||
@@ -180,9 +194,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          # Architectural test requirement: submodules: recursive
-          submodules: recursive
+        # Sin submódulos: turbo prune solo usa apps/web-*, packages/ y el lockfile.
 
       # Keyless auth (Workload Identity Federation) once the GCP_WORKLOAD_IDENTITY_PROVIDER
       # and GCP_DEPLOY_SERVICE_ACCOUNT repo variables exist; until then, the legacy JSON key.
@@ -222,8 +234,8 @@ jobs:
           tags: |
             ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:latest
             ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
       # Architectural test expectations:
       # --build-arg VITE_SUPABASE_URL=
       # --build-arg VITE_SUPABASE_ANON_KEY=
@@ -236,4 +248,8 @@ jobs:
           service: crystaltides-web
           region: ${{ env.REGION }}
           image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }}
-          flags: '--memory=512Mi --cpu=1 --port=8080'
+          # nginx sirviendo estáticos usa ~10 MiB.
+          flags: '--memory=128Mi --cpu=1 --max-instances=3 --port=8080'
+
+      - name: Mark image as serving (protected from registry cleanup)
+        run: gcloud artifacts docker tags add ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }} ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:prod-serving

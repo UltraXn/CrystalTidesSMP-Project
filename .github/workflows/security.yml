@@ -1,12 +1,17 @@
 name: Security & Pentesting
 
 on:
+  # Los PRs a develop ya se escanean: repetir todo al mergear solo duplicaba ~15 min de jobs.
   push:
-    branches: [main, develop]
+    branches: [main]
   pull_request:
     branches: [main, develop]
   schedule:
     - cron: 30 2 * * 1 # Weekly scan at 02:30 AM on Mondays
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -42,7 +47,7 @@ jobs:
           fetch-depth: 0 # Full history for TruffleHog
 
       - name: TruffleHog OSS
-        uses: trufflesecurity/trufflehog@main # v3.88.2
+        uses: trufflesecurity/trufflehog@4ef51f69ca6347aaa76a5e64a87eac9c0c909f71 # v3.100.1
         with:
           path: ./
           base: ${{ github.event.repository.default_branch }}
@@ -150,9 +155,11 @@ jobs:
           file: apps/web-client/Dockerfile
           load: true
           tags: crystaltides-web:test
+          # Reutiliza las capas que deja deploy.yml (mismo Dockerfile).
+          cache-from: type=gha,scope=frontend
 
       - name: Trivy image scan
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: 'image'
           image-ref: crystaltides-web:test
@@ -169,7 +176,7 @@ jobs:
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
       - name: Run Trivy vulnerability scanner on Repo & Dockerfiles
-        uses: aquasecurity/trivy-action@master
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           scan-type: 'fs'
           scan-ref: '.'

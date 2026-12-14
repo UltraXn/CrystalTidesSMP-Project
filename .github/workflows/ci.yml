@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 2
-          submodules: true
+          # Sin submódulos: launcher-lite (el único en el workspace) tiene CI propio y aquí no existe.
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -41,14 +41,23 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
+      # Caché local de turbo entre runs: las tareas sin cambios se reproducen desde caché.
+      - name: Cache turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
       # launcher-lite is a submodule with its own CI (lint, Vitest, Rust): running its
       # suite here again only duplicated work and its timing-sensitive tests flaked
       # under the extra parallel load.
+      # El lint de client/server y los tests de client corren en ci-web.yml: aquí se repetían.
       - name: Lint Codebase
-        run: pnpm turbo run lint --filter=!@crystaltides/launcher-lite
+        run: pnpm turbo run lint --filter=!@crystaltides/client --filter=!@crystaltides/server
 
       - name: Run Unit Tests
-        run: pnpm turbo run test --filter=!@crystaltides/launcher-lite
+        run: pnpm turbo run test --filter=!@crystaltides/client
 
       - name: Dry Run Build
         run: pnpm turbo run build --filter=...[HEAD^1]
