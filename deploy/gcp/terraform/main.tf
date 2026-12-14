@@ -4,26 +4,45 @@
 # =========================================================================
 
 terraform {
-  required_version = ">= 1.5.0"
+  required_version = ">= 1.9"
   required_providers {
     google = {
       source  = "hashicorp/google"
-      version = "~> 5.0"
+      version = ">= 6.0"
     }
+  }
+
+  # Estado remoto: bucket regional en us-central1, versionado, dentro del free tier de Cloud Storage.
+  backend "gcs" {
+    bucket = "crystaltides-prod-tfstate"
+    prefix = "gcp"
   }
 }
 
 provider "google" {
   project = var.project_id
   region  = var.region
+
+  # Las APIs de facturación exigen proyecto de cuota con credenciales de usuario (ADC).
+  user_project_override = true
+  billing_project       = var.project_id
 }
 
 # ── 1. Habilitación de APIs de Google Cloud ──
+# Habilitar una API no cuesta; lo que cobra es el uso. Las que nadie usa se apagan con
+# disable-unused-apis.sh (Terraform solo habilita, no deshabilita lo que no gestiona).
 resource "google_project_service" "enabled_apis" {
   for_each = toset([
     "run.googleapis.com",
     "artifactregistry.googleapis.com",
-    "iam.googleapis.com"
+    "iam.googleapis.com",
+    "aiplatform.googleapis.com", # Vertex AI (Antigravity / Gemini)
+    "cloudbilling.googleapis.com",
+    "billingbudgets.googleapis.com",
+    "bigquery.googleapis.com",   # dataset del export de facturación
+    "monitoring.googleapis.com", # métricas de uso por API
+    "cloudresourcemanager.googleapis.com",
+    "serviceusage.googleapis.com",
   ])
 
   service            = each.key
@@ -35,8 +54,37 @@ resource "google_artifact_registry_repository" "crystaltides_repo" {
   depends_on    = [google_project_service.enabled_apis]
   location      = var.region
   repository_id = var.artifact_repo_name
-  description   = "Docker container registry for CrystalTides web and server images"
+  description   = "Repositorio Docker para CrystalTides"
   format        = "DOCKER"
+
+  # Limpieza automática: sin esto el repo llegó a ~50 GB de imágenes viejas.
+  # deploy.yml marca la imagen en producción con `prod-serving`, que nunca se borra.
+  cleanup_policy_dry_run = false
+
+  cleanup_policies {
+    id     = "delete-old-versions"
+    action = "DELETE"
+    condition {
+      tag_state = "ANY"
+    }
+  }
+
+  cleanup_policies {
+    id     = "keep-5-most-recent"
+    action = "KEEP"
+    most_recent_versions {
+      keep_count = var.artifact_keep_count
+    }
+  }
+
+  cleanup_policies {
+    id     = "keep-serving-and-latest"
+    action = "KEEP"
+    condition {
+      tag_state    = "TAGGED"
+      tag_prefixes = ["prod-serving", "latest"]
+    }
+  }
 }
 
 # ── 3. Servicio Cloud Run: Backend (API / Web Server) ──
@@ -49,12 +97,12 @@ resource "google_cloud_run_v2_service" "backend" {
   template {
     scaling {
       min_instance_count = 0
-      max_instance_count = 10
+      max_instance_count = var.max_instances
     }
 
     containers {
       image = "${var.region}-docker.pkg.dev/${var.project_id}/${var.artifact_repo_name}/backend:latest"
-      
+
       ports {
         container_port = var.backend_port
       }
@@ -78,9 +126,11 @@ resource "google_cloud_run_v2_service" "backend" {
   }
 
   lifecycle {
-    # Ignorar cambios de tag de imagen (gestionados por GitHub Actions en cada push)
+    # Terraform crea el servicio (recuperación ante desastres); cada revisión la configura
+    # deploy.yml (imagen, env vars, secretos de Vault, recursos). Ignorar todo `template`
+    # evita que un apply borre las env vars y el secreto que puso el deploy.
     ignore_changes = [
-      template[0].containers[0].image,
+      template,
       client,
       client_version
     ]
@@ -97,7 +147,7 @@ resource "google_cloud_run_v2_service" "frontend" {
   template {
     scaling {
       min_instance_count = 0
-      max_instance_count = 10
+      max_instance_count = var.max_instances
     }
 
     containers {
@@ -122,9 +172,11 @@ resource "google_cloud_run_v2_service" "frontend" {
   }
 
   lifecycle {
-    # Ignorar cambios de tag de imagen (gestionados por GitHub Actions en cada push)
+    # Terraform crea el servicio (recuperación ante desastres); cada revisión la configura
+    # deploy.yml (imagen, env vars, secretos de Vault, recursos). Ignorar todo `template`
+    # evita que un apply borre las env vars y el secreto que puso el deploy.
     ignore_changes = [
-      template[0].containers[0].image,
+      template,
       client,
       client_version
     ]

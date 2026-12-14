@@ -1,18 +1,25 @@
 # syntax=docker/dockerfile:1.7
 # Multi-stage frontend: Vite build → unprivileged nginx.
+# nginx no tiene imagen distroless oficial: el runtime es nginx-unprivileged (uid 101, puerto 8080).
+
+ARG NODE_IMAGE=node:24.24.0-alpine3.24@sha256:0a86784c21bbebb1d901d01fcfb06659da580c0d7e81a712d93e4fa2fb3a89f0
+ARG NGINX_IMAGE=nginxinc/nginx-unprivileged:1.31.7-alpine3.24@sha256:b5047b9b76845eac124358373c6852377c52e4b05834a47647e955dd91cb8f1e
+ARG TURBO_VERSION=2.9.14
+ARG PNPM_VERSION=10.29.3
 
 # Stage 1: Pruner - minimal workspace slice for @crystaltides/client (same as web-server)
-FROM node:24-alpine AS pruner
+FROM ${NODE_IMAGE} AS pruner
+ARG TURBO_VERSION
 WORKDIR /app
-RUN apk add --no-cache libc6-compat
+RUN --mount=type=cache,target=/root/.npm npm install -g turbo@${TURBO_VERSION} --no-audit --no-fund
 COPY . .
-RUN npx turbo prune --scope=@crystaltides/client --docker
+RUN turbo prune --scope=@crystaltides/client --docker
 
 # Stage 2: Dependencies and Vite build
-FROM node:24-alpine AS builder
+FROM ${NODE_IMAGE} AS builder
+ARG PNPM_VERSION
 WORKDIR /app
-RUN apk add --no-cache libc6-compat \
-  && corepack enable && corepack prepare pnpm@10.29.3 --activate
+RUN corepack enable && corepack prepare pnpm@${PNPM_VERSION} --activate
 
 # First install only dependencies needed for this scope (layer cached).
 # pnpm-lock.yaml records every platform variant, so the musl bindings
@@ -21,7 +28,8 @@ COPY --from=pruner /app/out/json/ .
 COPY --from=pruner /app/out/pnpm-lock.yaml ./pnpm-lock.yaml
 COPY --from=pruner /app/out/pnpm-workspace.yaml ./pnpm-workspace.yaml
 COPY --from=pruner /app/.npmrc ./.npmrc
-RUN pnpm install --frozen-lockfile
+RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
+    pnpm install --frozen-lockfile
 
 ARG VITE_SUPABASE_URL
 ARG VITE_SUPABASE_ANON_KEY
@@ -32,10 +40,7 @@ ENV VITE_SUPABASE_URL=$VITE_SUPABASE_URL \
 COPY --from=pruner /app/out/full/ .
 RUN pnpm turbo run build --filter=@crystaltides/client...
 
-FROM nginxinc/nginx-unprivileged:1.27-alpine AS runner
-USER root
-RUN apk add --no-cache curl
-USER 101
+FROM ${NGINX_IMAGE} AS runner
 
 COPY --from=builder /app/apps/web-client/dist /usr/share/nginx/html
 COPY deploy/nginx/nginx.conf /etc/nginx/conf.d/default.conf
@@ -43,7 +48,8 @@ COPY deploy/nginx/nginx.conf /etc/nginx/conf.d/default.conf
 ENV PORT=8080
 EXPOSE 8080
 
+# wget viene en BusyBox: no hace falta instalar curl ni pasar por root.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD curl -fsS "http://127.0.0.1:8080/healthz" || exit 1
+  CMD ["wget", "-q", "--spider", "http://127.0.0.1:8080/healthz"]
 
 CMD ["nginx", "-g", "daemon off;"]

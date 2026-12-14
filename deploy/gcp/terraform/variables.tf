@@ -50,9 +50,9 @@ variable "backend_cpu" {
 }
 
 variable "backend_memory" {
-  description = "Límite de RAM para el backend"
+  description = "Límite de RAM para el backend (medido: ~190 MiB en reposo)"
   type        = string
-  default     = "1Gi"
+  default     = "512Mi"
 }
 
 variable "frontend_service_name" {
@@ -74,9 +74,9 @@ variable "frontend_cpu" {
 }
 
 variable "frontend_memory" {
-  description = "Límite de RAM para el frontend"
+  description = "Límite de RAM para el frontend (nginx con estáticos: ~10 MiB)"
   type        = string
-  default     = "512Mi"
+  default     = "128Mi"
 }
 
 variable "enable_public_access" {
@@ -96,5 +96,31 @@ variable "create_github_deployer_sa" {
 variable "github_deployer_sa_name" {
   description = "Nombre de la Service Account para GitHub Actions"
   type        = string
-  default     = "github-actions-deployer"
+  default     = "github-deployer"
+}
+
+variable "max_instances" {
+  description = "Tope de instancias por servicio de Cloud Run (acota el gasto ante picos o abuso)"
+  type        = number
+  default     = 3
+}
+
+# ── Costos ──
+
+variable "billing_account" {
+  description = "Cuenta de facturación CrystalTidesSMP"
+  type        = string
+  default     = "0190B6-A013F5-6BA9B5"
+}
+
+variable "monthly_budget_clp" {
+  description = "Presupuesto mensual de alertas, en CLP (la moneda de la cuenta)"
+  type        = number
+  default     = 10000
+}
+
+variable "artifact_keep_count" {
+  description = "Versiones más recientes que se conservan por paquete en Artifact Registry"
+  type        = number
+  default     = 5
 }

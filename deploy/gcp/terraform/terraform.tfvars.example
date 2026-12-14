@@ -16,15 +16,15 @@ frontend_service_name = "crystaltides-web"
 
 # Recursos de cómputo
 backend_cpu      = "1"
-backend_memory   = "1Gi"
+backend_memory   = "512Mi"
 backend_port     = 3001
 
 frontend_cpu     = "1"
-frontend_memory  = "512Mi"
+frontend_memory  = "128Mi"
 frontend_port    = 8080
 
 enable_public_access = true
 
 # Service Account para GitHub Actions (GCP_CREDENTIALS)
 create_github_deployer_sa = true
-github_deployer_sa_name   = "github-actions-deployer"
+github_deployer_sa_name   = "github-deployer"

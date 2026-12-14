@@ -114,9 +114,24 @@ describe('deploy.yml - security and auth', () => {
     expect(workflowContent).not.toContain('"${{ secrets.ENV_FILE }}"');
   });
 
-  it('should checkout with submodules in deployment jobs', () => {
-    const submoduleMatches = (workflowContent.match(/submodules: recursive/g) || []).length;
-    expect(submoduleMatches).toBeGreaterThanOrEqual(2);
+  // turbo prune only needs apps/web-*, packages/ and the lockfile: cloning every
+  // submodule (launchers, mods, plugins) only slowed the deploy down.
+  it('should NOT clone submodules in deployment jobs', () => {
+    expect(workflowContent).not.toContain('submodules: recursive');
+  });
+
+  it('should cap Cloud Run instances on both services', () => {
+    expect((workflowContent.match(/--max-instances=3/g) || []).length).toBe(2);
+  });
+
+  it('should keep separate buildx cache scopes per image', () => {
+    expect(workflowContent).toContain('cache-to: type=gha,mode=max,scope=backend');
+    expect(workflowContent).toContain('cache-to: type=gha,mode=max,scope=frontend');
+  });
+
+  it('should tag the deployed images so registry cleanup keeps them', () => {
+    expect(workflowContent).toContain('/backend:prod-serving');
+    expect(workflowContent).toContain('/frontend:prod-serving');
   });
 
   it('should NOT contain git merge conflict markers', () => {

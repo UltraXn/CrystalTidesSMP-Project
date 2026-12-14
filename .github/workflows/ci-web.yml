@@ -6,16 +6,38 @@ on:
     paths:
       - apps/web-client/**
       - apps/web-server/**
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - eslint.config.js
+      - .github/workflows/ci-web.yml
   pull_request:
     branches: [main, develop]
     paths:
       - apps/web-client/**
       - apps/web-server/**
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - turbo.json
+      - eslint.config.js
+      - .github/workflows/ci-web.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
   web-qa:
     name: Lint, Typecheck & Unit Tests (Web)
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       CI: true
@@ -34,6 +56,14 @@ jobs:
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
+
+      # Caché local de turbo entre runs: las tareas sin cambios se reproducen desde caché.
+      - name: Cache turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
 
       # web-client and web-server resolve @crystaltides/shared from its dist/
       - name: Build shared package
@@ -62,6 +92,7 @@ jobs:
     name: Playwright E2E Golden Paths
     needs: web-qa
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       CI: true
@@ -98,6 +129,13 @@ jobs:
         run: |
           cd apps/web-client
           pnpm exec playwright install --with-deps chromium
+
+      # La caché solo guarda el navegador: las librerías del sistema hay que instalarlas igual.
+      - name: Install Playwright system deps (cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: |
+          cd apps/web-client
+          pnpm exec playwright install-deps chromium
 
       - name: Run Playwright E2E Tests
         run: |
