@@ -16,7 +16,7 @@ frontend_service_name = "crystaltides-web"
 
 # Recursos de cómputo
 backend_cpu      = "1"
-backend_memory   = "512Mi"
+backend_memory   = "768Mi"
 backend_port     = 3001
 
 frontend_cpu     = "1"

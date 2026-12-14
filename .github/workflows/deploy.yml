@@ -166,7 +166,7 @@ jobs:
           region: ${{ env.REGION }}
           image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }}
           # Medido: ~190 MiB en reposo. max-instances limita el gasto ante picos o abuso.
-          flags: '--memory=512Mi --cpu=1 --max-instances=3 --port=3001 --env-vars-file=runtime.env'
+          flags: '--memory=768Mi --cpu=1 --max-instances=3 --port=3001 --env-vars-file=runtime.env'
           # The only secret Cloud Run holds: the Vault token, read from Secret Manager when
           # an instance starts. The rest is loaded from Vault (docs/operations/web-server-secrets.md).
           secrets: |

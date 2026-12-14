@@ -50,9 +50,9 @@ variable "backend_cpu" {
 }
 
 variable "backend_memory" {
-  description = "Límite de RAM para el backend (medido: ~190 MiB en reposo)"
+  description = "Límite de RAM para el backend (~190 MiB en reposo; margen para subidas de admin de 50 MiB en memoria)"
   type        = string
-  default     = "512Mi"
+  default     = "768Mi"
 }
 
 variable "frontend_service_name" {

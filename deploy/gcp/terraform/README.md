@@ -12,7 +12,7 @@ Este módulo de Terraform define y provisiona toda la infraestructura en **Googl
    - Repositorio Docker: `us-central1-docker.pkg.dev/crystaltides-prod/crystaltides-repo`
    - Limpieza automática: conserva las 5 versiones más recientes por paquete y todo lo que tenga tag `prod-serving` (lo pone `deploy.yml` tras cada deploy) o `latest`.
 3. **Servicios Cloud Run** (máx. 3 instancias cada uno, escalan a 0):
-   - **`crystaltides-backend`**: 1 CPU, 512 MiB, puerto 3001, invocación pública (`allUsers`).
+   - **`crystaltides-backend`**: 1 CPU, 768 MiB, puerto 3001, invocación pública (`allUsers`).
    - **`crystaltides-web`**: 1 CPU, 128 MiB, puerto 8080, invocación pública (`allUsers`).
    - `ignore_changes` sobre todo `template`: Terraform crea el servicio y `deploy.yml` configura cada revisión (imagen, env vars, secreto de Vault, recursos).
 4. **Service Account para GitHub Actions**:
