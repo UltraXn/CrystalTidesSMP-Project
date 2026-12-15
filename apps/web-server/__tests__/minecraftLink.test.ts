@@ -242,6 +242,46 @@ describe('syncMinecraftLink', () => {
     expect(writes).toEqual([]);
     expect(events).toEqual(['begin', 'rollback', 'release']);
   });
+
+  // Two users linking each other's accounts lock the same two rows in opposite
+  // order; MySQL aborts one transaction with a deadlock (errno 1213).
+  const deadlockingConnection = (failures: number) => {
+    const events: string[] = [];
+    let left = failures;
+    const execute = async (sql: string) => {
+      if (sql.includes('FOR UPDATE')) return [[], []];
+      if (left > 0) {
+        left -= 1;
+        throw Object.assign(new Error('Deadlock found'), { errno: 1213 });
+      }
+      return [{ affectedRows: 1 }, []];
+    };
+    vi.spyOn(pool, 'getConnection').mockResolvedValue({
+      execute,
+      beginTransaction: async () => void events.push('begin'),
+      commit: async () => void events.push('commit'),
+      rollback: async () => void events.push('rollback'),
+      release: () => void events.push('release'),
+    } as never);
+    return events;
+  };
+
+  it('retries the link when MySQL aborts it as a deadlock victim', async () => {
+    const events = deadlockingConnection(1);
+
+    await syncMinecraftLink(UUID_X, 'Steve', USER);
+
+    expect(events).toEqual(['begin', 'rollback', 'release', 'begin', 'commit', 'release']);
+  });
+
+  it('gives up after a few deadlocks in a row', async () => {
+    const events = deadlockingConnection(10);
+
+    await expect(syncMinecraftLink(UUID_X, 'Steve', USER)).rejects.toMatchObject({ errno: 1213 });
+
+    expect(events.filter((e) => e === 'begin')).toHaveLength(3);
+    expect(events).not.toContain('commit');
+  });
 });
 
 describe('GET /api/minecraft/link/check', () => {

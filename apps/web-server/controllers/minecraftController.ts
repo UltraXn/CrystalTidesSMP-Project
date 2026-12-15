@@ -251,7 +251,30 @@ export function planMinecraftLink(
   return statements;
 }
 
+// Two users linking each other's accounts lock the same two rows in opposite
+// order, and MySQL aborts one transaction as the deadlock victim. The whole
+// transaction is safe to replay: the Supabase balance it saves is absolute.
+const MYSQL_DEADLOCK_ERRNO = 1213;
+const LINK_ATTEMPTS = 3;
+
+const isDeadlock = (error: unknown): boolean =>
+  (error as { errno?: number } | null)?.errno === MYSQL_DEADLOCK_ERRNO;
+
 export async function syncMinecraftLink(
+  sourceId: string,
+  playerName: string,
+  targetUserId: string,
+): Promise<void> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await syncMinecraftLinkOnce(sourceId, playerName, targetUserId);
+    } catch (error) {
+      if (!isDeadlock(error) || attempt >= LINK_ATTEMPTS) throw error;
+    }
+  }
+}
+
+async function syncMinecraftLinkOnce(
   sourceId: string,
   playerName: string,
   targetUserId: string,
