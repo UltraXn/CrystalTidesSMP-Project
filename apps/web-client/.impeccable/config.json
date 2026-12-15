@@ -1,0 +1,22 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": ["apps/web-client/src/pages/Stories.tsx"],
+        "createdAt": "2026-12-15T02:45:32.050Z",
+        "reason": "Claude: CodexCornerDecorations son esquineros en L (dos bordes por esquina) que enmarcan el códice, no una barra lateral"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["apps/web-client/src/pages/Stories.tsx"],
+        "createdAt": "2026-12-15T02:45:32.352Z",
+        "reason": "Claude: CodexCornerDecorations son esquineros en L (dos bordes por esquina) que enmarcan el códice, no una barra lateral"
+      }
+    ]
+  }
+}
