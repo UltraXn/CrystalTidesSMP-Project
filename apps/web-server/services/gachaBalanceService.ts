@@ -21,6 +21,15 @@ async function syncSupabaseBalance(userId: string, balance: number): Promise<voi
   }
 }
 
+/** Writes `balance` to the Supabase ledger and fails if it does not land. */
+export async function setSupabaseBalance(userId: string, balance: number): Promise<void> {
+  const { error } = await supabase
+    .from('profiles')
+    .update({ gacha_balance: balance })
+    .eq('id', userId);
+  if (error) throw error;
+}
+
 async function getSupabaseRawBalance(
   userId: string,
 ): Promise<{ raw: number | string | null; numeric: number }> {
