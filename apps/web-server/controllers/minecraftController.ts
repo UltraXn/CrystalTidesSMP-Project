@@ -57,14 +57,14 @@ const SQL = {
   RENAME_MINECRAFT_ACCOUNT:
     'UPDATE linked_accounts SET minecraft_name = ? WHERE minecraft_uuid = ?',
   RELEASE_WEB_USER_ROW:
-    'UPDATE linked_accounts SET web_user_id = NULL, discord_id = NULL, discord_tag = NULL, gacha_balance = 0 WHERE web_user_id = ?',
+    'UPDATE linked_accounts SET web_user_id = NULL, discord_id = NULL, discord_tag = NULL, gacha_balance = 0, unlocked_tiers = NULL WHERE web_user_id = ?',
   // Same statement the plugin runs after linking (WebBridgeModule).
   CLEANUP_ORPHAN_LINKS:
     'DELETE FROM linked_accounts WHERE minecraft_uuid IS NULL AND discord_id IS NULL AND web_user_id IS NULL',
   CLAIM_MINECRAFT_ROW:
-    'UPDATE linked_accounts SET minecraft_name = ?, web_user_id = ?, discord_id = ?, discord_tag = ?, gacha_balance = ? WHERE minecraft_uuid = ?',
+    'UPDATE linked_accounts SET minecraft_name = ?, web_user_id = ?, discord_id = ?, discord_tag = ?, gacha_balance = ?, unlocked_tiers = ? WHERE minecraft_uuid = ?',
   INSERT_LINK:
-    'INSERT INTO linked_accounts (minecraft_uuid, minecraft_name, web_user_id, discord_id, discord_tag, gacha_balance) VALUES (?, ?, ?, ?, ?, ?)',
+    'INSERT INTO linked_accounts (minecraft_uuid, minecraft_name, web_user_id, discord_id, discord_tag, gacha_balance, unlocked_tiers) VALUES (?, ?, ?, ?, ?, ?, ?)',
   SELECT_UNIVERSAL_LINK:
     'SELECT source, source_id, player_name, avatar_url, expires_at FROM universal_links WHERE code = ?',
   INSERT_OR_UPDATE_UNIVERSAL_LINK:
@@ -177,6 +177,7 @@ export interface LinkRow {
   discord_id: string | null;
   discord_tag: string | null;
   gacha_balance: number | null;
+  unlocked_tiers?: string | null;
 }
 
 export interface LinkStatement {
@@ -188,13 +189,25 @@ export interface LinkStatement {
  * Statements that link Minecraft account `sourceId` to web user `targetUserId`.
  *
  * linked_accounts holds one row per Minecraft account, and the plugin keeps
- * that account's stats and unlocked tiers in it. So a row is never deleted or
- * re-pointed to another account: the web user's coins and Discord link move to
- * the new account's row, and the old account keeps its own row.
+ * that account's stats in it. So a row is never deleted or re-pointed to
+ * another account: the web user's coins, unlocked tiers and Discord link move
+ * to the new account's row, and the old account keeps its own row and stats.
  *
  * `current` is the web user's row and `account` the Minecraft account's row;
  * both are the same row when the user re-links the account they already have.
  */
+/** Union of two `unlocked_tiers` values (JSON arrays as the plugin stores them), or null if both are empty. */
+function mergeUnlockedTiers(a?: string | null, b?: string | null): string | null {
+  const tiers = [a, b].flatMap((raw) =>
+    (raw ?? '')
+      .replace(/[[\]"]/g, '')
+      .split(',')
+      .map((tier) => tier.trim())
+      .filter(Boolean),
+  );
+  return tiers.length > 0 ? JSON.stringify([...new Set(tiers)]) : null;
+}
+
 export function planMinecraftLink(
   current: LinkRow | undefined,
   account: LinkRow | undefined,
@@ -213,6 +226,8 @@ export function planMinecraftLink(
   const balance = Number(current?.gacha_balance ?? 0) + Number(inherited?.gacha_balance ?? 0);
   const discordId = current?.discord_id ?? inherited?.discord_id ?? null;
   const discordTag = current?.discord_tag ?? inherited?.discord_tag ?? null;
+  // Tiers are bought with the web user's coins, so they follow the user like the balance.
+  const tiers = mergeUnlockedTiers(current?.unlocked_tiers, inherited?.unlocked_tiers);
 
   const statements: LinkStatement[] = [];
   if (current) {
@@ -226,11 +241,11 @@ export function planMinecraftLink(
     account
       ? {
           sql: SQL.CLAIM_MINECRAFT_ROW,
-          params: [playerName, targetUserId, discordId, discordTag, balance, sourceId],
+          params: [playerName, targetUserId, discordId, discordTag, balance, tiers, sourceId],
         }
       : {
           sql: SQL.INSERT_LINK,
-          params: [sourceId, playerName, targetUserId, discordId, discordTag, balance],
+          params: [sourceId, playerName, targetUserId, discordId, discordTag, balance, tiers],
         },
   );
   return statements;

@@ -23,13 +23,14 @@ const row = (overrides: Partial<LinkRow>): LinkRow => ({
   discord_id: null,
   discord_tag: null,
   gacha_balance: 0,
+  unlocked_tiers: null,
   ...overrides,
 });
 
 const sqlOf = (plan: ReturnType<typeof planMinecraftLink>) => plan.map((s) => s.sql);
 
 const INSERT_LINK =
-  'INSERT INTO linked_accounts (minecraft_uuid, minecraft_name, web_user_id, discord_id, discord_tag, gacha_balance) VALUES (?, ?, ?, ?, ?, ?)';
+  'INSERT INTO linked_accounts (minecraft_uuid, minecraft_name, web_user_id, discord_id, discord_tag, gacha_balance, unlocked_tiers) VALUES (?, ?, ?, ?, ?, ?, ?)';
 
 describe('planMinecraftLink', () => {
   it('re-linking the same account only refreshes the name: no row is deleted, the balance is untouched', () => {
@@ -59,7 +60,7 @@ describe('planMinecraftLink', () => {
     expect(plan[0].sql).toMatch(
       /^UPDATE linked_accounts SET minecraft_name = \?, web_user_id = \?/,
     );
-    expect(plan[0].params).toEqual(['Steve', USER, 'discord-x', 'steve', 300, UUID_X]);
+    expect(plan[0].params).toEqual(['Steve', USER, 'discord-x', 'steve', 300, null, UUID_X]);
   });
 
   it("does not hand another web user's coins or Discord link to the new owner", () => {
@@ -74,7 +75,7 @@ describe('planMinecraftLink', () => {
     const plan = planMinecraftLink(undefined, theirs, UUID_X, 'Steve', USER);
 
     expect(plan).toHaveLength(1);
-    expect(plan[0].params).toEqual(['Steve', USER, null, null, 0, UUID_X]);
+    expect(plan[0].params).toEqual(['Steve', USER, null, null, 0, null, UUID_X]);
   });
 
   it('switching Minecraft accounts releases the old row first and carries balance and Discord over', () => {
@@ -90,12 +91,53 @@ describe('planMinecraftLink', () => {
     const plan = planMinecraftLink(oldRow, pluginRow, UUID_X, 'Steve', USER);
 
     expect(sqlOf(plan)).toEqual([
-      'UPDATE linked_accounts SET web_user_id = NULL, discord_id = NULL, discord_tag = NULL, gacha_balance = 0 WHERE web_user_id = ?',
+      'UPDATE linked_accounts SET web_user_id = NULL, discord_id = NULL, discord_tag = NULL, gacha_balance = 0, unlocked_tiers = NULL WHERE web_user_id = ?',
       'DELETE FROM linked_accounts WHERE minecraft_uuid IS NULL AND discord_id IS NULL AND web_user_id IS NULL',
-      'UPDATE linked_accounts SET minecraft_name = ?, web_user_id = ?, discord_id = ?, discord_tag = ?, gacha_balance = ? WHERE minecraft_uuid = ?',
+      'UPDATE linked_accounts SET minecraft_name = ?, web_user_id = ?, discord_id = ?, discord_tag = ?, gacha_balance = ?, unlocked_tiers = ? WHERE minecraft_uuid = ?',
     ]);
     expect(plan[0].params).toEqual([USER]);
-    expect(plan[2].params).toEqual(['Steve', USER, 'discord-a', 'alice', 1250, UUID_X]);
+    expect(plan[2].params).toEqual(['Steve', USER, 'discord-a', 'alice', 1250, null, UUID_X]);
+  });
+
+  it('switching Minecraft accounts carries the unlocked tiers over, merged with the claimed row', () => {
+    const oldRow = row({
+      minecraft_uuid: UUID_Y,
+      web_user_id: USER,
+      unlocked_tiers: '["bronze", "silver"]',
+    });
+    const pluginRow = row({ minecraft_uuid: UUID_X, unlocked_tiers: '["silver", "gold"]' });
+
+    const plan = planMinecraftLink(oldRow, pluginRow, UUID_X, 'Steve', USER);
+
+    expect(plan[2].params).toEqual([
+      'Steve',
+      USER,
+      null,
+      null,
+      0,
+      '["bronze","silver","gold"]',
+      UUID_X,
+    ]);
+  });
+
+  it('carries the unlocked tiers to a fresh row too', () => {
+    const oldRow = row({ minecraft_uuid: UUID_Y, web_user_id: USER, unlocked_tiers: '["bronze"]' });
+
+    const plan = planMinecraftLink(oldRow, undefined, UUID_X, 'Steve', USER);
+
+    expect(plan[2].params).toEqual([UUID_X, 'Steve', USER, null, null, 0, '["bronze"]']);
+  });
+
+  it("does not hand another web user's unlocked tiers to the new owner", () => {
+    const theirs = row({
+      minecraft_uuid: UUID_X,
+      web_user_id: OTHER_USER,
+      unlocked_tiers: '["gold"]',
+    });
+
+    const plan = planMinecraftLink(undefined, theirs, UUID_X, 'Steve', USER);
+
+    expect(plan[0].params).toEqual(['Steve', USER, null, null, 0, null, UUID_X]);
   });
 
   it('gives a Minecraft account without a row a fresh one, so the old account keeps its stats and tiers', () => {
@@ -110,11 +152,11 @@ describe('planMinecraftLink', () => {
     const plan = planMinecraftLink(oldRow, undefined, UUID_X, 'Steve', USER);
 
     expect(sqlOf(plan)).toEqual([
-      'UPDATE linked_accounts SET web_user_id = NULL, discord_id = NULL, discord_tag = NULL, gacha_balance = 0 WHERE web_user_id = ?',
+      'UPDATE linked_accounts SET web_user_id = NULL, discord_id = NULL, discord_tag = NULL, gacha_balance = 0, unlocked_tiers = NULL WHERE web_user_id = ?',
       'DELETE FROM linked_accounts WHERE minecraft_uuid IS NULL AND discord_id IS NULL AND web_user_id IS NULL',
       INSERT_LINK,
     ]);
-    expect(plan[2].params).toEqual([UUID_X, 'Steve', USER, 'discord-a', 'alice', 700]);
+    expect(plan[2].params).toEqual([UUID_X, 'Steve', USER, 'discord-a', 'alice', 700, null]);
     // The old row is released by its web user, never re-pointed to the new UUID.
     expect(sqlOf(plan).join(' ')).not.toContain('SET minecraft_uuid');
   });
@@ -122,7 +164,9 @@ describe('planMinecraftLink', () => {
   it('inserts an empty row when neither side has one', () => {
     const plan = planMinecraftLink(undefined, undefined, UUID_X, 'Steve', USER);
 
-    expect(plan).toEqual([{ sql: INSERT_LINK, params: [UUID_X, 'Steve', USER, null, null, 0] }]);
+    expect(plan).toEqual([
+      { sql: INSERT_LINK, params: [UUID_X, 'Steve', USER, null, null, 0, null] },
+    ]);
   });
 
   it('never deletes a row that holds an identifier', () => {
