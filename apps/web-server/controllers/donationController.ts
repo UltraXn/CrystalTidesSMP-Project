@@ -26,51 +26,42 @@ const deleteDonationRecord = async (id: number) => {
   return await supabase.from(DONATIONS_TABLE).delete().eq('id', id);
 };
 
-const processDonationStats = (data: DonationRecord[]) => {
-  const totalAmount = data.reduce((sum, d) => sum + (Number(d.amount) || 0), 0);
-
-  const now = new Date();
-  const currentMonthIdx = now.getMonth();
-  const currentYear = now.getFullYear();
-
-  const prevDate = new Date();
-  prevDate.setMonth(now.getMonth() - 1);
-  const prevMonthIdx = prevDate.getMonth();
-  const prevYear = prevDate.getFullYear();
-
-  let currentMonthParams = 0;
-  let prevMonthParams = 0;
-  const months: Record<string, number> = {};
-
-  data.forEach((d) => {
-    const date = new Date(d.created_at ?? 0);
-    const amt = Number(d.amount) || 0;
-
-    const key = `${date.toLocaleString('default', { month: 'short' })}`;
-    months[key] = (months[key] || 0) + amt;
-
-    if (date.getMonth() === currentMonthIdx && date.getFullYear() === currentYear) {
-      currentMonthParams += amt;
+export const processDonationStats = (data: DonationRecord[], now = new Date()) => {
+  const current = now.toISOString().slice(0, 7);
+  const previous = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1))
+    .toISOString()
+    .slice(0, 7);
+  const groups = new Map<string, { count: number; total: number; months: Map<string, number> }>();
+  for (const row of data) {
+    const currency = String(row.currency || DEFAULT_CURRENCY).toUpperCase();
+    const group = groups.get(currency) ?? { count: 0, total: 0, months: new Map<string, number>() };
+    const amount = Number(row.amount) || 0;
+    group.count++;
+    group.total += amount;
+    if (row.created_at && Number.isFinite(Date.parse(row.created_at))) {
+      const month = new Date(row.created_at).toISOString().slice(0, 7);
+      group.months.set(month, (group.months.get(month) ?? 0) + amount);
     }
-
-    if (date.getMonth() === prevMonthIdx && date.getFullYear() === prevYear) {
-      prevMonthParams += amt;
-    }
-  });
-
-  let percentChange = 0;
-  if (prevMonthParams === 0) {
-    percentChange = currentMonthParams > 0 ? 100 : 0;
-  } else {
-    percentChange = ((currentMonthParams - prevMonthParams) / prevMonthParams) * 100;
+    groups.set(currency, group);
   }
-
-  const monthlyStats = Object.keys(months).map((month) => ({
-    month,
-    amount: months[month],
-  }));
-
-  return { totalAmount, currentMonthParams, percentChange, monthlyStats };
+  return Object.fromEntries(
+    Array.from(groups, ([currency, { count, total, months }]) => {
+      const value = months.get(current) ?? 0;
+      const prior = months.get(previous) ?? 0;
+      return [
+        currency,
+        {
+          count,
+          totalAmount: total,
+          currentMonth: value.toFixed(2),
+          percentChange: prior ? Math.round((100 * (value - prior)) / prior) : value ? 100 : 0,
+          monthlyStats: Array.from(months.keys())
+            .sort()
+            .map((month) => ({ month, amount: months.get(month) })),
+        },
+      ];
+    }),
+  );
 };
 
 // Helper to send Discord Webhook
@@ -169,22 +160,21 @@ export const getDonations = async (req: Request, res: Response) => {
 
 export const createDonation = async (req: Request, res: Response) => {
   try {
-    const { from_name, amount, currency, message, is_public, email } = req.body;
+    const { donor_name, amount, currency, message, is_public } = req.body;
 
     const { data, error } = await insertDonationRecord({
-      from_name,
+      from_name: donor_name,
       amount,
       currency: currency || DEFAULT_CURRENCY,
       message,
-      is_public: is_public ?? true,
-      buyer_email: email,
+      is_public: is_public === true,
       created_at: new Date(),
     });
 
     if (error) throw error;
 
     // Optionally trigger webhook for real manual donations too
-    if (data) await sendDiscordWebhook(data);
+    if (data?.is_public === true) await sendDiscordWebhook(data);
 
     res.status(201).json(data);
   } catch (error) {
@@ -196,7 +186,16 @@ export const createDonation = async (req: Request, res: Response) => {
 export const updateDonation = async (req: Request, res: Response) => {
   try {
     const id = Number.parseInt(ensureString(req.params.id), 10);
-    const { data, error } = await updateDonationRecord(id, req.body);
+    const { donor_name, amount, currency, message, is_public, source, status } = req.body;
+    const { data, error } = await updateDonationRecord(id, {
+      from_name: donor_name,
+      amount,
+      currency,
+      message,
+      is_public,
+      source,
+      status,
+    });
 
     if (error) throw error;
     res.json(data);
@@ -221,22 +220,34 @@ export const deleteDonation = async (req: Request, res: Response) => {
 
 export const getDonationStats = async (req: Request, res: Response) => {
   try {
-    // Fetch all amounts for calc (warning: heavy if many rows, better to use RPC or created aggregated view later)
-    const { data, error } = await supabase
-      .from(DONATIONS_TABLE)
-      .select('amount, created_at, currency');
+    // Supabase caps each response. Keep a deterministic order across pages.
+    const data: DonationRecord[] = [];
+    const size = 500;
+    while (true) {
+      const {
+        data: rows,
+        error,
+        count,
+      } = await supabase
+        .from(DONATIONS_TABLE)
+        .select('amount, created_at, currency', { count: 'exact' })
+        .order('id', { ascending: true })
+        .range(data.length, data.length + size - 1);
+      if (error) throw error;
+      if (!rows?.length) break;
+      data.push(...rows);
+      if (count !== null ? data.length >= count : rows.length < size) break;
+    }
 
-    if (error) throw error;
-
-    const stats = processDonationStats(data);
-
-    res.json({
-      totalAmount: stats.totalAmount,
-      currentMonth: stats.currentMonthParams.toFixed(2),
-      percentChange: Math.round(stats.percentChange),
-      count: data.length,
-      monthlyStats: stats.monthlyStats,
-    });
+    const byCurrency = processDonationStats(data);
+    // The existing dashboard KPI displays USD.
+    const usd = byCurrency[DEFAULT_CURRENCY] ?? {
+      totalAmount: 0,
+      currentMonth: '0.00',
+      percentChange: 0,
+      monthlyStats: [],
+    };
+    res.json({ ...usd, currency: DEFAULT_CURRENCY, count: data.length, byCurrency });
   } catch (error) {
     console.error('Error fetching donation stats:', error);
     res.status(500).json({ message: 'Error fetching stats' });

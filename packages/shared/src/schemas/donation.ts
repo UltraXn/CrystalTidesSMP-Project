@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const createDonationPayloadSchema = z.object({
+  is_public: z.boolean().optional(),
   donor_name: z.string().min(1, 'El nombre no puede estar vacío'),
   amount: z.number().positive('El monto debe ser positivo'),
   currency: z.string().length(3, 'La moneda debe tener 3 caracteres (ej. USD)'),
@@ -10,6 +11,7 @@ export const createDonationPayloadSchema = z.object({
 });
 
 export const updateDonationPayloadSchema = z.object({
+  is_public: z.boolean().optional(),
   donor_name: z.string().min(1).optional(),
   amount: z.number().positive().optional(),
   currency: z.string().length(3).optional(),
