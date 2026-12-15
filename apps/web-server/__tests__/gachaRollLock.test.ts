@@ -2,7 +2,6 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import pool from '../config/database.js';
 import supabase from '../config/supabaseClient.js';
 import * as balanceService from '../services/gachaBalanceService.js';
-import * as commandService from '../services/commandService.js';
 import { rollGacha, MAX_ROLLS_IN_FLIGHT } from '../services/gachaService.js';
 import { FakeSupabase } from './helpers/fakeSupabase.js';
 
@@ -17,7 +16,7 @@ describe('rollGacha per-user lock', () => {
   let heldLocks: Set<string>;
   let getConnection: ReturnType<typeof vi.spyOn>;
   let releasedConnections: number;
-  let deduct: ReturnType<typeof vi.spyOn>;
+  let changeBalance: ReturnType<typeof vi.spyOn>;
   let db: FakeSupabase;
 
   beforeEach(() => {
@@ -42,14 +41,14 @@ describe('rollGacha per-user lock', () => {
       },
     })) as never);
 
-    db = new FakeSupabase({ gacha_history: [] });
+    db = new FakeSupabase({ gacha_history: [], gacha_free_roll_claims: [] });
     vi.spyOn(supabase, 'from').mockImplementation(db.from as unknown as typeof supabase.from);
 
     vi.spyOn(balanceService, 'getLinkedMinecraftNick').mockResolvedValue('Steve');
     vi.spyOn(balanceService, 'getGachaBalance').mockResolvedValue(1000);
     vi.spyOn(balanceService, 'getUnlockedTiers').mockResolvedValue([]);
-    deduct = vi.spyOn(balanceService, 'deductGachaBalance').mockResolvedValue(900);
-    vi.spyOn(commandService, 'queueCommands').mockResolvedValue([]);
+    // Charges the roll and enqueues its rewards in one MySQL transaction.
+    changeBalance = vi.spyOn(balanceService, 'changeBalance').mockResolvedValue(1000);
   });
 
   afterEach(() => {
@@ -62,9 +61,10 @@ describe('rollGacha per-user lock', () => {
     );
 
     expect(outcomes(results)).toEqual({ fulfilled: 1, inProgress: 9 });
-    expect(deduct).not.toHaveBeenCalled();
-    // The history row is what consumes the free roll.
-    expect(db.rows('gacha_history')).toHaveLength(1);
+    // The one roll that ran was the free one: nothing charged, one claim taken.
+    expect(changeBalance).toHaveBeenCalledTimes(1);
+    expect(Math.abs(changeBalance.mock.calls[0][1] as number)).toBe(0);
+    expect(db.rows('gacha_free_roll_claims')).toHaveLength(1);
   });
 
   it('reports a lock MySQL could not take as a failure, not as a roll in progress', async () => {

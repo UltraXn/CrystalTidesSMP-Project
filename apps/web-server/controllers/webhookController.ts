@@ -107,7 +107,7 @@ export const buildDonationRecord = (payload: KofiWebhookPayload): DonationDbReco
   amount: payload.amount,
   currency: payload.currency,
   url: payload.url,
-  is_public: payload.is_public !== false,
+  is_public: payload.is_public === true,
 });
 
 /**
@@ -115,7 +115,10 @@ export const buildDonationRecord = (payload: KofiWebhookPayload): DonationDbReco
  */
 export const persistDonation = async (payload: KofiWebhookPayload) => {
   const record = buildDonationRecord(payload);
-  return supabase.from(DONATIONS_TABLE).upsert(record, { onConflict: 'message_id' }).select();
+  return supabase
+    .from(DONATIONS_TABLE)
+    .upsert(record, { onConflict: 'message_id', ignoreDuplicates: true })
+    .select('message_id');
 };
 
 /**
@@ -157,6 +160,7 @@ export const EVENT_ROUTING_DICTIONARY: Record<string, WebhookEventHandler> = {
  * Routes payment webhook payload through the event routing dictionary.
  */
 export const routeWebhookEvent = async (payload: KofiWebhookPayload): Promise<void> => {
+  if (payload.is_public !== true) return;
   const eventType = payload.type ?? EVENT_TYPES.DONATION;
   const handler =
     EVENT_ROUTING_DICTIONARY[eventType] ?? EVENT_ROUTING_DICTIONARY[EVENT_TYPES.DONATION];
@@ -223,21 +227,15 @@ export const handleKofiWebhook = async (req: Request, res: Response): Promise<Re
     }
 
     const payload = parseResult.data;
-    console.log(
-      `Ko-Fi Payload received: message_id=${payload.message_id}, amount=${payload.amount} ${payload.currency}`,
-    );
-
     // 4. Idempotent database insertion
-    const { error: dbError } = await persistDonation(payload);
+    const { data: inserted, error: dbError } = await persistDonation(payload);
     if (dbError) {
       console.error('Error saving query to Supabase:', dbError);
       return res.status(500).json({ error: ERROR_MESSAGES.DATABASE_ERROR });
     }
 
-    console.log(`Donation saved: ${payload.amount} ${payload.currency} from ${payload.from_name}`);
-
     // 5. Dispatch through Event Routing Dictionary
-    await routeWebhookEvent(payload);
+    if (inserted?.length) await routeWebhookEvent(payload);
 
     return res.status(200).send(SUCCESS_MESSAGES.DONATION_RECORDED);
   } catch (err) {

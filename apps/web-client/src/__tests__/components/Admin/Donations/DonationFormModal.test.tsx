@@ -167,7 +167,7 @@ describe('DonationFormModal', () => {
                     amount: 50,
                     currency: 'EUR',
                     message: 'Support donation',
-                    is_public: true,
+                    is_public: false,
                 })
             );
             expect(onClose).toHaveBeenCalledTimes(1);

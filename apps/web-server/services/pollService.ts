@@ -40,14 +40,11 @@ interface CreatePollDTO {
   discord_link?: string;
 }
 
-interface UpdatePollDTO {
-  title: string;
-  title_en?: string;
-  question: string;
-  question_en?: string;
-  options: (string | { label: string; label_en?: string })[];
-  closes_at?: string;
-}
+type UpdatePollDTO = Partial<
+  Pick<CreatePollDTO, 'title' | 'title_en' | 'question' | 'question_en' | 'options'>
+> & {
+  closes_at?: string | null;
+};
 
 interface PaginatedPollsQuery {
   page: number;
@@ -174,6 +171,9 @@ const validateOptionBelongsToPoll = async (pollId: number, optionId: number): Pr
   }
 };
 
+export class PollClosedError extends Error {}
+export class AlreadyVotedError extends Error {}
+
 const validatePollIsActiveAndOpen = async (pollId: number): Promise<void> => {
   const { data: poll, error } = await supabase
     .from(TABLES.POLLS)
@@ -185,10 +185,10 @@ const validatePollIsActiveAndOpen = async (pollId: number): Promise<void> => {
     throw new Error(ERRORS.POLL_NOT_FOUND);
   }
   if (!poll.is_active) {
-    throw new Error(ERRORS.POLL_INACTIVE);
+    throw new PollClosedError(ERRORS.POLL_INACTIVE);
   }
   if (poll.closes_at && new Date(poll.closes_at) <= new Date()) {
-    throw new Error(ERRORS.POLL_EXPIRED);
+    throw new PollClosedError(ERRORS.POLL_EXPIRED);
   }
 };
 
@@ -202,9 +202,10 @@ const recordUserVote = async (pollId: number, optionId: number, userId: string):
   ]);
 
   if (!voteError) return;
+  if (voteError.code === 'PT409') throw new PollClosedError(ERRORS.POLL_INACTIVE);
 
   if (voteError.code === CONSTANTS.PG_UNIQUE_VIOLATION) {
-    throw new Error(ERRORS.ALREADY_VOTED);
+    throw new AlreadyVotedError(ERRORS.ALREADY_VOTED);
   }
   throw voteError;
 };
@@ -262,44 +263,6 @@ const prepareOptionsForInsert = async (
   );
 };
 
-const upsertOptionAtIndex = async (
-  pollId: number,
-  optionInput: string | { label: string; label_en?: string },
-  existingOption?: PollOption,
-): Promise<void> => {
-  const { label, label_en } = await resolveOptionLabelAndTranslation(optionInput);
-
-  if (existingOption) {
-    await supabase
-      .from(TABLES.POLL_OPTIONS)
-      .update({ label, label_en })
-      .eq(COLUMNS.ID, existingOption.id);
-    return;
-  }
-
-  await supabase.from(TABLES.POLL_OPTIONS).insert({
-    poll_id: pollId,
-    label,
-    label_en,
-    votes: 0,
-  });
-};
-
-const syncPollOptions = async (
-  pollId: number,
-  options: (string | { label: string; label_en?: string })[],
-  existingOptions: PollOption[],
-): Promise<void> => {
-  for (let i = 0; i < options.length; i++) {
-    await upsertOptionAtIndex(pollId, options[i], existingOptions[i]);
-  }
-
-  if (existingOptions.length > options.length) {
-    const toDelete = existingOptions.slice(options.length).map((o) => o.id);
-    await supabase.from(TABLES.POLL_OPTIONS).delete().in(COLUMNS.ID, toDelete);
-  }
-};
-
 const deactivateGlobalPolls = async (): Promise<void> => {
   await supabase
     .from(TABLES.POLLS)
@@ -315,6 +278,8 @@ export const getActivePoll = async () => {
     .from(TABLES.POLLS)
     .select('*')
     .eq(COLUMNS.IS_ACTIVE, true)
+    .is('thread_id', null)
+    .or(`closes_at.is.null,closes_at.gt.${new Date().toISOString()}`)
     .order(COLUMNS.CREATED_AT, { ascending: false })
     .limit(1)
     .maybeSingle();
@@ -405,39 +370,17 @@ export const createPoll = async ({
   return poll;
 };
 
-export const updatePoll = async (
-  id: number,
-  { title, title_en, question, question_en, options, closes_at }: UpdatePollDTO,
-) => {
-  const finalTitleEn = await resolveLocalizedText(title, title_en);
-  const finalQuestionEn = await resolveLocalizedText(question, question_en);
-
-  const { data: poll, error } = await supabase
-    .from(TABLES.POLLS)
-    .update({
-      title,
-      title_en: finalTitleEn,
-      question,
-      question_en: finalQuestionEn,
-      closes_at,
-    })
-    .eq(COLUMNS.ID, id)
-    .select()
-    .single();
-
-  if (error) throw error;
-
-  if (options && Array.isArray(options)) {
-    const { data: existingOptions } = await supabase
-      .from(TABLES.POLL_OPTIONS)
-      .select('*')
-      .eq(COLUMNS.POLL_ID, id)
-      .order(COLUMNS.ID, { ascending: true });
-
-    await syncPollOptions(id, options, existingOptions || []);
+export const updatePoll = async (id: number, input: UpdatePollDTO) => {
+  const patch = { ...input };
+  if (input.title) patch.title_en = await resolveLocalizedText(input.title, input.title_en);
+  if (input.question)
+    patch.question_en = await resolveLocalizedText(input.question, input.question_en);
+  if (input.options) {
+    patch.options = await Promise.all(input.options.map(resolveOptionLabelAndTranslation));
   }
-
-  return poll;
+  const { data, error } = await supabase.rpc('edit_poll_atomic', { p_id: id, p_patch: patch });
+  if (error) throw error;
+  return data;
 };
 
 export const closePoll = async (id: number) => {

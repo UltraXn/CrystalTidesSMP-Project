@@ -207,6 +207,12 @@ export const vote = async (req: Request, res: Response) => {
 
     return sendSuccess(res, result, POLL_MESSAGES.VOTE_RECORDED);
   } catch (error: unknown) {
+    if (error instanceof pollService.PollClosedError) {
+      return sendError(res, error.message, 'POLL_CLOSED', 409);
+    }
+    if (error instanceof pollService.AlreadyVotedError) {
+      return sendError(res, error.message, POLL_ERROR_CODES.ALREADY_VOTED, 409);
+    }
     return sendError(res, getErrorMessage(error));
   }
 };
@@ -230,6 +236,9 @@ export const update = async (req: Request, res: Response) => {
     const result = await pollService.updatePoll(id, req.body);
     return sendSuccess(res, result, POLL_MESSAGES.UPDATED);
   } catch (error: unknown) {
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'PT409') {
+      return sendError(res, 'Poll already has votes', 'POLL_LOCKED', 409);
+    }
     return sendError(res, getErrorMessage(error));
   }
 };

@@ -41,16 +41,21 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
 
   // Stats calculation
   const stats = useMemo(() => {
-    if (!donations.length) return { total: '0.00', count: 0, avg: '0.00' };
-    const total = donations.reduce(
-      (acc: number, curr: Donation) => acc + (Number(curr.amount) || 0),
-      0,
-    );
-    return {
-      total: total.toFixed(2),
-      count: donations.length,
-      avg: (total / donations.length).toFixed(2),
-    };
+    const groups = new Map<string, { sum: number; count: number }>();
+    for (const donation of donations) {
+      const currency = donation.currency?.toUpperCase() || 'USD';
+      const group = groups.get(currency) ?? { sum: 0, count: 0 };
+      group.sum += Number(donation.amount) || 0;
+      group.count++;
+      groups.set(currency, group);
+    }
+    const format = (average: boolean) =>
+      Array.from(
+        groups,
+        ([currency, { sum, count }]) =>
+          (currency === 'USD' ? '$' : currency + ' ') + (sum / (average ? count : 1)).toFixed(2),
+      ).join(' · ') || '$0.00';
+    return { total: format(false), count: donations.length, avg: format(true) };
   }, [donations]);
 
   const handleNew = () => {
@@ -74,6 +79,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
     // Map Donation to DonationPayload expected by mutations
     const payload = {
       donor_name: donationData.from_name,
+      is_public: donationData.is_public,
       amount: donationData.amount,
       currency: donationData.currency,
       message: donationData.message,
@@ -205,7 +211,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
             <DollarSign />
           </div>
           <div className="stat-info">
-            <span className="stat-value">${stats.total}</span>
+            <span className="stat-value">{stats.total}</span>
             <span className="stat-label">{t('admin.donations.stats.total')}</span>
           </div>
         </div>
@@ -229,7 +235,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
             <Filter />
           </div>
           <div className="stat-info">
-            <span className="stat-value">${stats.avg}</span>
+            <span className="stat-value">{stats.avg}</span>
             <span className="stat-label">{t('admin.donations.stats.avg')}</span>
           </div>
         </div>
