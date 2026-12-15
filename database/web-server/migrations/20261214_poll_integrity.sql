@@ -30,6 +30,7 @@ RETURNS jsonb LANGUAGE plpgsql SECURITY INVOKER SET search_path = '' AS $$
 DECLARE
   target public.polls%ROWTYPE;
   old_options jsonb;
+  new_options jsonb;
   changed boolean := false;
 BEGIN
   SELECT * INTO STRICT target FROM public.polls WHERE id = p_id FOR UPDATE;
@@ -39,7 +40,10 @@ BEGIN
     END IF;
     SELECT jsonb_agg(jsonb_build_object('label', label, 'label_en', label_en) ORDER BY id)
       INTO old_options FROM public.poll_options WHERE poll_id = p_id;
-    changed := old_options IS DISTINCT FROM (p_patch->'options');
+    -- Same shape on both sides: an omitted label_en compares equal to NULL.
+    SELECT jsonb_agg(jsonb_build_object('label', opt->>'label', 'label_en', opt->>'label_en') ORDER BY n)
+      INTO new_options FROM jsonb_array_elements(p_patch->'options') WITH ORDINALITY AS items(opt, n);
+    changed := old_options IS DISTINCT FROM new_options;
   END IF;
   IF (changed OR (p_patch ? 'question' AND (p_patch->>'question') IS DISTINCT FROM target.question)
               OR (p_patch ? 'question_en' AND (p_patch->>'question_en') IS DISTINCT FROM target.question_en))
