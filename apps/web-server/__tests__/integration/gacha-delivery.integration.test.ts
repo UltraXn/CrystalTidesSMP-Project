@@ -28,12 +28,13 @@ beforeAll(async () => {
   );
   await db.query('CREATE TABLE web_pending_commands (command VARCHAR(100) UNIQUE) ENGINE=InnoDB');
   await db.query("INSERT INTO linked_accounts VALUES ('demo', 10)");
-});
+  // Pulling and booting the MySQL image takes far longer than the default hook timeout.
+}, 180_000);
 
 afterAll(async () => {
   await db?.end();
   await container?.stop();
-});
+}, 60_000);
 
 it('rolls back the entire batch and serializes competing charges', async () => {
   const charge = (commands: string[]) =>
