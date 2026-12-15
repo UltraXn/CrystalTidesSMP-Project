@@ -17,7 +17,7 @@ async function syncSupabaseBalance(userId: string, balance: number): Promise<voi
     if (error) throw error;
   } catch (error) {
     // MySQL has committed. A failed mirror must never cause a second debit.
-    console.error('[GachaBalance] Profile sync failed', userId, error);
+    console.error('[GachaBalance] Profile sync failed', error);
   }
 }
 
@@ -94,7 +94,7 @@ export async function changeBalance(
     await conn.rollback().catch(() => {});
     if (profileChanged) {
       await changeProfileBalance(userId, -delta).catch((err) =>
-        console.error('[GachaBalance] Profile compensation failed', userId, err),
+        console.error('[GachaBalance] Profile compensation failed', err),
       );
     }
     throw error;

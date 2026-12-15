@@ -197,7 +197,7 @@ export const vote = async (req: Request, res: Response) => {
         res,
         POLL_MESSAGES.ALREADY_VOTED_DEVICE,
         POLL_ERROR_CODES.ALREADY_VOTED,
-        400,
+        409,
       );
     }
 
