@@ -54,7 +54,7 @@ El cambio se limita a `apps/web-server/routes/aiRoutes.ts`, `apps/web-server/rou
 
 Los resultados van bajo `data.sources` en la respuesta estándar del backend. Cada uno lleva `status` (`available`, `unavailable` o `stale`), `coverage`, `observedAt` (UTC ISO 8601 o `null`) y `value`. Usar `stale` solo para series incorporadas después del MVP con fecha de origen verificable. Capturar una hora de corte por solicitud. Consultar fuentes independientes en paralelo con límite de tres segundos por fuente. Cualquier fallo individual devuelve `unavailable`, `observedAt: null` y `value: null` en el parte parcial. La ausencia de registros con una respuesta exitosa devuelve `received: 0` y cobertura `received_only`. El endpoint mantiene HTTP 200 para un parte degradado, y los middlewares conservan 401 y 403 para accesos sin autorización. Las pruebas deben congelar la hora, comprobar el límite superior exclusivo y verificar que fallen las fuentes de forma independiente, incluida la expiración del límite de tiempo. El cron, Prometheus y la publicación son entregas separadas.
 
-**Pruebas previstas.** Ejecutar en `apps/web-server` `bun run test opsReport serverStatusRoutes`. Cubrir rol de staff, 401/403, una fuente fallida, cero válido, ningún dato personal en la respuesta y compatibilidad con la ruta pública de estado.
+**Pruebas previstas.** Ejecutar en `apps/web-server` `pnpm test opsReport serverStatusRoutes`. Cubrir rol de staff, 401/403, una fuente fallida, cero válido, ningún dato personal en la respuesta y compatibilidad con la ruta pública de estado.
 
 ### 2. Economía medible en paralelo
 
