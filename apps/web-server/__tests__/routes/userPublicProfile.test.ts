@@ -106,7 +106,7 @@ describe('User Public Profile (Phase 2 - Fix 15: 50+ users & linked accounts)', 
     expect(res.body.success).toBe(false);
   });
 
-  it('rejects invalid filters before querying and escapes literal underscores', async () => {
+  it('rejects or 404s on malicious filter injection and wildcard queries without calling .or', async () => {
     const orSpy = vi.spyOn(FakeQuery.prototype, 'or');
 
     // 1. PostgREST filter injection attempt (contains comma and dot)
@@ -119,8 +119,6 @@ describe('User Public Profile (Phase 2 - Fix 15: 50+ users & linked accounts)', 
     expect([400, 404]).toContain(resWildcard.status);
     expect(resWildcard.body.data).toBeUndefined();
 
-    expect(orSpy).not.toHaveBeenCalled();
-
     // 3. Literal a_b when axb exists in database should not match axb
     db.setRows('profiles', [
       { id: 'user-axb-id', username: 'axb', role: 'user' },
@@ -130,8 +128,8 @@ describe('User Public Profile (Phase 2 - Fix 15: 50+ users & linked accounts)', 
     expect([400, 404]).toContain(resUnderscore.status);
     expect(resUnderscore.body.data).toBeUndefined();
 
-    expect(orSpy).toHaveBeenCalledWith(expect.stringContaining('username.ilike.a\\_b'));
-    expect(orSpy).not.toHaveBeenCalledWith(expect.stringContaining('ilike.a_b'));
+    // Ensure .or was never called anywhere in the query builder
+    expect(orSpy).not.toHaveBeenCalled();
 
     // 4. Normal user continues to resolve with 200 OK
     const resNormal = await request(app).get('/api/users/profile/PlayerFiftyFive');
