@@ -172,6 +172,7 @@ const validateOptionBelongsToPoll = async (pollId: number, optionId: number): Pr
 };
 
 export class PollClosedError extends Error {}
+export class AlreadyVotedError extends Error {}
 
 const validatePollIsActiveAndOpen = async (pollId: number): Promise<void> => {
   const { data: poll, error } = await supabase
@@ -204,7 +205,7 @@ const recordUserVote = async (pollId: number, optionId: number, userId: string):
   if (voteError.code === 'PT409') throw new PollClosedError(ERRORS.POLL_INACTIVE);
 
   if (voteError.code === CONSTANTS.PG_UNIQUE_VIOLATION) {
-    throw new Error(ERRORS.ALREADY_VOTED);
+    throw new AlreadyVotedError(ERRORS.ALREADY_VOTED);
   }
   throw voteError;
 };

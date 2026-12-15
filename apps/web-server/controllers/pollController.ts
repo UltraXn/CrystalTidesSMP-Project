@@ -210,6 +210,9 @@ export const vote = async (req: Request, res: Response) => {
     if (error instanceof pollService.PollClosedError) {
       return sendError(res, error.message, 'POLL_CLOSED', 409);
     }
+    if (error instanceof pollService.AlreadyVotedError) {
+      return sendError(res, error.message, POLL_ERROR_CODES.ALREADY_VOTED, 409);
+    }
     return sendError(res, getErrorMessage(error));
   }
 };
