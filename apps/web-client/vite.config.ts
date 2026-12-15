@@ -64,7 +64,16 @@ export default defineConfig(async () => {
     process.env.NODE_ENV = 'production';
   }
 
-  const plugins: PluginOption[] = [react({ plugins: [] }) as unknown as PluginOption];
+  // Vitest y Storybook montan componentes sueltos: necesitan el plugin de React normal.
+  // La app (dev y build) usa el modo framework de React Router, que ya incluye React.
+  const isStorybook = process.argv.some((arg) => arg.includes('storybook'));
+  const plugins: PluginOption[] = [];
+  if (process.env.VITEST || isStorybook) {
+    plugins.push(react({ plugins: [] }) as unknown as PluginOption);
+  } else {
+    const { reactRouter } = await import('@react-router/dev/vite');
+    plugins.push(reactRouter());
+  }
   if (!process.env.VITEST) {
     const tailwindcss = (await import('@tailwindcss/vite')).default;
     plugins.push(tailwindcss());
@@ -85,7 +94,7 @@ export default defineConfig(async () => {
       : undefined,
     plugins,
     optimizeDeps: {
-      entries: ['index.html', 'src/main.tsx', 'src/App.tsx'],
+      entries: ['src/root.tsx', 'src/routes.ts'],
       include: [
         'react',
         'react-dom',
