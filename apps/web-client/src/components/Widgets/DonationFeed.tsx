@@ -51,7 +51,7 @@ export default function DonationFeed({ mockDonations }: Readonly<DonationFeedPro
       try {
         const { data, error } = await supabase
           .from('donations')
-          .select('*')
+          .select('id,message_id,from_name,amount,currency,message,message_en,created_at,is_public')
           .eq('is_public', true)
           .order('created_at', { ascending: false })
           .limit(20);
@@ -72,10 +72,11 @@ export default function DonationFeed({ mockDonations }: Readonly<DonationFeedPro
       .channel('public:donations')
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'donations' },
+        { event: 'INSERT', schema: 'public', table: 'donations', filter: 'is_public=eq.true' },
         (payload: { new: Donation }) => {
           if (ignore) return;
           const donation = payload.new;
+          if (donation.is_public !== true) return;
           const id = donation.id ?? donation.message_id ?? `new-${Date.now()}`;
 
           // Marcar como "nueva" temporalmente para la animación
