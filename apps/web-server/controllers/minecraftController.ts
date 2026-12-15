@@ -6,6 +6,7 @@ import * as minecraftService from '../services/minecraftService.js';
 import * as skinService from '../services/skinService.js';
 import { encodeQueueCommand } from '../services/commandService.js';
 import pool from '../config/database.js';
+import { setSupabaseBalance } from '../services/gachaBalanceService.js';
 import { ensureString } from '../utils/typeUtils.js';
 import { STAFF_ROLES } from '../utils/roleUtils.js';
 import type { Pool, PoolConnection, ResultSetHeader } from 'mysql2/promise';
@@ -54,12 +55,19 @@ const SQL = {
   UPDATE_DISCORD_BY_WEB_ID:
     'UPDATE linked_accounts SET discord_id = ?, discord_tag = ? WHERE web_user_id = ?',
   DELETE_UNIVERSAL_CODE: 'DELETE FROM universal_links WHERE code = ?',
-  DELETE_BY_MINECRAFT_UUID: 'DELETE FROM linked_accounts WHERE minecraft_uuid = ?',
-  DELETE_BY_WEB_USER_ID: 'DELETE FROM linked_accounts WHERE web_user_id = ?',
-  INSERT_FULL_LINK:
+  LOCK_LINK_BY_WEB_ID: 'SELECT * FROM linked_accounts WHERE web_user_id = ? FOR UPDATE',
+  LOCK_LINK_BY_MINECRAFT_UUID: 'SELECT * FROM linked_accounts WHERE minecraft_uuid = ? FOR UPDATE',
+  RENAME_MINECRAFT_ACCOUNT:
+    'UPDATE linked_accounts SET minecraft_name = ? WHERE minecraft_uuid = ?',
+  RELEASE_WEB_USER_ROW:
+    'UPDATE linked_accounts SET web_user_id = NULL, discord_id = NULL, discord_tag = NULL, gacha_balance = 0, unlocked_tiers = NULL WHERE web_user_id = ?',
+  // Same statement the plugin runs after linking (WebBridgeModule).
+  CLEANUP_ORPHAN_LINKS:
+    'DELETE FROM linked_accounts WHERE minecraft_uuid IS NULL AND discord_id IS NULL AND web_user_id IS NULL',
+  CLAIM_MINECRAFT_ROW:
+    'UPDATE linked_accounts SET minecraft_name = ?, web_user_id = ?, discord_id = ?, discord_tag = ?, gacha_balance = ?, unlocked_tiers = ? WHERE minecraft_uuid = ?',
+  INSERT_LINK:
     'INSERT INTO linked_accounts (minecraft_uuid, minecraft_name, web_user_id, discord_id, discord_tag, gacha_balance, unlocked_tiers) VALUES (?, ?, ?, ?, ?, ?, ?)',
-  INSERT_BASIC_LINK:
-    'INSERT INTO linked_accounts (minecraft_uuid, minecraft_name, web_user_id) VALUES (?, ?, ?)',
   SELECT_UNIVERSAL_LINK:
     'SELECT source, source_id, player_name, avatar_url, expires_at FROM universal_links WHERE code = ?',
   INSERT_OR_UPDATE_UNIVERSAL_LINK:
@@ -166,36 +174,146 @@ async function syncSupabaseMetadata(
   }
 }
 
-type SqlExecutor = Pick<Pool | PoolConnection, 'execute'>;
+export interface LinkRow {
+  minecraft_uuid: string | null;
+  web_user_id: string | null;
+  discord_id: string | null;
+  discord_tag: string | null;
+  gacha_balance: number | null;
+  unlocked_tiers?: string | null;
+}
 
-async function syncMinecraftLink(
+export interface LinkStatement {
+  sql: string;
+  params: (string | number | null)[];
+}
+
+/**
+ * Statements that link Minecraft account `sourceId` to web user `targetUserId`.
+ *
+ * linked_accounts holds one row per Minecraft account, and the plugin keeps
+ * that account's stats in it. So a row is never deleted or re-pointed to
+ * another account: the web user's coins, unlocked tiers and Discord link move
+ * to the new account's row, and the old account keeps its own row and stats.
+ *
+ * `current` is the web user's row and `account` the Minecraft account's row;
+ * both are the same row when the user re-links the account they already have.
+ */
+/** Union of two `unlocked_tiers` values (JSON arrays as the plugin stores them), or null if both are empty. */
+function mergeUnlockedTiers(a?: string | null, b?: string | null): string | null {
+  const tiers = [a, b].flatMap((raw) =>
+    (raw ?? '')
+      .replace(/[[\]"]/g, '')
+      .split(',')
+      .map((tier) => tier.trim())
+      .filter(Boolean),
+  );
+  return tiers.length > 0 ? JSON.stringify([...new Set(tiers)]) : null;
+}
+
+export function planMinecraftLink(
+  current: LinkRow | undefined,
+  account: LinkRow | undefined,
   sourceId: string,
   playerName: string,
   targetUserId: string,
-  executor: SqlExecutor = pool,
+): LinkStatement[] {
+  if (account?.web_user_id === targetUserId) {
+    return [{ sql: SQL.RENAME_MINECRAFT_ACCOUNT, params: [playerName, sourceId] }];
+  }
+
+  // A row nobody owns on the web belongs to the Minecraft account being linked.
+  // A row owned by another web user does not: their coins and Discord link stay
+  // theirs (syncMinecraftLink saves that balance before the row is claimed).
+  const inherited = account && !account.web_user_id ? account : undefined;
+  const balance = Number(current?.gacha_balance ?? 0) + Number(inherited?.gacha_balance ?? 0);
+  const discordId = current?.discord_id ?? inherited?.discord_id ?? null;
+  const discordTag = current?.discord_tag ?? inherited?.discord_tag ?? null;
+  // Tiers are bought with the web user's coins, so they follow the user like the balance.
+  const tiers = mergeUnlockedTiers(current?.unlocked_tiers, inherited?.unlocked_tiers);
+
+  const statements: LinkStatement[] = [];
+  if (current) {
+    // The UNIQUE keys on web_user_id and discord_id force the release to go first.
+    statements.push(
+      { sql: SQL.RELEASE_WEB_USER_ROW, params: [targetUserId] },
+      { sql: SQL.CLEANUP_ORPHAN_LINKS, params: [] },
+    );
+  }
+  statements.push(
+    account
+      ? {
+          sql: SQL.CLAIM_MINECRAFT_ROW,
+          params: [playerName, targetUserId, discordId, discordTag, balance, tiers, sourceId],
+        }
+      : {
+          sql: SQL.INSERT_LINK,
+          params: [sourceId, playerName, targetUserId, discordId, discordTag, balance, tiers],
+        },
+  );
+  return statements;
+}
+
+// Two users linking each other's accounts lock the same two rows in opposite
+// order, and MySQL aborts one transaction as the deadlock victim. The whole
+// transaction is safe to replay: the Supabase balance it saves is absolute.
+const MYSQL_DEADLOCK_ERRNO = 1213;
+const LINK_ATTEMPTS = 3;
+
+const isDeadlock = (error: unknown): boolean =>
+  (error as { errno?: number } | null)?.errno === MYSQL_DEADLOCK_ERRNO;
+
+export async function syncMinecraftLink(
+  sourceId: string,
+  playerName: string,
+  targetUserId: string,
 ): Promise<void> {
-  await executor.execute(SQL.DELETE_BY_MINECRAFT_UUID, [sourceId]);
-
-  const [existing] = await executor.execute<LinkedAccountRecord[]>(SQL.SELECT_LINK_BY_WEB_ID, [
-    targetUserId,
-  ]);
-
-  if (existing.length > 0) {
-    const oldRow = existing[0];
-    await executor.execute(SQL.DELETE_BY_WEB_USER_ID, [targetUserId]);
-    await executor.execute(SQL.INSERT_FULL_LINK, [
-      sourceId,
-      playerName,
-      targetUserId,
-      oldRow.discord_id,
-      oldRow.discord_tag,
-      oldRow.gacha_balance,
-      oldRow.unlocked_tiers ?? null,
-    ]);
-  } else {
-    await executor.execute(SQL.INSERT_BASIC_LINK, [sourceId, playerName, targetUserId]);
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await syncMinecraftLinkOnce(sourceId, playerName, targetUserId);
+    } catch (error) {
+      if (!isDeadlock(error) || attempt >= LINK_ATTEMPTS) throw error;
+    }
   }
 }
+
+async function syncMinecraftLinkOnce(
+  sourceId: string,
+  playerName: string,
+  targetUserId: string,
+): Promise<void> {
+  const conn = await pool.getConnection();
+  try {
+    // One transaction: failing between the release and the claim would lose the balance.
+    await conn.beginTransaction();
+    const [current] = await conn.execute<LinkedAccountRecord[]>(SQL.LOCK_LINK_BY_WEB_ID, [
+      targetUserId,
+    ]);
+    const [account] = await conn.execute<LinkedAccountRecord[]>(SQL.LOCK_LINK_BY_MINECRAFT_UUID, [
+      sourceId,
+    ]);
+
+    // Claiming a row another web user owns overwrites its balance. Their coins go
+    // to the Supabase ledger first, the one a user without a linked row is paid from.
+    const previousOwner = account[0]?.web_user_id;
+    if (previousOwner && previousOwner !== targetUserId) {
+      await setSupabaseBalance(previousOwner, Number(account[0].gacha_balance ?? 0));
+    }
+
+    const plan = planMinecraftLink(current[0], account[0], sourceId, playerName, targetUserId);
+    for (const { sql, params } of plan) {
+      await conn.execute(sql, params);
+    }
+    await conn.commit();
+  } catch (error) {
+    await conn.rollback();
+    throw error;
+  } finally {
+    conn.release();
+  }
+}
+
+type SqlExecutor = Pick<Pool | PoolConnection, 'execute'>;
 
 async function syncDiscordLink(
   sourceId: string,
@@ -215,7 +333,9 @@ async function syncDatabaseLink(
   executor: SqlExecutor = pool,
 ): Promise<void> {
   if (source === SOURCES.MINECRAFT) {
-    await syncMinecraftLink(sourceId, playerName, targetUserId, executor);
+    // Runs its own transaction (with deadlock retry), not `executor`'s: if it
+    // fails, the caller rolls back and the link code stays usable.
+    await syncMinecraftLink(sourceId, playerName, targetUserId);
     return;
   }
 
@@ -443,8 +563,6 @@ export const getSkin = async (req: Request, res: Response) => {
   }
 };
 
-const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const isStaffRole = (role?: string): boolean =>
   Boolean(role && STAFF_ROLES.includes(role.toLowerCase()));
 
@@ -574,24 +692,11 @@ export const initWebLink = async (req: Request, res: Response) => {
 
 export const checkLinkStatus = async (req: Request, res: Response) => {
   try {
-    const authUserId = getAuthUserId(req as AuthenticatedRequest);
-    if (!authUserId) {
+    // Always the caller's own link: a `userId` in the query is ignored.
+    const userId = getAuthUserId(req as AuthenticatedRequest);
+    if (!userId) {
       return res.status(401).json({ error: ERRORS.UNAUTHORIZED });
     }
-
-    const requestedUserId = ensureString(req.query.userId);
-    const isStaff = isStaffRole((req as AuthenticatedRequest).user?.role);
-
-    if (requestedUserId) {
-      if (!UUID_REGEX.test(requestedUserId)) {
-        return res.status(400).json({ error: 'Invalid userId format' });
-      }
-      if (requestedUserId !== authUserId && !isStaff) {
-        return res.status(403).json({ error: 'Forbidden' });
-      }
-    }
-
-    const userId = requestedUserId && isStaff ? requestedUserId : authUserId;
 
     if (!supabase) {
       return res.status(503).json({ error: 'Supabase not configured' });
