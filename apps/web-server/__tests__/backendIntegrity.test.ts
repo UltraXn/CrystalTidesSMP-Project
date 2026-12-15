@@ -3,7 +3,11 @@ import type { Request, Response } from 'express';
 import { createDonationSchema, updatePollSchema } from '@crystaltides/shared';
 import supabase from '../config/supabaseClient.js';
 import pool from '../config/database.js';
-import { handleKofiWebhook } from '../controllers/webhookController.js';
+import {
+  handleKofiWebhook,
+  routeWebhookEvent,
+  EVENT_ROUTING_DICTIONARY,
+} from '../controllers/webhookController.js';
 import { processDonationStats, createDonation } from '../controllers/donationController.js';
 import { changeBalance } from '../services/gachaBalanceService.js';
 import { enqueueBatch } from '../services/commandService.js';
@@ -62,6 +66,19 @@ describe('donation integrity', () => {
     await Promise.all([send('public', true), send('public', true)]);
     expect(notify).toHaveBeenCalledTimes(1);
     expect(upsert).toHaveBeenCalledTimes(4);
+  });
+
+  it('keeps routing non-donation Ko-fi events whatever their is_public flag', async () => {
+    const subscription = vi.fn().mockResolvedValue(undefined);
+    const donation = vi.fn().mockResolvedValue(undefined);
+    vi.spyOn(EVENT_ROUTING_DICTIONARY, 'Subscription').mockImplementation(subscription);
+    vi.spyOn(EVENT_ROUTING_DICTIONARY, 'Donation').mockImplementation(donation);
+
+    await routeWebhookEvent({ type: 'Subscription', is_public: false } as never);
+    await routeWebhookEvent({ type: 'Donation', is_public: false } as never);
+
+    expect(subscription).toHaveBeenCalledTimes(1);
+    expect(donation).not.toHaveBeenCalled();
   });
 
   it('separates years and currencies at the end of March', () => {

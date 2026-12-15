@@ -186,13 +186,15 @@ export const createDonation = async (req: Request, res: Response) => {
 export const updateDonation = async (req: Request, res: Response) => {
   try {
     const id = Number.parseInt(ensureString(req.params.id), 10);
-    const { donor_name, amount, currency, message, is_public } = req.body;
+    const { donor_name, amount, currency, message, is_public, source, status } = req.body;
     const { data, error } = await updateDonationRecord(id, {
       from_name: donor_name,
       amount,
       currency,
       message,
       is_public,
+      source,
+      status,
     });
 
     if (error) throw error;
