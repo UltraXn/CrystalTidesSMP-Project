@@ -8,8 +8,7 @@ import { encodeQueueCommand } from '../services/commandService.js';
 import pool from '../config/database.js';
 import { setSupabaseBalance } from '../services/gachaBalanceService.js';
 import { ensureString } from '../utils/typeUtils.js';
-import { STAFF_ROLES } from '../utils/roleUtils.js';
-import type { Pool, PoolConnection, ResultSetHeader } from 'mysql2/promise';
+import type { PoolConnection, ResultSetHeader } from 'mysql2/promise';
 
 // --- CONSTANTS ---
 /**
@@ -268,79 +267,64 @@ export async function syncMinecraftLink(
   playerName: string,
   targetUserId: string,
 ): Promise<void> {
+  await withLinkTransaction((conn) =>
+    syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId),
+  );
+}
+
+async function withLinkTransaction<T>(run: (conn: PoolConnection) => Promise<T>): Promise<T> {
   for (let attempt = 1; ; attempt += 1) {
+    const conn = await pool.getConnection();
     try {
-      return await syncMinecraftLinkOnce(sourceId, playerName, targetUserId);
+      await conn.beginTransaction();
+      const result = await run(conn);
+      await conn.commit();
+      return result;
     } catch (error) {
+      await conn.rollback().catch(() => {});
       if (!isDeadlock(error) || attempt >= LINK_ATTEMPTS) throw error;
+    } finally {
+      conn.release();
     }
   }
 }
 
-async function syncMinecraftLinkOnce(
+async function syncMinecraftLinkOnConnection(
+  conn: PoolConnection,
   sourceId: string,
   playerName: string,
   targetUserId: string,
 ): Promise<void> {
-  const conn = await pool.getConnection();
-  try {
-    // One transaction: failing between the release and the claim would lose the balance.
-    await conn.beginTransaction();
-    const [current] = await conn.execute<LinkedAccountRecord[]>(SQL.LOCK_LINK_BY_WEB_ID, [
-      targetUserId,
-    ]);
-    const [account] = await conn.execute<LinkedAccountRecord[]>(SQL.LOCK_LINK_BY_MINECRAFT_UUID, [
-      sourceId,
-    ]);
+  const [current] = await conn.execute<LinkedAccountRecord[]>(SQL.LOCK_LINK_BY_WEB_ID, [
+    targetUserId,
+  ]);
+  const [account] = await conn.execute<LinkedAccountRecord[]>(SQL.LOCK_LINK_BY_MINECRAFT_UUID, [
+    sourceId,
+  ]);
 
-    // Claiming a row another web user owns overwrites its balance. Their coins go
-    // to the Supabase ledger first, the one a user without a linked row is paid from.
-    const previousOwner = account[0]?.web_user_id;
-    if (previousOwner && previousOwner !== targetUserId) {
-      await setSupabaseBalance(previousOwner, Number(account[0].gacha_balance ?? 0));
-    }
-
-    const plan = planMinecraftLink(current[0], account[0], sourceId, playerName, targetUserId);
-    for (const { sql, params } of plan) {
-      await conn.execute(sql, params);
-    }
-    await conn.commit();
-  } catch (error) {
-    await conn.rollback();
-    throw error;
-  } finally {
-    conn.release();
+  // Claiming a row another web user owns overwrites its balance. Their coins go
+  // to the Supabase ledger first, the one a user without a linked row is paid from.
+  const previousOwner = account[0]?.web_user_id;
+  if (previousOwner && previousOwner !== targetUserId) {
+    await setSupabaseBalance(previousOwner, Number(account[0].gacha_balance ?? 0));
   }
-}
 
-type SqlExecutor = Pick<Pool | PoolConnection, 'execute'>;
-
-async function syncDiscordLink(
-  sourceId: string,
-  playerName: string,
-  targetUserId: string,
-  executor: SqlExecutor = pool,
-): Promise<void> {
-  await executor.execute(SQL.CLEAR_DISCORD_BY_DISCORD_ID, [sourceId]);
-  await executor.execute(SQL.UPDATE_DISCORD_BY_WEB_ID, [sourceId, playerName, targetUserId]);
+  const plan = planMinecraftLink(current[0], account[0], sourceId, playerName, targetUserId);
+  for (const { sql, params } of plan) {
+    await conn.execute(sql, params);
+  }
 }
 
 async function syncDatabaseLink(
-  source: string,
-  sourceId: string,
-  playerName: string,
+  conn: PoolConnection,
+  { source, source_id: sourceId, player_name: playerName }: UniversalLinkRecord,
   targetUserId: string,
-  executor: SqlExecutor = pool,
 ): Promise<void> {
   if (source === SOURCES.MINECRAFT) {
-    // Runs its own transaction (with deadlock retry), not `executor`'s: if it
-    // fails, the caller rolls back and the link code stays usable.
-    await syncMinecraftLink(sourceId, playerName, targetUserId);
-    return;
-  }
-
-  if (source === SOURCES.DISCORD) {
-    await syncDiscordLink(sourceId, playerName, targetUserId, executor);
+    await syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId);
+  } else if (source === SOURCES.DISCORD) {
+    await conn.execute(SQL.CLEAR_DISCORD_BY_DISCORD_ID, [sourceId]);
+    await conn.execute(SQL.UPDATE_DISCORD_BY_WEB_ID, [sourceId, playerName, targetUserId]);
   }
 }
 
@@ -563,15 +547,17 @@ export const getSkin = async (req: Request, res: Response) => {
   }
 };
 
-const isStaffRole = (role?: string): boolean =>
-  Boolean(role && STAFF_ROLES.includes(role.toLowerCase()));
+const LINK_DELEGATE_ROLES = ['admin', 'owner', 'developer', 'moderator', 'staff'];
+
+const canDelegateLink = (role?: string): boolean =>
+  Boolean(role && LINK_DELEGATE_ROLES.includes(role.toLowerCase()));
 
 export const verifyLinkCode = async (req: Request, res: Response) => {
   try {
     const { code } = req.body;
     const authUserId = getAuthUserId(req as AuthenticatedRequest);
-    const isStaff = isStaffRole((req as AuthenticatedRequest).user?.role);
-    const targetUserId = authUserId ?? (isStaff ? req.body.userId : undefined);
+    const canDelegate = canDelegateLink((req as AuthenticatedRequest).user?.role);
+    const targetUserId = authUserId ?? (canDelegate ? req.body.userId : undefined);
 
     if (!code || !targetUserId) {
       return res.status(400).json({ error: 'Code and Authentication required' });
@@ -582,49 +568,35 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
     }
 
     const upperCode = code.toUpperCase();
-    const conn = await pool.getConnection();
-    let verification: UniversalLinkRecord;
-
-    try {
-      await conn.beginTransaction();
+    const result = await withLinkTransaction(async (conn) => {
       const [rows] = await conn.execute<UniversalLinkRecord[]>(
         `${SQL.SELECT_UNIVERSAL_LINK} FOR UPDATE`,
         [upperCode],
       );
 
       if (rows.length === 0) {
-        await conn.rollback();
-        return res.status(404).json({ error: 'Código inválido o inexistente.' });
+        return { status: 404, error: 'Código inválido o inexistente.' } as const;
       }
 
-      verification = rows[0];
+      const verification = rows[0];
       const [deleteResult] = await conn.execute<ResultSetHeader>(SQL.DELETE_UNIVERSAL_CODE, [
         upperCode,
       ]);
 
       if (deleteResult.affectedRows !== 1) {
-        await conn.rollback();
-        return res.status(404).json({ error: 'Código inválido o ya utilizado.' });
+        return { status: 404, error: 'Código inválido o ya utilizado.' } as const;
       }
 
       if (Date.now() > Number(verification.expires_at)) {
-        await conn.commit();
-        return res.status(400).json({ error: 'El código ha expirado.' });
+        return { status: 400, error: 'El código ha expirado.' } as const;
       }
 
-      await syncDatabaseLink(
-        verification.source,
-        verification.source_id,
-        verification.player_name,
-        targetUserId,
-        conn,
-      );
-      await conn.commit();
-    } catch (txError) {
-      await conn.rollback().catch(() => {});
-      throw txError;
-    } finally {
-      conn.release();
+      await syncDatabaseLink(conn, verification, targetUserId);
+      return { verification };
+    });
+
+    if (!result.verification) {
+      return res.status(result.status).json({ error: result.error });
     }
 
     const {
@@ -632,7 +604,7 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
       source_id: sourceId,
       player_name: playerName,
       avatar_url: avatarUrl,
-    } = verification;
+    } = result.verification;
 
     const token = extractAuthToken(req);
     if (source === SOURCES.MINECRAFT) {
@@ -661,8 +633,8 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
 export const initWebLink = async (req: Request, res: Response) => {
   try {
     const authUserId = getAuthUserId(req as AuthenticatedRequest);
-    const isStaff = isStaffRole((req as AuthenticatedRequest).user?.role);
-    const userId = (isStaff && req.body.userId) || authUserId;
+    const canDelegate = canDelegateLink((req as AuthenticatedRequest).user?.role);
+    const userId = (canDelegate && req.body.userId) || authUserId;
     if (!userId) {
       return res.status(400).json({ error: ERRORS.USER_ID_REQUIRED });
     }

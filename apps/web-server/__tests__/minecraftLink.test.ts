@@ -307,3 +307,90 @@ describe('GET /api/minecraft/link/check', () => {
     expect(queriedIds).not.toContain(victimId);
   });
 });
+
+describe('POST /api/minecraft/link/init', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ['helper', false],
+    ['mod', false],
+    ['moderator', true],
+  ])('limits delegation for the %s role', async (role, canDelegate) => {
+    const target = crypto.randomUUID();
+    const { headers, userId } = signInAs(role);
+    const execute = vi.spyOn(pool, 'execute').mockResolvedValue([{ affectedRows: 1 }, []] as never);
+
+    const res = await request(app)
+      .post('/api/minecraft/link/init')
+      .set(headers)
+      .send({ userId: target });
+
+    expect(res.status).toBe(200);
+    expect(execute).toHaveBeenCalledWith(expect.stringContaining('INSERT INTO universal_links'), [
+      res.body.code,
+      'web',
+      canDelegate ? target : userId,
+      expect.any(Number),
+      expect.any(Number),
+    ]);
+  });
+});
+
+describe('POST /api/minecraft/link', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('rolls back code consumption with the account write and retries both after a deadlock', async () => {
+    const { headers } = signInAs('user');
+    const events: string[] = [];
+    const connection = (writeError: Error) => ({
+      beginTransaction: async () => void events.push('begin'),
+      commit: async () => void events.push('commit'),
+      rollback: async () => void events.push('rollback'),
+      release: () => void events.push('release'),
+      execute: async (sql: string) => {
+        if (sql.includes('FROM universal_links') && sql.endsWith('FOR UPDATE')) {
+          events.push('lock code');
+          return [
+            [
+              {
+                source: 'minecraft',
+                source_id: UUID_X,
+                player_name: 'Steve',
+                expires_at: Date.now() + 60_000,
+              },
+            ],
+            [],
+          ];
+        }
+        if (sql.startsWith('DELETE FROM universal_links')) {
+          events.push('consume code');
+          return [{ affectedRows: 1 }, []];
+        }
+        if (sql.includes('FROM linked_accounts') && sql.endsWith('FOR UPDATE')) {
+          return [[], []];
+        }
+        if (sql === INSERT_LINK) {
+          events.push('write link');
+          throw writeError;
+        }
+        throw new Error(`Unexpected SQL: ${sql}`);
+      },
+    });
+    const getConnection = vi
+      .spyOn(pool, 'getConnection')
+      .mockResolvedValueOnce(
+        connection(Object.assign(new Error('Deadlock'), { errno: 1213 })) as never,
+      )
+      .mockResolvedValueOnce(connection(new Error('Could not persist account')) as never);
+
+    const res = await request(app)
+      .post('/api/minecraft/link')
+      .set(headers)
+      .send({ code: '123456' });
+
+    expect(res.status).toBe(500);
+    expect(getConnection).toHaveBeenCalledTimes(2);
+    const attempt = ['begin', 'lock code', 'consume code', 'write link', 'rollback', 'release'];
+    expect(events).toEqual([...attempt, ...attempt]);
+  });
+});
