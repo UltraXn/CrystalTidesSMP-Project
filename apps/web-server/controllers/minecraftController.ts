@@ -554,20 +554,16 @@ const canDelegateLink = (role?: string): boolean =>
 
 export const verifyLinkCode = async (req: Request, res: Response) => {
   try {
-    const { code } = req.body;
-    const authUserId = getAuthUserId(req as AuthenticatedRequest);
-    const canDelegate = canDelegateLink((req as AuthenticatedRequest).user?.role);
-    const targetUserId = authUserId ?? (canDelegate ? req.body.userId : undefined);
-
-    if (!code || !targetUserId) {
-      return res.status(400).json({ error: 'Code and Authentication required' });
+    const targetUserId = getAuthUserId(req);
+    if (!targetUserId) {
+      return res.status(401).json({ error: ERRORS.UNAUTHORIZED });
     }
 
     if (!supabase) {
       return res.status(503).json({ error: ERRORS.SUPABASE_UNCONFIGURED });
     }
 
-    const upperCode = code.toUpperCase();
+    const upperCode = req.body.code.toUpperCase();
     const result = await withLinkTransaction(async (conn) => {
       const [rows] = await conn.execute<UniversalLinkRecord[]>(
         `${SQL.SELECT_UNIVERSAL_LINK} FOR UPDATE`,

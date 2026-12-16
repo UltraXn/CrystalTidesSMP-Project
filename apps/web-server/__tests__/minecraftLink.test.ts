@@ -340,14 +340,16 @@ describe('POST /api/minecraft/link', () => {
   afterEach(() => vi.restoreAllMocks());
 
   it('rolls back code consumption with the account write and retries both after a deadlock', async () => {
-    const { headers } = signInAs('user');
+    const { headers, userId } = signInAs('moderator');
+    const requestedUserId = crypto.randomUUID();
     const events: string[] = [];
+    const linkedUserIds: unknown[] = [];
     const connection = (writeError: Error) => ({
       beginTransaction: async () => void events.push('begin'),
       commit: async () => void events.push('commit'),
       rollback: async () => void events.push('rollback'),
       release: () => void events.push('release'),
-      execute: async (sql: string) => {
+      execute: async (sql: string, params: unknown[]) => {
         if (sql.includes('FROM universal_links') && sql.endsWith('FOR UPDATE')) {
           events.push('lock code');
           return [
@@ -371,6 +373,7 @@ describe('POST /api/minecraft/link', () => {
         }
         if (sql === INSERT_LINK) {
           events.push('write link');
+          linkedUserIds.push(params[2]);
           throw writeError;
         }
         throw new Error(`Unexpected SQL: ${sql}`);
@@ -386,10 +389,11 @@ describe('POST /api/minecraft/link', () => {
     const res = await request(app)
       .post('/api/minecraft/link')
       .set(headers)
-      .send({ code: '123456' });
+      .send({ code: '123456', userId: requestedUserId });
 
     expect(res.status).toBe(500);
     expect(getConnection).toHaveBeenCalledTimes(2);
+    expect(linkedUserIds).toEqual([userId, userId]);
     const attempt = ['begin', 'lock code', 'consume code', 'write link', 'rollback', 'release'];
     expect(events).toEqual([...attempt, ...attempt]);
   });
