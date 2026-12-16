@@ -1,5 +1,6 @@
 import supabase from './supabaseService.js';
 import { translateText } from './translationService.js';
+import { queueCommand } from './commandService.js';
 import { validateSuggestion } from './suggestionValidatorService.js';
 import { refundGachaBalance as addGachaBalance, getGachaBalance } from './gachaBalanceService.js';
 
@@ -104,12 +105,10 @@ async function awardApprovalBonusAndBadge(userId: string): Promise<void> {
 
 async function queueInGameBroadcast(authorNick: string): Promise<void> {
   try {
-    await supabase.from('web_pending_commands').insert([
-      {
-        command: `broadcast &a&l[SUGERENCIA APROBADA] &fLa propuesta de &e${authorNick}&f fue aprobada. ¡+500 KC!`,
-        created_at: new Date().toISOString(),
-      },
-    ]);
+    // The plugin reads the MySQL queue, and only signed rows: go through commandService.
+    await queueCommand(
+      `broadcast &a&l[SUGERENCIA APROBADA] &fLa propuesta de &e${authorNick}&f fue aprobada. ¡+500 KC!`,
+    );
   } catch (cmdError) {
     console.error('[SuggestionService] Failed to queue in-game broadcast command:', cmdError);
   }
