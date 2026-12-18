@@ -6,6 +6,8 @@ Esta guía explica detalladamente cómo desplegar el plano de control (Pelican P
 > Ya tienes disponible el módulo de infraestructura como código en [**`deploy/oracle-cloud/terraform/`**](file:///c:/Users/nacho/Desktop/Portafolio/crystaltides/deploy/oracle-cloud/terraform/).
 > Terraform crea la VCN, abre los puertos en la Security List, levanta la VM Ampere A1 e instala Docker automáticamente.
 
+> 🌊 **Web (API + SPA):** el stack del web vive aparte, en [`web/`](web/compose.yml), y se despliega con `.github/workflows/deploy-oci.yml`. Plan de migración desde Cloud Run, decisiones y lista de cutover: [`docs/operations/oci-web-migration.md`](../../docs/operations/oci-web-migration.md).
+
 ---
 
 ## 🛠️ Paso 1: Configurar la VM y Red en Oracle Cloud Console
@@ -13,13 +15,15 @@ Esta guía explica detalladamente cómo desplegar el plano de control (Pelican P
 Al crear tu instancia VM en OCI (usando Ubuntu 24.04 LTS):
 
 ### 1. Permitir puertos en las "Security Lists" (Consola OCI)
+
 Ve a **Networking -> Virtual Cloud Networks -> Tu VCN -> Security Lists -> Default Security List**:
 Añade **Ingress Rules** (Reglas de entrada) con los siguientes datos (Stateless: No, Source CIDR: `0.0.0.0/0`):
-*   **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `80,443` (Pelican Web Panel & SSL).
-*   **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `7000` (FRP Server Control).
-*   **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `8023` (Local Spy Proxy).
-*   **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `8082` (Wings Daemon Proxy).
-*   **IP Protocol:** `TCP/UDP`, **Source Port Range:** `All`, **Destination Port:** `25565` (Minecraft Server).
+
+- **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `80,443` (Pelican Web Panel & SSL).
+- **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `7000` (FRP Server Control).
+- **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `8023` (Local Spy Proxy).
+- **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `8082` (Wings Daemon Proxy).
+- **IP Protocol:** `TCP/UDP`, **Source Port Range:** `All`, **Destination Port:** `25565` (Minecraft Server).
 
 ---
 
@@ -71,6 +75,7 @@ sudo netfilter-persistent save
 ## 🔌 Paso 4: Conectar los Clientes FRP locales
 
 ### A. En la Laptop de Desarrollo (`192.168.100.52`)
+
 1. Sube el archivo `frpc.toml.laptop` a tu laptop de desarrollo, cámbiale el nombre a `frpc.toml` y ponle tu IP pública de Oracle en `serverAddr`.
 2. Inicia el cliente FRP en la laptop:
    ```bash
@@ -78,6 +83,7 @@ sudo netfilter-persistent save
    ```
 
 ### B. En el Celular LG (`192.168.100.120`)
+
 1. Sube el archivo `frpc.toml.phone` a tu celular (dentro de `~/local-spy/frpc.toml` en Termux) y actualiza la IP de Oracle en `serverAddr`.
 2. Reinicia los servicios de espía local en el celular ejecutando:
    ```bash
@@ -89,8 +95,10 @@ sudo netfilter-persistent save
 ## 🤖 Paso 5: Actualizar el Bot de Discord
 
 En la máquina donde corre tu bot de Discord, actualiza las variables en el `.env`:
+
 ```env
 TARGET_MAC_ADDRESS=a0:48:1c:dd:38:91
 LOCAL_SPY_URL=http://<TU_IP_DE_ORACLE>:8023/wake
 ```
+
 Reinicia el bot de Discord y listo! El botón `⚡ Encender PC (WOL)` enviará la petición a tu instancia de Oracle Cloud, esta la mandará al celular a través del túnel de FRP, y el celular despertará la laptop mediante la red local.
