@@ -140,6 +140,7 @@ services:
   # Modo servidor con raft persistente; arranca sellado. Ver vault/vault.hcl y
   # docs/operations/vault-oci.md (unseal, exposición y migración desde el modo dev).
   # No publica puertos: solo la red Docker (y Caddy, con lista blanca, hasta el cutover).
+  # `vault status` sale con 2 si está sellado: unhealthy = sellado o caído.
   vault:
     image: hashicorp/vault:1.15.0
     container_name: crystaltides-vault
@@ -156,7 +157,6 @@ services:
     cpus: 0.50
     pids_limit: 128
     healthcheck:
-      # `vault status` sale con 2 si está sellado: unhealthy = sellado o caído.
       test: ['CMD-SHELL', 'vault status || exit 1']
       interval: 15s
       timeout: 5s
