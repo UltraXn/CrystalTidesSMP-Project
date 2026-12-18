@@ -1,6 +1,8 @@
+# Token: frpc lo lee de la variable de entorno FRP_AUTH_TOKEN (nunca en este archivo).
+#   Linux/Termux: export FRP_AUTH_TOKEN='...'   PowerShell: $env:FRP_AUTH_TOKEN = '...'
 serverAddr = "<YOUR_ORACLE_VM_PUBLIC_IP>"
 serverPort = 7000
-auth.token = "CrystalTidesFRP2026"
+auth.token = "{{ .Envs.FRP_AUTH_TOKEN }}"
 
 [[proxies]]
 name = "local-spy"

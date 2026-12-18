@@ -17,7 +17,11 @@ services:
     cpus: 1.50
     pids_limit: 256
     healthcheck:
-      test: ["CMD-SHELL", "mariadb-admin ping -h 127.0.0.1 -u root --password=$$MYSQL_ROOT_PASSWORD || exit 1"]
+      test:
+        [
+          'CMD-SHELL',
+          'mariadb-admin ping -h 127.0.0.1 -u root --password=$$MYSQL_ROOT_PASSWORD || exit 1',
+        ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -25,8 +29,8 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     networks:
       - pelican-network
 
@@ -40,7 +44,7 @@ services:
     cpus: 0.50
     pids_limit: 128
     healthcheck:
-      test: ["CMD-SHELL", "redis-cli ping | grep PONG || exit 1"]
+      test: ['CMD-SHELL', 'redis-cli ping | grep PONG || exit 1']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -48,8 +52,8 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     networks:
       - pelican-network
 
@@ -62,8 +66,8 @@ services:
       APP_ENV: production
       APP_DEBUG: 'false'
       APP_URL: http://panel.crystaltidessmp.net # ponytail: Caddy handles SSL, panel stays http
-      APP_NAME: "CrystalTides SMP"
-      APP_LOGO: "https://crystaltidessmp.net/images/ui/logo.webp"
+      APP_NAME: 'CrystalTides SMP'
+      APP_LOGO: 'https://crystaltidessmp.net/images/ui/logo.webp'
       TRUSTED_PROXIES: 172.16.0.0/12 # ponytail: Docker bridge range
       APP_TIMEZONE: America/Santiago
       DB_CONNECTION: mysql
@@ -82,7 +86,7 @@ services:
     cpus: 1.50
     pids_limit: 256
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/ || exit 1"]
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8080/ || exit 1']
       interval: 15s
       timeout: 5s
       retries: 3
@@ -90,8 +94,8 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     depends_on:
       database:
         condition: service_healthy
@@ -109,13 +113,17 @@ services:
       - '25565:25565' # Minecraft proxy port (players connect here)
       - '8023:8023' # Local Spy proxy port (Discord Bot connects here)
       - '8022:8022' # Laptop SSH proxy port (Discord Bot connects here)
+    environment:
+      # frps.toml lo lee con {{ .Envs.FRP_AUTH_TOKEN }}. Vive en el .env de la VM (no
+      # versionado). Sin él, compose falla en vez de levantar frps sin autenticación.
+      FRP_AUTH_TOKEN: ${FRP_AUTH_TOKEN:?FRP_AUTH_TOKEN no definido en .env}
     volumes:
-      - ./frps.toml:/etc/frp/frps.toml
+      - ./frps.toml:/etc/frp/frps.toml:ro
     command: -c /etc/frp/frps.toml
     mem_limit: 256m
     cpus: 0.50
     healthcheck:
-      test: ["CMD-SHELL", "nc -z 127.0.0.1 7000 || exit 1"]
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 7000 || exit 1']
       interval: 15s
       timeout: 5s
       retries: 3
@@ -123,30 +131,33 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     networks:
       - pelican-network
 
   # 🔑 HashiCorp Vault (Secrets Manager)
+  # Modo servidor con raft persistente; arranca sellado. Ver vault/vault.hcl y
+  # docs/operations/vault-oci.md (unseal, exposición y migración desde el modo dev).
+  # No publica puertos: solo la red Docker (y Caddy, con lista blanca, hasta el cutover).
   vault:
     image: hashicorp/vault:1.15.0
     container_name: crystaltides-vault
     environment:
-      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_DEV_ROOT_TOKEN_ID:-crystaltides-root-token}
-      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
-      VAULT_ADDR: http://127.0.0.1:8200
-    cap_add:
-      - IPC_LOCK
-    command: server -dev -dev-listen-address=0.0.0.0:8200
+      VAULT_ADDR: http://127.0.0.1:8200 # para la CLI dentro del contenedor
+      SKIP_SETCAP: 'true' # disable_mlock = true: no hace falta IPC_LOCK
+    command: server # el entrypoint añade -config=/vault/config
     volumes:
-      - vault-data:/vault/file
+      - ./vault/vault.hcl:/vault/config/vault.hcl:ro
+      - vault-raft:/vault/file
     restart: unless-stopped
+    stop_grace_period: 30s
     mem_limit: 256m
     cpus: 0.50
     pids_limit: 128
     healthcheck:
-      test: ["CMD-SHELL", "vault status || exit 1"]
+      # `vault status` sale con 2 si está sellado: unhealthy = sellado o caído.
+      test: ['CMD-SHELL', 'vault status || exit 1']
       interval: 15s
       timeout: 5s
       retries: 3
@@ -154,8 +165,8 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     networks:
       - pelican-network
 
@@ -163,7 +174,7 @@ services:
   bot:
     image: crystaltides-bot:latest
     container_name: crystaltides-bot
-    user: "1001:1001"
+    user: '1001:1001'
     environment:
       PORT: 3002
       NODE_ENV: production
@@ -176,7 +187,7 @@ services:
     cpus: 1.0
     pids_limit: 256
     healthcheck:
-      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:3002/health || exit 1"]
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:3002/health || exit 1']
       interval: 20s
       timeout: 5s
       retries: 3
@@ -184,8 +195,8 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     networks:
       - pelican-network
 
@@ -203,7 +214,7 @@ services:
     mem_limit: 256m
     cpus: 0.50
     healthcheck:
-      test: ["CMD-SHELL", "caddy version || exit 1"]
+      test: ['CMD-SHELL', 'caddy version || exit 1']
       interval: 15s
       timeout: 5s
       retries: 3
@@ -211,8 +222,8 @@ services:
     logging:
       driver: json-file
       options:
-        max-size: "10m"
-        max-file: "3"
+        max-size: '10m'
+        max-file: '3'
     depends_on:
       panel:
         condition: service_healthy
@@ -229,4 +240,4 @@ volumes:
   panel-data:
   caddy-data:
   caddy-config:
-  vault-data:
+  vault-raft: # el antiguo `vault-data` nunca guardó nada: el modo dev vive en memoria

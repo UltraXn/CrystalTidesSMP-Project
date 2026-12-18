@@ -13,13 +13,15 @@ Esta guía explica detalladamente cómo desplegar el plano de control (Pelican P
 Al crear tu instancia VM en OCI (usando Ubuntu 24.04 LTS):
 
 ### 1. Permitir puertos en las "Security Lists" (Consola OCI)
+
 Ve a **Networking -> Virtual Cloud Networks -> Tu VCN -> Security Lists -> Default Security List**:
 Añade **Ingress Rules** (Reglas de entrada) con los siguientes datos (Stateless: No, Source CIDR: `0.0.0.0/0`):
-*   **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `80,443` (Pelican Web Panel & SSL).
-*   **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `7000` (FRP Server Control).
-*   **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `8023` (Local Spy Proxy).
-*   **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `8082` (Wings Daemon Proxy).
-*   **IP Protocol:** `TCP/UDP`, **Source Port Range:** `All`, **Destination Port:** `25565` (Minecraft Server).
+
+- **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `80,443` (Pelican Web Panel & SSL).
+- **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `7000` (FRP Server Control).
+- **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `8023` (Local Spy Proxy).
+- **IP Protocol:** `TCP`, **Source Port Range:** `All`, **Destination Port:** `8082` (Wings Daemon Proxy).
+- **IP Protocol:** `TCP/UDP`, **Source Port Range:** `All`, **Destination Port:** `25565` (Minecraft Server).
 
 ---
 
@@ -54,13 +56,15 @@ sudo netfilter-persistent save
    sudo usermod -aG docker $USER
    # Cierra sesión SSH y vuelve a entrar para aplicar los permisos de Docker
    ```
-2. Crea una carpeta en la VM llamada `oracle-cloud` y sube los archivos `compose.yml`, `Caddyfile`, y `frps.toml`.
+2. Crea una carpeta en la VM llamada `oracle-cloud` y sube los archivos `compose.yml`, `Caddyfile`, `frps.toml` y la carpeta `vault/`.
+   Crea el `.env` a partir de `.env.example` (`chmod 600 .env`) con `FRP_AUTH_TOKEN` y las contraseñas de Pelican: sin `FRP_AUTH_TOKEN`, `docker compose` no arranca.
 3. Edita la variable `APP_URL` en el `compose.yml` para apuntar a tu dominio (ej: `https://panel.crystaltidessmp.net`) o a tu IP pública (`http://<IP_DE_ORACLE>`).
 4. Levanta el stack:
    ```bash
    docker compose up -d
    ```
-5. Crea tu cuenta de Administrador en el panel:
+5. Vault arranca **sellado y sin inicializar**: inicialízalo y haz unseal siguiendo [`docs/operations/vault-oci.md`](../../docs/operations/vault-oci.md). Tras cada reinicio hay que volver a hacer unseal.
+6. Crea tu cuenta de Administrador en el panel:
    ```bash
    docker compose exec panel php artisan p:user:make
    # Sigue las preguntas interactivas en pantalla (Admin = Yes)
@@ -70,7 +74,10 @@ sudo netfilter-persistent save
 
 ## 🔌 Paso 4: Conectar los Clientes FRP locales
 
+Los `frpc.toml.*` no llevan el token: lo leen de la variable `FRP_AUTH_TOKEN` (mismo valor que el `.env` de la VM). Defínela antes de lanzar `frpc` (`export FRP_AUTH_TOKEN=...` o, en PowerShell, `$env:FRP_AUTH_TOKEN = '...'`).
+
 ### A. En la Laptop de Desarrollo (`192.168.100.52`)
+
 1. Sube el archivo `frpc.toml.laptop` a tu laptop de desarrollo, cámbiale el nombre a `frpc.toml` y ponle tu IP pública de Oracle en `serverAddr`.
 2. Inicia el cliente FRP en la laptop:
    ```bash
@@ -78,6 +85,7 @@ sudo netfilter-persistent save
    ```
 
 ### B. En el Celular LG (`192.168.100.120`)
+
 1. Sube el archivo `frpc.toml.phone` a tu celular (dentro de `~/local-spy/frpc.toml` en Termux) y actualiza la IP de Oracle en `serverAddr`.
 2. Reinicia los servicios de espía local en el celular ejecutando:
    ```bash
@@ -89,8 +97,10 @@ sudo netfilter-persistent save
 ## 🤖 Paso 5: Actualizar el Bot de Discord
 
 En la máquina donde corre tu bot de Discord, actualiza las variables en el `.env`:
+
 ```env
 TARGET_MAC_ADDRESS=a0:48:1c:dd:38:91
 LOCAL_SPY_URL=http://<TU_IP_DE_ORACLE>:8023/wake
 ```
+
 Reinicia el bot de Discord y listo! El botón `⚡ Encender PC (WOL)` enviará la petición a tu instancia de Oracle Cloud, esta la mandará al celular a través del túnel de FRP, y el celular despertará la laptop mediante la red local.
