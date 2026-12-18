@@ -49,8 +49,9 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
   digest son índices multi-arch con `linux/arm64` (comprobado). El workflow compila en
   `ubuntu-24.04-arm` (nativo, gratis en repos públicos), sin QEMU.
 - **TLS**: Cloudflare exige un certificado válido en el origen (Full strict). Un
-  certificado **Origin CA** de Cloudflare para `crystaltidessmp.net` y
-  `*.crystaltidessmp.net` hace que el origen sea válido antes de mover el DNS. Con
+  certificado **Origin CA** de Cloudflare para `crystaltidessmp.net`,
+  `www.crystaltidessmp.net` y `api.crystaltidessmp.net` permite validar el origen antes de mover el DNS.
+  Evitar el comodín porque Caddy dejaría de gestionar automáticamente los certificados de los demás subdominios. Con
   Let's Encrypt habría unos minutos de error 525 tras el cambio, porque no puede validar
   mientras el DNS apunta a Google.
 - **Solo Cloudflare**: Caddy corta (`abort`) toda conexión que no venga de los rangos de
@@ -122,7 +123,7 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
   - Plan B si Vault falla el día del cutover (modo B): exportar con `vault kv get -format=json secret/crystaltides | jq -r '.data.data | to_entries[] | "\(.key)=\u0027\(.value)\u0027"' > api.secrets.env`, vaciar `VAULT_ADDR` y revisar que ningún valor tenga comillas simples ni saltos de línea reales.
 - [ ] ⚠ Generar el par de claves de CI (`ssh-keygen -t ed25519 -C gha-deploy-oci`). Poner la pública en `~deploy/.ssh/authorized_keys` con el prefijo `command="/opt/crystaltides/web/deploy.sh",restrict`.
 - [ ] Comprobar que la clave no abre shell: `ssh -i key deploy@vm` debe responder con el `usage` de `deploy.sh` y salir.
-- [ ] ⚠ Crear en Cloudflare un certificado **Origin CA** para `crystaltidessmp.net, *.crystaltidessmp.net` (D4). Dejarlo en `deploy/oracle-cloud/certs/cloudflare-origin.{pem,key}` de la VM, con la clave en 0600.
+- [ ] ⚠ Crear en Cloudflare un certificado **Origin CA** solo para `crystaltidessmp.net`, `www.crystaltidessmp.net` y `api.crystaltidessmp.net` (D4). Dejarlo en `deploy/oracle-cloud/certs/cloudflare-origin.{pem,key}` de la VM, con la clave en 0600.
 - [ ] ⚠ Actualizar en la VM `Caddyfile` y `compose.yml` del plano de control (montaje `./certs`) y recrear solo Caddy: `docker compose up -d caddy`.
   - Comprobar que panel, bot y mochi siguen respondiendo.
 - [ ] ⚠ Permitir la IP de la VM en el usuario MySQL de `MC_DB_*`.
@@ -137,7 +138,7 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
   - `curl -k --resolve api.crystaltidessmp.net:443:127.0.0.1 https://api.crystaltidessmp.net/api/system/health` → 200.
   - `curl -k --resolve crystaltidessmp.net:443:127.0.0.1 -I https://crystaltidessmp.net/` → 200, con CSP.
 - [ ] Logs de la API: `✅ [Vault] Loaded N secrets` y ningún `❌ [Config]`.
-- [ ] `docker restart crystaltides-vault` y después `docker restart crystaltides-api`: la API vuelve a quedar healthy (prueba de A.0 con el web encima).
+- [ ] Reiniciar Vault con `docker restart crystaltides-vault`. Desbloquearlo con dos claves distintas según el paso 5.1 de `vault-oci.md` y comprobar que el token de OCI puede leer el secreto antes de reiniciar la API con `docker restart crystaltides-api`. Confirmar que la API vuelve al estado `healthy` y que `/api/system/ready` responde 200.
 - [ ] Desde fuera, `curl -m 5 https://150.136.151.234 -k -H 'Host: api.crystaltidessmp.net'` debe cortarse: solo entra Cloudflare.
 
 ### C. Cutover (minutos; Cloudflare propaga al instante)

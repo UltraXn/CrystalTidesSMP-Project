@@ -23,18 +23,12 @@
     abort @not_cloudflare
 }
 
-# Certificado Origin CA de Cloudflare (crystaltidessmp.net y *.crystaltidessmp.net).
+# Certificado Origin CA de Cloudflare (crystaltidessmp.net, www.crystaltidessmp.net y api.crystaltidessmp.net).
 # La zona está en SSL "Full (strict)": con este certificado el origen ya es válido
 # antes de mover el DNS, sin esperar a Let's Encrypt (que no puede validar mientras
 # el DNS apunta a Google). Se monta desde ./certs (ver compose.yml), nunca al repo.
 (cloudflare_origin_tls) {
     tls /etc/caddy/certs/cloudflare-origin.pem /etc/caddy/certs/cloudflare-origin.key
-}
-
-# 🦅 Pelican Panel Web & API
-panel.crystaltidessmp.net {
-    import security_headers
-    reverse_proxy panel:80
 }
 
 # 🌊 Web CrystalTides (SPA) — deploy/oracle-cloud/web/compose.yml
@@ -51,6 +45,12 @@ api.crystaltidessmp.net {
     import cloudflare_origin_tls
     import cloudflare_only
     reverse_proxy crystaltides-api:3001
+}
+
+# 🦅 Pelican Panel Web & API
+panel.crystaltidessmp.net {
+    import security_headers
+    reverse_proxy panel:80
 }
 
 # 🔑 HashiCorp Vault (Legacy / Temporario)
