@@ -71,17 +71,17 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
   - `api.env`: configuración no secreta.
   - `api.secrets.env` (0600, dueño `deploy`): el `VAULT_TOKEN` (modo A) o los secretos directamente (modo B).
 
-## 3. Decisiones a confirmar
+## 3. Decisiones (confirmadas el 2026-12-18)
 
-| #   | Decisión                   | Recomendación                                                                                                                                   | Alternativa                                                                      |
-| :-- | :------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------- |
-| D1  | Registro de imágenes       | **GHCR** (gratis, sin credenciales permanentes en la VM)                                                                                        | OCIR (otro token que gestionar)                                                  |
-| D2  | Mecanismo de deploy        | **SSH + forced command** a `deploy.sh`                                                                                                          | Pull en la VM (Watchtower): más piezas y sin feedback en CI                      |
-| D3  | Dónde se sirve la SPA      | **Mismo contenedor nginx detrás de Caddy** (cero cambios en la imagen)                                                                          | Cloudflare Pages: no usa la VM, pero cambia el pipeline del frontend             |
-| D4  | TLS del origen             | **Certificado Origin CA de Cloudflare** (sin ventana de 525)                                                                                    | Let's Encrypt automático de Caddy, con minutos de 525 en el cutover              |
-| D5  | Secretos de la API         | **Modo B para el cutover** (`api.secrets.env`, sin Vault) mientras Vault siga en modo dev; modo A cuando Vault tenga almacenamiento persistente | Modo A desde el día 1: la API depende de un Vault que pierde todo al reiniciarse |
-| D6  | `WEBBRIDGE_COMMAND_SECRET` | **Cambio aparte, después del cutover**: no cambiar dos cosas a la vez                                                                           | Activarlo en el mismo cutover                                                    |
-| D7  | Cuándo se apaga Cloud Run  | **Tras 7–14 días estable en OCI**, con confirmación explícita                                                                                   | Apagarlo en el cutover (rollback más lento)                                      |
+| #   | Decisión                   | Elegido                                                                    | Consecuencia                                                                                                 |
+| :-- | :------------------------- | :------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------- |
+| D1  | Registro de imágenes       | **GHCR**                                                                   | Sin credenciales permanentes en la VM.                                                                       |
+| D2  | Mecanismo de deploy        | **SSH + forced command** a `deploy.sh`                                     | La clave de CI no abre shell; CI ve el resultado del deploy.                                                 |
+| D3  | Dónde se sirve la SPA      | **Mismo contenedor nginx detrás de Caddy**                                 | Cero cambios en la imagen.                                                                                   |
+| D4  | TLS del origen             | **Certificado Origin CA de Cloudflare**                                    | Sin ventana de 525 en el cutover.                                                                            |
+| D5  | Secretos de la API         | **Vault desde el día 1** (modo A: solo `VAULT_TOKEN` en `api.secrets.env`) | Vault pasa a ser **requisito bloqueante**: con modo dev, un reinicio de Vault deja la API en 503. Ver A.0.   |
+| D6  | `WEBBRIDGE_COMMAND_SECRET` | **Ventana aparte, después del cutover**                                    | El cutover deja la cola igual que hoy (sin firmar).                                                          |
+| D7  | Cuándo se apaga Cloud Run  | **En el mismo cutover**, tras la hora de observación                       | No hay vuelta rápida por DNS una vez apagado: el rollback pasa a ser ~20 min (`terraform apply` + redeploy). |
 
 ## Riesgos encontrados
 
@@ -112,14 +112,14 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 
 ### A. Preparar la VM (sin impacto: el DNS sigue en Google)
 
-- [ ] ⚠ Revisar Vault en la VM (`docker inspect crystaltides-vault`, `.env`): modo, token root, persistencia. Decidir D5.
+- [ ] **A.0 (bloqueante por D5 + D7)** ⚠ Vault con almacenamiento persistente, unseal documentado, token root por defecto revocado y sin ruta pública innecesaria. Con Cloud Run apagado en el cutover no hay respaldo: si Vault se reinicia en modo dev, el web cae. Lo trabaja una sesión aparte; comprobar en la VM (`docker inspect crystaltides-vault`) que ya no corre `-dev` y que `secret/crystaltides` sobrevive a `docker restart crystaltides-vault`.
+- [ ] ⚠ Crear el token de la API con la política `deploy/vault/web-server.hcl` (pasos en `web-server-secrets.md`, sección 1) y comprobar que lee y no escribe.
 - [ ] Comprobar memoria libre (`free -h`), disco (`df -h /var/lib/docker`) y que la VM no tiene IPv6 público (`ip -6 addr show scope global`).
 - [ ] ⚠ Crear el usuario `deploy` (en el grupo `docker`) y `/opt/crystaltides/web`, con dueño `deploy`.
 - [ ] Copiar a esa carpeta `deploy/oracle-cloud/web/{compose.yml,deploy.sh}` y dejar `deploy.sh` ejecutable.
 - [ ] Crear `api.env` desde `api.env.example`: el contenido no secreto del GitHub secret `ENV_FILE` más `TRUST_PROXY_HOPS=1`.
-- [ ] Crear `api.secrets.env` (0600) según D5.
-  - Modo B: exportar desde Vault con `vault kv get -format=json secret/crystaltides | jq -r '.data.data | to_entries[] | "\(.key)=\u0027\(.value)\u0027"' > api.secrets.env`.
-  - Revisar que ningún valor tenga comillas simples ni saltos de línea reales.
+- [ ] Crear `api.secrets.env` (0600, dueño `deploy`) con una sola línea `VAULT_TOKEN=<token nuevo>` (D5, modo A). `api.env` deja `VAULT_ADDR=http://crystaltides-vault:8200`.
+  - Plan B si Vault falla el día del cutover (modo B): exportar con `vault kv get -format=json secret/crystaltides | jq -r '.data.data | to_entries[] | "\(.key)=\u0027\(.value)\u0027"' > api.secrets.env`, vaciar `VAULT_ADDR` y revisar que ningún valor tenga comillas simples ni saltos de línea reales.
 - [ ] ⚠ Generar el par de claves de CI (`ssh-keygen -t ed25519 -C gha-deploy-oci`). Poner la pública en `~deploy/.ssh/authorized_keys` con el prefijo `command="/opt/crystaltides/web/deploy.sh",restrict`.
 - [ ] Comprobar que la clave no abre shell: `ssh -i key deploy@vm` debe responder con el `usage` de `deploy.sh` y salir.
 - [ ] ⚠ Crear en Cloudflare un certificado **Origin CA** para `crystaltidessmp.net, *.crystaltidessmp.net` (D4). Dejarlo en `deploy/oracle-cloud/certs/cloudflare-origin.{pem,key}` de la VM, con la clave en 0600.
@@ -136,7 +136,8 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 - [ ] En la VM, probar a través de Caddy. Entra porque la conexión llega a Caddy desde el gateway de Docker, que es un rango privado admitido por `cloudflare_only`:
   - `curl -k --resolve api.crystaltidessmp.net:443:127.0.0.1 https://api.crystaltidessmp.net/api/system/health` → 200.
   - `curl -k --resolve crystaltidessmp.net:443:127.0.0.1 -I https://crystaltidessmp.net/` → 200, con CSP.
-- [ ] Logs de la API: `✅ [Vault] Loaded N secrets` (modo A) o el fallback a `.env` (modo B), y ningún `❌ [Config]`.
+- [ ] Logs de la API: `✅ [Vault] Loaded N secrets` y ningún `❌ [Config]`.
+- [ ] `docker restart crystaltides-vault` y después `docker restart crystaltides-api`: la API vuelve a quedar healthy (prueba de A.0 con el web encima).
 - [ ] Desde fuera, `curl -m 5 https://150.136.151.234 -k -H 'Host: api.crystaltidessmp.net'` debe cortarse: solo entra Cloudflare.
 
 ### C. Cutover (minutos; Cloudflare propaga al instante)
@@ -148,24 +149,31 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 - [ ] Probar la API real: `/api/system/health`, login, una encuesta y el WebSocket `/ws` del plugin (en los logs de CrystalCore: conexión WS aceptada).
 - [ ] ⚠ `crystaltidessmp.net`: borrar las 3 A y las 4 AAAA de Google → **una A `150.136.151.234`, con proxy**. `www` sigue siendo CNAME al apex.
 - [ ] Probar la SPA (portada, login con Supabase, panel admin) y que el frontend llame a `api.crystaltidessmp.net` sin errores de CSP.
-- [ ] Vigilar 1 h los logs (`docker logs -f crystaltides-api`), la RAM de la VM y los 5xx en Cloudflare Analytics.
+- [ ] Vigilar 1 h los logs (`docker logs -f crystaltides-api`), la RAM de la VM y los 5xx en Cloudflare Analytics. **Este es el último punto con rollback de 1 minuto** (restaurar DNS).
+
+### C.2 Apagar Cloud Run (D7, mismo día)
+
+- [ ] ⚠ Confirmar justo antes que todo lo de C está en verde: desde aquí el rollback tarda ~20 min.
+- [ ] PR a `develop` (y a `main`) que borre `.github/workflows/deploy.yml` y `apps/web-client/src/__tests__/config/deploy-workflow.test.ts`: así un push a `main` ya no redespliega Cloud Run.
+- [ ] ⚠ Con `terraform plan` revisado en `deploy/gcp/terraform`: borrar los domain mappings y los servicios `crystaltides-backend` y `crystaltides-web`. Dejar el repositorio de Artifact Registry con la imagen `prod-serving` unos días: es lo que permite el rollback de ~20 min.
+- [ ] Ver la sección 6 para lo que se retira después (WIF, claves, secretos).
 
 ### D. Después del cutover
 
 - [ ] Cambiar `CLAUDE.md` y `docs/operations/CI_CD.md` para que digan OCI.
 - [ ] Cerrar el usuario MySQL a la IP de la VM.
-- [ ] ⚠ Ventana aparte (D6): generar `WEBBRIDGE_COMMAND_SECRET` (≥ 32 caracteres) y ponerlo a la vez en la API (Vault o `api.secrets.env`) y en el `config.yml` de CrystalCore.
+- [ ] ⚠ Ventana aparte (D6): generar `WEBBRIDGE_COMMAND_SECRET` (≥ 32 caracteres) y ponerlo a la vez en Vault (`secret/crystaltides`) y en el `config.yml` de CrystalCore.
   - Reiniciar la API y el plugin.
   - Comprobar que un comando firmado se ejecuta y que uno sin firmar se rechaza.
-- [ ] Arreglar Vault (almacenamiento persistente, unseal y token root revocado) y, si se elige, pasar la API al modo A.
+- [ ] Vaciar Artifact Registry cuando el web lleve unos días estable en OCI (cierra la puerta del rollback a Cloud Run).
 
 ## Rollback
 
-| Situación                                  | Acción                                                                                                                                          | Tiempo  |
-| :----------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
-| Una versión nueva falla en OCI             | `deploy.sh` vuelve sola a la anterior; si eso también falla, lo dice (`ROLLBACK FAILED`). A mano: `./deploy.sh rollback api` (o `web`) en la VM | ~1 min  |
-| OCI falla tras el cutover (VM, Caddy, red) | Restaurar en Cloudflare los registros de abajo. Cloud Run sigue desplegado y al día porque `deploy.yml` no se ha tocado                         | ~1 min  |
-| Ya se apagó Cloud Run                      | `terraform apply` de `deploy/gcp/terraform` + dispatch de `deploy.yml` (requiere WIF o la clave aún vivos)                                      | ~20 min |
+| Situación                                          | Acción                                                                                                                                                                                                    | Tiempo  |
+| :------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Una versión nueva falla en OCI                     | `deploy.sh` vuelve sola a la anterior; si eso también falla, lo dice (`ROLLBACK FAILED`). A mano: `./deploy.sh rollback api` (o `web`) en la VM                                                           | ~1 min  |
+| OCI falla en la hora de observación (antes de C.2) | Restaurar en Cloudflare los registros de abajo. Cloud Run sigue desplegado y al día                                                                                                                       | ~1 min  |
+| OCI falla después de C.2 (Cloud Run ya apagado)    | `terraform apply` de `deploy/gcp/terraform` (recrea servicios y domain mappings), deploy de la imagen `prod-serving` que quedó en Artifact Registry y restaurar el DNS. Requiere WIF o la clave aún vivos | ~20 min |
 
 ### Registros DNS actuales (para rollback)
 
@@ -176,11 +184,11 @@ Zona `crystaltidessmp.net`, todos con proxy de Cloudflare:
 - `api.crystaltidessmp.net` CNAME: `ghs.googlehosted.com`
 - `www.crystaltidessmp.net` CNAME: `crystaltidessmp.net` (no cambia)
 
-## 6. Retiro de GCP (más adelante, con confirmación)
+## 6. Retiro de GCP
 
-Nada de esto se hace sin confirmarlo explícitamente.
+Por D7, los servicios de Cloud Run se apagan el día del cutover (C.2). Cada borrado en GCP se confirma igualmente en el momento, con el `terraform plan` a la vista.
 
-1. Desactivar el despliegue a Cloud Run: borrar `.github/workflows/deploy.yml` y `apps/web-client/src/__tests__/config/deploy-workflow.test.ts`, y quitar `OCI_DEPLOY_ENABLED` si se deja OCI como único destino.
-2. Borrar los domain mappings y los servicios de Cloud Run, y vaciar Artifact Registry. Hacerlo con un `terraform plan` revisado en `deploy/gcp/terraform`.
+1. Hecho en C.2: `deploy.yml` fuera, servicios y domain mappings de Cloud Run borrados.
+2. Unos días después: vaciar Artifact Registry y, si OCI queda como único destino, quitar la condición `OCI_DEPLOY_ENABLED` del workflow.
 3. Retirar WIF, `github-deployer`, la clave JSON de `GCP_CREDENTIALS`, el secreto `vault-token` y los GitHub secrets `GCP_CREDENTIALS` y `ENV_FILE`.
 4. **No borrar el proyecto** mientras la API use la clave de Gemini o la cuenta de servicio de Calendar que vivan en él. Moverlas antes (Gemini: clave de AI Studio; Calendar: otra cuenta de servicio).
