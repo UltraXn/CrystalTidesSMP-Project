@@ -162,8 +162,31 @@ Comprobar en los logs de frps `client login info` de cada cliente.
 ## Runbook de migración
 
 Orden: **0** inventario → **1** `.env` de FRP → **2** exposición → **3** migrar Vault →
-**4** token de Cloud Run → **5** cerrar. Los pasos 1 y 2 no tocan los secretos y se pueden
-hacer otro día. El 3 y el 4 van seguidos.
+**4** token de Cloud Run → **5** comprobar persistencia y cerrar → **6** día del cutover.
+Los pasos 1 y 2 no tocan los secretos y se pueden hacer otro día. Del 3 al 5 van seguidos.
+
+### Paso A.0 del cutover (PR #29)
+
+Decisiones confirmadas en el PR #29:
+
+- **D5**: la API en OCI lee Vault desde el día 1 (`VAULT_ADDR=http://crystaltides-vault:8200`).
+- **D7**: Cloud Run se apaga el mismo día del cutover.
+
+Con eso no queda respaldo: si Vault pierde los datos o queda sellado, la web cae. Los
+pasos 0–5 de este runbook cumplen el paso A.0, que exige tres cosas:
+
+| Criterio de A.0                                    | Dónde se cumple y se comprueba                            |
+| :------------------------------------------------- | :-------------------------------------------------------- |
+| Vault ya no corre `-dev`                           | 3.2 (`docker inspect … {{.Config.Cmd}}` = `[server]`)     |
+| `secret/crystaltides` sobrevive a `docker restart` | 5.1 (reinicio, unseal y lectura con el token de la API)   |
+| El token root por defecto está revocado            | 3.2 lo elimina (el modo dev desaparece) y 5.2 lo verifica |
+
+Además, el root nuevo de `operator init` se revoca en 5.2.
+
+Consecuencia de D5: tras **cualquier** reinicio de la VM o del contenedor, la web queda
+caída hasta que alguien haga unseal con 2 claves. El día del cutover, las claves tienen
+que estar a mano. Por eso el auto-unseal con OCI KMS ([Unseal](#unseal)) sube de
+prioridad.
 
 Hacer la migración de Vault fuera de horas punta. Las instancias de Cloud Run ya
 arrancadas tienen los secretos en memoria y siguen funcionando. Solo fallan los _cold
@@ -296,14 +319,22 @@ $R kv get -format=json -mount=secret crystaltides | jq '.data.data | keys | leng
 $R policy write crystaltides-web-server - < <ruta-al-repo>/deploy/vault/web-server.hcl
 ```
 
-**3.5 Token del backend** (el de Cloud Run; tras el cutover sirve el mismo u otro para OCI):
+**3.5 Tokens del backend.** Uno por host, para poder revocar el de Cloud Run el día del
+cutover sin tocar el de OCI:
 
 ```bash
 WT=$($R token create -orphan -policy=crystaltides-web-server -period=720h \
   -display-name=web-server-cloudrun -field=token)
-docker exec -e VAULT_TOKEN=$WT crystaltides-vault vault kv get -mount=secret crystaltides >/dev/null && echo LEE
-docker exec -e VAULT_TOKEN=$WT crystaltides-vault vault kv put -mount=secret crystaltides x=1   # permission denied
+WT_OCI=$($R token create -orphan -policy=crystaltides-web-server -period=720h \
+  -display-name=web-server-oci -field=token)
+for T in "$WT" "$WT_OCI"; do
+  docker exec -e VAULT_TOKEN=$T crystaltides-vault vault kv get -mount=secret crystaltides >/dev/null && echo LEE
+  docker exec -e VAULT_TOKEN=$T crystaltides-vault vault kv put -mount=secret crystaltides x=1 2>&1 | grep -o 'permission denied'
+done
 ```
+
+`WT_OCI` va a `VAULT_TOKEN` en `api.secrets.env` (0600, PR #29). Escribirlo directamente
+con un editor en la VM; no pasarlo por la laptop.
 
 **3.6 Snapshot** ([Backups](#backups)) y guardarlo fuera de la VM.
 
@@ -322,16 +353,54 @@ gcloud run services update crystaltides-backend --region=us-central1 \
 Comprobar en los logs `✅ [Vault] Loaded N secrets` (N = 3.1) y que `/api/system/ready`
 responde 200. Después, deshabilitar en Secret Manager las versiones viejas de `vault-token`.
 
-### 5. Cerrar
+### 5. Comprobar persistencia y cerrar
+
+**5.1 Reinicio (criterio de A.0).** Va antes de borrar el export: si falla, todavía se
+puede reimportar.
 
 ```bash
-$R token revoke -self                     # revoca el root
-unset ROOT ROOT_DEV WT
+docker restart crystaltides-vault
+docker exec crystaltides-vault vault status | grep Sealed        # true
+docker exec -it crystaltides-vault vault operator unseal         # clave 1
+docker exec -it crystaltides-vault vault operator unseal         # clave 2
+docker exec -e VAULT_TOKEN=$WT_OCI crystaltides-vault vault kv get -format=json -mount=secret crystaltides \
+  | jq '.data.data | keys | length'                              # = 3.1
+docker inspect crystaltides-vault --format '{{.Config.Cmd}}'     # [server], sin -dev
+```
+
+**5.2 Revocar el root y limpiar.**
+
+```bash
+$R token revoke -self                     # revoca el root de operator init
+$R token lookup 2>&1 | grep -o 'permission denied\|bad token'    # confirma que ya no vale
+# El root por defecto del modo dev ya no existe: este Vault nunca lo tuvo.
+docker exec -e VAULT_TOKEN="$ROOT_DEV" crystaltides-vault vault token lookup 2>&1 | grep -o 'permission denied\|bad token'
+unset ROOT ROOT_DEV WT WT_OCI
 shred -u $M/* && rmdir $M
 ```
 
-Probar un reinicio controlado (`docker compose restart vault`, unseal) cuando convenga,
-para confirmar que los secretos persisten en la VM real.
+### 6. Día del cutover (D7)
+
+La ruta pública **no se cierra antes**: hasta que Cloud Run se apague, sigue leyendo Vault
+en `https://vault.crystaltidessmp.net`, ya restringida por el paso 2. Cuando la API de
+OCI esté sirviendo y Cloud Run apagado:
+
+1. Revocar el token de Cloud Run por su accessor, que no requiere conocer el token:
+
+   ```bash
+   # Con un root temporal (generate-root, ver Token root) en ROOT:
+   R="docker exec -e VAULT_TOKEN=$ROOT crystaltides-vault vault"
+   for a in $($R list -format=json auth/token/accessors | jq -r '.[]'); do
+     $R token lookup -format=json -accessor "$a" | jq -r 'select(.data.display_name == "token-web-server-cloudrun") | .data.accessor'
+   done
+   $R token revoke -accessor <accessor>
+   ```
+
+2. Borrar el bloque `vault.crystaltidessmp.net` del `Caddyfile` (con `cp`, como en el
+   paso 2), recargar Caddy y borrar el registro DNS `vault` en Cloudflare.
+3. Comprobar que `https://vault.crystaltidessmp.net` ya no resuelve y que la API de OCI
+   sigue respondiendo 200 en `/api/system/ready`.
+4. Revocar el root temporal.
 
 ### Rollback
 
@@ -350,5 +419,6 @@ para confirmar que los secretos persisten en la VM real.
   `deploy/oracle-cloud/` (`APP_URL`, `memory-limit.ini`, puerto 2022) y con el mismo Vault
   en modo dev. Decidir cuál es la buena y borrar la otra.
 - Actualizar `hashicorp/vault:1.15.0` y fijar las imágenes por digest.
-- Auto-unseal con OCI KMS ([Unseal](#unseal)).
+- Auto-unseal con OCI KMS ([Unseal](#unseal)). Prioritario con D5: sin él, cada
+  reinicio de la VM deja la web caída hasta el unseal manual.
 - Snapshots periódicos automáticos con un token de política mínima.
