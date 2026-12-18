@@ -112,8 +112,8 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 
 ### A. Preparar la VM (sin impacto: el DNS sigue en Google)
 
-- [ ] **A.0 (bloqueante por D5 + D7)** ⚠ Vault con almacenamiento persistente, unseal documentado, token root por defecto revocado y sin ruta pública innecesaria. Con Cloud Run apagado en el cutover no hay respaldo: si Vault se reinicia en modo dev, el web cae. Lo trabaja una sesión aparte; comprobar en la VM (`docker inspect crystaltides-vault`) que ya no corre `-dev` y que `secret/crystaltides` sobrevive a `docker restart crystaltides-vault`.
-- [ ] ⚠ Crear el token de la API con la política `deploy/vault/web-server.hcl` (pasos en `web-server-secrets.md`, sección 1) y comprobar que lee y no escribe.
+- [ ] **A.0 (bloqueante por D5 + D7)** ⚠ Vault con almacenamiento persistente, unseal documentado, token root por defecto revocado y sin ruta pública innecesaria. Con Cloud Run apagado en el cutover no hay respaldo: si Vault se reinicia en modo dev, el web cae. El runbook está en `docs/operations/vault-oci.md` (PR #30): sin `-dev` → paso 3.2, sobrevive a `docker restart` → 5.1, root revocado → 5.2. Comprobar en la VM (`docker inspect crystaltides-vault`) que ya no corre `-dev` y que `secret/crystaltides` sobrevive a `docker restart crystaltides-vault`.
+- [ ] ⚠ Usar el token `web-server-oci` que emite `vault-oci.md` (solo lectura, política `deploy/vault/web-server.hcl`) y comprobar que lee y no escribe.
 - [ ] Comprobar memoria libre (`free -h`), disco (`df -h /var/lib/docker`) y que la VM no tiene IPv6 público (`ip -6 addr show scope global`).
 - [ ] ⚠ Crear el usuario `deploy` (en el grupo `docker`) y `/opt/crystaltides/web`, con dueño `deploy`.
 - [ ] Copiar a esa carpeta `deploy/oracle-cloud/web/{compose.yml,deploy.sh}` y dejar `deploy.sh` ejecutable.
@@ -142,6 +142,7 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 
 ### C. Cutover (minutos; Cloudflare propaga al instante)
 
+- [ ] Tener a mano las 2 claves de unseal de Vault: un reinicio de la VM deja Vault sellado y el web caído hasta un unseal manual (hasta tener auto-unseal con OCI KMS).
 - [ ] Comprobar que Cloud Run y OCI sirven el mismo SHA: la última ejecución verde de `deploy.yml` y de `deploy-oci.yml` sobre el mismo commit, y `./deploy.sh status` en la VM.
 - [ ] Evitar el domingo a las 00:00 (limpieza semanal) mientras convivan las dos copias.
 - [ ] Anotar los registros actuales para el rollback (ver [abajo](#registros-dns-actuales-para-rollback)).
@@ -156,6 +157,7 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 - [ ] ⚠ Confirmar justo antes que todo lo de C está en verde: desde aquí el rollback tarda ~20 min.
 - [ ] PR a `develop` (y a `main`) que borre `.github/workflows/deploy.yml` y `apps/web-client/src/__tests__/config/deploy-workflow.test.ts`: así un push a `main` ya no redespliega Cloud Run.
 - [ ] ⚠ Con `terraform plan` revisado en `deploy/gcp/terraform`: borrar los domain mappings y los servicios `crystaltides-backend` y `crystaltides-web`. Dejar el repositorio de Artifact Registry con la imagen `prod-serving` unos días: es lo que permite el rollback de ~20 min.
+- [ ] Paso 6 de `vault-oci.md`: revocar por accessor el token `web-server-cloudrun` y quitar el bloque `vault.crystaltidessmp.net` de Caddy y su DNS.
 - [ ] Ver la sección 6 para lo que se retira después (WIF, claves, secretos).
 
 ### D. Después del cutover
