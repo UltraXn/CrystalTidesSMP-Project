@@ -64,8 +64,9 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 - **Deploy en la VM** (`deploy/oracle-cloud/web/deploy.sh`):
   - La clave SSH de CI está atada a este script (`command=…,restrict` en `authorized_keys`): aunque se filtre, no da shell ni túneles.
   - El token de GHCR llega por stdin, vive en un `DOCKER_CONFIG` temporal y caduca con el job.
-  - Si el contenedor nuevo no queda healthy en 180 s, vuelve solo a la versión anterior.
-  - `rollback` vuelve a la versión anterior a mano. Se conservan solo la imagen actual y la anterior.
+  - La versión candidata solo se escribe en `.env` cuando el contenedor queda healthy (`/api/system/ready`, que da 503 mientras Vault no entrega los secretos). Si no lo logra en 180 s, vuelve sola a la anterior.
+  - `rollback` vuelve a la versión anterior a mano y es idempotente: repetirlo no deshace nada.
+  - Un `flock` serializa deploy y rollback. Se conservan solo la imagen actual y la anterior.
 - **Secretos**: nada secreto pasa por GitHub salvo la clave SSH de deploy. La API lee:
   - `api.env`: configuración no secreta.
   - `api.secrets.env` (0600, dueño `deploy`): el `VAULT_TOKEN` (modo A) o los secretos directamente (modo B).
@@ -95,7 +96,14 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
   - El secreto se activa en la API y en el plugin a la vez, en una ventana propia.
 - **MySQL del juego.** El usuario de `MC_DB_*` debe aceptar conexiones desde la IP de salida de la VM (`150.136.151.234`). Cloud Run no tiene IP fija, así que hoy probablemente acepta `%`. Conviene cerrarlo a esa IP después del cutover.
 - **RAM compartida.** La VM ya corre Pelican, MariaDB, Redis, Vault, el bot, Caddy, frps, penpot, mochi, OmniRoute y llama.cpp. El web suma hasta ~900 MiB (768 + 128). Comprobar `free -h` antes.
-- **Crons.** Con la API siempre encendida, la limpieza semanal y la diaria pasan a correr de verdad. Revisar que sean idempotentes (lo son: borran por antigüedad).
+- **Crons duplicados durante la migración.** Cada proceso de la API programa sus `node-cron`.
+  - Mientras Cloud Run y OCI corren a la vez, la limpieza semanal de noticias puede ejecutarse en los dos.
+  - Elige por pocas vistas y después borra por ID, así que una noticia que gana vistas entre medio se borra igual.
+  - Mitigación: que la convivencia dure poco y no coincida con el domingo a las 00:00. Arreglo de fondo (follow-up): elegir un solo planificador, o volver a comprobar las vistas al borrar.
+- **Crons con la API siempre encendida.** Tras el cutover, la limpieza semanal y la diaria pasan a correr de verdad, porque en Cloud Run con escala a 0 podían no dispararse.
+- **Proxy `/api/` del nginx de la SPA (previo).** `deploy/nginx/nginx.conf` envía `/api/` a `http://backend:3001` resolviendo con 8.8.8.8. Eso ya falla en Cloud Run: `FlashBountyBanner` pide `/api/bounties/active` relativo y muestra su bounty de demo. En OCI pasa lo mismo. Arreglo (follow-up): que el cliente use `VITE_API_URL`.
+- **Versiones distintas en las dos copias.** `deploy.yml` no tiene grupo de concurrencia: dos pushes seguidos pueden dejar Cloud Run y OCI en SHAs distintos. Antes del cutover, comprobar que los dos sirven el mismo SHA.
+- **IPv6 en la VM.** `cloudflare_only` admite rangos privados para poder probar desde la VM. Si la VM tuviera IPv6 público y Docker sin IPv6, el userland-proxy entregaría las conexiones IPv6 con la IP del gateway Docker (privada) y saltarían el filtro. Comprobar que la VM no tiene IPv6 público (hoy la zona no tiene AAAA a la VM).
 
 ## Lista de cutover
 
@@ -105,7 +113,7 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 ### A. Preparar la VM (sin impacto: el DNS sigue en Google)
 
 - [ ] ⚠ Revisar Vault en la VM (`docker inspect crystaltides-vault`, `.env`): modo, token root, persistencia. Decidir D5.
-- [ ] Comprobar memoria libre (`free -h`) y disco (`df -h /var/lib/docker`).
+- [ ] Comprobar memoria libre (`free -h`), disco (`df -h /var/lib/docker`) y que la VM no tiene IPv6 público (`ip -6 addr show scope global`).
 - [ ] ⚠ Crear el usuario `deploy` (en el grupo `docker`) y `/opt/crystaltides/web`, con dueño `deploy`.
 - [ ] Copiar a esa carpeta `deploy/oracle-cloud/web/{compose.yml,deploy.sh}` y dejar `deploy.sh` ejecutable.
 - [ ] Crear `api.env` desde `api.env.example`: el contenido no secreto del GitHub secret `ENV_FILE` más `TRUST_PROXY_HOPS=1`.
@@ -125,7 +133,7 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 - [ ] ⚠ Variable de repo `OCI_DEPLOY_ENABLED=true`.
 - [ ] Lanzar `Build and Deploy to OCI` por dispatch en `main` (backend y frontend). Esto requiere que el workflow ya esté en `main`.
 - [ ] En la VM: `./deploy.sh status`. Ambos servicios deben estar `healthy`.
-- [ ] En la VM, probar a través de Caddy:
+- [ ] En la VM, probar a través de Caddy. Entra porque la conexión llega a Caddy desde el gateway de Docker, que es un rango privado admitido por `cloudflare_only`:
   - `curl -k --resolve api.crystaltidessmp.net:443:127.0.0.1 https://api.crystaltidessmp.net/api/system/health` → 200.
   - `curl -k --resolve crystaltidessmp.net:443:127.0.0.1 -I https://crystaltidessmp.net/` → 200, con CSP.
 - [ ] Logs de la API: `✅ [Vault] Loaded N secrets` (modo A) o el fallback a `.env` (modo B), y ningún `❌ [Config]`.
@@ -133,6 +141,8 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 
 ### C. Cutover (minutos; Cloudflare propaga al instante)
 
+- [ ] Comprobar que Cloud Run y OCI sirven el mismo SHA: la última ejecución verde de `deploy.yml` y de `deploy-oci.yml` sobre el mismo commit, y `./deploy.sh status` en la VM.
+- [ ] Evitar el domingo a las 00:00 (limpieza semanal) mientras convivan las dos copias.
 - [ ] Anotar los registros actuales para el rollback (ver [abajo](#registros-dns-actuales-para-rollback)).
 - [ ] ⚠ `api.crystaltidessmp.net`: CNAME `ghs.googlehosted.com` → **A `150.136.151.234`, con proxy**.
 - [ ] Probar la API real: `/api/system/health`, login, una encuesta y el WebSocket `/ws` del plugin (en los logs de CrystalCore: conexión WS aceptada).
@@ -151,11 +161,11 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 
 ## Rollback
 
-| Situación                                  | Acción                                                                                                                  | Tiempo  |
-| :----------------------------------------- | :---------------------------------------------------------------------------------------------------------------------- | :------ |
-| Una versión nueva falla en OCI             | `deploy.sh` vuelve sola a la anterior. A mano: `./deploy.sh rollback api` (o `web`) en la VM                            | ~1 min  |
-| OCI falla tras el cutover (VM, Caddy, red) | Restaurar en Cloudflare los registros de abajo. Cloud Run sigue desplegado y al día porque `deploy.yml` no se ha tocado | ~1 min  |
-| Ya se apagó Cloud Run                      | `terraform apply` de `deploy/gcp/terraform` + dispatch de `deploy.yml` (requiere WIF o la clave aún vivos)              | ~20 min |
+| Situación                                  | Acción                                                                                                                                          | Tiempo  |
+| :----------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------- | :------ |
+| Una versión nueva falla en OCI             | `deploy.sh` vuelve sola a la anterior; si eso también falla, lo dice (`ROLLBACK FAILED`). A mano: `./deploy.sh rollback api` (o `web`) en la VM | ~1 min  |
+| OCI falla tras el cutover (VM, Caddy, red) | Restaurar en Cloudflare los registros de abajo. Cloud Run sigue desplegado y al día porque `deploy.yml` no se ha tocado                         | ~1 min  |
+| Ya se apagó Cloud Run                      | `terraform apply` de `deploy/gcp/terraform` + dispatch de `deploy.yml` (requiere WIF o la clave aún vivos)                                      | ~20 min |
 
 ### Registros DNS actuales (para rollback)
 
