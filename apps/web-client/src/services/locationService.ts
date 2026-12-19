@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+import { API_URL } from '../utils/apiConfig';
+import { getAuthHeaders } from './adminAuth';
 
 export interface LocationAuthor {
   name: string;
@@ -54,9 +55,10 @@ export const createLocation = async (
 ): Promise<WorldLocation> => {
   const response = await fetch(`${API_URL}/locations`, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
+      ...getAuthHeaders(token),
     },
     body: JSON.stringify(location),
   });
@@ -80,9 +82,10 @@ export const updateLocation = async (
 ): Promise<WorldLocation> => {
   const response = await fetch(`${API_URL}/locations/${id}`, {
     method: 'PUT',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
+      ...getAuthHeaders(token),
     },
     body: JSON.stringify(updates),
   });
@@ -102,8 +105,9 @@ export const updateLocation = async (
 export const deleteLocation = async (id: number, token: string): Promise<void> => {
   const response = await fetch(`${API_URL}/locations/${id}`, {
     method: 'DELETE',
+    credentials: 'include',
     headers: {
-      Authorization: `Bearer ${token}`,
+      ...getAuthHeaders(token),
     },
   });
   if (!response.ok) {

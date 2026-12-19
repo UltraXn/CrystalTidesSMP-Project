@@ -2,19 +2,40 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api
+Disallow: /login
+Disallow: /register
+Disallow: /register-success
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /account
+Disallow: /verify
+Disallow: /maintenance
+Disallow: /about-redesign
 
 # AI & LLM Crawlers (GEO / AIO Optimization)
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /account
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /account
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /account
 
 User-agent: Google-Extended
 Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /account
 
 # Sitemap & LLM Specifications
 Sitemap: https://crystaltidessmp.net/sitemap.xml

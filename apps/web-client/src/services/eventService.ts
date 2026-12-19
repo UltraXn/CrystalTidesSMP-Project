@@ -10,6 +10,7 @@ export async function loadEventRegistrations(
     data: { session },
   } = await supabase.auth.getSession();
   const res = await fetch(`${apiUrl}/events/${eventId}/registrations`, {
+    credentials: 'include',
     headers: getAuthHeaders(session?.access_token ?? null),
   });
 

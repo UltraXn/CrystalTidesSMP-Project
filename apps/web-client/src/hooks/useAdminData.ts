@@ -726,6 +726,7 @@ export const useDeleteWikiArticle = () => {
 // --- Donations Management ---
 
 export interface DonationPayload {
+  is_public: boolean;
   donor_name: string;
   amount: number;
   currency: string;

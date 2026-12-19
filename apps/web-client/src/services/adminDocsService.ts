@@ -1,6 +1,5 @@
 import { getAuthHeaders } from './adminAuth';
-
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from '../utils/apiConfig';
 
 export interface AdminDoc {
   id: string;
@@ -10,6 +9,7 @@ export interface AdminDoc {
 
 export async function loadRemoteDocs(token: string | null): Promise<AdminDoc[] | null> {
   const res = await fetch(`${API_URL}/settings/admin_docs`, {
+    credentials: 'include',
     headers: getAuthHeaders(token),
   });
   if (!res.ok) return null;
@@ -26,6 +26,7 @@ export async function saveRemoteDocs(
 ): Promise<boolean> {
   const res = await fetch(`${API_URL}/settings/admin_docs`, {
     method: 'PUT',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...getAuthHeaders(token),

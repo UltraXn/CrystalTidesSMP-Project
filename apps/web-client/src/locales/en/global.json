@@ -1,8 +1,8 @@
 {
   "seo": {
-    "title": "CrystalTides SMP | Best English Minecraft Survival moded Server 1.21.1",
-    "description": "CrystalTides SMP: Best English Minecraft Survival moded Server 1.21.1 featuring custom mechanics, active international community, and unique survival experience.",
-    "keywords": "Best English Minecraft Survival moded Server 1.21.1, English Minecraft Server, Modded Survival SMP, Minecraft 1.21.1, CrystalTides"
+    "title": "CrystalTides SMP | Minecraft Survival RPG Java 1.21+ Server",
+    "description": "CrystalTides SMP: Exclusive Minecraft Java Edition 1.21+ Survival RPG server featuring 3D bosses, KilluCoins economy, global leaderboards, live events and 1-Click official launcher.",
+    "keywords": "Minecraft Java 1.21+ Server, Minecraft Survival RPG, CrystalTides SMP, Modded Survival SMP, Best Minecraft 1.21 Server"
   },
   "about": {
     "features": {
@@ -301,7 +301,7 @@
     "title": "CRYSTALTIDES SMP",
     "subtitle": "Immerse yourself in a world of adventure, community, and limitless creativity. Join us! We await you ✨",
     "description": "Immerse yourself in a world of adventure, community, and limitless creativity. Join us! We await you ✨",
-    "edition": "JAVA EDITION",
+    "edition": "JAVA EDITION 1.21+",
     "copy_ip": "COPY IP",
     "copied": "COPIED!",
     "players_online": "Players Online",
@@ -309,7 +309,9 @@
     "status": {
       "offline": "OFFLINE",
       "online": "ONLINE"
-    }
+    },
+    "how_to_play": "HOW TO PLAY",
+    "discord_cta": "DISCORD"
   },
   "nav": {
     "kofi": "KO-FI",
@@ -535,6 +537,11 @@
       "discord_btn": "Join Killu's fishbowl!",
       "twitch_btn": "Follow Killubysmali's streams!",
       "twitter_btn": "Follow Killubysmali's tweets!"
+    },
+    "faq": {
+      "join_a": "You can join directly from your Minecraft Java 1.21+ client using the IP mc.crystaltidessmp.net. You can also download our Official Launcher for automatic performance optimizations, proximity voice chat, and 3D resource packs in 1 click.",
+      "bedrock_q": "Which Minecraft version and edition do I need to play?",
+      "bedrock_a": "CrystalTides SMP is exclusive to Minecraft Java Edition 1.21+ (PC: Windows, macOS, and Linux). Bedrock Edition is not supported to ensure full compatibility with our custom 3D models, bosses, and gameplay mechanics."
     }
   },
   "footer": {
@@ -552,7 +559,10 @@
     "forum": "Forum",
     "support": "Support",
     "privacy": "Privacy Policy",
-    "tos": "Terms of Service"
+    "tos": "Terms of Service",
+    "rankings": "Global Rankings",
+    "vote": "Vote for the Server",
+    "discord": "Official Discord"
   },
   "policies": {
     "contact_support_msg": "Have questions about our policies?",
@@ -2141,7 +2151,8 @@
     "mode": "Mode",
     "platform": "Platform",
     "offline_title": "Server Unavailable",
-    "offline_desc": "The server appears to be offline or under maintenance. Please check our Discord for more information."
+    "offline_desc": "The server appears to be offline or under maintenance. Please check our Discord for more information.",
+    "platform_val": "Java Edition 1.21+"
   },
   "roulette": {
     "title": "Daily Roulette",
@@ -2237,6 +2248,61 @@
       "desc": "This reward terminal is reserved for authorized personnel and linked adventurers.",
       "status": "SYSTEM STATUS",
       "back": "BACK TO PORTAL"
-    }
+    },
+    "balance_label": "Available Balance",
+    "select_tier": "Available Tiers",
+    "cabinet_caption": "{{tier}} Cabinet",
+    "add_test_funds": "Add 5,000,000 KC (Test Mode)"
+  },
+  "how_to_play": {
+    "badge": "Minecraft Java Edition 1.21+",
+    "title": "How to Join CrystalTides SMP",
+    "subtitle": "Exclusive to Minecraft Java Edition 1.21+ on PC (Windows, macOS, and Linux). Follow these 3 steps:",
+    "step1_title": "Launch Minecraft Java 1.21+ or use our Launcher",
+    "step1_desc": "Join with your official Java 1.21+ client, or use our 1-Click Official Launcher with Sodium, Iris, Simple Voice Chat, and 3D assets preconfigured.",
+    "download_launcher": "Go to 1-Click Official Launcher",
+    "step2_title": "Add the Server IP in Multiplayer",
+    "step2_desc": "Go to Multiplayer → Add Server and paste the official address:",
+    "step3_title": "Join our Discord Community",
+    "step3_desc": "Stay up to date with live events, patch notes, KilluCoins giveaways, and direct Staff support.",
+    "join_discord": "Join Official Discord"
+  },
+  "news_article": {
+    "not_found_title": "Article not found",
+    "not_found_desc": "The article you are looking for does not exist or has been removed.",
+    "default_desc": "Official news and patch notes for CrystalTides SMP Java 1.21+.",
+    "back_to_news": "Back to News",
+    "discuss_prompt": "Want to discuss this update with the community?",
+    "open_forum_thread": "View Forum Thread"
+  },
+  "vote": {
+    "title": "Vote for CrystalTides SMP",
+    "subtitle": "Support the server by voting daily on official server lists. Earn KilluCoins and cosmetic rewards directly on your Java 1.21+ account.",
+    "reward_standard": "+150 KilluCoins + 1 Vote Key",
+    "reward_namemc": "Community Badge + Monthly Bonus",
+    "perk_coins_title": "Daily KilluCoins",
+    "perk_coins_desc": "Every vote grants automatic KilluCoins to spend on the cosmetic Gacha and server economy.",
+    "perk_streak_title": "Streak Bonus",
+    "perk_streak_desc": "Vote 7 days in a row to unlock bonus Gacha rolls and exclusive cosmetic titles.",
+    "perk_eula_title": "100% Anti-P2W",
+    "perk_eula_desc": "All rewards are strictly cosmetic or fair progression, fully compliant with Mojang EULA.",
+    "portal_badge": "Portal",
+    "vote_now": "Vote Now",
+    "rankings_cta_title": "Want to see the most active players?",
+    "rankings_cta_desc": "Explore the global leaderboard by playtime, economy, and combat.",
+    "view_rankings": "View Rankings"
+  },
+  "rankings": {
+    "title": "Global Rankings",
+    "subtitle": "Live leaderboards of the top adventurers on CrystalTides SMP (Minecraft Java 1.21+). Click any player to view their 3D profile.",
+    "cat_playtime": "Playtime",
+    "cat_money": "Economy",
+    "cat_kills": "PvP Kills",
+    "cat_mobs": "Mob Hunting",
+    "search_placeholder": "Search player...",
+    "empty_title": "No statistics recorded yet",
+    "empty_desc": "Leaderboards sync automatically with the Minecraft Java 1.21+ server as players build activity.",
+    "col_player": "Player",
+    "col_score": "Score"
   }
 }

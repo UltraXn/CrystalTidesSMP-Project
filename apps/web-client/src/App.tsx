@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
-import { MotionConfig, LazyMotion, domAnimation } from 'framer-motion';
+import { LazyMotion, domAnimation } from 'framer-motion';
 import LazyWrapper from './components/Utils/LazyWrapper';
 import { SidebarProvider } from './context/SidebarContext';
 import RootLayout from './components/Layout/RootLayout';
@@ -38,6 +38,15 @@ const PolicyPage = lazy(() => import('./pages/PolicyPage'));
 const Wiki = lazy(() => import('./pages/Wiki'));
 const AboutRedesign = lazy(() => import('./pages/AboutRedesign'));
 const LauncherPage = lazy(() => import('./pages/LauncherPage'));
+const Rules = lazy(() => import('./pages/Rules'));
+const Donors = lazy(() => import('./pages/Donors'));
+const Blog = lazy(() => import('./pages/Blog'));
+const NewsArticle = lazy(() => import('./pages/NewsArticle'));
+const Vote = lazy(() => import('./pages/Vote'));
+const Rankings = lazy(() => import('./pages/Rankings'));
+const Suggestions = lazy(() => import('./pages/Suggestions'));
+const Contests = lazy(() => import('./pages/Contests'));
+const Stories = lazy(() => import('./pages/Stories'));
 
 const router = createBrowserRouter([
   {
@@ -255,12 +264,90 @@ const router = createBrowserRouter([
         ),
       },
 
-      { path: 'rules', element: <Home /> },
-      { path: 'donors', element: <Home /> },
-      { path: 'news', element: <Home /> },
-      { path: 'suggestions', element: <Home /> },
-      { path: 'contests', element: <Home /> },
-      { path: 'stories', element: <Home /> },
+      {
+        path: 'rules',
+        element: (
+          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
+            <LazyWrapper>
+              <Rules />
+            </LazyWrapper>
+          </div>
+        ),
+      },
+      {
+        path: 'donors',
+        element: (
+          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
+            <LazyWrapper>
+              <Donors />
+            </LazyWrapper>
+          </div>
+        ),
+      },
+      {
+        path: 'news',
+        element: (
+          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
+            <LazyWrapper>
+              <Blog />
+            </LazyWrapper>
+          </div>
+        ),
+      },
+      {
+        path: 'news/:slug',
+        element: (
+          <LazyWrapper>
+            <NewsArticle />
+          </LazyWrapper>
+        ),
+      },
+      {
+        path: 'vote',
+        element: (
+          <LazyWrapper>
+            <Vote />
+          </LazyWrapper>
+        ),
+      },
+      {
+        path: 'rankings',
+        element: (
+          <LazyWrapper>
+            <Rankings />
+          </LazyWrapper>
+        ),
+      },
+      {
+        path: 'suggestions',
+        element: (
+          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
+            <LazyWrapper>
+              <Suggestions />
+            </LazyWrapper>
+          </div>
+        ),
+      },
+      {
+        path: 'contests',
+        element: (
+          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
+            <LazyWrapper>
+              <Contests />
+            </LazyWrapper>
+          </div>
+        ),
+      },
+      {
+        path: 'stories',
+        element: (
+          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
+            <LazyWrapper>
+              <Stories />
+            </LazyWrapper>
+          </div>
+        ),
+      },
 
       {
         path: '*',
@@ -277,11 +364,9 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <LazyMotion features={domAnimation}>
-      <MotionConfig reducedMotion="user">
-        <SidebarProvider>
-          <RouterProvider router={router} />
-        </SidebarProvider>
-      </MotionConfig>
+      <SidebarProvider>
+        <RouterProvider router={router} />
+      </SidebarProvider>
     </LazyMotion>
   );
 }

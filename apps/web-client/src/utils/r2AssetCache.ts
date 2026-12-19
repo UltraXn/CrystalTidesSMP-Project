@@ -6,7 +6,33 @@ const CACHEABLE_EXTENSIONS_REGEX = /\.(?:gltf|glb|geo\.json|png|webp)(?:$|\?)/i;
 const GLTF_JSON_REGEX = /\.gltf(?:$|\?)/i;
 
 // In-memory session cache mapping asset URL -> local object URL (used for self-contained formats like .glb, .png, etc.)
+const MAX_MEMORY_BLOBS = 64;
 const memoryBlobCache = new Map<string, string>();
+
+function setMemoryBlob(url: string, blob: Blob): string {
+  const existingUrl = memoryBlobCache.get(url);
+  if (existingUrl) {
+    URL.revokeObjectURL(existingUrl);
+    memoryBlobCache.delete(url);
+  } else if (memoryBlobCache.size >= MAX_MEMORY_BLOBS) {
+    const oldestKey = memoryBlobCache.keys().next().value;
+    if (oldestKey !== undefined) {
+      const oldestUrl = memoryBlobCache.get(oldestKey);
+      if (oldestUrl) URL.revokeObjectURL(oldestUrl);
+      memoryBlobCache.delete(oldestKey);
+    }
+  }
+  // eslint-disable-next-line react-doctor/no-create-object-url-without-revoke
+  const objectUrl = URL.createObjectURL(blob);
+  memoryBlobCache.set(url, objectUrl);
+  return objectUrl;
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pagehide', () => {
+    clearMemoryAssetCache();
+  });
+}
 
 function isCacheStorageAvailable(): boolean {
   return (
@@ -60,9 +86,7 @@ export async function resolveCachedAssetUrl(rawPath?: string | null): Promise<st
         return resolvedUrl;
       }
       const blob = await cachedResponse.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      memoryBlobCache.set(resolvedUrl, objectUrl);
-      return objectUrl;
+      return setMemoryBlob(resolvedUrl, blob);
     }
 
     const networkResponse = await fetch(resolvedUrl);
@@ -81,9 +105,7 @@ export async function resolveCachedAssetUrl(rawPath?: string | null): Promise<st
     }
 
     const blob = await networkResponse.blob();
-    const objectUrl = URL.createObjectURL(blob);
-    memoryBlobCache.set(resolvedUrl, objectUrl);
-    return objectUrl;
+    return setMemoryBlob(resolvedUrl, blob);
   } catch (error) {
     console.warn('Asset cache fetch failed, falling back to original URL:', error);
     return resolvedUrl;
