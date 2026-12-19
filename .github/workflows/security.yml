@@ -79,7 +79,7 @@ jobs:
       - name: Run Aguara Agent & Skill Audit
         run: |
           # aguara has no v1 release; pin the latest v0 (its go.mod needs Go 1.26).
-          go install github.com/garagon/aguara@v0.31.0
+          go install github.com/garagon/aguara/cmd/aguara@v0.31.0
           aguara scan ./
 
   sast:
