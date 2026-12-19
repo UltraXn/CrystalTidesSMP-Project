@@ -26,7 +26,7 @@ export function RuleGroupCard({
           margin: '0 0 1rem',
           fontSize: '1.1rem',
           fontWeight: 800,
-          color: 'rgba(255,255,255,0.7)',
+          color: 'rgba(255,255,255,0.82)',
           textTransform: 'uppercase',
           letterSpacing: '1px',
         }}
@@ -42,25 +42,28 @@ export function RuleGroupCard({
               className="admin-card"
               style={{
                 background: 'rgba(15, 15, 20, 0.4)',
-                border: '1px solid rgba(255, 255, 255, 0.05)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
                 borderRadius: '16px',
                 padding: '1.5rem',
                 display: 'flex',
                 justifyContent: JUSTIFY_SPACE_BETWEEN,
                 alignItems: 'flex-start',
+                flexWrap: 'wrap',
                 gap: '1rem',
               }}
             >
-              <div style={{ flex: 1 }}>
+              <div style={{ flex: '1 1 240px', minWidth: 0 }}>
                 <div
                   style={{
                     display: 'flex',
                     alignItems: 'center',
+                    flexWrap: 'wrap',
                     gap: '0.75rem',
                     marginBottom: '0.5rem',
                   }}
                 >
                   <span
+                    className="tabular-nums"
                     style={{
                       background: `${rule.color ?? 'var(--accent)'}20`,
                       color: rule.color ?? 'var(--accent)',
@@ -80,9 +83,9 @@ export function RuleGroupCard({
                     <span
                       style={{
                         fontSize: '0.8rem',
-                        color: 'rgba(255,255,255,0.4)',
+                        color: 'rgba(255,255,255,0.72)',
                         fontStyle: 'italic',
-                        marginLeft: '0.5rem',
+                        marginLeft: '0.25rem',
                       }}
                     >
                       ({rule.title_en})
@@ -93,8 +96,9 @@ export function RuleGroupCard({
                   style={{
                     margin: 0,
                     fontSize: '0.9rem',
-                    color: 'rgba(255,255,255,0.6)',
+                    color: 'rgba(255,255,255,0.78)',
                     lineHeight: '1.5',
+                    textWrap: 'pretty',
                   }}
                 >
                   {rule.content}
@@ -107,12 +111,17 @@ export function RuleGroupCard({
                   onClick={() => onEdit(rule)}
                   className="hover-lift"
                   style={{
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    color: 'rgba(255, 255, 255, 0.7)',
+                    background: 'rgba(255, 255, 255, 0.08)',
+                    border: '1px solid rgba(255, 255, 255, 0.14)',
+                    color: 'rgba(255, 255, 255, 0.88)',
+                    minWidth: '40px',
+                    minHeight: '40px',
                     padding: '0.5rem',
                     borderRadius: '8px',
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
                   <Edit2 size={18} aria-hidden="true" />
@@ -126,12 +135,17 @@ export function RuleGroupCard({
                   onClick={() => onDelete(rule.id)}
                   className="hover-lift"
                   style={{
-                    background: 'rgba(239, 68, 68, 0.1)',
-                    border: '1px solid rgba(239, 68, 68, 0.2)',
-                    color: '#ef4444',
+                    background: 'rgba(239, 68, 68, 0.14)',
+                    border: '1px solid rgba(248, 113, 113, 0.28)',
+                    color: '#f87171',
+                    minWidth: '40px',
+                    minHeight: '40px',
                     padding: '0.5rem',
                     borderRadius: '8px',
                     cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
                   }}
                 >
                   <Trash2 size={18} aria-hidden="true" />

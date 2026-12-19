@@ -1,18 +1,20 @@
 import { describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
+import useEmblaCarousel from "embla-carousel-react";
+import createAutoplay from "embla-carousel-autoplay";
 import HeroBackgroundCarousel from "@/components/Hero/Carousel";
 import { renderWithProviders } from "@/utils/test-utils";
 
 vi.mock("embla-carousel-react", () => ({
-  default: () => [vi.fn(), {}],
+  default: vi.fn(() => [vi.fn(), {}]),
 }));
 
 vi.mock("embla-carousel-autoplay", () => ({
-  default: vi.fn(),
+  default: vi.fn(() => ({ name: "autoplay" })),
 }));
 
 vi.mock("embla-carousel-fade", () => ({
-  default: vi.fn(),
+  default: vi.fn(() => ({ name: "fade" })),
 }));
 
 describe("HeroBackgroundCarousel", () => {
@@ -45,5 +47,43 @@ describe("HeroBackgroundCarousel", () => {
     const images = container.querySelectorAll("img");
     expect(images.length).toBeGreaterThan(0);
     expect(images[0]).toHaveAttribute("src", "/images/backgrounds/hero-bg-1.webp");
+  });
+
+  it("keeps autoplay and loop active even under prefers-reduced-motion: reduce", () => {
+    const originalMatchMedia = window.matchMedia;
+    Object.defineProperty(window, "matchMedia", {
+      writable: true,
+      configurable: true,
+      value: vi.fn().mockImplementation((query: string) => ({
+        matches: query === "(prefers-reduced-motion: reduce)",
+        media: query,
+        onchange: null,
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      })),
+    });
+
+    try {
+      vi.mocked(createAutoplay).mockClear();
+      vi.mocked(useEmblaCarousel).mockClear();
+
+      const { container } = renderWithProviders(<HeroBackgroundCarousel />);
+      expect(createAutoplay).toHaveBeenCalled();
+      expect(useEmblaCarousel).toHaveBeenCalledWith(
+        expect.objectContaining({ loop: true }),
+        expect.any(Array),
+      );
+      const img = container.querySelector("img");
+      expect(img).not.toHaveClass("motion-reduce:animate-none");
+    } finally {
+      Object.defineProperty(window, "matchMedia", {
+        writable: true,
+        configurable: true,
+        value: originalMatchMedia,
+      });
+    }
   });
 });

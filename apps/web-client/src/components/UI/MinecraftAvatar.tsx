@@ -122,6 +122,7 @@ const MinecraftAvatar: React.FC<Readonly<MinecraftAvatarProps>> = ({
       />
       {/* Capa de Accesorio (Hat/Helmet) */}
       <div
+        aria-hidden="true"
         style={{
           position: 'absolute',
           top: 0,

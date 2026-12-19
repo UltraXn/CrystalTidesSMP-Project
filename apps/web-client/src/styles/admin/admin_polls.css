@@ -22,38 +22,40 @@
 }
 
 /* --- Premium Form Elements --- */
-.admin-label-premium {
+.poll-manager-container .admin-label-premium {
   display: block;
   margin-bottom: 0.75rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: rgba(255, 255, 255, 0.78);
   font-size: 0.85rem;
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 1px;
 }
 
-.admin-input-premium,
-.admin-textarea-premium {
+.poll-manager-container .admin-input-premium,
+.poll-manager-container .admin-textarea-premium {
   width: 100%;
-  background: rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
   padding: 1rem 1.25rem;
   color: #fff;
   font-weight: 500;
-  transition: all 0.3s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
   font-size: 16px;
 }
 
-.admin-input-premium:focus,
-.admin-textarea-premium:focus {
-  background: rgba(255, 255, 255, 0.03);
+.poll-manager-container .admin-input-premium:focus,
+.poll-manager-container .admin-textarea-premium:focus,
+.poll-manager-container .admin-input-premium:focus-visible,
+.poll-manager-container .admin-textarea-premium:focus-visible {
+  background: rgba(255, 255, 255, 0.04);
   border-color: var(--accent);
-  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.1);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
   outline: none;
 }
 
-.admin-textarea-premium {
+.poll-manager-container .admin-textarea-premium {
   resize: vertical;
   min-height: 100px;
 }
@@ -61,7 +63,7 @@
 .poll-tabs-wrapper {
   display: flex;
   width: 100%;
-  background: rgba(0, 0, 0, 0.2);
+  background: rgba(0, 0, 0, 0.25);
   padding: 6px;
   border-radius: 16px;
   gap: 8px;
@@ -71,25 +73,31 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 44px;
   border-radius: 12px;
   border: none;
   background: transparent;
-  color: rgba(255, 255, 255, 0.4);
+  color: rgba(255, 255, 255, 0.74);
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.25s, box-shadow 0.25s, transform 0.2s;
   text-transform: uppercase;
   letter-spacing: 0.5px;
   flex: 1;
-  padding: 0.8rem 1rem;
+  padding: 0.75rem 1rem;
   font-size: 0.85rem;
   justify-content: center;
+}
+
+.poll-tab-btn:hover:not(.active) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .poll-tab-btn.active {
   background: var(--accent);
   color: #000;
-  box-shadow: 0 4px 15px rgba(var(--accent-rgb), 0.3);
+  box-shadow: 0 4px 15px color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
 .poll-new-btn {
@@ -106,7 +114,7 @@
 
 /* --- Active Poll Card --- */
 .poll-active-card {
-  background: rgba(15, 15, 20, 0.4);
+  background: rgba(15, 15, 20, 0.45);
   backdrop-filter: blur(25px);
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 32px;
@@ -115,7 +123,7 @@
   max-width: 1000px;
   margin: 0 auto;
   box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.8);
-  transition: all 0.4s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
   padding: 1.5rem !important;
 }
 
@@ -126,13 +134,13 @@
   right: 0;
   height: 4px;
   background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.4);
+  box-shadow: 0 0 20px color-mix(in oklab, var(--accent) 40%, transparent);
 }
 
 .poll-active-badge {
-  background: rgba(34, 197, 94, 0.1);
+  background: rgba(34, 197, 94, 0.14);
   color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.2);
+  border: 1px solid rgba(34, 197, 94, 0.28);
   padding: 8px 16px;
   border-radius: 50px;
   font-size: 0.75rem;
@@ -172,38 +180,38 @@
 .poll-h2 {
   font-weight: 950;
   margin-bottom: 0.5rem;
-  letter-spacing: -1.5px;
-  background: linear-gradient(180deg, #fff 0%, rgba(255, 255, 255, 0.7) 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+  color: #fff;
   font-size: 1.8rem;
+  text-wrap: balance;
 }
 
 .poll-question {
-  font-size: 1.25rem;
-  color: rgba(255, 255, 255, 0.5);
+  font-size: 1.15rem;
+  color: rgba(255, 255, 255, 0.82);
   line-height: 1.6;
-  margin-bottom: 3.5rem;
-  padding-left: 1.5rem;
-  border-left: 4px solid var(--accent);
+  margin-bottom: 2.5rem;
+  padding: 1.1rem 1.35rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  text-wrap: pretty;
 }
 
 .poll-option-bar {
-  background: rgba(0, 0, 0, 0.3);
+  background: rgba(0, 0, 0, 0.35);
   border-radius: 20px;
   height: 72px;
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  transition: all 0.3s ease;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
   cursor: default;
 }
 
 .poll-option-bar:hover {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.1);
-  transform: translateX(10px);
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .poll-option-fill {
@@ -211,8 +219,8 @@
   top: 0;
   left: 0;
   bottom: 0;
-  background: linear-gradient(90deg, var(--accent) 0%, rgba(var(--accent-rgb), 0.4) 100%);
-  opacity: 0.15;
+  background: linear-gradient(90deg, var(--accent) 0%, color-mix(in oklab, var(--accent) 40%, transparent) 100%);
+  opacity: 0.16;
   transition: width 1.5s cubic-bezier(0.2, 1, 0.3, 1);
 }
 
@@ -262,18 +270,19 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  color: rgba(255, 255, 255, 0.3);
+  color: rgba(255, 255, 255, 0.74);
   font-weight: 800;
   font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
 }
 
 /* --- History Styles --- */
 .poll-history-container {
-  background: rgba(15, 15, 20, 0.4);
+  background: rgba(15, 15, 20, 0.45);
   backdrop-filter: blur(15px);
   border-radius: 28px;
   padding: 2.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .poll-table-header {
@@ -295,9 +304,9 @@
 /* --- Empty State --- */
 .poll-empty-state {
   text-align: center;
-  background: rgba(15, 15, 20, 0.4);
+  background: rgba(15, 15, 20, 0.45);
   backdrop-filter: blur(15px);
-  border: 2px dashed rgba(255, 255, 255, 0.05);
+  border: 2px dashed rgba(255, 255, 255, 0.12);
   border-radius: 32px;
   display: flex;
   flex-direction: column;
@@ -311,15 +320,15 @@
   width: 100px;
   height: 100px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.03);
+  background: rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.45);
 }
 
 /* --- Form & Modal --- */
-.sync-modal-overlay {
+.poll-manager-container .sync-modal-overlay {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.85);
@@ -329,6 +338,7 @@
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  overscroll-behavior: contain;
   animation: fadeIn 0.3s ease;
 }
 
@@ -341,17 +351,18 @@
   }
 }
 
-.sync-modal-content {
-  background: rgba(10, 10, 15, 0.9);
+.poll-manager-container .sync-modal-content {
+  background: rgba(10, 10, 15, 0.94);
   backdrop-filter: blur(25px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 32px;
   width: 100%;
   position: relative;
+  overscroll-behavior: contain;
   box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.6);
 }
 
-.modal-accent-line {
+.poll-manager-container .modal-accent-line {
   position: absolute;
   top: 0;
   left: 0;
@@ -361,47 +372,49 @@
   border-radius: 32px 32px 0 0;
 }
 
-.btn-close-mini {
-  background: rgba(255, 255, 255, 0.05);
-  border: none;
-  color: rgba(255, 255, 255, 0.5);
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
+.poll-manager-container .btn-close-mini {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.78);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
-.btn-close-mini:hover {
-  background: rgba(239, 68, 68, 0.1);
-  color: #ef4444;
+.poll-manager-container .btn-close-mini:hover {
+  background: rgba(239, 68, 68, 0.18);
+  color: #fca5a5;
 }
 
-.modal-btn-primary {
+.poll-manager-container .modal-btn-primary {
   background: var(--accent);
   color: #000;
   border: none;
   border-radius: 12px;
+  min-height: 44px;
   font-weight: 800;
   cursor: pointer;
-  transition: all 0.3s;
+  transition: background-color 0.2s, color 0.2s, transform 0.2s, box-shadow 0.2s, filter 0.2s;
   display: flex;
   align-items: center;
   gap: 10px;
   justify-content: center;
 }
 
-.modal-btn-secondary {
-  background: rgba(255, 255, 255, 0.05);
+.poll-manager-container .modal-btn-secondary {
+  background: rgba(255, 255, 255, 0.06);
   color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
+  min-height: 44px;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .poll-form-container {
@@ -423,8 +436,8 @@
 }
 
 .poll-option-edit-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 20px;
   padding: 1.5rem;
   display: flex;
@@ -435,13 +448,14 @@
 .poll-option-index {
   width: 42px;
   height: 42px;
-  background: rgba(var(--accent-rgb), 0.1);
+  background: color-mix(in oklab, var(--accent) 14%, transparent);
   color: var(--accent);
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: 900;
+  font-variant-numeric: tabular-nums;
   flex-shrink: 0;
 }
 
@@ -486,6 +500,11 @@
   .poll-option-number {
     width: 40px;
     height: 40px;
+  }
+
+  .poll-manager-container .btn-close-mini {
+    width: 44px;
+    height: 44px;
   }
 
   .poll-form-footer button {

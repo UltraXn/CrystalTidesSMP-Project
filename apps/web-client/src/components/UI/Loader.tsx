@@ -18,12 +18,12 @@ export default function Loader({ text, style, minimal, fullScreen, size }: Reado
       ? { width: size, height: size, fontSize: size * 0.6, ...style }
       : (style ?? {});
     return (
-      <div className="loader-minimal" style={sizeStyle}>
-        <div className="prism-glass">
+      <div className="loader-minimal" aria-busy="true" aria-live="polite" style={sizeStyle}>
+        <div className="prism-glass" aria-hidden="true">
           <div className="spinner"></div>
         </div>
         {text && (
-          <span style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.4)', fontWeight: 800 }}>
+          <span style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.82)', fontWeight: 800 }}>
             {text}
           </span>
         )}
@@ -36,6 +36,8 @@ export default function Loader({ text, style, minimal, fullScreen, size }: Reado
   return (
     <div
       className={`premium-loader-container ${fullScreen ? 'loader-fullscreen' : ''}`}
+      aria-busy="true"
+      aria-live="polite"
       style={style}
     >
       <div className="loader-visual-wrapper">
@@ -49,7 +51,7 @@ export default function Loader({ text, style, minimal, fullScreen, size }: Reado
         </div>
 
         {/* Effect Layers */}
-        <div className="prism-rays">
+        <div className="prism-rays" aria-hidden="true">
           <div className="ray ray-1"></div>
           <div className="ray ray-2"></div>
           <div className="ray ray-3"></div>
@@ -57,7 +59,7 @@ export default function Loader({ text, style, minimal, fullScreen, size }: Reado
           <div className="ray ray-5"></div>
         </div>
 
-        <div className="particles">
+        <div className="particles" aria-hidden="true">
           <div className="particle p1"></div>
           <div className="particle p2"></div>
           <div className="particle p3"></div>

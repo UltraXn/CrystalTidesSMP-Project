@@ -1,7 +1,7 @@
 import { useNavigate, Link, useSearchParams } from 'react-router';
 import { Medal, Info, CheckCircle, Lock, Sparkles } from 'lucide-react';
 import { useAuth, type TrustedProfile } from '../context/AuthContext';
-import { useEffect, useState, useMemo, lazy, Suspense, type ComponentProps } from 'react';
+import { useEffect, useState, useMemo, useRef, lazy, Suspense, type ComponentProps } from 'react';
 import { supabase } from '../services/supabaseClient';
 import { UserIdentity, Provider, User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
@@ -454,12 +454,12 @@ interface UnlinkedCardProps {
 
 function UnlinkedNotice({ onVerifyClick, t }: Readonly<UnlinkedCardProps>) {
   return (
-    <div className="dashboard-card animate-fade-in mb-8 rounded-3xl border border-[#e74c3c]/10 bg-[#e74c3c]/5 px-8 py-12 text-center backdrop-blur-md">
-      <div className="mb-6 text-6xl drop-shadow-[0_0_10px_rgba(231,76,60,0.3)]">🔗</div>
-      <h3 className="mb-4 text-3xl font-extrabold text-[#ff6b6b]">
+    <div className="dashboard-card animate-fade-in mb-8 rounded-3xl border border-[#e74c3c]/25 bg-[#e74c3c]/8 px-8 py-12 text-center backdrop-blur-md">
+      <div className="mb-6 text-6xl drop-shadow-[0_0_10px_rgba(231,76,60,0.3)]" aria-hidden="true">🔗</div>
+      <h3 className="mb-4 text-3xl font-extrabold text-[#ff8585]">
         {t('account.overview.not_linked_title', { defaultValue: '¡Vincula tu cuenta!' })}
       </h3>
-      <p className="max-w-125 mx-auto mb-8 leading-[1.8] text-white/60">
+      <p className="max-w-125 mx-auto mb-8 leading-[1.8] text-gray-300">
         {t('account.overview.not_linked_msg', {
           defaultValue:
             'Para ver tus estadísticas en tiempo real (dinero, tiempo de juego, muertes), necesitas verificar que eres el dueño de la cuenta de Minecraft.',
@@ -468,12 +468,8 @@ function UnlinkedNotice({ onVerifyClick, t }: Readonly<UnlinkedCardProps>) {
       <button
         type="button"
         onClick={onVerifyClick}
-        style={{ boxShadow: '0 10px 25px rgba(231, 76, 60, 0.2)' }}
-        className="cursor-pointer rounded-2xl bg-[#ff6b6b] px-10 py-4 text-base font-extrabold text-white transition-colors duration-200 hover:-translate-y-0.5 active:translate-y-0"
-        onMouseOver={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
-        onMouseOut={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
-        onFocus={(e) => (e.currentTarget.style.transform = 'translateY(-2px)')}
-        onBlur={(e) => (e.currentTarget.style.transform = 'translateY(0)')}
+        style={{ boxShadow: '0 10px 25px rgba(231, 76, 60, 0.25)' }}
+        className="min-h-11 cursor-pointer rounded-2xl bg-[#ff7a7a] px-10 py-3.5 text-base font-extrabold text-[#0b0c10] transition-colors duration-200 hover:-translate-y-0.5 hover:bg-[#ff9494] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ff9494] active:scale-[0.96]"
       >
         {t('account.overview.verify_btn', { defaultValue: 'Verificar Ahora' })}
       </button>
@@ -512,7 +508,7 @@ function PlaystyleRadarSection({ statsData, t }: Readonly<RadarSectionProps>) {
         />
       </Suspense>
 
-      <div className="bg-white/2 mt-4 flex flex-col gap-3 rounded-xl border border-white/5 p-4">
+      <div className="mt-5 flex flex-col gap-3 border-t border-white/10 pt-4">
         <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#38BDF8]">
           💡{' '}
           {t('account.overview.formula_header', {
@@ -592,7 +588,7 @@ function PlaystyleRadarSection({ statsData, t }: Readonly<RadarSectionProps>) {
 
 function PlaystyleRankRulesCard({ t }: Readonly<{ t: TranslationFunction }>) {
   return (
-    <div className="mt-4 flex flex-col gap-2 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-xs/relaxed text-amber-200/90">
+    <div className="mt-4 flex flex-col gap-2 rounded-xl border-t border-amber-400/25 bg-amber-500/8 p-4 text-xs/relaxed text-amber-100">
       <div className="flex items-center gap-1.5 text-sm font-bold text-amber-400">
         🏆 {t('about.roles.rules.max_rank_title', { defaultValue: 'Reglas del Rango Máximo' })}
       </div>
@@ -912,14 +908,14 @@ function PlaystyleMetricCard({
 }>) {
   return (
     <div
-      className={`bg-white/3 rounded-xl border border-white/5 p-3.5 transition-colors ${config.hoverBorder}`}
+      className="rounded-xl bg-black/25 p-3.5 transition-colors"
     >
-      <div className="mb-2 flex items-center justify-between">
+      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className={`flex items-center gap-2 text-sm font-bold ${config.textColor}`}>
           <img src={config.icon} className="size-4 object-contain" alt={config.titleDefault} />
           {t(config.titleKey, { defaultValue: config.titleDefault })}
         </div>
-        <span className="text-[11px] font-medium text-gray-400">
+        <span className="text-[11px] font-medium text-gray-300">
           {t(config.formulaKey, { defaultValue: config.formulaDefault })}
         </span>
       </div>
@@ -930,7 +926,7 @@ function PlaystyleMetricCard({
 
           return (
             <span key={rank.nameDefault} className="inline-flex items-center gap-1.5">
-              {idx > 0 && <span className="text-gray-600">→</span>}
+              {idx > 0 && <span className="text-gray-400" aria-hidden="true">→</span>}
               {rank.isMax ? (
                 <span
                   className={`flex items-center gap-1 rounded-lg border ${config.maxBadgeBorder} ${config.maxBadgeBg} px-2.5 py-1 font-extrabold ${config.maxBadgeText}`}
@@ -1071,18 +1067,18 @@ function PrestigeStatusBanner({
   };
 
   const buttonStyle = isButtonDisabled
-    ? 'bg-white/5 border border-white/10 text-gray-500 cursor-not-allowed opacity-60'
+    ? 'bg-white/5 border border-white/15 text-gray-300 cursor-not-allowed opacity-70'
     : 'bg-purple-600 hover:bg-purple-500 border border-purple-300 text-white shadow-[0_0_15px_rgba(147,51,234,0.5)] hover:scale-[1.02]';
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-purple-500/20 pt-4 text-xs text-purple-200/90 sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-purple-500/20 pt-4 text-xs text-purple-100 sm:flex-row">
       {renderStatusMessage()}
 
       <button
         type="button"
         disabled={isButtonDisabled}
         onClick={onAscendClick}
-        className={`flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-5 py-2.5 font-extrabold outline-none transition-colors focus:outline-none ${buttonStyle}`}
+        className={`flex min-h-11 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xl px-5 py-2.5 font-extrabold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 active:scale-[0.96] ${buttonStyle}`}
       >
         {renderButtonContent()}
       </button>
@@ -1159,17 +1155,18 @@ function PrestigeSystemSection({
             const isSelected = prestigeTab === key;
             const tabClasses = isSelected
               ? 'bg-purple-600 border border-purple-300 text-white shadow-[0_0_12px_rgba(147,51,234,0.5)]'
-              : 'bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10';
+              : 'bg-white/5 border border-white/15 text-gray-300 hover:text-white hover:bg-white/10';
 
             return (
               <button
-                aria-label="Action"
+                aria-label={item.label}
+                aria-pressed={isSelected}
                 type="button"
                 key={key}
                 onClick={() => setPrestigeTab(key)}
-                className={`flex cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold outline-none transition-colors focus:outline-none focus:ring-0 focus-visible:outline-none ${tabClasses}`}
+                className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 active:scale-[0.96] ${tabClasses}`}
               >
-                <img src={item.icon} className="size-4 object-contain" alt={item.label} />
+                <img src={item.icon} className="size-4 object-contain" alt="" aria-hidden="true" />
                 {item.label}
               </button>
             );
@@ -1265,28 +1262,49 @@ function PrestigeAscendModal({
   branch,
   onSimulateSuccess,
 }: Readonly<PrestigeModalProps>) {
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
-    <div className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md">
-      <div className="bg-linear-to-b relative flex w-full max-w-lg flex-col gap-6 rounded-3xl border border-purple-500/40 from-purple-950/90 via-slate-950 to-black p-6 text-white shadow-[0_0_50px_rgba(147,51,234,0.3)] sm:p-8">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="prestige-ascend-modal-title"
+      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 p-4 backdrop-blur-md scrollbar-gutter-stable"
+    >
+      <div className="bg-linear-to-b relative flex max-h-[90dvh] w-full max-w-lg flex-col gap-6 overflow-y-auto overscroll-contain rounded-3xl border border-purple-400/40 from-purple-950/90 via-slate-950 to-black p-6 text-white shadow-[0_0_50px_rgba(147,51,234,0.3)] scrollbar-gutter-stable sm:p-8">
         <button
-          aria-label="Action"
+          aria-label="Cerrar modal"
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 flex size-8 cursor-pointer items-center justify-center rounded-full bg-white/5 text-lg font-bold text-gray-400 hover:text-white"
+          className="absolute right-4 top-4 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-lg font-bold text-gray-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 active:scale-[0.96]"
         >
           ✕
         </button>
 
         <div className="flex flex-col items-center gap-2 text-center">
-          <div className="mb-1 flex size-16 items-center justify-center rounded-2xl border border-purple-400/40 bg-purple-600/20 text-3xl shadow-[0_0_20px_rgba(147,51,234,0.4)]">
+          <div className="mb-1 flex size-16 items-center justify-center rounded-2xl border border-purple-400/40 bg-purple-600/20 text-3xl shadow-[0_0_20px_rgba(147,51,234,0.4)]" aria-hidden="true">
             ⭐
           </div>
-          <h3 className="text-xl font-black uppercase tracking-tight text-white">
+          <h3 id="prestige-ascend-modal-title" className="text-xl font-black uppercase tracking-tight text-white">
             Maqueta de Ascenso — Prestigio I
           </h3>
-          <p className="text-xs text-purple-200/70">
+          <p className="text-xs text-purple-100">
             Simulación interactiva del proceso de reinicio y reclamo de bonificaciones permanentes
             para la rama <strong className="text-purple-300">{branch.toUpperCase()}</strong>.
           </p>
@@ -1294,32 +1312,32 @@ function PrestigeAscendModal({
 
         <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/50 p-4 text-xs">
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <span className="text-gray-400">Estado Actual:</span>
-            <span className="font-bold text-amber-400">Top 1 / Rango Máximo (100%)</span>
+            <span className="text-gray-300">Estado Actual:</span>
+            <span className="font-bold tabular-nums text-amber-300">Top 1 / Rango Máximo (100%)</span>
           </div>
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <span className="text-gray-400">Nuevo Estado:</span>
-            <span className="flex items-center gap-1 font-extrabold text-purple-400">
+            <span className="text-gray-300">Nuevo Estado:</span>
+            <span className="flex items-center gap-1 font-extrabold text-purple-300">
               ⭐ Prestigio I
             </span>
           </div>
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <span className="text-gray-400">Bonificación Permanente:</span>
-            <span className="font-bold text-emerald-400">+5% KC Diarios</span>
+            <span className="text-gray-300">Bonificación Permanente:</span>
+            <span className="font-bold tabular-nums text-emerald-300">+5% KC Diarios</span>
           </div>
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
-            <span className="text-gray-400">Recompensa Inmediata:</span>
-            <span className="font-bold text-sky-400">1 Spin Gratis en Gacha 🎰</span>
+            <span className="text-gray-300">Recompensa Inmediata:</span>
+            <span className="font-bold text-sky-300">1 Spin Gratis en Gacha 🎰</span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="text-gray-400">Badge de Chat:</span>
-            <span className="rounded-sm border border-purple-500/40 bg-purple-900/40 px-2 py-0.5 font-mono text-[11px] text-purple-300">
+            <span className="text-gray-300">Badge de Chat:</span>
+            <span className="rounded-sm border border-purple-400/40 bg-purple-900/50 px-2 py-0.5 font-mono text-[11px] text-purple-200">
               [P1] Chat
             </span>
           </div>
         </div>
 
-        <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-3 text-center text-[11px] leading-relaxed text-amber-300/80">
+        <div className="rounded-xl border border-amber-400/30 bg-amber-500/10 p-3 text-center text-[11px] leading-relaxed text-amber-200">
           ⚠️{' '}
           <em>
             Al ascender, tus puntos de esta rama se reiniciarán a 0 para comenzar el progreso hacia
@@ -1329,21 +1347,19 @@ function PrestigeAscendModal({
 
         <div className="flex gap-3">
           <button
-            aria-label="Action"
             type="button"
             onClick={onClose}
-            className="flex-1 cursor-pointer rounded-xl border border-white/10 bg-white/5 py-3 text-xs font-bold text-gray-300 transition-colors hover:bg-white/10"
+            className="min-h-11 flex-1 cursor-pointer rounded-xl border border-white/15 bg-white/5 py-3 text-xs font-bold text-gray-200 transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 active:scale-[0.96]"
           >
             Cancelar
           </button>
           <button
-            aria-label="Action"
             type="button"
             onClick={() => {
               onClose();
               onSimulateSuccess();
             }}
-            className="flex-1 cursor-pointer rounded-xl border border-purple-300 bg-purple-600 py-3 text-xs font-black text-white shadow-[0_0_20px_rgba(147,51,234,0.5)] transition-colors hover:scale-[1.02] hover:bg-purple-500"
+            className="min-h-11 flex-1 cursor-pointer rounded-xl border border-purple-300 bg-purple-600 py-3 text-xs font-black text-white shadow-[0_0_20px_rgba(147,51,234,0.5)] transition-colors hover:scale-[1.02] hover:bg-purple-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-purple-300 active:scale-[0.96]"
           >
             ⭐ Confirmar Ascenso
           </button>
@@ -1376,7 +1392,7 @@ function AchievementsTimeline({ statsData, t }: Readonly<AchievementsTimelinePro
           <span className="text-xs/loose font-black uppercase tracking-widest text-white">
             {t('account.journey_arrival', { defaultValue: 'Llegada' })}
           </span>
-          <span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+          <span className="mt-1 text-[10px] font-bold uppercase tabular-nums tracking-widest text-gray-300">
             {statsData?.member_since ?? '???'}
           </span>
         </div>
@@ -1398,7 +1414,7 @@ function AchievementsTimeline({ statsData, t }: Readonly<AchievementsTimelinePro
           <span className="text-xs/loose font-black uppercase tracking-widest text-white">
             {t('account.journey_today', { defaultValue: 'Hoy' })}
           </span>
-          <span className="mt-1 text-[10px] font-bold uppercase tracking-widest text-gray-500">
+          <span className="mt-1 text-[10px] font-bold uppercase tabular-nums tracking-widest text-gray-300">
             {playtimeHours}h {t('account.journey_played', { defaultValue: 'jugadas' })}
           </span>
         </div>
@@ -1420,19 +1436,26 @@ function PostsTabContent({ threads, isLoading, t }: Readonly<PostsTabProps>) {
 
   if (threads.length === 0) {
     return (
-      <div
+      <output
+        aria-live="polite"
         style={{
+          display: 'block',
           textAlign: 'center',
           padding: '2rem',
           background: COLORS.WHITE_02,
-          borderRadius: '8px',
+          borderRadius: '12px',
+          border: '1px solid rgba(255,255,255,0.1)',
         }}
       >
         <p style={{ color: 'var(--muted)', marginBottom: '1rem' }}>{t('account.posts.empty')}</p>
-        <Link to="/forum" style={{ color: 'var(--accent)', textDecoration: 'underline' }}>
+        <Link
+          to="/forum"
+          className="focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-lg px-4 underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          style={{ color: 'var(--accent)' }}
+        >
           {t('account.posts.go_to_forum', { defaultValue: 'Ir al Foro' })}
         </Link>
-      </div>
+      </output>
     );
   }
 
@@ -1442,6 +1465,7 @@ function PostsTabContent({ threads, isLoading, t }: Readonly<PostsTabProps>) {
         <Link
           to={`/forum/thread/topic/${thread.id}`}
           key={thread.id}
+          className="focus-visible:outline-(--accent) rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{ textDecoration: 'none' }}
         >
           <div
@@ -1449,17 +1473,19 @@ function PostsTabContent({ threads, isLoading, t }: Readonly<PostsTabProps>) {
             style={{
               background: COLORS.WHITE_03,
               padding: '1rem',
-              borderRadius: '8px',
-              border: `1px solid ${COLORS.WHITE_05}`,
+              borderRadius: '12px',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
-              transition: 'background 0.2s',
+              flexWrap: 'wrap',
+              gap: '0.75rem',
+              transition: 'background-color 0.2s, border-color 0.2s',
             }}
           >
             <div>
               <h4 style={{ color: '#fff', margin: '0 0 0.3rem 0' }}>{thread.title}</h4>
-              <span style={{ fontSize: '0.8rem', color: 'var(--muted)' }}>
+              <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
                 {formatDate(thread.created_at)}
               </span>
             </div>
@@ -1469,6 +1495,7 @@ function PostsTabContent({ threads, isLoading, t }: Readonly<PostsTabProps>) {
                 gap: '1rem',
                 color: 'var(--muted)',
                 fontSize: '0.9rem',
+                fontVariantNumeric: 'tabular-nums',
               }}
             >
               <span>
@@ -1495,19 +1522,22 @@ interface MedalsTabProps {
 function MedalsTabContent({ userMedals, medalDefinitions, t, lang }: Readonly<MedalsTabProps>) {
   if (!userMedals || userMedals.length === 0) {
     return (
-      <div
+      <output
+        aria-live="polite"
         style={{
+          display: 'block',
           textAlign: 'center',
           padding: '3rem',
           background: COLORS.WHITE_02,
           borderRadius: '12px',
+          border: '1px solid rgba(255,255,255,0.1)',
         }}
       >
-        <Medal size={48} style={{ color: '#333', marginBottom: '1rem' }} />
-        <p style={{ color: '#888' }}>
+        <Medal size={48} style={{ color: '#71717a', marginBottom: '1rem' }} aria-hidden="true" />
+        <p style={{ color: '#a1a1aa' }}>
           {t('account.no_medals', { defaultValue: 'Aún no tienes medallas especiales.' })}
         </p>
-      </div>
+      </output>
     );
   }
 
@@ -1622,9 +1652,9 @@ function OverviewTabContent({
 }: Readonly<OverviewTabProps>) {
   return (
     <div className="fade-in">
-      <h2 className="mb-8 border-b border-white/5 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
+      <h1 className="mb-8 border-b border-white/10 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
         {t('account.overview.stats_title')}
-      </h2>
+      </h1>
 
       {isLinked ? (
         <PlayerStats statsData={statsData || null} loading={loadingStats} error={statsError} />
@@ -1702,9 +1732,9 @@ function AchievementsTabContent({
 
   return (
     <div key="achievements" className="fade-in">
-      <h2 className="mb-8 border-b border-white/5 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
+      <h1 className="mb-8 border-b border-white/10 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
         {t('account.achievements.title')}
-      </h2>
+      </h1>
 
       {sharingAchievement && (
         <ShareableCard
@@ -1776,15 +1806,17 @@ function AchievementsTabContent({
             );
           })
         ) : (
-          <p
+          <output
+            aria-live="polite"
             style={{
-              color: '#666',
+              color: '#a1a1aa',
               gridColumn: '1/-1',
               textAlign: 'center',
+              display: 'block',
             }}
           >
-            No hay logros.
-          </p>
+            {t('account.achievements.empty', { defaultValue: 'No hay logros.' })}
+          </output>
         )}
       </div>
     </div>
@@ -1806,10 +1838,6 @@ function useMobileSidebar() {
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
   }, [setSidebarOpen]);
-
-  useEffect(() => {
-    document.body.style.overflow = isMobile && sidebarOpen ? 'hidden' : 'unset';
-  }, [isMobile, sidebarOpen]);
 
   return { isMobile, sidebarOpen, setSidebarOpen };
 }
@@ -1913,13 +1941,13 @@ const AccountContentArea: React.FC<Readonly<AccountContentAreaProps>> = (props) 
     case 'posts':
       return (
         <div key="posts" className="fade-in">
-          <div className="mb-8 flex items-center justify-between border-b border-white/5 pb-4">
-            <h2 className="m-0 text-2xl font-black uppercase tracking-tighter text-white">
+          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+            <h1 className="m-0 text-2xl font-black uppercase tracking-tighter text-white">
               {props.t('account.posts.title')}
-            </h2>
+            </h1>
             <Link
               to="/forum"
-              className="hover:bg-(--accent) rounded-xl bg-white px-6 py-2 text-xs font-black uppercase tracking-widest text-black shadow-xl shadow-white/5 transition-colors"
+              className="hover:bg-(--accent) focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-xl bg-white px-6 py-2.5 text-xs font-black uppercase tracking-widest text-black shadow-xl shadow-white/5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             >
               + {props.t('account.posts.create_topic', { defaultValue: 'Crear Tema' })}
             </Link>
@@ -1934,9 +1962,9 @@ const AccountContentArea: React.FC<Readonly<AccountContentAreaProps>> = (props) 
     case 'medals':
       return (
         <div key="medals" className="fade-in">
-          <h2 className="mb-8 border-b border-white/5 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
+          <h1 className="mb-8 border-b border-white/10 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
             {props.t('account.medals_title', { defaultValue: 'Mis Medallas' })}
-          </h2>
+          </h1>
           <MedalsTabContent
             userMedals={props.profile?.medals ?? []}
             medalDefinitions={props.medalDefinitions}
@@ -1948,9 +1976,9 @@ const AccountContentArea: React.FC<Readonly<AccountContentAreaProps>> = (props) 
     case 'connections':
       return (
         <div key="connections" className="fade-in">
-          <h2 className="mb-8 border-b border-white/5 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
+          <h1 className="mb-8 border-b border-white/10 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
             {props.t('account.connections.title')}
-          </h2>
+          </h1>
           <ConnectionCards
             isLinked={props.isLinked}
             mcUsername={props.mcUsername}
@@ -2058,7 +2086,7 @@ export default function Account() {
           display: 'flex',
           justifyContent: 'center',
           alignItems: 'center',
-          height: '100vh',
+          height: '100dvh',
           background: '#080808',
         }}
       >
@@ -2075,7 +2103,7 @@ export default function Account() {
           <button
             type="button"
             aria-label="Cerrar menú lateral"
-            className="z-150 fixed inset-0 w-full cursor-pointer border-none bg-black/80 text-left backdrop-blur-sm transition-opacity"
+            className="z-150 fixed inset-0 w-full cursor-pointer overscroll-contain border-none bg-black/80 text-left backdrop-blur-sm transition-opacity"
             onClick={() => setSidebarOpen(false)}
           />
         )}

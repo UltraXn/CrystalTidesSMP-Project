@@ -129,7 +129,7 @@ export default function AdminNews({ user }: Readonly<AdminNewsProps>) {
       return (
         <div className="poll-empty-state">
           <div className="poll-empty-icon-wrapper">
-            <Search size={48} />
+            <Search size={48} aria-hidden="true" />
           </div>
           <div>
             <h3
@@ -144,13 +144,17 @@ export default function AdminNews({ user }: Readonly<AdminNewsProps>) {
             </h3>
             <p
               style={{
-                color: 'rgba(255,255,255,0.4)',
+                color: 'rgba(255,255,255,0.74)',
                 maxWidth: '400px',
                 margin: '0 auto 2.5rem',
                 lineHeight: '1.6',
+                textWrap: 'pretty',
               }}
             >
-              No se han encontrado noticias que coincidan con tu búsqueda o aún no hay entradas.
+              {t(
+                'admin.news.empty_search_desc',
+                'No se han encontrado noticias que coincidan con tu búsqueda o aún no hay entradas.',
+              )}
             </p>
             <button
               type="button"
@@ -158,7 +162,8 @@ export default function AdminNews({ user }: Readonly<AdminNewsProps>) {
               onClick={handleNew}
               style={{ padding: '1rem 2.5rem' }}
             >
-              <Plus style={{ marginRight: '10px' }} /> {t('admin.news.write_btn')}
+              <Plus style={{ marginRight: '10px' }} aria-hidden="true" />{' '}
+              {t('admin.news.write_btn')}
             </button>
           </div>
         </div>
@@ -171,7 +176,7 @@ export default function AdminNews({ user }: Readonly<AdminNewsProps>) {
           <div key={post.id} className="news-card-premium">
             <div className="news-card-image-wrapper">
               <img
-                src={post.image ?? '/images/ui/logo.webp'}
+                src={post.image?.trim() || '/images/ui/logo.webp'}
                 className="news-card-image"
                 alt={post.title}
                 onError={(e) => {
@@ -201,8 +206,10 @@ export default function AdminNews({ user }: Readonly<AdminNewsProps>) {
             <div className="news-card-content">
               <h4 className="news-card-title">{post.title}</h4>
               <div className="news-card-meta">
-                <span>{post.created_at ? formatDate(post.created_at) : '-'}</span>
-                <span>•</span>
+                <span className="tabular-nums">
+                  {post.created_at ? formatDate(post.created_at) : '-'}
+                </span>
+                <span aria-hidden="true">•</span>
                 <span>{post.username ?? 'Admin'}</span>
               </div>
 
@@ -212,16 +219,18 @@ export default function AdminNews({ user }: Readonly<AdminNewsProps>) {
                   onClick={() => handleEdit(post)}
                   className="event-btn-action"
                   title={t('admin.news.edit_title')}
+                  aria-label={`${t('admin.news.edit_title')}: ${post.title}`}
                 >
-                  <Edit />
+                  <Edit aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => post.id && setDeleteConfirm(post.id)}
                   className="event-btn-action delete"
                   title={t('admin.news.delete_tooltip')}
+                  aria-label={`${t('admin.news.delete_tooltip')}: ${post.title}`}
                 >
-                  <Trash2 />
+                  <Trash2 aria-hidden="true" />
                 </button>
               </div>
             </div>

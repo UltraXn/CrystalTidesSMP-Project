@@ -3,10 +3,14 @@
 /* Halloween Theme */
 body.theme-halloween {
     --bg: #0a0510;
+    --bg-primary: var(--bg);
     --bg-alt: #2d1b4d;
     --bg-soft: #3c2a5e;
     --accent: #ff7518;
+    --accent-color: var(--accent);
+    --accent-rgb: 255, 117, 24;
     --accent-soft: rgba(255, 117, 24, 0.15);
+    --focus-ring: #ff9e53;
     
     /* CrystalTides Specific RGB overrides */
     --ct-void: 10 5 16;
@@ -18,10 +22,14 @@ body.theme-halloween {
 /* Christmas Theme */
 body.theme-christmas {
     --bg: #05100a;
+    --bg-primary: var(--bg);
     --bg-alt: #0c3d22;
     --bg-soft: #145a32;
     --accent: #ef4444;
+    --accent-color: var(--accent);
+    --accent-rgb: 239, 68, 68;
     --accent-soft: rgba(239, 68, 68, 0.15);
+    --focus-ring: #f87171;
     
     /* CrystalTides Specific RGB overrides */
     --ct-void: 5 16 10;

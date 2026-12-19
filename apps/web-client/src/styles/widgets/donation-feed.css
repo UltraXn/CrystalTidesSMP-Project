@@ -21,7 +21,8 @@
     animation: scroll-vertical 25s linear infinite;
 }
 
-.donation-feed:hover .donation-scroll-track {
+.donation-feed:hover .donation-scroll-track,
+.donation-feed:focus-within .donation-scroll-track {
     animation-play-state: paused;
 }
 
@@ -32,17 +33,21 @@
 
 /* Base Card Style with Glassmorphism */
 .donation-card {
-    background: rgba(15, 20, 25, 0.4);
+    background: rgba(15, 20, 25, 0.55);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 20px;
     padding: 1.5rem;
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
     position: relative;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition:
+        background-color 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+        border-color 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+        transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+        box-shadow 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     flex-shrink: 0;
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
 }
@@ -121,7 +126,7 @@
 
 .donation-date {
     font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.4);
+    color: rgba(255, 255, 255, 0.72);
     font-weight: 500;
 }
 
@@ -132,7 +137,8 @@
     border-radius: 12px;
     font-weight: 900;
     font-size: 0.95rem;
-    border: 1px solid rgba(var(--accent-rgb), 0.2);
+    font-variant-numeric: tabular-nums;
+    border: 1px solid rgba(var(--accent-rgb), 0.32);
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -140,15 +146,13 @@
 }
 
 .donation-message {
-    background: rgba(255, 255, 255, 0.03);
-    padding: 0.85rem 1.15rem;
-    border-radius: 14px;
+    margin: 0.25rem 0 0;
+    padding: 0.75rem 0 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.9);
     line-height: 1.6;
-    border-left: 3px solid rgba(var(--accent-rgb), 0.4);
     font-style: italic;
-    margin-top: 4px;
 }
 
 /* Responsive tweaks */

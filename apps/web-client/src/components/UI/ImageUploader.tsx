@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { Upload, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { uploadImage, ImageBucket } from '../../services/uploadService';
 
 interface ImageUploaderProps {
@@ -53,7 +54,7 @@ const processImage = async (file: File): Promise<Blob> => {
 
 function renderUploadIcon(uploading: boolean, currentImage?: string) {
   if (uploading) {
-    return <Loader2 className="animate-spin text-white/50" size={20} />;
+    return <Loader2 className="animate-spin text-white/80" size={20} aria-hidden="true" />;
   }
   if (currentImage) {
     return (
@@ -64,7 +65,7 @@ function renderUploadIcon(uploading: boolean, currentImage?: string) {
       />
     );
   }
-  return <Upload size={20} className="text-white/30" />;
+  return <Upload size={20} className="text-white/75" aria-hidden="true" />;
 }
 
 export default function ImageUploader({
@@ -74,6 +75,7 @@ export default function ImageUploader({
   folderPath = 'uploads',
   className = '',
 }: Readonly<ImageUploaderProps>) {
+  const { t } = useTranslation();
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -89,7 +91,12 @@ export default function ImageUploader({
       onImageUploaded(publicUrl);
     } catch (error) {
       console.error('Upload failed:', error);
-      alert('Error al subir imagen. Verifica permisos o consola.');
+      alert(
+        t(
+          'common.image_upload_error',
+          'Error al subir imagen. Verifica permisos o consola.',
+        ),
+      );
     } finally {
       setUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
@@ -103,13 +110,13 @@ export default function ImageUploader({
     >
       <button
         type="button"
-        className="uploader-preview"
+        className="uploader-preview transition-[border-color,transform] hover:border-white/60 active:scale-[0.96]"
         style={{
           width: '64px',
           height: '64px',
           borderRadius: '12px',
-          background: 'rgba(0,0,0,0.3)',
-          border: '1px dashed rgba(255,255,255,0.2)',
+          background: 'rgba(0,0,0,0.4)',
+          border: '1px dashed rgba(255,255,255,0.4)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -118,13 +125,17 @@ export default function ImageUploader({
           position: 'relative',
           padding: 0,
         }}
-        aria-label={currentImage ? 'Cambiar imagen subida' : 'Subir imagen'}
+        aria-label={
+          currentImage
+            ? t('common.change_uploaded_image', 'Cambiar imagen subida')
+            : t('common.upload_image', 'Subir imagen')
+        }
         onClick={() => fileInputRef.current?.click()}
       >
         {renderUploadIcon(uploading, currentImage)}
       </button>
       <input
-        aria-label="Seleccionar archivo de imagen"
+        aria-label={t('common.select_image_file', 'Seleccionar archivo de imagen')}
         type="file"
         ref={fileInputRef}
         onChange={handleFileChange}
@@ -132,12 +143,18 @@ export default function ImageUploader({
         style={{ display: 'none' }}
       />
       <button
-        aria-label={currentImage ? 'Cambiar imagen' : 'Subir imagen en formato WebP'}
+        aria-label={
+          currentImage
+            ? t('common.change_image', 'Cambiar imagen')
+            : t('common.upload_image_webp', 'Subir imagen en formato WebP')
+        }
         type="button"
         onClick={() => fileInputRef.current?.click()}
-        className="text-left text-xs text-white/50 underline hover:text-white"
+        className="inline-flex min-h-11 items-center text-left text-xs text-gray-200 underline underline-offset-4 transition-colors hover:text-white active:scale-[0.96]"
       >
-        {currentImage ? 'Cambiar Imagen' : 'Subir Imagen (WebP)'}
+        {currentImage
+          ? t('common.change_image_label', 'Cambiar Imagen')
+          : t('common.upload_image_label', 'Subir Imagen (WebP)')}
       </button>
     </div>
   );

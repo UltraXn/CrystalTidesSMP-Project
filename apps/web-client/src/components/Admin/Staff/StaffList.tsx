@@ -111,11 +111,23 @@ export default function StaffList({
       </DragDropContext>
 
       {cards.length === 0 && (
-        <div style={{ textAlign: 'center', padding: '4rem 1rem', opacity: 0.5 }}>
-          <Users size={48} style={{ marginBottom: '1rem' }} />
-          <p>{t('admin.staff.empty')}</p>
+        <div
+          style={{
+            textAlign: 'center',
+            padding: '4rem 1rem',
+            color: 'rgba(255,255,255,0.78)',
+          }}
+        >
+          <Users size={48} aria-hidden="true" style={{ marginBottom: '1rem', opacity: 0.55 }} />
+          <p style={{ textWrap: 'pretty' }}>{t('admin.staff.empty')}</p>
           <div
-            style={{ display: 'flex', gap: '1rem', justifyContent: 'center', marginTop: '1rem' }}
+            style={{
+              display: 'flex',
+              gap: '1rem',
+              justifyContent: 'center',
+              flexWrap: 'wrap',
+              marginTop: '1.25rem',
+            }}
           >
             <button
               type="button"
@@ -124,6 +136,7 @@ export default function StaffList({
               disabled={syncing}
               style={{
                 minWidth: '160px',
+                minHeight: '44px',
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
@@ -131,13 +144,19 @@ export default function StaffList({
             >
               {syncing ? (
                 <span style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <RefreshCw className="spin-icon" size={16} /> {t('admin.staff.syncing')}
+                  <RefreshCw className="spin-icon" size={16} aria-hidden="true" />{' '}
+                  {t('admin.staff.syncing')}
                 </span>
               ) : (
                 t('admin.staff.sync_btn')
               )}
             </button>
-            <button type="button" onClick={onAdd} className="btn-primary">
+            <button
+              type="button"
+              onClick={onAdd}
+              className="btn-primary"
+              style={{ minHeight: '44px' }}
+            >
               {t('admin.staff.add_manual')}
             </button>
           </div>

@@ -54,7 +54,7 @@ export function RuleGeneralFields({ formData, setFormData }: Readonly<RuleGenera
         <input
           id="rule-sort-order"
           type="number"
-          className="admin-input-premium"
+          className="admin-input-premium tabular-nums"
           value={formData.sort_order}
           onChange={(e) =>
             setFormData({ ...formData, sort_order: Number.parseInt(e.target.value) || 0 })
@@ -74,8 +74,8 @@ export function RuleGeneralFields({ formData, setFormData }: Readonly<RuleGenera
             style={{
               width: '48px',
               height: '48px',
-              padding: '0',
-              border: 'none',
+              padding: '2px',
+              border: '1px solid rgba(255,255,255,0.2)',
               borderRadius: '10px',
               background: 'none',
               cursor: 'pointer',

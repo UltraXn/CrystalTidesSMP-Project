@@ -18,14 +18,19 @@ export const RulesFilterBar: React.FC<Readonly<RulesFilterBarProps>> = ({
   t,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
+    <div
+      role="group"
+      aria-label={t('rules.filter_label', 'Filtrar normas por categoría')}
+      className="flex flex-wrap items-center justify-center gap-2.5 pt-4"
+    >
       <button
         type="button"
+        aria-pressed={activeFilter === null}
         onClick={() => onSelectCategory(null)}
-        className={`rounded-full px-5 py-2.5 text-xs font-black uppercase tracking-widest transition-colors ${
+        className={`inline-flex min-h-11 cursor-pointer items-center rounded-full border px-5 py-2.5 text-xs font-black uppercase tracking-wider transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10 ${
           activeFilter === null
-            ? 'bg-(--accent) shadow-(--accent)/20 scale-105 text-black shadow-lg'
-            : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+            ? 'bg-(--accent) border-(--accent) shadow-(--accent)/20 text-black shadow-lg'
+            : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white'
         }`}
       >
         {allLabel}
@@ -38,14 +43,17 @@ export const RulesFilterBar: React.FC<Readonly<RulesFilterBarProps>> = ({
           <button
             type="button"
             key={cat}
+            aria-pressed={isActive}
             onClick={() => onSelectCategory(cat)}
-            className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-black uppercase tracking-widest transition-colors ${
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-black uppercase tracking-wider transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10 ${
               isActive
-                ? 'scale-105 bg-white text-black shadow-lg shadow-white/10'
-                : 'bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white'
+                ? 'border-white bg-white text-black shadow-lg shadow-white/10'
+                : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/15 hover:text-white'
             }`}
           >
-            <CategoryIcon category={cat} size={14} />
+            <span aria-hidden="true">
+              <CategoryIcon category={cat} size={14} />
+            </span>
             <span>{t(`rules.categories.${cat.toLowerCase()}`, cat)}</span>
           </button>
         );

@@ -1,6 +1,7 @@
 import * as ticketService from '../services/ticketService.js';
 import * as logService from '../services/logService.js';
 import * as commandService from '../services/commandService.js';
+import { notifyDiscordTicket } from '../services/discordNotifyService.js';
 import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
 import { ensureString } from '../utils/typeUtils.js';
@@ -82,15 +83,24 @@ export const createTicket = async (req: Request, res: Response) => {
 
     const ticket = await ticketService.createTicket(user.id, { subject, description, priority });
 
+    const username = getLogUsername(req);
+
     // Log
     logService
       .createLog({
-        username: getLogUsername(req),
+        username,
         action: LOG_ACTIONS.CREATE_TICKET,
         details: `Ticket #${ticket.id}: ${subject}`,
         source: LOG_SOURCE,
       })
       .catch(console.error);
+
+    notifyDiscordTicket({
+      ticketId: ticket.id,
+      subject: String(subject),
+      user: username,
+      action: 'Creado',
+    }).catch(console.error);
 
     return sendSuccess(res, ticket, TICKET_MESSAGES.CREATED);
   } catch (error) {
@@ -116,15 +126,23 @@ export const updateStatus = async (req: Request, res: Response) => {
     }
 
     const ticket = await ticketService.updateTicketStatus(ticketId, status);
+    const username = getLogUsername(req);
 
     logService
       .createLog({
-        username: getLogUsername(req),
+        username,
         action: LOG_ACTIONS.UPDATE_STATUS,
         details: `Ticket #${id} status changed to ${status}`,
         source: LOG_SOURCE,
       })
       .catch(console.error);
+
+    notifyDiscordTicket({
+      ticketId,
+      subject: ticketInfo.subject ?? `Ticket #${ticketId}`,
+      user: username,
+      action: `Estado: ${status}`,
+    }).catch(console.error);
 
     return sendSuccess(res, ticket, TICKET_MESSAGES.UPDATED);
   } catch (error) {
@@ -187,6 +205,14 @@ export const addMessage = async (req: Request, res: Response) => {
     // 3. Post with server-verified IDs
     const isStaff = STAFF_ROLES.includes(user.role);
     const newMessage = await ticketService.addTicketMessage(ticketId, user.id, message, isStaff);
+
+    notifyDiscordTicket({
+      ticketId,
+      subject: ticket.subject ?? `Ticket #${ticketId}`,
+      user: getLogUsername(req),
+      action: isStaff ? 'Respuesta de Staff' : 'Nuevo Mensaje',
+    }).catch(console.error);
+
     return sendSuccess(res, newMessage, TICKET_MESSAGES.MESSAGE_ADDED);
   } catch (error) {
     return sendError(res, getErrorMessage(error));

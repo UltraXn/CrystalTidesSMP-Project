@@ -49,21 +49,25 @@ export default function MobileBottomNav() {
 
   const { toggleSidebar } = useSidebar();
   const isAccountPage = location.pathname.startsWith('/account');
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   return (
     <>
       {/* Bottom Navigation Bar */}
-      <div className="pb-safe z-150 animate-slide-up fixed bottom-0 left-0 w-full border-t border-white/5 bg-[#0a0a0a]/90 backdrop-blur-2xl lg:hidden">
+      <nav
+        aria-label={t('navbar.aria_mobile', 'Móvil')}
+        className="pb-safe z-150 animate-slide-up fixed bottom-0 left-0 w-full border-t border-white/10 bg-[#0a0a0a]/95 backdrop-blur-2xl lg:hidden"
+      >
         <div className="flex h-20 items-center justify-around px-2 pb-2">
           <NavLink
             to="/"
-            icon={<Home size={20} />}
+            icon={<Home size={20} aria-hidden="true" />}
             label={t('common.home', 'Inicio')}
             active={location.pathname === '/'}
           />
           <NavLink
             to="/donors"
-            icon={<Store size={20} />}
+            icon={<Store size={20} aria-hidden="true" />}
             label={t('navbar.donors', 'Tienda')}
             active={location.pathname === '/donors'}
           />
@@ -73,22 +77,22 @@ export default function MobileBottomNav() {
             {user ? (
               <Link
                 to={profileLink}
-                aria-label="Ir al perfil de usuario"
-                className="group flex size-16 items-center justify-center overflow-hidden rounded-full border-4 border-[#0a0a0a] bg-[#0a0a0a] shadow-xl transition-colors active:scale-95"
+                aria-label={t('navbar.aria_profile', 'Ir al perfil de usuario')}
+                className="group flex size-16 items-center justify-center overflow-hidden rounded-full border-4 border-[#0a0a0a] bg-[#0a0a0a] shadow-xl transition-[filter,transform] active:scale-[0.96]"
               >
                 <img
                   src={avatarUrl}
-                  alt="Profile"
-                  className="size-full object-cover transition-colors group-hover:brightness-110"
+                  alt={t('navbar.profile_alt', 'Perfil')}
+                  className="size-full object-cover transition-[filter] group-hover:brightness-110"
                 />
               </Link>
             ) : (
               <Link
                 to="/status"
-                aria-label="Ver estado del servidor"
-                className="bg-(--accent) animate-pulse-slow flex size-14 items-center justify-center rounded-full border-4 border-[#0a0a0a] text-black shadow-[0_0_20px_var(--accent-color)]"
+                aria-label={t('navbar.aria_server_status', 'Ver estado del servidor')}
+                className="bg-(--accent) animate-pulse-slow flex size-14 items-center justify-center rounded-full border-4 border-[#0a0a0a] text-black shadow-[0_0_20px_var(--accent-color)] transition-transform active:scale-[0.96]"
               >
-                <Gamepad2 size={24} />
+                <Gamepad2 size={24} aria-hidden="true" />
               </Link>
             )}
 
@@ -96,7 +100,7 @@ export default function MobileBottomNav() {
               <button
                 type="button"
                 onClick={toggleSidebar}
-                className="top-18 text-(--accent) absolute rounded-full border border-white/10 bg-black/50 px-2 py-0.5 text-[9px] font-black uppercase tracking-widest backdrop-blur-md"
+                className="top-12 text-(--accent) absolute inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/85 px-3 py-2 text-[10px] font-black uppercase tracking-widest backdrop-blur-md active:scale-[0.96]"
               >
                 {t('navbar.account_menu', 'Cuenta')}
               </button>
@@ -106,33 +110,44 @@ export default function MobileBottomNav() {
           {userIsAdmin ? (
             <NavLink
               to="/admin"
-              icon={<Shield size={20} />}
+              icon={<Shield size={20} aria-hidden="true" />}
               label="Admin"
               active={location.pathname === '/admin'}
             />
           ) : (
             <NavLink
               to="/forum"
-              icon={<MessageSquare size={20} />}
+              icon={<MessageSquare size={20} aria-hidden="true" />}
               label={t('footer.forum', 'Foro')}
               active={location.pathname === '/forum'}
             />
           )}
 
           <button
+            ref={menuBtnRef}
             type="button"
             onClick={() => setIsMenuOpen(true)}
-            aria-label="Abrir menú de navegación"
-            className={`flex w-16 flex-col items-center justify-center gap-1 rounded-xl py-2 transition-colors ${isMenuOpen ? 'text-(--accent)' : 'text-gray-500'}`}
+            aria-label={t('navbar.aria_open_menu', 'Abrir menú de navegación')}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav-overlay"
+            className={`flex min-h-11 w-16 flex-col items-center justify-center gap-1 rounded-xl py-2 transition-[color,transform] active:scale-[0.96] ${isMenuOpen ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
           >
-            <Menu size={20} />
-            <span className="mt-1.5 text-[9px] font-black uppercase tracking-widest">Menú</span>
+            <Menu size={20} aria-hidden="true" />
+            <span className="mt-1 text-[10px] font-black uppercase tracking-widest">
+              {t('navbar.menu_short', 'Menú')}
+            </span>
           </button>
         </div>
-      </div>
+      </nav>
 
-      {/* Reusing the Menu Overlay Logic (Inline for now to ensure it works perfect) */}
-      <MenuOverlay isOpen={isMenuOpen} onClose={() => setIsMenuOpen(false)} />
+      {/* Reusing the Menu Overlay Logic */}
+      <MenuOverlay
+        isOpen={isMenuOpen}
+        onClose={() => {
+          setIsMenuOpen(false);
+          menuBtnRef.current?.focus();
+        }}
+      />
     </>
   );
 }
@@ -147,50 +162,60 @@ function NavLink({
     <Link
       to={to}
       aria-label={label}
-      className={`flex w-16 flex-col items-center justify-center gap-1 rounded-xl py-2 transition-colors ${active ? 'text-(--accent)' : 'text-gray-500 active:scale-95'}`}
+      aria-current={active ? 'page' : undefined}
+      className={`flex min-h-11 w-16 flex-col items-center justify-center gap-1 rounded-xl py-2 transition-[color,transform] active:scale-[0.96] ${active ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
     >
       {icon}
-      <span className="mt-1.5 text-[9px] font-black uppercase tracking-widest">{label}</span>
+      <span className="mt-1 text-[10px] font-black uppercase tracking-widest">{label}</span>
     </Link>
   );
 }
-
-// ... Copying the overlay component logic from previous Menu.tsx view ...
 
 function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: () => void }>) {
   const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const overlayRef = useRef<HTMLDivElement>(null);
   const sidePanelRef = useRef<HTMLDivElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
   const itemsRef = useRef<(HTMLAnchorElement | HTMLDivElement)[]>([]);
 
   useEffect(() => {
+    if (!isOpen) return;
+    closeBtnRef.current?.focus();
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(() => {
     if (!isOpen) {
-      /* nosonar */
-      document.body.style.overflow = '';
-      gsap.to(sidePanelRef.current, { x: '100%', duration: 0.4, ease: 'power4.in' });
+      gsap.to(sidePanelRef.current, { x: '100%', duration: 0.25, ease: 'power3.in' });
       gsap.to(overlayRef.current, {
         opacity: 0,
-        duration: 0.4,
+        duration: 0.25,
         display: 'none',
-        delay: 0.2,
+        delay: 0.05,
       });
       return;
     }
 
-    document.body.style.overflow = 'hidden';
-    gsap.to(overlayRef.current, { opacity: 1, duration: 0.4, display: 'block' });
+    gsap.to(overlayRef.current, { opacity: 1, duration: 0.2, display: 'block' });
     gsap.fromTo(
       sidePanelRef.current,
       { x: '100%' },
-      { x: '0%', duration: 0.6, ease: 'power4.out' },
+      { x: '0%', duration: 0.3, ease: 'power3.out' },
     );
 
+    itemsRef.current = itemsRef.current.filter((el) => el.isConnected);
     if (itemsRef.current.length > 0) {
       gsap.fromTo(
         itemsRef.current,
-        { x: 50, opacity: 0 },
-        { x: 0, opacity: 1, stagger: 0.05, duration: 0.5, delay: 0.2, ease: 'power3.out' },
+        { x: 16 },
+        { x: 0, stagger: 0.02, duration: 0.25, ease: 'power3.out' },
       );
     }
   }, [isOpen]);
@@ -203,12 +228,18 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
 
   return (
     <div
+      id="mobile-nav-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('navbar.mobile_menu_dialog', 'Menú de navegación')}
+      aria-hidden={!isOpen}
+      inert={!isOpen}
       ref={overlayRef}
-      className="bg-[#060606]/98 z-200 fixed inset-0 hidden overflow-hidden opacity-0 backdrop-blur-2xl"
+      className="bg-[#060606]/98 z-200 fixed inset-0 hidden overflow-hidden overscroll-contain opacity-0 backdrop-blur-2xl"
     >
       <div ref={sidePanelRef} className="flex size-full flex-col">
         {/* Header inside menu */}
-        <div className="flex h-20 items-center justify-between border-b border-white/5 px-8">
+        <div className="flex h-20 items-center justify-between border-b border-white/10 px-6 sm:px-8">
           <div className="flex items-center gap-3">
             <img src="/images/ui/logo.webp" alt="Logo" className="size-8 object-contain" />
             <span className="text-xl font-black uppercase tracking-tighter text-white">
@@ -216,18 +247,19 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
             </span>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             onClick={onClose}
-            aria-label="Cerrar menú"
-            className="flex size-11 items-center justify-center rounded-xl border border-white/5 bg-white/5 text-white shadow-lg transition-colors hover:bg-white/10 active:scale-90"
+            aria-label={t('navbar.aria_close_menu', 'Cerrar menú')}
+            className="flex size-11 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white shadow-lg transition-[background-color,transform] hover:bg-white/20 active:scale-[0.96]"
           >
-            <X size={20} />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="flex h-[calc(100vh-80px)] flex-col overflow-y-auto px-8 py-10">
+        <div className="flex h-[calc(100dvh-5rem)] flex-col overflow-y-auto overscroll-contain px-6 py-5 [scrollbar-gutter:stable] sm:px-8 sm:py-8">
           {/* Navigation Links */}
-          <nav className="mb-12 flex flex-col gap-2">
+          <nav aria-label={t('navbar.aria_mobile_links', 'Enlaces móviles')} className="mb-6 flex flex-col gap-1.5">
             {[
               { to: '/rules', label: t('navbar.rules') },
               { to: '/donors', label: t('navbar.donors'), highlight: true },
@@ -241,58 +273,56 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
               <Link
                 key={link.to}
                 to={link.to}
-                className={`group flex items-center justify-between rounded-3xl px-6 py-5 transition-colors ${link.highlight ? 'bg-(--accent) shadow-(--accent)/20 text-black shadow-2xl' : 'text-gray-400 hover:bg-white/5 hover:text-white'}`}
+                className={`group flex min-h-11 items-center justify-between rounded-2xl px-4 py-2.5 transition-colors ${link.highlight ? 'border border-(--accent)/45 bg-(--accent)/15 text-(--accent)' : 'text-gray-100 hover:bg-white/5 hover:text-white'}`}
                 onClick={onClose}
                 ref={addToRefs}
               >
                 <span
-                  className={`text-2xl font-black uppercase tracking-widest ${link.highlight ? 'text-black' : 'text-white/80 group-hover:text-white'}`}
+                  className={`text-lg font-black uppercase tracking-widest sm:text-xl ${link.highlight ? 'text-(--accent)' : 'text-white'}`}
                 >
                   {link.label}
                 </span>
-                <div
-                  className={`h-px w-8 origin-right transition-colors duration-500 group-hover:scale-x-150 ${link.highlight ? 'bg-black' : 'group-hover:bg-(--accent) bg-white/20'}`}
-                />
               </Link>
             ))}
           </nav>
 
           {/* Bottom Section */}
-          <div className="mt-auto space-y-8" ref={addToRefs}>
-            <div className="flex items-center gap-4 rounded-2xl border border-white/5 bg-white/5 p-2">
+          <div className="mt-auto space-y-4" ref={addToRefs}>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/5 p-1.5">
               <button
                 aria-label={t('common.change_language_es', 'Cambiar idioma a Español')}
+                aria-pressed={i18n.resolvedLanguage === 'es'}
                 type="button"
                 onClick={() => i18n.changeLanguage('es')}
-                className={`flex flex-1 items-center justify-center gap-3 rounded-xl py-4 text-xs font-black tracking-widest transition-colors ${i18n.resolvedLanguage === 'es' ? 'bg-white text-black shadow-xl ring-4 ring-white/10' : 'text-gray-500 hover:text-white'}`}
+                className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl py-2.5 text-xs font-black tracking-widest transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'es' ? 'bg-white text-black shadow-xl ring-2 ring-white/20' : 'text-gray-200 hover:text-white'}`}
               >
-                <img src="/images/flags/es.svg" alt="ES" className="h-auto w-5 rounded-sm" />
+                <img src="/images/flags/es.svg" alt="" aria-hidden="true" className="h-auto w-5 rounded-sm" />
                 <span>ESPAÑOL</span>
               </button>
               <button
-                aria-label={t('common.change_language_en', 'Switch language to English')}
+                aria-label={t('common.change_language_en', 'Change language to English')}
+                aria-pressed={i18n.resolvedLanguage === 'en'}
                 type="button"
                 onClick={() => i18n.changeLanguage('en')}
-                className={`flex flex-1 items-center justify-center gap-3 rounded-xl py-4 text-xs font-black tracking-widest transition-colors ${i18n.resolvedLanguage === 'en' ? 'bg-white text-black shadow-xl ring-4 ring-white/10' : 'text-gray-500 hover:text-white'}`}
+                className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl py-2.5 text-xs font-black tracking-widest transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'en' ? 'bg-white text-black shadow-xl ring-2 ring-white/20' : 'text-gray-200 hover:text-white'}`}
               >
-                <img src="/images/flags/us.svg" alt="EN" className="h-auto w-5 rounded-sm" />
+                <img src="/images/flags/us.svg" alt="" aria-hidden="true" className="h-auto w-5 rounded-sm" />
                 <span>ENGLISH</span>
               </button>
             </div>
 
-            {/* We don't show login/register buttons if we are logged in, handled by logic above */}
             {!user && (
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-3">
                 <Link
                   to="/login"
-                  className="rounded-2xl border border-white/10 bg-white/5 py-5 text-center text-xs font-black uppercase tracking-widest text-white transition-colors active:scale-95"
+                  className="flex min-h-11 items-center justify-center rounded-2xl border border-white/25 bg-white/5 py-3 text-center text-xs font-black uppercase tracking-widest text-white transition-[background-color,transform] active:scale-[0.96]"
                   onClick={onClose}
                 >
                   {t('navbar.login')}
                 </Link>
                 <Link
                   to="/register"
-                  className="rounded-2xl bg-white py-5 text-center text-xs font-black uppercase tracking-widest text-black shadow-[0_10px_30px_rgba(255,255,255,0.1)] transition-colors active:scale-95"
+                  className="flex min-h-11 items-center justify-center rounded-2xl bg-white py-3 text-center text-xs font-black uppercase tracking-widest text-black shadow-[0_10px_30px_rgba(255,255,255,0.1)] transition-[background-color,transform] active:scale-[0.96]"
                   onClick={onClose}
                 >
                   {t('navbar.register')}
@@ -300,9 +330,9 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
               </div>
             )}
 
-            <div className="pb-10 pt-8 text-center">
-              <p className="text-[10px] font-black uppercase italic tracking-[0.3em] text-gray-400">
-                CRYSTALTIDES SMP — EXPLORE THE ABYSS
+            <div className="pb-4 pt-2 text-center">
+              <p className="text-[11px] font-black uppercase italic tracking-[0.22em] text-gray-300">
+                {t('navbar.tagline', 'CRYSTALTIDES SMP — EXPLORA EL ABISMO')}
               </p>
             </div>
           </div>

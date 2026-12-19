@@ -1,5 +1,6 @@
 import { m as motion } from 'framer-motion';
 import { RefreshCw } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import type { Stage, StageFloatingItem } from './types';
 
 export const DiscordIcon = ({ className = 'w-5 h-5' }: { className?: string }) => (
@@ -89,19 +90,25 @@ export function StageHeader({
   linkedCount?: number;
   resetLinks?: () => void;
 }>) {
+  const { t } = useTranslation();
   let headerIcon = null;
   if (stage.imageSrc) {
     headerIcon = (
       <img
         src={stage.imageSrc}
         alt={stage.title}
+        width={40}
+        height={40}
         className="size-10 shrink-0 object-contain drop-shadow-[0_0_15px_rgba(0,229,255,0.85)]"
       />
     );
   } else if (stage.id === 1) {
     headerIcon = (
       <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#9146ff]/50 bg-[#9146ff]/20 shadow-[0_0_15px_rgba(145,70,255,0.5)]">
-        <TwitchIcon className="size-6 animate-pulse text-[#9146ff] drop-shadow-[0_0_10px_rgba(145,70,255,0.9)]" />
+        <TwitchIcon
+          aria-hidden="true"
+          className="size-6 animate-pulse text-[#9146ff] drop-shadow-[0_0_10px_rgba(145,70,255,0.9)]"
+        />
       </div>
     );
   }
@@ -111,29 +118,29 @@ export function StageHeader({
       <div className="flex items-center gap-3.5">
         {headerIcon}
         <div>
-          <h3 className="flex items-center gap-2 text-2xl font-black uppercase tracking-tight text-white md:text-3xl">
+          <h3 className="flex items-center gap-2 text-2xl font-black uppercase tracking-tight text-white text-balance md:text-3xl">
             {stage.title}
           </h3>
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2.5">
+      <div className="flex shrink-0 flex-wrap items-center gap-2.5">
         {linkedCount !== undefined && linkedCount > 0 && resetLinks && (
           <button
-            aria-label="Action"
+            aria-label={t('history_section.reset_altar', 'Reiniciar Altar')}
             type="button"
             onClick={resetLinks}
-            className="flex cursor-pointer items-center justify-center rounded-xl border border-white/20 bg-black/70 p-2 text-gray-300 backdrop-blur-md transition-colors hover:border-white/40 hover:text-white"
-            title="Reiniciar Altar"
+            className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-white/20 bg-black/75 text-slate-200 backdrop-blur-md transition-colors hover:border-white/40 hover:text-white active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:size-10"
+            title={t('history_section.reset_altar', 'Reiniciar Altar')}
           >
-            <RefreshCw className="size-3.5" />
+            <RefreshCw className="size-4" aria-hidden="true" />
           </button>
         )}
-        <div className="flex items-center gap-3 rounded-xl border border-white/10 bg-black/60 p-1.5 pl-3.5 pr-2 backdrop-blur-md">
-          <span className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-gray-200">
-            <span className="size-1.5 shrink-0 rounded-full bg-[#00e5ff]" />
+        <div className="flex items-center gap-3 rounded-xl border border-white/15 bg-black/65 p-1.5 pl-3.5 pr-2 backdrop-blur-md">
+          <span className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-slate-200 tabular-nums">
+            <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-[#00e5ff]" />
             ESTACIÓN_{stage.id.toString().padStart(2, '0')}
           </span>
-          <span className="rounded-lg border border-white/5 bg-white/5 px-2.5 py-0.5 font-mono text-[10.5px] font-medium text-gray-400">
+          <span className="rounded-lg border border-white/10 bg-white/5 px-2.5 py-0.5 font-mono text-xs font-medium text-slate-300 tabular-nums">
             {stage.year}
           </span>
         </div>

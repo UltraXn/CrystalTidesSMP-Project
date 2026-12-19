@@ -19,6 +19,7 @@ const GoogleIcon = ({
   style?: React.CSSProperties;
 }) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
@@ -38,6 +39,7 @@ const NotionIcon = ({
   style?: React.CSSProperties;
 }) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
@@ -169,11 +171,18 @@ const CustomEvent = ({ event }: { event: CalendarEvent }) => {
 
   return (
     <div className="custom-calendar-event" title={event.title}>
-      <div className="event-inner" style={{ borderLeftColor: event.hexColor }}>
+      <div
+        className="event-inner"
+        style={{
+          borderColor: `color-mix(in oklab, ${event.hexColor ?? 'var(--accent)'} 45%, rgba(255,255,255,0.14))`,
+        }}
+      >
         <div className="event-dot" style={{ backgroundColor: event.hexColor }}></div>
-        {isGoogle && <GoogleIcon size={10} style={{ marginRight: '4px', opacity: 0.7 }} />}
-        {isTask && <CalendarIcon size={10} style={{ marginRight: '4px', opacity: 0.7 }} />}
-        {isNotion && <NotionIcon size={10} style={{ marginRight: '4px', opacity: 0.7 }} />}
+        {isGoogle && <GoogleIcon size={10} style={{ marginRight: '4px', opacity: 0.75 }} />}
+        {isTask && (
+          <CalendarIcon size={10} style={{ marginRight: '4px', opacity: 0.75 }} aria-hidden="true" />
+        )}
+        {isNotion && <NotionIcon size={10} style={{ marginRight: '4px', opacity: 0.75 }} />}
         <span className="event-title-text">{event.title}</span>
       </div>
     </div>

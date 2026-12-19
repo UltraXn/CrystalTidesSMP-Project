@@ -147,11 +147,14 @@ export default function WikiTreeSidebar({
   return (
     <aside
       aria-label="Navegación del compendio Wiki"
-      className="sticky top-24 flex max-h-[calc(100vh-120px)] w-full shrink-0 flex-col gap-3.5 overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/90 p-4 shadow-xl backdrop-blur-xl lg:w-80"
+      className="sticky top-24 flex max-h-[calc(100dvh-120px)] w-full shrink-0 flex-col gap-3.5 overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/95 p-4 shadow-xl backdrop-blur-xl lg:w-80"
     >
       {/* Wiki Header in Sidebar */}
       <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
-        <Link to="/wiki" className="group flex items-center gap-2.5">
+        <Link
+          to="/wiki"
+          className="focus-visible:outline-(--accent) group flex min-h-11 items-center gap-2.5 rounded-xl px-1 focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
           <div className="flex size-8 items-center justify-center rounded-lg border border-neutral-700 bg-neutral-800 text-neutral-300 transition-colors group-hover:border-neutral-500 group-hover:text-white">
             <BookOpen size={16} aria-hidden="true" />
           </div>
@@ -159,7 +162,7 @@ export default function WikiTreeSidebar({
             <div className="text-xs font-bold uppercase tracking-wider text-white transition-colors group-hover:text-neutral-200">
               Compendio Wiki
             </div>
-            <div className="text-[11px] font-medium tabular-nums text-neutral-400">
+            <div className="text-[11px] font-medium tabular-nums text-neutral-300">
               {articles.length} Entidades & Guías
             </div>
           </div>
@@ -171,7 +174,7 @@ export default function WikiTreeSidebar({
         <Search
           size={14}
           aria-hidden="true"
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500"
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
         />
         <input
           type="text"
@@ -179,24 +182,24 @@ export default function WikiTreeSidebar({
           placeholder="Filtrar compendio..."
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
-          className="w-full rounded-xl border border-neutral-800 bg-neutral-950 py-2 pl-8 pr-7 text-xs text-white placeholder-neutral-500 transition-colors focus:border-neutral-600 focus:outline-none"
+          className="focus-visible:outline-(--accent) min-h-11 w-full rounded-xl border border-neutral-700 bg-neutral-950 py-2.5 pl-9 pr-11 text-xs text-white placeholder-neutral-400 transition-colors focus:border-neutral-500 focus-visible:outline-2 focus-visible:outline-offset-2"
         />
         {searchTerm && (
           <button
             type="button"
             onClick={() => setSearchTerm('')}
             aria-label="Limpiar filtro"
-            className="absolute right-2.5 top-1/2 -translate-y-1/2 cursor-pointer text-neutral-500 hover:text-white"
+            className="focus-visible:outline-(--accent) absolute right-1 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-neutral-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1"
           >
-            <X size={13} aria-hidden="true" />
+            <X size={14} aria-hidden="true" />
           </button>
         )}
       </div>
 
       {/* Accordion / Category Tree */}
-      <div className="custom-scrollbar flex-1 space-y-3 overflow-y-auto pr-1 text-xs">
+      <div className="custom-scrollbar flex-1 space-y-3 overflow-y-auto overscroll-contain pr-1 text-xs scrollbar-gutter-stable">
         {filteredCategories.length === 0 ? (
-          <output aria-live="polite" className="block py-8 text-center text-xs text-neutral-500">
+          <output aria-live="polite" className="block py-8 text-center text-xs text-neutral-300">
             No hay artículos coincidentes
           </output>
         ) : (
@@ -212,13 +215,13 @@ export default function WikiTreeSidebar({
                   onClick={() => toggleCategory(group.id)}
                   aria-expanded={!isCollapsed}
                   aria-controls={`wiki-category-${group.id}`}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-lg border border-neutral-800/80 bg-neutral-950/60 px-2.5 py-1.5 text-left font-bold text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white"
+                  className="focus-visible:outline-(--accent) flex min-h-11 w-full cursor-pointer items-center justify-between rounded-lg border border-neutral-800 bg-neutral-950/75 px-2.5 py-2 text-left font-bold text-neutral-200 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-2 focus-visible:-outline-offset-2"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     <Icon size={14} aria-hidden="true" className={group.iconColor} />
-                    <span className="text-[11px] uppercase tracking-wider">{group.title}</span>
+                    <span className="truncate text-[11px] uppercase tracking-wider">{group.title}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-neutral-500">
+                  <div className="flex items-center gap-1.5 text-neutral-300">
                     <span className="py-0.2 rounded-sm bg-neutral-900 px-1.5 font-mono text-[10px] font-semibold tabular-nums">
                       {group.articles.length}
                     </span>
@@ -266,21 +269,21 @@ export default function WikiTreeSidebar({
                           to={`/wiki/${art.slug}`}
                           onClick={onSelectArticle}
                           aria-current={isActive ? 'page' : undefined}
-                          className={`group flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-[11px] transition-colors ${
+                          className={`group focus-visible:outline-(--accent) flex min-h-11 cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 text-[11px] transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${
                             isActive
                               ? activeClasses
-                              : 'text-neutral-400 hover:bg-neutral-800/50 hover:text-white'
+                              : 'text-neutral-300 hover:bg-neutral-800/50 hover:text-white'
                           }`}
                           title={art.title}
                         >
-                          <span className="truncate">{art.title}</span>
+                          <span className="min-w-0 truncate">{art.title}</span>
 
                           {is3D && (
                             <span
                               className={`py-0.2 ml-1.5 flex shrink-0 items-center gap-1 rounded-sm border px-1.5 font-mono text-[9px] font-bold ${
                                 isActive
                                   ? activeTagClasses
-                                  : 'border-neutral-800 bg-neutral-950/60 text-neutral-500 group-hover:text-neutral-300'
+                                  : 'border-neutral-700 bg-neutral-950/60 text-neutral-300 group-hover:text-white'
                               }`}
                             >
                               <Box size={10} aria-hidden="true" />
@@ -302,9 +305,9 @@ export default function WikiTreeSidebar({
       <div className="border-t border-neutral-800 pt-2">
         <Link
           to="/wiki"
-          className="flex items-center justify-center gap-2 rounded-xl border border-neutral-800 bg-neutral-950 px-3 py-2 text-center text-xs font-semibold text-neutral-300 transition-colors hover:bg-neutral-800 hover:text-white"
+          className="focus-visible:outline-(--accent) flex min-h-11 items-center justify-center gap-2 rounded-xl border border-neutral-700 bg-neutral-950 px-3 py-2 text-center text-xs font-semibold text-neutral-200 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
         >
-          <BookOpen size={14} aria-hidden="true" className="text-neutral-400" />
+          <BookOpen size={14} aria-hidden="true" className="text-neutral-300" />
           <span>Portal Principal de la Wiki</span>
         </Link>
       </div>

@@ -35,28 +35,30 @@ export default function ForumThreadActionButtons({
         <button
           type="button"
           onClick={onUpdateThread}
-          className="btn-primary"
+          className="btn-primary focus-visible:outline-(--accent) min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
           style={{
             padding: '0.5rem 1rem',
             display: 'flex',
+            alignItems: 'center',
             gap: '0.5rem',
             fontSize: '0.8rem',
           }}
         >
-          <Check size={16} /> Guardar
+          <Check size={16} aria-hidden="true" /> Guardar
         </button>
         <button
           type="button"
           onClick={onCancelEditThread}
-          className="btn-secondary"
+          className="btn-secondary focus-visible:outline-(--accent) min-h-11 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
           style={{
             padding: '0.5rem 1rem',
             display: 'flex',
+            alignItems: 'center',
             gap: '0.5rem',
             fontSize: '0.8rem',
           }}
         >
-          <X size={16} /> Cancelar
+          <X size={16} aria-hidden="true" /> Cancelar
         </button>
       </div>
     );
@@ -68,16 +70,19 @@ export default function ForumThreadActionButtons({
     <div className="flex items-center gap-3">
       {/* Mod Tools - Only for Staff */}
       {isAdmin && (
-        <div className="flex items-center gap-2 rounded-lg border border-white/5 bg-black/20 p-1.5">
+        <div className="flex items-center gap-1.5 rounded-lg border border-white/12 bg-black/25 p-1">
           <button
             type="button"
+            aria-label={pinned ? 'Desfijar tema' : 'Fijar tema'}
+            aria-pressed={pinned}
             onClick={onTogglePin}
-            className="rounded-sm p-1 transition-colors hover:bg-white/5"
+            className="focus-visible:outline-(--accent) flex size-10 items-center justify-center rounded-sm transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             title={pinned ? 'Desfijar' : 'Fijar'}
           >
             <Pin
-              size={14}
-              className={pinned ? 'text-(--accent)' : 'text-gray-500'}
+              size={15}
+              aria-hidden="true"
+              className={pinned ? 'text-(--accent)' : 'text-gray-300'}
               style={{
                 transform: pinned ? 'rotate(0deg)' : 'rotate(45deg)',
                 transition: 'color 0.3s, background-color 0.3s, border-color 0.3s, opacity 0.3s',
@@ -86,14 +91,16 @@ export default function ForumThreadActionButtons({
           </button>
           <button
             type="button"
+            aria-label={locked ? 'Desbloquear tema' : 'Bloquear tema'}
+            aria-pressed={locked}
             onClick={onToggleLock}
-            className="rounded-sm p-1 transition-colors hover:bg-white/5"
+            className="focus-visible:outline-(--accent) flex size-10 items-center justify-center rounded-sm transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             title={locked ? 'Desbloquear' : 'Bloquear'}
           >
             {locked ? (
-              <Lock size={14} className="text-red-500" />
+              <Lock size={15} className="text-red-300" aria-hidden="true" />
             ) : (
-              <Unlock size={14} className="text-gray-500" />
+              <Unlock size={15} className="text-gray-300" aria-hidden="true" />
             )}
           </button>
         </div>
@@ -102,19 +109,21 @@ export default function ForumThreadActionButtons({
       <div className="flex items-center gap-2">
         <button
           type="button"
+          aria-label="Editar tema"
           onClick={onStartEditThread}
-          className="bg-(--accent)/10 hover:bg-(--accent)/20 text-(--accent) rounded-xl p-2 transition-colors"
+          className="bg-(--accent)/10 hover:bg-(--accent)/20 text-(--accent) focus-visible:outline-(--accent) flex size-11 items-center justify-center rounded-xl transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
           title="Editar"
         >
-          <Edit size={16} />
+          <Edit size={16} aria-hidden="true" />
         </button>
         <button
           type="button"
+          aria-label="Eliminar tema"
           onClick={onDeleteThread}
-          className="rounded-xl bg-red-500/10 p-2 text-red-500 transition-colors hover:bg-red-500/20"
+          className="flex size-11 items-center justify-center rounded-xl bg-red-500/15 text-red-300 transition-colors hover:bg-red-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
           title="Eliminar"
         >
-          <Trash2 size={16} />
+          <Trash2 size={16} aria-hidden="true" />
         </button>
       </div>
     </div>

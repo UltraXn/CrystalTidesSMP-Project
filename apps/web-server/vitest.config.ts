@@ -24,6 +24,8 @@ const TEST_ENV: Record<string, string> = {
   TOTP_ENCRYPTION_KEY: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=',
   BOT_API_KEY: '',
   SERVER_API_KEY: '',
+  SCHEDULER_SECRET: '',
+  DISCORD_BOT_URL: '',
   KOFI_VERIFICATION_TOKEN: 'test-kofi-token',
   MC_WEBHOOK_SECRET: 'test-mc-webhook-secret',
   RAG_INGEST_SECRET: 'test-rag-ingest-secret',

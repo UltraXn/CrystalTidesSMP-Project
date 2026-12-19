@@ -79,9 +79,9 @@ function renderRadarContent(loading: boolean, stats: PlayerStats | null, t: TFun
   }
 
   return (
-    <div className="py-8 text-center text-xs font-bold italic text-gray-500">
+    <output className="block py-8 text-center text-xs font-bold italic text-gray-300">
       {t('profile.error_stats', 'No se pudieron cargar los datos de estilo.')}
-    </div>
+    </output>
   );
 }
 
@@ -94,17 +94,17 @@ export default function PlayerStatsGrid({
   const { t } = useTranslation();
 
   return (
-    <div className="rounded-3xl border border-white/10 bg-white/5 p-8 shadow-xl backdrop-blur-md transition-colors hover:border-white/20 hover:shadow-2xl">
-      <h3 className="mb-6 flex items-center gap-3 text-sm font-black uppercase tracking-widest text-white/40">
-        <Trophy size={16} /> {t('profile.playstyle_title', 'Gráfico de Estilo')}
+    <div className="rounded-3xl border border-white/15 bg-white/5 p-8 shadow-xl backdrop-blur-md transition-colors hover:border-white/25 hover:shadow-2xl">
+      <h3 className="mb-6 flex items-center gap-3 text-sm font-black uppercase tracking-widest text-gray-300">
+        <Trophy size={16} aria-hidden="true" /> {t('profile.playstyle_title', 'Gráfico de Estilo')}
       </h3>
 
       {isPublic || isAdmin ? (
         <div className="flex flex-col items-center">{renderRadarContent(loading, stats, t)}</div>
       ) : (
-        <div className="rounded-2xl border border-dashed border-white/5 bg-black/20 px-6 py-12 text-center">
-          <div className="mb-2 text-2xl opacity-30">🔒</div>
-          <p className="text-xs font-bold text-gray-500">
+        <div className="rounded-2xl border border-dashed border-white/15 bg-black/25 px-6 py-12 text-center">
+          <div className="mb-2 text-2xl opacity-60" aria-hidden="true">🔒</div>
+          <p className="text-xs font-bold text-gray-300">
             {t('profile.private_stats', 'Este usuario mantiene su estilo de juego en privado.')}
           </p>
         </div>

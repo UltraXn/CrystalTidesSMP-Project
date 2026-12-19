@@ -47,16 +47,24 @@ export const GachaTierSelector: React.FC<Readonly<GachaTierSelectorProps>> = ({
           <button
             type="button"
             key={tier.id}
+            disabled={isLocked}
+            aria-disabled={isOpening || undefined}
+            aria-pressed={selectedTier.id === tier.id}
+            aria-label={
+              isLocked
+                ? t('gacha.tier_locked', '{{name}} (Bloqueado)', { name: tier.name })
+                : undefined
+            }
             className={`tier-btn ${TIER_BTN_CLASS_MAP[tier.id] || 'tier-btn-1'} ${selectedTier.id === tier.id ? 'active' : ''} ${isLocked ? 'locked' : ''}`}
             onClick={() => !isOpening && !isLocked && setSelectedTier(tier)}
             style={{ '--tier-color': tier.color } as React.CSSProperties}
           >
-            <img src={tier.icon} alt={tier.name} className="tier-icon" />
+            <img src={tier.icon} alt="" aria-hidden="true" className="tier-icon" />
             <div className="tier-info">
               <span className="tier-name">{tier.name}</span>
               <div className="tier-value">{renderTierCost(tier, hasFreeRoll)}</div>
             </div>
-            {isLocked && <Lock className="lock-icon" size={14} />}
+            {isLocked && <Lock className="lock-icon" size={14} aria-hidden="true" />}
           </button>
         );
       })}

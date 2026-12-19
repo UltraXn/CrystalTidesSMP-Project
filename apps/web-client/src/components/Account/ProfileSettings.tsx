@@ -203,15 +203,16 @@ const AvatarPreferenceSection: React.FC<Readonly<AvatarPreferenceSectionProps>> 
   user,
   t,
 }) => (
-  <div className="bg-white/2 rounded-4xl space-y-6 border border-white/5 p-8">
-    <div className="text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+  <div className="bg-white/2 rounded-4xl space-y-6 border border-white/10 p-8">
+    <div className="text-xs font-black uppercase tracking-[0.2em] text-gray-300">
       {t('account.settings.avatar_pref', 'Preferencia de Avatar')}
     </div>
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <button
         type="button"
+        aria-pressed={avatarPreference === 'minecraft'}
         onClick={() => onSelectPreference('minecraft')}
-        className={`flex items-center gap-4 rounded-2xl border p-5 transition-colors ${avatarPreference === 'minecraft' ? 'bg-(--accent)/10 border-(--accent)/40 shadow-(--accent)/5 shadow-lg' : 'bg-white/2 border-white/5 hover:border-white/10 hover:bg-white/5'}`}
+        className={`focus-visible:outline-(--accent) flex min-h-11 items-center gap-4 rounded-2xl border p-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${avatarPreference === 'minecraft' ? 'bg-(--accent)/10 border-(--accent)/40 shadow-(--accent)/5 shadow-lg' : 'bg-white/2 border-white/10 hover:border-white/20 hover:bg-white/5'}`}
       >
         <img
           src={`https://mc-heads.net/avatar/${mcUsername}/64`}
@@ -220,35 +221,42 @@ const AvatarPreferenceSection: React.FC<Readonly<AvatarPreferenceSectionProps>> 
         />
         <div className="text-left">
           <span
-            className={`block text-xs font-black uppercase tracking-widest ${avatarPreference === 'minecraft' ? 'text-(--accent)' : 'text-gray-400'}`}
+            className={`block text-xs font-black uppercase tracking-widest ${avatarPreference === 'minecraft' ? 'text-(--accent)' : 'text-gray-300'}`}
           >
             {t('account.settings.mc_head', 'Minecraft Head')}
           </span>
-          <span className="text-[10px] font-bold uppercase text-gray-600">{mcUsername}</span>
+          <span className="text-[10px] font-bold uppercase text-gray-400">{mcUsername}</span>
         </div>
       </button>
 
       <button
         type="button"
+        aria-pressed={avatarPreference === 'social'}
         onClick={() => onSelectPreference('social')}
-        className={`flex items-center gap-4 rounded-2xl border p-5 transition-colors ${avatarPreference === 'social' ? 'bg-(--accent)/10 border-(--accent)/40 shadow-(--accent)/5 shadow-lg' : 'bg-white/2 border-white/5 hover:border-white/10 hover:bg-white/5'}`}
+        className={`focus-visible:outline-(--accent) flex min-h-11 items-center gap-4 rounded-2xl border p-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${avatarPreference === 'social' ? 'bg-(--accent)/10 border-(--accent)/40 shadow-(--accent)/5 shadow-lg' : 'bg-white/2 border-white/10 hover:border-white/20 hover:bg-white/5'}`}
       >
         <img
           src={
             user?.user_metadata?.picture ??
             user?.user_metadata?.avatar_url ??
-            'https://ui-avatars.com/api/?name=' + (user?.user_metadata?.full_name ?? 'User')
+            '/images/ui/logo.png'
           }
           alt="Social"
+          onError={(e) => {
+            const img = e.currentTarget;
+            if (img.dataset.fallbackApplied) return;
+            img.dataset.fallbackApplied = '1';
+            img.src = '/images/ui/logo.png';
+          }}
           className="size-12 rounded-xl object-cover"
         />
         <div className="text-left">
           <span
-            className={`block text-xs font-black uppercase tracking-widest ${avatarPreference === 'social' ? 'text-(--accent)' : 'text-gray-400'}`}
+            className={`block text-xs font-black uppercase tracking-widest ${avatarPreference === 'social' ? 'text-(--accent)' : 'text-gray-300'}`}
           >
             {t('account.settings.social_web', 'Social / Web')}
           </span>
-          <span className="max-w-30 truncate text-[10px] font-bold uppercase text-gray-600">
+          <span className="max-w-30 block truncate text-[10px] font-bold uppercase text-gray-400">
             {user?.user_metadata?.full_name}
           </span>
         </div>
@@ -268,9 +276,9 @@ const LanguageSettingsSection: React.FC<Readonly<LanguageSettingsSectionProps>> 
   onChangeLanguage,
   t,
 }) => (
-  <div className="bg-white/2 rounded-4xl space-y-6 border border-white/5 p-8">
+  <div className="bg-white/2 rounded-4xl space-y-6 border border-white/10 p-8">
     <div className="text-(--accent) flex items-center gap-4">
-      <Globe className="text-xl" />
+      <Globe className="text-xl" aria-hidden="true" />
       <h3 className="text-xs font-black uppercase tracking-[0.2em]">
         {t('account.settings.language', 'Idioma / Language')}
       </h3>
@@ -279,12 +287,13 @@ const LanguageSettingsSection: React.FC<Readonly<LanguageSettingsSectionProps>> 
     <div className="grid grid-cols-2 gap-4">
       <button
         type="button"
+        aria-pressed={Boolean(currentLanguage?.startsWith('es'))}
         onClick={() => onChangeLanguage('es')}
-        className={`flex flex-col items-center justify-center gap-2 rounded-2xl border p-4 transition-colors ${currentLanguage?.startsWith('es') ? 'bg-(--accent)/10 border-(--accent)/40 shadow-[0_0_15px_rgba(var(--accent-rgb),0.1)]' : 'border-white/5 bg-black/20 hover:border-white/10 hover:bg-white/5'}`}
+        className={`focus-visible:outline-(--accent) flex min-h-11 flex-col items-center justify-center gap-2 rounded-2xl border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${currentLanguage?.startsWith('es') ? 'bg-(--accent)/10 border-(--accent)/40 shadow-[0_0_15px_rgba(var(--accent-rgb),0.1)]' : 'border-white/10 bg-black/20 hover:border-white/20 hover:bg-white/5'}`}
       >
-        <span className="text-2xl">🇪🇸</span>
+        <span className="text-2xl" aria-hidden="true">🇪🇸</span>
         <span
-          className={`text-[10px] font-black uppercase tracking-widest ${currentLanguage?.startsWith('es') ? 'text-(--accent)' : 'text-gray-500'}`}
+          className={`text-[10px] font-black uppercase tracking-widest ${currentLanguage?.startsWith('es') ? 'text-(--accent)' : 'text-gray-300'}`}
         >
           Español
         </span>
@@ -292,12 +301,13 @@ const LanguageSettingsSection: React.FC<Readonly<LanguageSettingsSectionProps>> 
 
       <button
         type="button"
+        aria-pressed={Boolean(currentLanguage?.startsWith('en'))}
         onClick={() => onChangeLanguage('en')}
-        className={`flex flex-col items-center justify-center gap-2 rounded-2xl border p-4 transition-colors ${currentLanguage?.startsWith('en') ? 'bg-(--accent)/10 border-(--accent)/40 shadow-[0_0_15px_rgba(var(--accent-rgb),0.1)]' : 'border-white/5 bg-black/20 hover:border-white/10 hover:bg-white/5'}`}
+        className={`focus-visible:outline-(--accent) flex min-h-11 flex-col items-center justify-center gap-2 rounded-2xl border p-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${currentLanguage?.startsWith('en') ? 'bg-(--accent)/10 border-(--accent)/40 shadow-[0_0_15px_rgba(var(--accent-rgb),0.1)]' : 'border-white/10 bg-black/20 hover:border-white/20 hover:bg-white/5'}`}
       >
-        <span className="text-2xl">🇺🇸</span>
+        <span className="text-2xl" aria-hidden="true">🇺🇸</span>
         <span
-          className={`text-[10px] font-black uppercase tracking-widest ${currentLanguage?.startsWith('en') ? 'text-(--accent)' : 'text-gray-500'}`}
+          className={`text-[10px] font-black uppercase tracking-widest ${currentLanguage?.startsWith('en') ? 'text-(--accent)' : 'text-gray-300'}`}
         >
           English
         </span>
@@ -341,9 +351,9 @@ const ProfileSettings: React.FC<Readonly<ProfileSettingsProps>> = ({
 
   return (
     <div className="animate-fade-in space-y-10 pb-20">
-      <h2 className="mb-8 border-b border-white/5 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
+      <h1 className="mb-8 border-b border-white/10 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
         {t('account.settings.title', 'Configuración')}
-      </h2>
+      </h1>
 
       <div className="grid grid-cols-1 gap-8 xl:grid-cols-3">
         {/* Profile Header Settings */}
@@ -417,12 +427,15 @@ const ProfileBannerSection: React.FC<Readonly<ProfileBannerSectionProps>> = ({
   register,
   t,
 }) => (
-  <div className="bg-white/2 rounded-4xl space-y-6 border border-white/5 p-8">
-    <div className="text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+  <div className="bg-white/2 rounded-4xl space-y-6 border border-white/10 p-8">
+    <label
+      htmlFor="profile-banner-url"
+      className="block text-xs font-black uppercase tracking-[0.2em] text-gray-300"
+    >
       {t('account.settings.banner', 'Banner del Perfil')}
-    </div>
+    </label>
 
-    <div className="group/banner relative flex h-48 w-full items-center justify-center overflow-hidden rounded-3xl border border-white/5 bg-black/40">
+    <div className="group/banner relative flex h-48 w-full items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-black/40">
       {bannerUrl ? (
         <>
           <img
@@ -433,8 +446,8 @@ const ProfileBannerSection: React.FC<Readonly<ProfileBannerSectionProps>> = ({
           <div className="bg-linear-to-t absolute inset-0 from-black/60 via-transparent to-transparent" />
         </>
       ) : (
-        <div className="flex flex-col items-center gap-4 text-gray-700">
-          <Camera className="text-4xl opacity-20" />
+        <div className="flex flex-col items-center gap-4 text-gray-400">
+          <Camera className="text-4xl opacity-45" aria-hidden="true" />
           <span className="text-[10px] font-black uppercase tracking-widest">
             {t('account.settings.no_banner', 'Sin Banner')}
           </span>
@@ -444,17 +457,20 @@ const ProfileBannerSection: React.FC<Readonly<ProfileBannerSectionProps>> = ({
 
     <div className="flex gap-4">
       <div className="group/input relative flex-1">
-        <div className="group-hover/input:text-(--accent) pointer-events-none absolute inset-y-0 left-5 flex items-center text-gray-500 transition-colors">
-          <Link className="text-xs" />
+        <div className="group-hover/input:text-(--accent) pointer-events-none absolute inset-y-0 left-5 flex items-center text-gray-400 transition-colors">
+          <Link className="text-xs" aria-hidden="true" />
         </div>
         <input
-          aria-label="Input field"
+          id="profile-banner-url"
+          type="url"
+          autoComplete="url"
+          aria-label={t('account.settings.banner_url_label', 'URL del banner de perfil')}
           {...register('profile_banner_url')}
           placeholder={t(
             'account.settings.banner_placeholder',
             'URL de la imagen (ej: https://imgur.com/...)',
           )}
-          className="bg-white/2 focus:border-(--accent)/40 w-full rounded-2xl border border-white/5 py-4 pl-12 pr-6 text-sm font-bold text-white shadow-inner transition-colors placeholder:text-gray-700 focus:outline-none"
+          className="bg-white/2 focus:border-(--accent)/60 focus-visible:outline-(--accent) user-invalid:border-red-400/70 user-valid:border-emerald-400/50 min-h-11 w-full rounded-2xl border border-white/20 py-3.5 pl-12 pr-6 text-sm font-bold text-white shadow-inner transition-colors placeholder:text-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2"
         />
       </div>
     </div>
@@ -473,8 +489,8 @@ interface ProfileCommunityPreferencesSectionProps {
 const ProfileCommunityPreferencesSection: React.FC<
   Readonly<ProfileCommunityPreferencesSectionProps>
 > = ({ register, notifyEvents, notifyMentions, onToggleEvents, onToggleMentions, t }) => (
-  <div className="bg-white/2 rounded-4xl space-y-6 border border-white/5 p-8">
-    <div className="text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+  <div className="bg-white/2 rounded-4xl space-y-6 border border-white/10 p-8">
+    <div className="text-xs font-black uppercase tracking-[0.2em] text-gray-300">
       {t('account.settings.community_pref', 'Preferencias de Comunidad')}
     </div>
 
@@ -482,58 +498,63 @@ const ProfileCommunityPreferencesSection: React.FC<
       <div className="space-y-2">
         <label
           htmlFor="profile-status-msg"
-          className="ml-1 text-[10px] font-black uppercase tracking-widest text-gray-600"
+          className="ml-1 block text-[10px] font-black uppercase tracking-widest text-gray-300"
         >
           {t('account.settings.status_msg', 'Mensaje de Estado (Corto)')}
         </label>
         <div className="group/status relative">
-          <div className="group-focus-within/status:text-(--accent) pointer-events-none absolute inset-y-0 left-4 flex items-center text-gray-500 transition-colors">
+          <div className="group-focus-within/status:text-(--accent) pointer-events-none absolute inset-y-0 left-4 flex items-center text-gray-400 transition-colors">
             <div className="size-2 animate-pulse rounded-full bg-green-500" />
           </div>
           <input
             id="profile-status-msg"
+            autoComplete="off"
             {...register('status_message')}
             placeholder={t('account.settings.status_placeholder', 'Ej: Explorando el End...')}
-            className="w-full rounded-2xl border border-white/5 bg-black/20 py-4 pl-10 pr-4 text-xs font-bold text-white transition-colors placeholder:text-gray-700 focus:border-white/20 focus:outline-none"
+            className="focus-visible:outline-(--accent) min-h-11 w-full rounded-2xl border border-white/20 bg-black/25 py-3.5 pl-10 pr-4 text-xs font-bold text-white transition-colors placeholder:text-gray-400 focus:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-2"
           />
         </div>
       </div>
 
       <div className="space-y-4">
-        <div className="mb-2 ml-1 block text-[10px] font-black uppercase tracking-widest text-gray-600">
+        <div className="mb-2 ml-1 block text-[10px] font-black uppercase tracking-widest text-gray-300">
           {t('account.settings.notifications', 'Notificaciones')}
         </div>
         <div className="flex flex-col gap-3">
           <button
             type="button"
+            role="switch"
+            aria-checked={notifyEvents}
             onClick={onToggleEvents}
-            className="group flex items-center justify-between rounded-xl border border-white/5 bg-black/20 p-3 transition-colors hover:bg-white/5"
+            className="focus-visible:outline-(--accent) group flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-black/25 px-3.5 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
           >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 transition-colors group-hover:text-gray-200">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-300 transition-colors group-hover:text-white">
               {t('account.settings.notify_events', 'Eventos Globales')}
             </span>
             <div
-              className={`relative h-4 w-8 rounded-full transition-colors duration-300 ${notifyEvents ? 'bg-green-500/20' : 'bg-white/10'}`}
+              className={`relative h-4 w-8 rounded-full transition-colors duration-300 ${notifyEvents ? 'bg-green-500/25' : 'bg-white/15'}`}
             >
               <div
-                className={`absolute top-0.5 size-3 rounded-full shadow-sm transition-colors duration-300 ${notifyEvents ? 'left-4 bg-green-500' : 'left-1 bg-gray-400'}`}
+                className={`absolute top-0.5 size-3 rounded-full shadow-sm transition-colors duration-300 ${notifyEvents ? 'left-4 bg-green-400' : 'left-1 bg-gray-300'}`}
               />
             </div>
           </button>
 
           <button
             type="button"
+            role="switch"
+            aria-checked={notifyMentions}
             onClick={onToggleMentions}
-            className="group flex items-center justify-between rounded-xl border border-white/5 bg-black/20 p-3 transition-colors hover:bg-white/5"
+            className="focus-visible:outline-(--accent) group flex min-h-11 items-center justify-between rounded-xl border border-white/10 bg-black/25 px-3.5 py-2.5 transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
           >
-            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400 transition-colors group-hover:text-gray-200">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-gray-300 transition-colors group-hover:text-white">
               {t('account.settings.notify_mentions', 'Menciones / Respuestas')}
             </span>
             <div
-              className={`relative h-4 w-8 rounded-full transition-colors duration-300 ${notifyMentions ? 'bg-green-500/20' : 'bg-white/10'}`}
+              className={`relative h-4 w-8 rounded-full transition-colors duration-300 ${notifyMentions ? 'bg-green-500/25' : 'bg-white/15'}`}
             >
               <div
-                className={`absolute top-0.5 size-3 rounded-full shadow-sm transition-colors duration-300 ${notifyMentions ? 'left-4 bg-green-500' : 'left-1 bg-gray-400'}`}
+                className={`absolute top-0.5 size-3 rounded-full shadow-sm transition-colors duration-300 ${notifyMentions ? 'left-4 bg-green-400' : 'left-1 bg-gray-300'}`}
               />
             </div>
           </button>
@@ -575,18 +596,20 @@ const ProfileSidebarSettings: React.FC<Readonly<ProfileSidebarSettingsProps>> = 
           <p className="text-[11px] font-black uppercase tracking-widest text-white">
             {t('account.settings.public_stats', 'Público')}
           </p>
-          <p className="text-[10px] font-bold leading-tight text-gray-600">
+          <p className="text-[10px] font-bold leading-tight text-gray-300">
             {t('account.settings.public_stats_desc', 'Estadísticas visibles.')}
           </p>
         </div>
         <button
-          aria-label="Action"
+          aria-label={t('account.settings.toggle_public_stats', 'Alternar visibilidad de estadísticas públicas')}
+          role="switch"
+          aria-checked={publicStats}
           type="button"
           onClick={onPrivacyToggle}
-          className={`relative h-7 w-14 shrink-0 rounded-full transition-colors duration-300 ${publicStats ? 'bg-linear-to-r from-(--accent) to-(--accent)/80 shadow-[0_0_15px_rgba(var(--accent-rgb),0.3)]' : 'border border-white/10 bg-black/50'}`}
+          className={`focus-visible:outline-(--accent) relative min-h-11 w-14 shrink-0 rounded-full py-2 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] ${publicStats ? 'bg-linear-to-r from-(--accent) to-(--accent)/80 shadow-[0_0_15px_rgba(var(--accent-rgb),0.3)]' : 'border border-white/20 bg-black/50'}`}
         >
           <div
-            className={`absolute top-1 size-5 rounded-full bg-white shadow-md transition-colors duration-300 ${publicStats ? 'left-8' : 'left-1 opacity-50'}`}
+            className={`absolute top-3 size-5 rounded-full bg-white shadow-md transition-colors duration-300 ${publicStats ? 'left-8' : 'left-1 opacity-70'}`}
           />
         </button>
       </div>
@@ -596,8 +619,8 @@ const ProfileSidebarSettings: React.FC<Readonly<ProfileSidebarSettingsProps>> = 
     <LanguageSettingsSection currentLanguage={language} onChangeLanguage={onChangeLanguage} t={t} />
 
     {/* Social Links Section */}
-    <div className="bg-white/2 rounded-4xl space-y-6 border border-white/5 p-8">
-      <div className="text-xs font-black uppercase tracking-[0.2em] text-gray-500">
+    <div className="bg-white/2 rounded-4xl space-y-6 border border-white/10 p-8">
+      <div className="text-xs font-black uppercase tracking-[0.2em] text-gray-300">
         {t('account.settings.social_links', 'Redes Sociales')}
       </div>
 
@@ -607,17 +630,19 @@ const ProfileSidebarSettings: React.FC<Readonly<ProfileSidebarSettingsProps>> = 
           return (
             <div key={item.id} className="group/social relative">
               <div
+                aria-hidden="true"
                 className="pointer-events-none absolute inset-y-0 left-5 flex items-center transition-transform group-focus-within/social:scale-110"
                 style={{ color: item.color }}
               >
                 <IconComponent className="size-4" />
               </div>
               <input
-                aria-label="Input field"
+                aria-label={item.label}
+                type="url"
                 {...register(item.id as keyof UpdateUserFormValues)}
                 autoComplete="off"
                 placeholder={item.label}
-                className="w-full rounded-2xl border border-white/5 bg-black/20 py-4 pl-12 pr-4 text-xs font-bold text-white transition-colors placeholder:text-gray-700 focus:border-white/20 focus:outline-none"
+                className="focus-visible:outline-(--accent) user-invalid:border-red-400/70 min-h-11 w-full rounded-2xl border border-white/20 bg-black/25 py-3.5 pl-12 pr-4 text-xs font-bold text-white transition-colors placeholder:text-gray-400 focus:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-2"
               />
             </div>
           );
@@ -638,10 +663,10 @@ const ProfileBioSection: React.FC<Readonly<ProfileBioSectionProps>> = ({
   bioLength,
   t,
 }) => (
-  <div className="bg-white/2 rounded-4xl flex h-full flex-col space-y-6 border border-white/5 p-8 lg:row-span-2">
+  <div className="bg-white/2 rounded-4xl flex h-full flex-col space-y-6 border border-white/10 p-8 lg:row-span-2">
     <label
       htmlFor="profile-bio"
-      className="text-xs font-black uppercase tracking-[0.2em] text-gray-500"
+      className="text-xs font-black uppercase tracking-[0.2em] text-gray-300"
     >
       {t('account.settings.bio_label', 'Biografía')}
     </label>
@@ -652,9 +677,9 @@ const ProfileBioSection: React.FC<Readonly<ProfileBioSectionProps>> = ({
         rows={10}
         maxLength={500}
         placeholder={t('account.settings.bio_ph', 'Cuenta tu historia...')}
-        className="min-h-50 focus:border-(--accent)/40 scrollbar-thin scrollbar-thumb-white/5 size-full resize-none rounded-3xl border border-white/5 bg-black/20 p-6 text-sm/relaxed font-medium text-gray-300 transition-colors placeholder:text-gray-700 focus:outline-none"
+        className="min-h-50 focus:border-(--accent)/60 focus-visible:outline-(--accent) scrollbar-thin scrollbar-thumb-white/15 size-full resize-y rounded-3xl border border-white/20 bg-black/25 p-6 text-sm/relaxed font-medium text-gray-200 transition-colors placeholder:text-gray-400 focus-visible:outline-2 focus-visible:outline-offset-2"
       />
-      <div className="absolute bottom-4 right-4 rounded-lg bg-black/40 px-2 py-1 text-[10px] font-black text-gray-700 backdrop-blur-md">
+      <div className="pointer-events-none absolute bottom-4 right-4 rounded-lg bg-black/60 px-2.5 py-1 text-[10px] font-black tabular-nums text-gray-300 backdrop-blur-md">
         {bioLength}/500
       </div>
     </div>
@@ -662,10 +687,10 @@ const ProfileBioSection: React.FC<Readonly<ProfileBioSectionProps>> = ({
       href="https://www.markdownguide.org/cheat-sheet/"
       target="_blank"
       rel="noopener noreferrer"
-      className="hover:text-(--accent) flex cursor-help items-center gap-2 px-2 text-[10px] font-black uppercase tracking-widest text-gray-600 transition-colors"
+      className="hover:text-(--accent) focus-visible:outline-(--accent) flex min-h-10 cursor-help items-center gap-2 rounded-lg px-2 text-[10px] font-black uppercase tracking-widest text-gray-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
       title="**Negrita**, *Cursiva*, [Enlace](url), > Cita"
     >
-      <FileCode className="text-lg opacity-50" />
+      <FileCode className="text-lg opacity-80" aria-hidden="true" />
       <span>{t('account.settings.markdown_support', 'Soporte Markdown')}</span>
     </a>
   </div>
@@ -690,9 +715,9 @@ const ProfileSecuritySection: React.FC<Readonly<ProfileSecuritySectionProps>> = 
 }) => (
   <div className="flex h-full flex-col gap-8">
     {/* Password Change */}
-    <div className="bg-white/2 rounded-4xl space-y-6 border border-white/5 p-8">
+    <div className="bg-white/2 rounded-4xl space-y-6 border border-white/10 p-8">
       <div className="flex items-center gap-4 text-red-400">
-        <Lock className="text-xl" />
+        <Lock className="text-xl" aria-hidden="true" />
         <h3 className="text-xs font-black uppercase tracking-[0.2em]">
           {t('account.settings.security', 'Seguridad')}
         </h3>
@@ -702,38 +727,42 @@ const ProfileSecuritySection: React.FC<Readonly<ProfileSecuritySectionProps>> = 
         <div className="space-y-2">
           <label
             htmlFor="profile-new-password"
-            className="ml-2 text-[10px] font-black uppercase tracking-widest text-gray-600"
+            className="ml-2 block text-[10px] font-black uppercase tracking-widest text-gray-300"
           >
             {t('account.settings.new_password', 'Nueva Contraseña')}
           </label>
           <input
             id="profile-new-password"
             type="password"
+            autoComplete="new-password"
+            minLength={6}
             value={passwords.new}
             onChange={(e) => setPasswords({ ...passwords, new: e.target.value })}
-            className="w-full rounded-2xl border border-white/5 bg-black/20 p-4 font-mono text-sm text-white transition-colors focus:border-red-500/30 focus:outline-none"
+            className="focus-visible:outline-(--accent) user-invalid:border-red-400/70 user-valid:border-emerald-400/50 min-h-11 w-full rounded-2xl border border-white/20 bg-black/25 p-3.5 font-mono text-sm text-white transition-colors focus:border-red-400/60 focus-visible:outline-2 focus-visible:outline-offset-2"
           />
         </div>
         <div className="space-y-2">
           <label
             htmlFor="profile-confirm-password"
-            className="ml-2 text-[10px] font-black uppercase tracking-widest text-gray-600"
+            className="ml-2 block text-[10px] font-black uppercase tracking-widest text-gray-300"
           >
             {t('account.settings.confirm_password', 'Confirmar')}
           </label>
           <input
             id="profile-confirm-password"
             type="password"
+            autoComplete="new-password"
+            minLength={6}
             value={passwords.confirm}
             onChange={(e) => setPasswords({ ...passwords, confirm: e.target.value })}
-            className="w-full rounded-2xl border border-white/5 bg-black/20 p-4 font-mono text-sm text-white transition-colors focus:border-red-500/30 focus:outline-none"
+            className="focus-visible:outline-(--accent) user-invalid:border-red-400/70 user-valid:border-emerald-400/50 min-h-11 w-full rounded-2xl border border-white/20 bg-black/25 p-3.5 font-mono text-sm text-white transition-colors focus:border-red-400/60 focus-visible:outline-2 focus-visible:outline-offset-2"
           />
         </div>
         <button
           type="button"
           onClick={handleUpdatePassword}
           disabled={isUpdatingPassword}
-          className="w-full rounded-2xl border border-white/5 bg-white/5 py-4 text-[10px] font-black uppercase tracking-widest text-gray-400 transition-colors hover:border-red-500/20 hover:bg-red-500/10 hover:text-red-400 disabled:opacity-30"
+          className="min-h-11 w-full rounded-2xl border border-white/15 bg-white/5 py-3.5 text-[10px] font-black uppercase tracking-widest text-gray-200 transition-colors hover:border-red-400/40 hover:bg-red-500/15 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96] disabled:opacity-40"
         >
           {isUpdatingPassword ? (
             <Loader minimal />
@@ -751,13 +780,13 @@ const ProfileSecuritySection: React.FC<Readonly<ProfileSecuritySectionProps>> = 
       <button
         type="submit"
         disabled={isSavingProfile}
-        className="bg-linear-to-r from-(--accent) to-(--accent)/80 shadow-(--accent)/20 flex w-full items-center justify-center gap-3 rounded-2xl border border-white/10 py-5 text-xs font-black uppercase tracking-[0.2em] text-white shadow-lg transition-colors hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50 disabled:shadow-none"
+        className="bg-linear-to-r from-(--accent) to-(--accent)/85 shadow-(--accent)/20 focus-visible:outline-(--accent) flex min-h-12 w-full items-center justify-center gap-3 rounded-2xl border border-white/15 py-4 text-xs font-black uppercase tracking-[0.2em] text-[#0b0c10] shadow-lg transition-colors hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:opacity-50 disabled:shadow-none"
       >
         {isSavingProfile ? (
           <Loader minimal />
         ) : (
           <>
-            <UserIcon className="text-lg" />{' '}
+            <UserIcon className="text-lg" aria-hidden="true" />{' '}
             {t('account.settings.save_profile', 'Actualizar Perfil')}
           </>
         )}

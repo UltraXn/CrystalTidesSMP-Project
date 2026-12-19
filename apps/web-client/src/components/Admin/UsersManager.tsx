@@ -170,11 +170,11 @@ export default function UsersManager() {
         <p
           style={{
             margin: '0.5rem 0 0',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.74)',
             fontSize: 'clamp(0.8rem, 2vw, 0.9rem)',
           }}
         >
-          Gestiona los permisos y medallas de la comunidad
+          {t('admin.users.subtitle', 'Gestiona los permisos y medallas de la comunidad')}
         </p>
       </div>
 
@@ -199,7 +199,8 @@ export default function UsersManager() {
               left: '1.2rem',
               top: '50%',
               transform: 'translateY(-50%)',
-              color: 'rgba(255,255,255,0.3)',
+              color: 'rgba(255,255,255,0.65)',
+              pointerEvents: 'none',
             }}
             aria-hidden="true"
           />
@@ -212,7 +213,7 @@ export default function UsersManager() {
           style={{
             flex: '1 1 auto',
             minWidth: '140px',
-            height: '52px',
+            minHeight: '52px',
             borderRadius: '16px',
             padding: '0 2rem',
           }}

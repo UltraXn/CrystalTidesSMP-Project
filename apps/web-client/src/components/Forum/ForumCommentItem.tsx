@@ -15,6 +15,12 @@ interface ForumCommentItemProps {
   readonly t: ReturnType<typeof useTranslation>['t'];
 }
 
+function createCommentAvatarFallback(label: string): string {
+  const safeInitial = (label.trim()[0] || 'C').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'C';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="20" fill="#16202a"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#89d9d1" font-family="system-ui,sans-serif" font-size="48" font-weight="800">${safeInitial}</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 function getCommentAuthorAvatar(comment: Comment): string {
   const metadata = comment.author_data_fresh;
   const pref = metadata?.avatar_preference ?? 'minecraft';
@@ -28,7 +34,7 @@ function getCommentAuthorAvatar(comment: Comment): string {
     metadata?.social_avatar_url ??
     metadata?.avatar_url ??
     comment.avatar ??
-    `https://ui-avatars.com/api/?name=${comment.user}`
+    createCommentAvatarFallback(comment.user)
   );
 }
 
@@ -76,11 +82,25 @@ export default function ForumCommentItem({
     <div style={{ display: 'flex', gap: '1rem' }}>
       {/* Avatar Sidebar with Tooltip */}
       <div className="group/comment relative flex shrink-0 items-center">
-        <div className="size-12 cursor-pointer overflow-hidden rounded-xl border border-white/10 bg-black/20 shadow-lg transition-transform group-hover/comment:scale-105">
-          <img src={displayAvatar} alt={displayName} className="size-full object-cover" />
-        </div>
+        <button
+          type="button"
+          aria-label={displayName}
+          className="focus-visible:outline-(--accent) size-12 cursor-pointer overflow-hidden rounded-xl border border-white/15 bg-black/20 p-0 shadow-lg transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 group-hover/comment:scale-105"
+        >
+          <img
+            src={displayAvatar}
+            alt={displayName}
+            onError={(e) => {
+              const img = e.currentTarget;
+              if (img.dataset.fallbackApplied) return;
+              img.dataset.fallbackApplied = '1';
+              img.src = createCommentAvatarFallback(displayName);
+            }}
+            className="size-full object-cover"
+          />
+        </button>
 
-        <div className="pointer-events-none absolute bottom-full left-0 z-50 mb-3 w-64 translate-y-2 rounded-xl border border-white/10 bg-[#0a0a0a]/95 p-4 text-left opacity-0 shadow-2xl backdrop-blur-xl transition-colors duration-300 group-hover/comment:translate-y-0 group-hover/comment:opacity-100">
+        <div className="pointer-events-none absolute bottom-full left-0 z-50 mb-3 w-64 translate-y-2 rounded-xl border border-white/15 bg-[#0a0a0a]/95 p-4 text-left opacity-0 shadow-2xl backdrop-blur-xl transition-opacity duration-200 group-focus-within/comment:translate-y-0 group-focus-within/comment:opacity-100 group-hover/comment:translate-y-0 group-hover/comment:opacity-100">
           <div className="mb-3 flex items-center gap-3 border-b border-white/5 pb-3">
             <img
               src={displayAvatar}
@@ -139,8 +159,10 @@ export default function ForumCommentItem({
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
             marginBottom: '0.8rem',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
             paddingBottom: '0.6rem',
           }}
         >
@@ -148,7 +170,9 @@ export default function ForumCommentItem({
             <span style={{ fontWeight: 'bold', color: '#fff', fontSize: '0.95rem' }}>
               {displayName}
             </span>
-            <span style={{ fontSize: '0.8rem', color: '#666' }}>{comment.date}</span>
+            <span style={{ fontSize: '0.8rem', color: '#a1a1aa', fontVariantNumeric: 'tabular-nums' }}>
+              {comment.date}
+            </span>
           </div>
 
           {/* Actions for Comment */}
@@ -158,17 +182,17 @@ export default function ForumCommentItem({
                 type="button"
                 aria-label={t('forum_thread.edit_comment', 'Editar comentario')}
                 onClick={onStartEdit}
-                className="hover:text-(--accent) text-[11px] font-black uppercase tracking-tighter text-gray-500 transition-colors"
+                className="hover:text-(--accent) focus-visible:outline-(--accent) min-h-10 rounded-lg px-2.5 py-2 text-[11px] font-black uppercase tracking-tighter text-gray-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
               >
-                Editar
+                {t('common.edit', 'Editar')}
               </button>
               <button
                 type="button"
                 aria-label={t('forum_thread.delete_comment', 'Eliminar comentario')}
                 onClick={onDelete}
-                className="text-[11px] font-black uppercase tracking-tighter text-red-500/70 transition-colors hover:text-red-500"
+                className="min-h-10 rounded-lg px-2.5 py-2 text-[11px] font-black uppercase tracking-tighter text-red-300 transition-colors hover:text-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
               >
-                Eliminar
+                {t('common.delete', 'Eliminar')}
               </button>
             </div>
           )}
@@ -180,13 +204,15 @@ export default function ForumCommentItem({
               aria-label={t('forum_thread.edit_comment', 'Editar comentario')}
               value={editPostContent}
               onChange={(e) => onEditContentChange(e.target.value)}
+              className="focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2"
               style={{
                 width: '100%',
-                background: '#222',
-                border: '1px solid #444',
+                background: '#1a1b20',
+                border: '1px solid rgba(255, 255, 255, 0.25)',
                 color: '#fff',
-                padding: '0.5rem',
-                borderRadius: '4px',
+                padding: '0.75rem',
+                borderRadius: '8px',
+                resize: 'vertical',
               }}
               rows={3}
             />
@@ -195,24 +221,24 @@ export default function ForumCommentItem({
                 type="button"
                 aria-label={t('common.save', 'Guardar')}
                 onClick={onSaveEdit}
-                className="btn-primary"
-                style={{ fontSize: '0.8rem', padding: '0.3rem 0.8rem' }}
+                className="btn-primary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+                style={{ fontSize: '0.8rem', padding: '0.45rem 1rem', minHeight: '44px' }}
               >
-                Guardar
+                {t('common.save', 'Guardar')}
               </button>
               <button
                 type="button"
                 aria-label={t('common.cancel', 'Cancelar')}
                 onClick={onCancelEdit}
-                className="btn-secondary"
-                style={{ fontSize: '0.8rem', padding: '0.3rem 0.8rem' }}
+                className="btn-secondary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+                style={{ fontSize: '0.8rem', padding: '0.45rem 1rem', minHeight: '44px' }}
               >
-                Cancelar
+                {t('common.cancel', 'Cancelar')}
               </button>
             </div>
           </div>
         ) : (
-          <div style={{ color: '#ccc', lineHeight: '1.5', margin: 0 }}>
+          <div style={{ color: '#e4e4e7', lineHeight: '1.6', margin: 0, textWrap: 'pretty' }}>
             <MarkdownRenderer content={comment.content} />
           </div>
         )}

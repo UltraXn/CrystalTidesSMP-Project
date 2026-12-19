@@ -274,7 +274,9 @@
             }
           }
         }
-      }
+      },
+      "tabs_label": "Progression details",
+      "branches_list": "Progression branches"
     }
   },
   "common": {
@@ -294,7 +296,37 @@
     "copy": "Copy",
     "copied": "Copied",
     "anonymous": "Anonymous",
-    "back_forum": "Back to Forum"
+    "back_forum": "Back to Forum",
+    "skip_to_content": "Skip to main content",
+    "announcement": "Server announcement",
+    "close_alert": "Close announcement",
+    "close": "Close",
+    "close_modal": "Close modal",
+    "dismiss_backdrop": "Dismiss dialog backdrop",
+    "close_notification": "Close notification",
+    "confirm": "Confirm",
+    "prev_slide": "Previous slide",
+    "next_slide": "Next slide",
+    "change_language_es": "Switch language to Spanish",
+    "change_language_en": "Change language to English",
+    "switch_es": "Switch language to Spanish",
+    "switch_en": "Switch language to English",
+    "change_uploaded_image": "Change uploaded image",
+    "upload_image": "Upload image",
+    "select_image_file": "Select image file",
+    "change_image": "Change image",
+    "upload_image_webp": "Upload image in WebP format",
+    "change_image_label": "Change Image",
+    "upload_image_label": "Upload Image (WebP)",
+    "retry": "Retry",
+    "assign": "Assign",
+    "delete": "Delete",
+    "edit": "Edit",
+    "save": "Save",
+    "remove": "Remove",
+    "language_selector": "Select language",
+    "confirm_delete_title": "Confirm deletion",
+    "confirm_delete_msg": "Are you sure you want to delete this item?"
   },
   "hero": {
     "welcome": "WELCOME TO",
@@ -309,12 +341,17 @@
     "status": {
       "offline": "OFFLINE",
       "online": "ONLINE"
-    }
+    },
+    "official_launcher": "Official Launcher",
+    "kofi_btn": "Donate via Ko-Fi!"
   },
   "nav": {
     "kofi": "KO-FI",
     "donators": "DONORS",
-    "donors": "DONORS"
+    "donors": "DONORS",
+    "no_results": "No results found",
+    "command_palette_hint": "Use arrow keys to navigate",
+    "section_admin": "Administration"
   },
   "history_section": {
     "title": "CrystalTides SMP History",
@@ -413,8 +450,24 @@
       "f2_title": "Mc.CrystalTidesSMP.net",
       "f2_desc": "Official direct connection domain",
       "f3_title": "Official Launcher Beta",
-      "f3_desc": "Optimized 1-Click game entry"
-    }
+      "f3_desc": "Optimized 1-Click game entry",
+      "rules": {
+        "title": "Server Rules",
+        "search_placeholder": "Search rules... (e.g. pvp, chat, insults)",
+        "delete_confirm": "Are you sure you want to delete this rule?",
+        "delete_error": "Error deleting the rule",
+        "save_error": "Error saving the rule",
+        "view_more": "View details ↓",
+        "view_less": "View less ↑",
+        "allowed": "ALLOWED",
+        "forbidden": "FORBIDDEN / PUNISHABLE",
+        "useful_commands": "USEFUL COMMANDS",
+        "copied": "Copied to clipboard:"
+      }
+    },
+    "combat_log_badge": "LIVE COMBAT LOG",
+    "memory_preview": "Memory preview",
+    "reset_altar": "Reset Altar"
   },
   "forum_category": {
     "back_link": "Back to Forum",
@@ -445,7 +498,15 @@
     "login": "Login",
     "thread_error": "Content not found",
     "comment_error": "Error posting comment",
-    "just_now": "Just now"
+    "just_now": "Just now",
+    "locked_title": "Thread Locked",
+    "locked_desc": "This thread is locked and no longer accepts new replies.",
+    "image_ready": "Image ready",
+    "delete_modal": {
+      "title": "Are you sure?",
+      "thread_desc": "This action will permanently delete the thread and all its replies.",
+      "post_desc": "This action will permanently delete this comment."
+    }
   },
   "create_thread": {
     "title": "Create New Thread",
@@ -470,7 +531,11 @@
       "attach_image": "Attach Image",
       "image_attached": "Image Attached",
       "upload_preview_hint": "Will be uploaded on post",
-      "remove_image": "Remove"
+      "remove_image": "Remove",
+      "poll_question_ph": "Question?",
+      "image_too_large": "The image is too large. Maximum 20MB.",
+      "image_error": "Error processing image.",
+      "error_submit": "Error creating thread or uploading image: {{message}}"
     }
   },
   "navbar": {
@@ -491,7 +556,21 @@
     "wiki": "Guide",
     "support": "Support",
     "gacha": "Gacha",
-    "logged_in_as": "Logged in as"
+    "logged_in_as": "Logged in as",
+    "aria_home": "CrystalTides SMP Home",
+    "aria_primary": "Primary",
+    "user_menu_aria": "User profile menu",
+    "aria_mobile": "Mobile",
+    "aria_mobile_links": "Mobile links",
+    "aria_profile": "Go to user profile",
+    "profile_alt": "Profile",
+    "aria_server_status": "View server status",
+    "aria_open_menu": "Open navigation menu",
+    "menu_short": "Menu",
+    "mobile_menu_dialog": "Navigation menu",
+    "aria_close_menu": "Close menu",
+    "tagline": "CRYSTALTIDES SMP — EXPLORE THE ABYSS",
+    "aria_social": "Social links"
   },
   "features": {
     "economy_title": "Dynamic Economy",
@@ -541,7 +620,8 @@
     "contact_support_btn": "Contact Support",
     "not_found": "Policy not found",
     "not_found_desc": "Sorry, the page you are looking for does not exist or has been moved.",
-    "last_update": "Last updated"
+    "last_update": "Last updated",
+    "language_selector": "Document language"
   },
   "login": {
     "title": "Login",
@@ -560,7 +640,8 @@
     "register": "Register",
     "back_home": "Back to home",
     "error_invalid_credentials": "Invalid credentials. Please check your email and password.",
-    "error_generic": "Error signing in"
+    "error_generic": "Error signing in",
+    "error_provider": "Error signing in with {{provider}}: {{message}}"
   },
   "register": {
     "title": "Create Account",
@@ -620,7 +701,9 @@
     "news_section": "News & Announcements",
     "new_badge": "NEW",
     "loading_news": "Loading news...",
-    "view_all_news": "View all"
+    "view_all_news": "View all",
+    "news_error": "Could not load news.",
+    "no_news": "No recent news available."
   },
   "rules": {
     "title": "Server Rules",
@@ -716,7 +799,12 @@
         "title": "Reports and Safety",
         "desc": "Use /co inspect to check for thefts. Contact Killu for claims. Do not take justice into your own hands."
       }
-    }
+    },
+    "collapse_rule": "Collapse rule",
+    "expand_rule": "Expand rule",
+    "filter_label": "Filter rules by category",
+    "search_label": "Search server rules",
+    "clear_search": "Clear search"
   },
   "donors": {
     "title": "Donors Hall",
@@ -745,7 +833,8 @@
       "mod": "Moderator",
       "helper": "Helper",
       "staff": "Staff"
-    }
+    },
+    "carousel_aria": "Donors carousel"
   },
   "contests": {
     "title": "Contests and Events",
@@ -779,7 +868,12 @@
     "login_required": "You must be logged in to register. Go to login?",
     "already_registered": "You are already registered for this event!",
     "registration_error": "Error during registration",
-    "no_events": "No active events at the moment."
+    "no_events": "No active events at the moment.",
+    "starts_in": "Starts in:",
+    "ends_in": "Ends in:",
+    "view_podium_clean": "View Podium",
+    "podium_congrats": "Congratulations to the champions of this edition!",
+    "loading_events": "Loading events..."
   },
   "blog": {
     "title": "News and Announcements",
@@ -788,7 +882,11 @@
     "read_more": "Read more",
     "empty": "No description",
     "no_news": "No recent announcements",
-    "stay_tuned": "Stay tuned for further updates."
+    "stay_tuned": "Stay tuned for further updates.",
+    "liked_aria": "Remove like",
+    "like_aria": "Like post",
+    "filter_by_category": "Filter news by category",
+    "no_more_in_category": "No more articles in this category"
   },
   "stories": {
     "title": "Places and Lore",
@@ -815,7 +913,12 @@
         "desc": "We are preparing the ground for something big.",
         "longDesc": "World border expansion scheduled for version 1.22."
       }
-    }
+    },
+    "view_story": "View story: {{title}}",
+    "classified": "Classified",
+    "copy_coords_aria": "Copy coordinates /tp {{coords}}",
+    "copied_prefix": "Copied command:",
+    "empty": "No stories recorded on the server yet."
   },
   "suggestions": {
     "title": "Suggestions and Polls",
@@ -843,8 +946,26 @@
       "received": "Received!",
       "success_msg": "Your suggestion has been sent to the staff and our Discord.",
       "send_another": "Send another",
-      "error_msg": "Error sending suggestion."
-    }
+      "error_msg": "Error sending suggestion.",
+      "kc_awarded": "Proposal validated by AI! Rewarded with +{{amount}} KilluCoins",
+      "sent_success": "Suggestion submitted successfully!",
+      "send_failed": "Could not send suggestion.",
+      "connection_error": "Server connection error.",
+      "validating": "Validating proposal with AI..."
+    },
+    "closes_in": "Closes in: {{time}}",
+    "filter_label": "Filter suggestions by type",
+    "filters": {
+      "all": "All",
+      "general": "General",
+      "bug": "Bug",
+      "mod": "Mod",
+      "complaint": "Complaint",
+      "poll": "Poll"
+    },
+    "vote_up": "Upvote",
+    "vote_down": "Downvote",
+    "recent_title": "Recent Suggestions"
   },
   "account": {
     "avatar": {
@@ -869,7 +990,8 @@
       "donor": "Donor",
       "neroferno": "Neroferno",
       "killu": "Killu",
-      "developer": "Developer"
+      "developer": "Developer",
+      "staff": "Staff"
     },
     "nav": {
       "profile": "View Profile",
@@ -1030,7 +1152,8 @@
         "patron": "Patron of the Tides",
         "patron_desc": "Support the realm's sustainability.",
         "patron_criteria": "Donor or Founder Rank"
-      }
+      },
+      "empty": "No achievements available yet."
     },
     "minecraft": {
       "title": "Link Minecraft",
@@ -1064,7 +1187,22 @@
       "unlink_confirm_title": "Unlink account?",
       "unlink_confirm_message": "Are you sure you want to unlink this account? You will have to reconnect it to use it in the future.",
       "confirm_unlink": "Yes, unlink",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "enter_ms_code": "Enter this code on Microsoft:",
+      "copy_ms_code": "Copy code and go to Microsoft",
+      "code_copied": "Code copied!",
+      "copy_and_go_ms": "Copy and go to Microsoft",
+      "waiting_auth": "Waiting for authorization...",
+      "type_in_chat": "Type this in server chat:",
+      "generate_server_code": "Generate code on server (/link)",
+      "mc_code_label": "Minecraft verification code (6 digits)",
+      "mc_code_placeholder": "6-DIGIT CODE",
+      "verify_mc_code": "Verify Minecraft code",
+      "discord_code_label": "Discord verification code",
+      "verify_discord_code": "Verify Discord code",
+      "success_link_desc": "Your Minecraft account has been successfully linked to CrystalTides SMP. Your stats and ranks are now synced.",
+      "verify_success": "Account linked successfully!",
+      "verify_error": "Invalid or expired code"
     },
     "admin_panel": "Admin Panel",
     "settings": {
@@ -1104,7 +1242,10 @@
       "notifications": "Notifications",
       "notify_events": "Global Events",
       "notify_mentions": "Mentions / Replies",
-      "status_placeholder": "Ex: Exploring the End..."
+      "status_placeholder": "Ex: Exploring the End...",
+      "banner_url_label": "Profile banner URL",
+      "toggle_public_stats": "Toggle public statistics visibility",
+      "markdown_support": "Markdown supported"
     },
     "security": {
       "2fa_title": "Two-Factor Authentication",
@@ -1126,8 +1267,13 @@
       "verify_failed": "Verification failed",
       "setup_failed": "Failed to start setup",
       "secret_error": "Error generating secret",
-      "disable_failed": "Failed to disable"
-    }
+      "disable_failed": "Failed to disable",
+      "copy_secret": "Copy secret key"
+    },
+    "edit_name": "Edit name",
+    "share_achievement": "Share Achievement",
+    "achievement_unlocked": "ACHIEVEMENT UNLOCKED",
+    "download_image": "Download Image"
   },
   "profile": {
     "not_found": "User not found",
@@ -1166,7 +1312,11 @@
     "no_bio": "This adventurer hasn't written their story yet.",
     "skin_title": "Character Skin",
     "stats_title": "Gameplay Statistics",
-    "give_karma": "Give Karma"
+    "give_karma": "Give Karma",
+    "copy_discord": "Copy Discord: {{tag}}",
+    "visit_twitter": "Visit Twitter",
+    "visit_twitch": "Visit Twitch",
+    "visit_youtube": "Visit YouTube"
   },
   "admin": {
     "close": "Close",
@@ -1174,7 +1324,8 @@
     "sidebar": {
       "general": "General",
       "community": "Community",
-      "staff_management": "Staff & Management"
+      "staff_management": "Staff & Management",
+      "close": "Close sidebar"
     },
     "back_home": "Back to Home",
     "access_denied": {
@@ -1203,7 +1354,9 @@
       "refresh_btn": "Refresh Status",
       "copy_ip_btn": "Copy IP",
       "platform_val": "Java Edition",
-      "mode_val": "Survival / SMP"
+      "mode_val": "Survival / SMP",
+      "gacha_dev": "Gacha (Dev/Internal)",
+      "roadmap": "Roadmap & Rewards"
     },
     "headers": {
       "general": "General Dashboard",
@@ -1221,7 +1374,8 @@
       "docs": "Internal Documentation",
       "donations": "Donation Management",
       "wiki": "Wiki / Gamepedia Editor",
-      "locations": "Places & Lore Manager"
+      "locations": "Places & Lore Manager",
+      "roadmap": "Launcher Roadmap & Rewards"
     },
     "polls": {
       "title": "Poll Manager",
@@ -1252,7 +1406,8 @@
         "title": "Title",
         "date": "Date",
         "votes": "Votes",
-        "status": "Status"
+        "status": "Status",
+        "actions": "Actions"
       },
       "status_chip": {
         "active": "ACTIVE",
@@ -1284,9 +1439,11 @@
         "option_en": "Option (EN)",
         "translate": "Translate with AI",
         "delete_option": "Delete option",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "translate_option": "Translate option"
       },
-      "confirm_close": "Are you sure you want to end the active poll?"
+      "confirm_close": "Are you sure you want to end the active poll?",
+      "history_table_label": "Poll history"
     },
     "docs": {
       "titles": {
@@ -1453,7 +1610,9 @@
         "total_playtime": "Total Playtime",
         "all_time": "All Time",
         "last_24h": "Last 24 Hours",
-        "accumulated": "Accumulated Hours"
+        "accumulated": "Accumulated Hours",
+        "status_offline": "OFFLINE",
+        "status_error": "ERROR"
       },
       "resources": {
         "title": "System Resources",
@@ -1466,7 +1625,11 @@
         "offline_msg": "Server Offline - No activity",
         "no_staff": "No staff online",
         "active_badge": "Active",
-        "online_status": "Online"
+        "online_status": "Online",
+        "dnd_status": "DO NOT DISTURB",
+        "playing_badge": "PLAYING",
+        "playing_mc": "Playing Minecraft",
+        "coming_soon": "Coming soon: Real-time staff list"
       }
     },
     "tickets": {
@@ -1579,12 +1742,27 @@
         "economy": "Economy",
         "commands": "Commands",
         "ranks": "Ranks"
-      }
+      },
+      "add_mod_btn": "+ Mod",
+      "add_mod_title": "Add a new Mod filter to the server",
+      "all_categories": "All Categories",
+      "clear_filters": "Clear",
+      "clear_filters_title": "Clear all filters",
+      "filter_category": "Filter by category",
+      "only_3d": "3D Renders Only",
+      "only_3d_badge": "3D Only",
+      "remove_3d_filter": "Remove 3D Only filter",
+      "remove_category_filter": "Remove category filter",
+      "remove_mod_filter": "Remove mod filter",
+      "tab_editor": "Editor",
+      "tab_preview": "Live Preview",
+      "chars": "characters"
     },
     "2fa": {
       "title": "Security Verification",
       "desc": "Enter your 2FA code to access the Admin Panel.",
-      "verify": "Verify Access"
+      "verify": "Verify Access",
+      "code_label": "2FA authentication code"
     },
     "donations": {
       "title": "Donations Management",
@@ -1624,7 +1802,15 @@
       "confirm_simulate": "Send test alert to Discord?",
       "error_delete": "Error deleting donation",
       "error_save": "Error saving donation",
-      "error_conn": "Connection error"
+      "error_conn": "Connection error",
+      "empty_desc": "No donation records match your search.",
+      "of_label": "OF",
+      "page_label": "PAGE",
+      "sim_error": "Simulation error:",
+      "table": {
+        "actions": "Actions"
+      },
+      "table_label": "Donations table"
     },
     "suggestions": {
       "title": "Suggestions Box",
@@ -1643,7 +1829,8 @@
         "all": "All",
         "pending": "Pending",
         "approved": "Approved",
-        "rejected": "Rejected"
+        "rejected": "Rejected",
+        "implemented": "Implemented"
       },
       "read_more": "Read more",
       "show_less": "Show less",
@@ -1654,7 +1841,10 @@
         "desc": "Are you sure you want to delete this suggestion permanently? This action cannot be undone.",
         "cancel": "Cancel",
         "confirm": "Delete"
-      }
+      },
+      "empty_title": "No suggestions",
+      "item_label": "suggestion from",
+      "unknown_user": "user"
     },
     "donors": {
       "manager_title": "Donors Manager",
@@ -1680,7 +1870,8 @@
         "translate_es": "Translate to Spanish",
         "ranks": "Selected Ranks",
         "cancel": "Cancel",
-        "save": "Save Changes"
+        "save": "Save Changes",
+        "preview": "Preview"
       },
       "delete_confirm": {
         "title": "Delete Donor?",
@@ -1755,7 +1946,22 @@
         "desc": "This action cannot be undone. The news post will be permanently deleted.",
         "cancel": "Cancel",
         "confirm": "Yes, Delete"
-      }
+      },
+      "categories": {
+        "community": "Community",
+        "event": "Event",
+        "general": "General",
+        "system": "System",
+        "update": "Update"
+      },
+      "form_extras": {
+        "config_en": "English Version",
+        "content_es_ph": "Write the news story here...",
+        "title_es_ph": "Write an impactful title...",
+        "title_en_ph": "Catchy title in English..."
+      },
+      "no_cover_image": "NO COVER IMAGE",
+      "upload_image": "Upload image"
     },
     "alerts": {
       "error_title": "Oops! Something went wrong",
@@ -1793,7 +1999,11 @@
         "to": "to",
         "confirm": "Confirm Change",
         "cancel": "Cancel"
-      }
+      },
+      "achievement_noun": "achievement",
+      "assign_medals": "Assign special medals to this user",
+      "medal_noun": "medal",
+      "subtitle": "Manage community permissions and medals"
     },
     "staff": {
       "manager_title": "Staff Manager",
@@ -1823,7 +2033,8 @@
         "bio_label": "Description / Bio",
         "bio_ph": "Short description...",
         "save_changes": "Save Changes",
-        "cancel": "Cancel"
+        "cancel": "Cancel",
+        "mc_nick_label": "MC Nick (Optional - For Skin/Status)"
       },
       "confirm_modal": {
         "title": "Confirm Sync",
@@ -1847,7 +2058,12 @@
         "helper": "Helper",
         "user": "User",
         "custom": "Custom"
-      }
+      },
+      "delete_btn": "Delete",
+      "delete_member": "Delete",
+      "drag_reorder": "Drag to reorder",
+      "edit_member": "Edit",
+      "no_description": "No description"
     },
     "gamification": {
       "medals": {
@@ -1860,7 +2076,17 @@
         "name_placeholder": "Medal Name",
         "desc_placeholder": "Description...",
         "create_btn": "Create New Medal"
-      }
+      },
+      "translate_btn": "Auto-translate",
+      "translate_title": "Auto-translate (via MyMemory API)",
+      "translating": "Translating...",
+      "version_en": "ENGLISH VERSION",
+      "medals_tab": "Medals",
+      "achievements_tab": "Achievements",
+      "add_medal": "Add Medal",
+      "add_achievement": "Add Achievement",
+      "delete_title": "Delete item?",
+      "delete_desc": "This action cannot be undone. Are you sure?"
     },
     "settings": {
       "loading": "Loading settings...",
@@ -1922,7 +2148,9 @@
         "preview": "Preview",
         "empty_msg": "(Empty message)",
         "disabled_msg": "(Disabled)",
-        "save_btn": "Save Config"
+        "save_btn": "Save Config",
+        "hidden_desc": "The alert is hidden from users.",
+        "visible_desc": "The alert is visible across the entire site."
       },
       "hero": {
         "title": "Home Banners",
@@ -1948,7 +2176,14 @@
         "add_btn": "Add New Rule",
         "delete_title": "Delete Rule?",
         "delete_msg": "This will permanently delete the rule.",
-        "delete_confirm": "Yes, Delete"
+        "delete_confirm": "Yes, Delete",
+        "edit_title": "Edit Rule",
+        "new_title": "New Rule",
+        "confirm_delete_title": "Confirm Deletion",
+        "confirm_delete_msg": "Are you sure you want to delete this rule?",
+        "export_btn": "Export",
+        "import_btn": "Import",
+        "new_rule": "New Rule"
       },
       "console": {
         "title": "Secure Command Bridge",
@@ -1956,6 +2191,16 @@
         "logs_ph": "Command logs will appear here...",
         "cmd_ph": "say Hello world (or any command without /)",
         "send_btn": "Send"
+      },
+      "maintenance": {
+        "desc_off": "The site is active and visible.",
+        "desc_on": "The site is inaccessible to regular users."
+      },
+      "policies": {
+        "lang_en": "English (Translation)",
+        "lang_es": "Spanish (Primary)",
+        "live_editing": "LIVE EDITING",
+        "markdown_supported": "Markdown Supported"
       }
     },
     "logs": {
@@ -2029,16 +2274,94 @@
         "empty": "No registrations yet.",
         "loading": "Loading...",
         "unknown_user": "Unknown User",
-        "view_tooltip": "View Registrations"
+        "view_tooltip": "View Registrations",
+        "registered_label": "Registered"
       },
       "form_extras": {
         "title_es": "Title (Spanish)",
         "title_en": "Title (English)",
         "desc_es": "Description (Spanish)",
         "desc_en": "Description (English)",
-        "translate_btn": "Translate"
+        "translate_btn": "Translate",
+        "description": "Detailed Description",
+        "info_basic": "Basic Information"
       }
-    }
+    },
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "delete": "Delete",
+      "edit": "Edit",
+      "view": "View",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "common": {
+      "reset": "Reset",
+      "save": "Save Changes",
+      "saving": "Saving..."
+    },
+    "lang": {
+      "es": "Switch language to Spanish",
+      "en": "Switch language to English"
+    },
+    "locations": {
+      "form": {
+        "cancel": "Cancel",
+        "save": "Save Record",
+        "saving": "Saving..."
+      },
+      "lore_entry": "Lore Entry",
+      "protocol_mystery": "Protocol Mystery"
+    },
+    "nav": {
+      "sidebar": "Panel navigation"
+    },
+    "notifications": {
+      "label": "Notifications",
+      "dismiss": "Dismiss notification",
+      "title": "Notifications",
+      "mark_all_read": "Mark all read",
+      "empty": "No notifications.",
+      "view_all": "View all notifications",
+      "new_notification": "New Notification",
+      "type": {
+        "system": "System",
+        "announcement": "Announcement",
+        "reward": "Reward",
+        "ticket": "Ticket",
+        "suggestion": "Suggestion",
+        "event": "Event"
+      },
+      "mark_read_tooltip": "Mark as read",
+      "delete_tooltip": "Delete notification",
+      "delete_modal": {
+        "title": "Delete Notification?",
+        "desc": "Are you sure you want to delete this notification? This action cannot be undone.",
+        "confirm": "Yes, Delete",
+        "cancel": "Cancel"
+      }
+    },
+    "roadmap": {
+      "day_label": "Day",
+      "field_multiplier": "Mult.",
+      "field_title": "Title",
+      "field_type": "Type",
+      "field_value": "Base Value",
+      "jackpot_badge": "JACKPOT X50",
+      "loading": "Loading Roadmap Rewards Manager...",
+      "save_aria": "Save roadmap configuration",
+      "save_btn": "Save Changes",
+      "save_conn_error": "❌ Connection error while saving.",
+      "save_error": "❌ Error saving configuration.",
+      "save_success": "✅ Roadmap configuration updated successfully.",
+      "saving": "Saving...",
+      "title": "Monthly Rewards & Roadmap Manager (30 Days)",
+      "type_achievement": "Unique Achievement",
+      "type_gacha": "Gacha Spin",
+      "type_killucoins": "KilluCoins"
+    },
+    "verify_2fa": "Verify 2FA"
   },
   "support": {
     "title": "Support Center",
@@ -2075,7 +2398,8 @@
       "high": "High",
       "urgent": "Urgent"
     },
-    "error_create": "Error creating ticket. Please try again."
+    "error_create": "Error creating ticket. Please try again.",
+    "send_message": "Send message"
   },
   "tutorial": {
     "step1_title": "Welcome to CrystalTides!",
@@ -2093,14 +2417,21 @@
     "step5_title": "All Set!",
     "step5_content": "Explore the web, join the server, and have fun. See you in CrystalTides!",
     "step5_action": "Finish",
-    "back": "Back"
+    "back": "Back",
+    "close_aria": "Close tutorial"
   },
   "staff": {
     "title": "Our Team",
     "subtitle": "A team of 4 people united by passion, code, art, and controlled chaos: Killu's voice & community, Nero's euphoric infrastructure, Churly's clean aesthetic, and Japa's relentless testing.",
     "hiring_title": "We're hiring!",
     "hiring_action": "Apply here",
-    "loading": "Loading team..."
+    "loading": "Loading team...",
+    "discord_banner_title": "Killufishies' Fishbowl",
+    "discord_active_badge": "Active Community & 24/7 Support",
+    "discord_join_cta": "Join Official Discord",
+    "discord_featured_channels": "Live Featured Channels",
+    "discord_channels_group": "Discord channels",
+    "select_discord_channel": "Channel {{channel}}"
   },
   "not_found_page": {
     "title": "404 You fell into the void!",
@@ -2123,7 +2454,12 @@
     "mode": "Mode",
     "platform": "Platform",
     "offline_title": "Server Unavailable",
-    "offline_desc": "The server appears to be offline or under maintenance. Please check our Discord for more information."
+    "offline_desc": "The server appears to be offline or under maintenance. Please check our Discord for more information.",
+    "fetch_error": "Could not fetch real-time server status.",
+    "mode_val": "Survival / SMP",
+    "platform_val": "Java Edition",
+    "refresh_btn": "Refresh Status",
+    "copy_ip_btn": "Copy IP"
   },
   "roulette": {
     "title": "Daily Roulette",
@@ -2178,7 +2514,8 @@
       "secret": "Secret?",
       "error_fields": "Please complete basic fields",
       "error_save": "Error saving"
-    }
+    },
+    "secret": "Secret?"
   },
   "gacha": {
     "hero_title": "Crystal Slot",
@@ -2200,7 +2537,7 @@
     "balance": "BALANCE",
     "spin": "SPIN",
     "spinning": "SPINNING...",
-    "tier_locked": "LOCKED",
+    "tier_locked": "{{name}} (Locked)",
     "free_roll": "FREE SPIN!",
     "event_only": "EVENT",
     "results_title": "REWARDS",
@@ -2218,7 +2555,44 @@
       "title": "RESTRICTED ACCESS",
       "desc": "This reward terminal is reserved for authorized personnel and linked adventurers.",
       "status": "SYSTEM STATUS",
-      "back": "BACK TO PORTAL"
+      "back": "BACK TO PORTAL",
+      "current_status": "CURRENT STATUS:",
+      "guest": "Guest",
+      "dev_env": "DEVELOPMENT ENVIRONMENT",
+      "dev_tip": "Simulate a local user to test gacha design and functionality:",
+      "mock_user_aria": "Simulate standard user view",
+      "mock_user": "Standard User View",
+      "mock_admin_aria": "Simulate admin view",
+      "mock_admin": "Admin View (Dev Bar)"
+    },
+    "add_test_funds": "Balance: {{amount}} KC. Click to add +5,000,000 test KC",
+    "add_test_funds_title": "Click to add +5,000,000 KC (Test Mode)",
+    "dev": {
+      "forced_result": "FORCED RESULT:",
+      "mode_aria": "Forced mode: {{mode}}",
+      "real_consumption": "REAL CONSUMPTION:",
+      "toggle_consumption": "Toggle real balance deduction",
+      "inject_funds": "INJECT BALANCE:",
+      "test_machine": "TEST MACHINE:",
+      "select_machine": "Select {{name}} machine"
+    },
+    "history": {
+      "just_now": "Just now",
+      "mins_ago": "{{count}} min ago",
+      "hours_ago": "{{count}} h ago",
+      "days_ago": "{{count}} d ago",
+      "loading": "Loading history...",
+      "empty_title": "You have no recorded rewards yet.",
+      "empty_subtitle": "Try your luck on the machine!",
+      "handle_label": "History",
+      "footer_limit": "Showing the last 20 rewards"
+    },
+    "rewards": {
+      "loss_message": "Try again on your next roll!",
+      "win_message": "You unlocked a new item!",
+      "accept_single_aria": "Accept and claim reward",
+      "accept_aria": "Accept and claim rewards",
+      "accept": "ACCEPT"
     }
   },
   "launcher_page": {
@@ -2328,5 +2702,59 @@
       "primary": "Download for Windows",
       "discord": "Join the Discord"
     }
+  },
+  "bounty": {
+    "active": "Active Flash Bounty",
+    "multiplier": "Multiplier",
+    "base_reward": "Base Reward",
+    "hunt_cta": "Go Hunting"
+  },
+  "map": {
+    "title": "Live World Map",
+    "iframe_title": "CrystalTides SMP interactive live map",
+    "description": "Explore every corner of the server in real time from our interactive map.",
+    "unavailable_notice": "The interactive live map is currently unavailable."
+  },
+  "maintenance": {
+    "title": "Under Maintenance",
+    "sign_in": "Sign In",
+    "description": "We are performing important server maintenance. We will be back shortly.",
+    "join_discord": "Join Discord",
+    "admin_question": "Are you an administrator?"
+  },
+  "auth": {
+    "show_key": "Show password",
+    "hide_key": "Hide password"
+  },
+  "forgot_password": {
+    "title": "Recover Password",
+    "subtitle": "Enter your email to receive instructions",
+    "success": "We have sent a recovery link to your email.",
+    "error_generic": "An error occurred while trying to send the email.",
+    "sending": "Sending...",
+    "submit": "Send Link",
+    "back_to_login": "Back to Login",
+    "back_sign_in": "Back to Sign In"
+  },
+  "reset_password": {
+    "no_session": "The recovery link is invalid or has expired. Please request a new one.",
+    "short_password": "Password must be at least 8 characters.",
+    "password_mismatch": "Passwords do not match.",
+    "success": "Password reset successfully! Redirecting...",
+    "generic_error": "Error resetting password.",
+    "new_password_label": "New Password",
+    "saving": "Saving...",
+    "submit": "Update Password"
+  },
+  "verify": {
+    "verifying": "Verifying...",
+    "invalid_link": "Invalid link. No token found.",
+    "error_link": "Error linking account.",
+    "connection_error": "Server connection error.",
+    "success_title": "Account Linked!",
+    "success_desc_prefix": "Your Minecraft account",
+    "success_desc_suffix": "has been linked successfully.",
+    "go_account": "Go to my Account",
+    "error_title": "Error"
   }
 }

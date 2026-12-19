@@ -95,16 +95,17 @@ export default function PollDisplay({ poll, refreshPoll, onVote }: Readonly<Poll
             href={sanitizeUrl(poll.discord_link) ?? '#'}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary"
+            className="btn-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7] active:scale-[0.96]"
             style={{
               background: '#5865F2',
               border: 'none',
               display: 'inline-flex',
               alignItems: 'center',
               gap: '0.5rem',
+              minHeight: '44px',
             }}
           >
-            Ir a Votar <ExternalLink size={12} />
+            Ir a Votar <ExternalLink size={12} aria-hidden="true" />
           </a>
         </div>
       </div>
@@ -162,17 +163,18 @@ export default function PollDisplay({ poll, refreshPoll, onVote }: Readonly<Poll
             onClick={() => !voted && handleVote(opt.id)}
             aria-pressed={voted}
             aria-label={`${opt.label}, ${opt.percent}% de votos`}
+            className="focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
             style={{
               position: 'relative',
               width: '100%',
-              border: 'none',
+              border: '1px solid rgba(255,255,255,0.12)',
               padding: 0,
               textAlign: 'left',
               font: 'inherit',
               color: 'inherit',
-              height: '40px',
+              minHeight: '44px',
               background: 'rgba(255,255,255,0.05)',
-              borderRadius: '6px',
+              borderRadius: '8px',
               overflow: 'hidden',
               cursor: voted ? 'default' : 'pointer',
             }}
@@ -182,7 +184,7 @@ export default function PollDisplay({ poll, refreshPoll, onVote }: Readonly<Poll
                 width: `${opt.percent}%`,
                 height: '100%',
                 background: 'var(--accent)',
-                opacity: 0.2,
+                opacity: 0.22,
                 position: 'absolute',
                 top: 0,
                 left: 0,
@@ -208,11 +210,16 @@ export default function PollDisplay({ poll, refreshPoll, onVote }: Readonly<Poll
                 style={{
                   fontWeight: 'bold',
                   color: 'var(--accent)',
+                  fontVariantNumeric: 'tabular-nums',
                   zIndex: 1,
                 }}
               >
                 {opt.percent}%{' '}
-                {voted && <span style={{ fontSize: '0.8rem', color: '#888' }}>({opt.votes})</span>}
+                {voted && (
+                  <span style={{ fontSize: '0.8rem', color: '#a1a1aa', fontVariantNumeric: 'tabular-nums' }}>
+                    ({opt.votes})
+                  </span>
+                )}
               </span>
             </div>
           </button>
@@ -224,7 +231,8 @@ export default function PollDisplay({ poll, refreshPoll, onVote }: Readonly<Poll
           marginTop: '1rem',
           textAlign: 'right',
           fontSize: '0.85rem',
-          color: '#888',
+          fontVariantNumeric: 'tabular-nums',
+          color: '#a1a1aa',
         }}
       >
         Total: {poll.totalVotes} votos •{' '}

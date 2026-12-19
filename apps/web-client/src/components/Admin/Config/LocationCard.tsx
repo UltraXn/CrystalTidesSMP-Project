@@ -35,30 +35,30 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
               flexDirection: 'column',
               alignItems: 'center',
               justifyContent: 'center',
-              color: 'rgba(255,255,255,0.2)',
+              color: 'rgba(255,255,255,0.72)',
             }}
           >
-            <Ghost size={40} />
+            <Ghost size={40} aria-hidden="true" />
             <span
               style={{
-                fontSize: '0.7rem',
+                fontSize: '0.75rem',
                 fontWeight: '900',
                 textTransform: 'uppercase',
                 marginTop: '10px',
               }}
             >
-              Protocol Mystery
+              {t('admin.locations.protocol_mystery', 'Protocol Mystery')}
             </span>
           </div>
         ) : (
           <img
             src={location.image_url ?? ''}
             alt={location.title}
-            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.6 }}
+            style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.88 }}
           />
         )}
         <div
-          style={{ position: 'absolute', top: '15px', right: '15px', display: 'flex', gap: '8px' }}
+          style={{ position: 'absolute', top: '12px', right: '12px', display: 'flex', gap: '8px' }}
         >
           <button
             aria-label={t(
@@ -68,16 +68,21 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             type="button"
             onClick={() => onEdit(location)}
             style={{
+              minWidth: '40px',
+              minHeight: '40px',
               padding: '8px',
-              background: 'rgba(255,255,255,0.1)',
+              background: 'rgba(15, 23, 42, 0.78)',
               color: '#fff',
               borderRadius: '10px',
               backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.1)',
+              border: '1px solid rgba(255,255,255,0.2)',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            <Edit2 size={14} aria-hidden="true" />
+            <Edit2 size={16} aria-hidden="true" />
           </button>
           <button
             aria-label={t(
@@ -87,30 +92,36 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             type="button"
             onClick={() => onDelete(location.id)}
             style={{
+              minWidth: '40px',
+              minHeight: '40px',
               padding: '8px',
-              background: 'rgba(239, 68, 68, 0.2)',
-              color: '#ef4444',
+              background: 'rgba(127, 29, 29, 0.82)',
+              color: '#fca5a5',
               borderRadius: '10px',
               backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(239, 68, 68, 0.2)',
+              border: '1px solid rgba(248, 113, 113, 0.35)',
               cursor: 'pointer',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
             }}
           >
-            <Trash2 size={14} aria-hidden="true" />
+            <Trash2 size={16} aria-hidden="true" />
           </button>
         </div>
         <div
+          className="tabular-nums"
           style={{
             position: 'absolute',
             bottom: '15px',
             left: '15px',
-            background: 'rgba(0,0,0,0.6)',
+            background: 'rgba(0,0,0,0.72)',
             padding: '4px 10px',
             borderRadius: '8px',
             fontSize: '0.75rem',
             fontWeight: 'bold',
             color: 'var(--accent)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            border: '1px solid rgba(255,255,255,0.16)',
           }}
         >
           {location.coords}
@@ -124,9 +135,10 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
           style={{
             margin: 0,
             fontSize: '0.85rem',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.74)',
             lineHeight: '1.5',
             fontStyle: 'italic',
+            textWrap: 'pretty',
           }}
         >
           {location.description}
@@ -136,7 +148,7 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
           style={{
             marginTop: '2rem',
             paddingTop: '1.5rem',
-            borderTop: '1px solid rgba(255,255,255,0.05)',
+            borderTop: '1px solid rgba(255,255,255,0.08)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -161,15 +173,16 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
               ))}
             </div>
             <span
-              style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.3)', fontWeight: '700' }}
+              className="tabular-nums"
+              style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.72)', fontWeight: '700' }}
             >
               #{location.sort_order}
             </span>
           </div>
           <span
             style={{
-              fontSize: '0.7rem',
-              color: 'rgba(255,255,255,0.2)',
+              fontSize: '0.75rem',
+              color: 'rgba(255,255,255,0.68)',
               fontWeight: '900',
               textTransform: 'uppercase',
             }}

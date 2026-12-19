@@ -28,7 +28,13 @@ export default function UsersTable({
   return (
     <div
       className="admin-table-container"
-      style={{ overflow: 'visible', background: 'transparent', border: 'none' }}
+      style={{
+        overflowX: 'auto',
+        scrollbarGutter: 'stable',
+        overscrollBehaviorX: 'contain',
+        background: 'transparent',
+        border: 'none',
+      }}
     >
       <table
         className="admin-table users-table-responsive"
@@ -37,50 +43,55 @@ export default function UsersTable({
         <thead>
           <tr>
             <th
+              scope="col"
               style={{
                 background: 'transparent',
                 border: 'none',
                 paddingLeft: '1.5rem',
-                color: '#666',
+                color: '#cbd5e1',
               }}
             >
               {t('admin.users.table.user')}
             </th>
             <th
+              scope="col"
               className="th-mobile-hide"
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#666',
+                color: '#cbd5e1',
               }}
             >
               {t('admin.users.table.id')}
             </th>
             <th
+              scope="col"
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#666',
+                color: '#cbd5e1',
               }}
             >
               {t('admin.users.table.role')}
             </th>
             <th
+              scope="col"
               className="th-mobile-hide"
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#666',
+                color: '#cbd5e1',
               }}
             >
               {t('admin.users.gamification')}
             </th>
             {canManageRoles && (
               <th
+                scope="col"
                 style={{
                   background: 'transparent',
                   border: 'none',
-                  color: '#666',
+                  color: '#cbd5e1',
                 }}
               >
                 {t('admin.users.table.change_role')}
@@ -107,14 +118,14 @@ export default function UsersTable({
           style={{
             padding: '4rem',
             textAlign: 'center',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.74)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
             gap: '1rem',
           }}
         >
-          <Search size={48} opacity={0.2} />
+          <Search size={48} opacity={0.5} aria-hidden="true" />
           <div>{t('admin.users.no_results')}</div>
         </div>
       )}
@@ -123,7 +134,7 @@ export default function UsersTable({
           style={{
             padding: '4rem',
             textAlign: 'center',
-            color: 'rgba(255,255,255,0.4)',
+            color: 'rgba(255,255,255,0.74)',
             display: 'flex',
             flexDirection: 'column',
             alignItems: 'center',
@@ -135,13 +146,13 @@ export default function UsersTable({
               width: '64px',
               height: '64px',
               borderRadius: '50%',
-              background: 'rgba(255,255,255,0.03)',
+              background: 'rgba(255,255,255,0.05)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
             }}
           >
-            <Search size={24} opacity={0.5} />
+            <Search size={24} opacity={0.7} aria-hidden="true" />
           </div>
           <div>{t('admin.users.initial_msg')}</div>
         </div>

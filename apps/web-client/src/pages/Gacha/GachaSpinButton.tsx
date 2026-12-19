@@ -37,7 +37,9 @@ export function GachaSpinButton({
       onClick={onClick}
       disabled={isDisabled}
     >
-      <span id={`${id}_txt`}>{label}</span>
+      <span id={`${id}_txt`} className="tabular-nums">
+        {label}
+      </span>
     </button>
   );
 }

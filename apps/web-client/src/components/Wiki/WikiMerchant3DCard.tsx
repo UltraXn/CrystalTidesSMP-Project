@@ -91,19 +91,19 @@ export const WikiMerchant3DCard: React.FC<Readonly<WikiMerchant3DCardProps>> = (
                 type="button"
                 onClick={resetView}
                 aria-label="Reiniciar cámara"
-                className="cursor-pointer rounded-lg border border-amber-500/30 bg-black/60 p-1.5 text-amber-400 transition-colors hover:bg-amber-500/20"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-amber-400/40 bg-black/70 text-amber-300 transition-colors hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 active:scale-[0.96]"
                 title="Reiniciar Cámara"
               >
-                <RotateCcw aria-hidden="true" className="size-3.5" />
+                <RotateCcw aria-hidden="true" className="size-4" />
               </button>
               <button
                 type="button"
                 onClick={toggleFullscreen}
                 aria-label="Pantalla completa"
-                className="cursor-pointer rounded-lg border border-amber-500/30 bg-black/60 p-1.5 text-amber-400 transition-colors hover:bg-amber-500/20"
+                className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-amber-400/40 bg-black/70 text-amber-300 transition-colors hover:bg-amber-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-400 active:scale-[0.96]"
                 title="Pantalla Completa"
               >
-                <Maximize2 aria-hidden="true" className="size-3.5" />
+                <Maximize2 aria-hidden="true" className="size-4" />
               </button>
             </div>
           </section>
@@ -111,40 +111,40 @@ export const WikiMerchant3DCard: React.FC<Readonly<WikiMerchant3DCardProps>> = (
           {/* Stats & Description Column */}
           <div className="flex flex-col justify-between space-y-3 p-5 lg:col-span-7">
             <div>
-              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/20 bg-amber-500/10 px-2.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-amber-400">
-                <ShoppingBag className="size-3" /> Ribbits & Traders • {subtitle}
+              <div className="mb-1.5 inline-flex items-center gap-1.5 rounded-lg border border-amber-400/30 bg-amber-500/15 px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest text-amber-300">
+                <ShoppingBag className="size-3" aria-hidden="true" /> Ribbits & Traders • {subtitle}
               </div>
 
-              <h2 className="mb-1 text-xl font-black uppercase tracking-tight text-white">
+              <h1 className="mb-1 text-xl font-black uppercase tracking-tight text-balance text-white">
                 {bossName}
-              </h2>
+              </h1>
 
               {description && (
-                <div className="mb-3 space-y-1.5 text-[11px] font-medium leading-relaxed text-gray-300 [&_p]:mb-1">
+                <div className="mb-3 space-y-1.5 text-[11px] text-pretty font-medium leading-relaxed text-gray-200 [&_p]:mb-1">
                   <ReactMarkdown>{description.replaceAll('\\n', '\n')}</ReactMarkdown>
                 </div>
               )}
 
               {/* Attributes Grid */}
               <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-amber-500/10 p-1.5 text-amber-400">
+                <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-amber-500/15 p-1.5 text-amber-300" aria-hidden="true">
                     <Coins className="size-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-gray-400">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-gray-300">
                       Moneda de Cambio
                     </div>
-                    <div className="text-[11px] font-bold text-amber-300">{currency}</div>
+                    <div className="text-[11px] font-bold text-amber-200">{currency}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-purple-500/10 p-1.5 text-purple-400">
+                <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-purple-500/15 p-1.5 text-purple-300" aria-hidden="true">
                     <Store className="size-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-gray-400">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-gray-300">
                       Especialidad de Tienda
                     </div>
                     <div className="text-[11px] font-bold text-white">
@@ -153,24 +153,24 @@ export const WikiMerchant3DCard: React.FC<Readonly<WikiMerchant3DCardProps>> = (
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-blue-500/10 p-1.5 text-blue-400">
+                <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-blue-500/15 p-1.5 text-blue-300" aria-hidden="true">
                     <Shield className="size-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-gray-400">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-gray-300">
                       Resistencia NPC
                     </div>
-                    <div className="text-[11px] font-bold text-white">{hp}</div>
+                    <div className="text-[11px] font-bold tabular-nums text-white">{hp}</div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 rounded-xl border border-white/5 bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-emerald-500/10 p-1.5 text-emerald-400">
+                <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
+                  <div className="rounded-lg bg-emerald-500/15 p-1.5 text-emerald-300" aria-hidden="true">
                     <Compass className="size-3.5" />
                   </div>
                   <div>
-                    <div className="font-mono text-[8px] uppercase tracking-wider text-gray-400">
+                    <div className="font-mono text-[9px] uppercase tracking-wider text-gray-300">
                       Disponibilidad
                     </div>
                     <div className="text-[11px] font-bold text-white">Encuentro Frecuente</div>
@@ -179,12 +179,12 @@ export const WikiMerchant3DCard: React.FC<Readonly<WikiMerchant3DCardProps>> = (
               </div>
 
               {/* Trade Catalogue Sheet */}
-              <div className="mb-3 space-y-2 rounded-xl border border-amber-500/10 bg-amber-500/5 p-3">
+              <div className="mb-3 space-y-2 rounded-xl bg-amber-500/10 p-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-400">
-                    <ShoppingBag size={13} /> Catálogo de Intercambio Offered
+                  <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                    <ShoppingBag size={13} aria-hidden="true" /> Catálogo de Intercambio
                   </div>
-                  <span className="font-mono text-[9px] text-gray-400">Tienda de Aldea</span>
+                  <span className="font-mono text-[10px] text-gray-300">Tienda de Aldea</span>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {trades.map((item) => (

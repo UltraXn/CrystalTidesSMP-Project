@@ -53,14 +53,19 @@ export function PollBasicFields({
               type="button"
               onClick={() => onTranslate(title, 'title')}
               className="btn-secondary"
-              style={{ fontSize: '0.7rem', padding: '0.2rem 0.6rem', marginBottom: '0.5rem' }}
+              style={{
+                fontSize: '0.75rem',
+                padding: '0.4rem 0.85rem',
+                minHeight: '40px',
+                marginBottom: '0.5rem',
+              }}
               disabled={translatingField === 'title'}
             >
               {translatingField === 'title' ? (
-                <Loader2 className="spin" />
+                <Loader2 className="spin" aria-hidden="true" />
               ) : (
                 <>
-                  <Languages /> {t('admin.polls.form_extras.translate')}
+                  <Languages aria-hidden="true" /> {t('admin.polls.form_extras.translate')}
                 </>
               )}
             </button>
@@ -99,14 +104,19 @@ export function PollBasicFields({
               type="button"
               onClick={() => onTranslate(question, 'question')}
               className="btn-secondary"
-              style={{ fontSize: '0.7rem', padding: '0.2rem 0.6rem', marginBottom: '0.5rem' }}
+              style={{
+                fontSize: '0.75rem',
+                padding: '0.4rem 0.85rem',
+                minHeight: '40px',
+                marginBottom: '0.5rem',
+              }}
               disabled={translatingField === 'question'}
             >
               {translatingField === 'question' ? (
-                <Loader2 className="spin" />
+                <Loader2 className="spin" aria-hidden="true" />
               ) : (
                 <>
-                  <Languages /> {t('admin.polls.form_extras.translate')}
+                  <Languages aria-hidden="true" /> {t('admin.polls.form_extras.translate')}
                 </>
               )}
             </button>

@@ -17,8 +17,8 @@ function getNavBg(isActive: boolean, isHovered: boolean): string {
 
 function getNavColor(isActive: boolean, isHovered: boolean): string {
   if (isActive) return '#FFFFFF';
-  if (isHovered) return '#E2E8F0';
-  return 'rgba(255, 255, 255, 0.4)';
+  if (isHovered) return '#FFFFFF';
+  return 'rgba(226, 232, 240, 0.8)';
 }
 
 export const SidebarNavList: React.FC<Readonly<SidebarNavListProps>> = ({
@@ -31,6 +31,7 @@ export const SidebarNavList: React.FC<Readonly<SidebarNavListProps>> = ({
 
   return (
     <div
+      className="launcher-nav-list"
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -48,6 +49,8 @@ export const SidebarNavList: React.FC<Readonly<SidebarNavListProps>> = ({
           <button
             type="button"
             key={item.id}
+            className="launcher-nav-btn"
+            aria-current={isActive ? 'page' : undefined}
             onClick={() => onNavigatePage(item.id)}
             onMouseEnter={() => setHoveredItem(item.id)}
             onMouseLeave={() => setHoveredItem(null)}
@@ -72,6 +75,7 @@ export const SidebarNavList: React.FC<Readonly<SidebarNavListProps>> = ({
             }}
           >
             <span
+              aria-hidden="true"
               style={{
                 display: 'flex',
                 color: isActive ? '#2DD4BF' : 'inherit',
@@ -83,7 +87,7 @@ export const SidebarNavList: React.FC<Readonly<SidebarNavListProps>> = ({
             </span>
             <span
               style={{
-                fontSize: 9.5,
+                fontSize: 10.5,
                 fontWeight: isActive ? 700 : 500,
                 letterSpacing: '0.02em',
                 color: isActive ? '#FFFFFF' : 'inherit',
@@ -95,6 +99,8 @@ export const SidebarNavList: React.FC<Readonly<SidebarNavListProps>> = ({
             {/* Active indicator bar */}
             {isActive && (
               <div
+                aria-hidden="true"
+                className="launcher-nav-indicator"
                 style={{
                   position: 'absolute',
                   left: -8,
@@ -114,6 +120,8 @@ export const SidebarNavList: React.FC<Readonly<SidebarNavListProps>> = ({
       {/* Quick Version Switcher Button */}
       <button
         type="button"
+        className="launcher-nav-btn"
+        aria-pressed={showVersionSwitcher}
         onClick={onToggleVersionSwitcher}
         title="Selector de Versiones"
         style={{
@@ -128,13 +136,13 @@ export const SidebarNavList: React.FC<Readonly<SidebarNavListProps>> = ({
             ? '1px solid rgba(45, 212, 191, 0.4)'
             : '1px solid transparent',
           backgroundColor: showVersionSwitcher ? 'rgba(45, 212, 191, 0.15)' : 'transparent',
-          color: showVersionSwitcher ? '#2DD4BF' : 'rgba(255, 255, 255, 0.4)',
+          color: showVersionSwitcher ? '#2DD4BF' : 'rgba(226, 232, 240, 0.8)',
           cursor: 'pointer',
           transition: 'background-color 160ms ease, border-color 160ms ease, color 160ms ease',
         }}
       >
-        <Layers size={18} color={showVersionSwitcher ? '#2DD4BF' : 'currentColor'} />
-        <span style={{ fontSize: 9, fontWeight: 700 }}>Versiones</span>
+        <Layers size={18} aria-hidden="true" color={showVersionSwitcher ? '#2DD4BF' : 'currentColor'} />
+        <span style={{ fontSize: 10.5, fontWeight: 700 }}>Versiones</span>
       </button>
     </div>
   );

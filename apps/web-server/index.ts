@@ -72,6 +72,10 @@ async function loadMainApp() {
   getEnv(); // Fails fast on missing or weak configuration (see config/env.ts)
   const { default: app } = await import('./app.js');
   realApp = app;
+  if (process.env.ENABLE_LOCAL_AI_CRON === 'true') {
+    const { startAICronJobs } = await import('./services/aiCronService.js');
+    startAICronJobs();
+  }
   console.log('✅ [Vault] Main application initialized and fully operational.');
 }
 

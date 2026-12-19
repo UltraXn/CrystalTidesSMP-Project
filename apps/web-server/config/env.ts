@@ -45,6 +45,12 @@ const envSchema = z
     ),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(1),
     MOCK_DATABASE: optionalNonEmpty,
+    DISCORD_BOT_URL: z.preprocess(
+      (val) => (typeof val === 'string' && val.trim() === '' ? undefined : val),
+      z.url({ error: 'DISCORD_BOT_URL must be a valid URL' }).optional(),
+    ),
+    BOT_API_KEY: optionalNonEmpty,
+    SCHEDULER_SECRET: optionalNonEmpty,
   })
   .superRefine((env, ctx) => {
     // One leaked secret must not unlock the others.

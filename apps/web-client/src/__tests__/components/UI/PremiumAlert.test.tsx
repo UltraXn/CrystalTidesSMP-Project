@@ -87,7 +87,7 @@ describe('PremiumAlert', () => {
 
   it('should call onClose when the close button is clicked', async () => {
     render(<PremiumAlert isOpen={true} message="Test message" onClose={onCloseMock} />);
-    const closeButton = screen.getByRole('button', { name: /action/i });
+    const closeButton = screen.getByRole('button', { name: /cerrar|close/i });
     await userEvent.click(closeButton);
     expect(onCloseMock).toHaveBeenCalled();
   });

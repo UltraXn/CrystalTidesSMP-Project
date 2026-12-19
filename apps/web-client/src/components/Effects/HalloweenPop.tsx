@@ -1,5 +1,5 @@
 import { secureRandom } from '../../utils/random';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import './HalloweenPop.css';
 
@@ -14,6 +14,7 @@ interface Pumpkin {
 
 const PumpkinIcon = ({ size }: { size: number }) => (
   <svg
+    aria-hidden="true"
     width={size}
     height={size}
     viewBox="0 0 100 100"
@@ -43,9 +44,10 @@ const removePumpkinById = (id: number) => (prev: Pumpkin[]) => prev.filter((p) =
 
 const HalloweenPop = () => {
   const [pumpkins, setPumpkins] = useState<Pumpkin[]>([]);
+  const timersRef = useRef<Set<ReturnType<typeof setTimeout>>>(new Set());
 
   const spawnPumpkin = useCallback(() => {
-    const id = Date.now();
+    const id = Date.now() + secureRandom();
     const newPumpkin: Pumpkin = {
       id,
       x: secureRandom() * 90 + 5,
@@ -57,24 +59,32 @@ const HalloweenPop = () => {
 
     setPumpkins((prev) => [...prev.slice(-10), newPumpkin]);
 
-    // Start exit animation after 4 seconds
-    setTimeout(() => {
+    const exitTimer = setTimeout(() => {
+      timersRef.current.delete(exitTimer);
       setPumpkins(markPumpkinExiting(id));
     }, 4000);
 
-    // Remove from DOM after exit animation
-    setTimeout(() => {
+    const removeTimer = setTimeout(() => {
+      timersRef.current.delete(removeTimer);
       setPumpkins(removePumpkinById(id));
     }, 4500);
+
+    timersRef.current.add(exitTimer);
+    timersRef.current.add(removeTimer);
   }, []);
 
   useEffect(() => {
+    const timers = timersRef.current;
     const interval = setInterval(spawnPumpkin, 2500);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      timers.forEach(clearTimeout);
+      timers.clear();
+    };
   }, [spawnPumpkin]);
 
   return createPortal(
-    <div className="halloween-pop-container">
+    <div className="halloween-pop-container" aria-hidden="true">
       {pumpkins.map((p) => (
         <div
           key={p.id}

@@ -223,18 +223,16 @@ function ProfileNotFound({ onBackHome }: Readonly<{ onBackHome: () => void }>) {
       </motion.div>
 
       <div style={{ maxWidth: '450px' }}>
-        <h2
+        <h1
           style={{
             fontSize: '2.5rem',
             fontWeight: 800,
             marginBottom: '1rem',
-            background: 'linear-gradient(to bottom, #fff, #888)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
+            color: '#fff',
           }}
         >
           {t('profile.not_found_title', '¿A dónde se fue?')}
-        </h2>
+        </h1>
         <p
           style={{
             color: 'var(--muted)',
@@ -251,10 +249,11 @@ function ProfileNotFound({ onBackHome }: Readonly<{ onBackHome: () => void }>) {
 
         <button
           type="button"
-          className="nav-btn primary"
+          className="nav-btn primary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
           onClick={onBackHome}
           style={{
-            padding: '1rem 2.5rem',
+            padding: '0.85rem 2.25rem',
+            minHeight: '44px',
             fontSize: '1rem',
             borderRadius: '12px',
             display: 'inline-flex',
@@ -262,12 +261,15 @@ function ProfileNotFound({ onBackHome }: Readonly<{ onBackHome: () => void }>) {
             gap: '0.8rem',
           }}
         >
-          <Home size={18} /> {t('common.back_home', 'Volver al Inicio')}
+          <Home size={18} aria-hidden="true" /> {t('common.back_home', 'Volver al Inicio')}
         </button>
       </div>
     </div>
   );
 }
+
+const SOCIAL_ICON_BTN_CLASS =
+  'focus-visible:outline-(--accent) inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2';
 
 interface SocialLinksProps {
   discord?: string;
@@ -292,20 +294,26 @@ function SocialLinks({
         style={{
           fontSize: '0.7rem',
           textTransform: 'uppercase',
-          color: '#444',
+          color: '#a1a1aa',
           letterSpacing: '1px',
-          marginBottom: '1rem',
+          marginBottom: '0.75rem',
         }}
       >
         Social
       </h4>
-      <div style={{ display: 'flex', gap: '0.8rem' }}>
+      <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
         {discord && (
           <motion.button
             type="button"
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            style={{ cursor: 'pointer', background: 'none', border: 'none', padding: 0 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.96 }}
+            aria-label={t('profile.copy_discord', 'Copiar Discord: {{tag}}', { tag: discord })}
+            className={SOCIAL_ICON_BTN_CLASS}
+            style={{
+              cursor: 'pointer',
+              background: 'rgba(88, 101, 242, 0.1)',
+              border: '1px solid rgba(88, 101, 242, 0.25)',
+            }}
             onClick={() => onCopyDiscord(discord)}
             title={discord}
           >
@@ -317,50 +325,68 @@ function SocialLinks({
               height="20"
               width="20"
               xmlns="http://www.w3.org/2000/svg"
-              style={{ color: '#5865F2' }}
+              style={{ color: '#7984f7' }}
+              aria-hidden="true"
             >
-              <title>{discord}</title>
               <path d="M524.531,69.836a1.5,1.5,0,0,0-.764-.7A485.065,485.065,0,0,0,404.081,32.03a1.816,1.816,0,0,0-1.923.91,337.461,337.461,0,0,0-14.9,30.6,447.848,447.848,0,0,0-134.426,0,309.541,309.541,0,0,0-15.135-30.6,1.89,1.89,0,0,0-1.924-.91A483.689,483.689,0,0,0,116.085,69.137a1.712,1.712,0,0,0-.788.676C39.068,183.651,18.186,294.69,28.43,404.354a2.016,2.016,0,0,0,.765,1.375A487.666,487.666,0,0,0,176.02,479.918a1.9,1.9,0,0,0,2.063-.676A348.2,348.2,0,0,0,208.12,430.4a1.86,1.86,0,0,0-1.019-2.588,321.173,321.173,0,0,1-45.868-21.853,1.885,1.885,0,0,1-.185-3.126c3.082-2.309,6.166-4.711,9.109-7.137a1.819,1.819,0,0,1,1.9-.256c96.229,43.917,200.41,43.917,295.5,0a1.812,1.812,0,0,1,1.924.233c2.944,2.426,6.027,4.851,9.132,7.16a1.884,1.884,0,0,1-.162,3.126,301.407,301.407,0,0,1-45.89,21.83,1.875,1.875,0,0,0-1,2.611,391.055,391.055,0,0,0,30.014,48.815,1.864,1.864,0,0,0,2.063.7A486.048,486.048,0,0,0,610.7,405.729a1.882,1.882,0,0,0,.765-1.352C623.729,277.594,590.8,167.234,524.531,69.836ZM222.491,337.58c-28.972,0-52.844-26.587-52.844-59.239S193.056,219.1,222.491,219.1c29.665,0,53.306,26.82,52.843,59.239C275.334,310.993,251.924,337.58,222.491,337.58Zm195.38,0c-28.971,0-52.843-26.587-52.843-59.239S388.437,219.1,417.871,219.1c29.667,0,53.307,26.82,52.844,59.239C470.715,310.993,447.538,337.58,417.871,337.58Z" />
             </svg>
           </motion.button>
         )}
         {twitter && (
           <motion.a
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.96 }}
             href={getSocialUrl('twitter', twitter)}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: '#1d9bf0' }}
+            aria-label={t('profile.visit_twitter', 'Visitar Twitter')}
+            className={SOCIAL_ICON_BTN_CLASS}
+            style={{
+              color: '#38bdf8',
+              background: 'rgba(56, 189, 248, 0.1)',
+              border: '1px solid rgba(56, 189, 248, 0.25)',
+            }}
             title={t('profile.visit_twitter', 'Visitar Twitter')}
           >
-            <TwitterIcon size={20} />
+            <TwitterIcon size={20} aria-hidden="true" />
           </motion.a>
         )}
         {twitch && (
           <motion.a
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.96 }}
             href={getSocialUrl('twitch', twitch)}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: '#9146FF' }}
+            aria-label={t('profile.visit_twitch', 'Visitar Twitch')}
+            className={SOCIAL_ICON_BTN_CLASS}
+            style={{
+              color: '#a970ff',
+              background: 'rgba(145, 70, 255, 0.12)',
+              border: '1px solid rgba(145, 70, 255, 0.28)',
+            }}
             title={t('profile.visit_twitch', 'Visitar Twitch')}
           >
-            <TwitchIcon size={20} />
+            <TwitchIcon size={20} aria-hidden="true" />
           </motion.a>
         )}
         {youtube && (
           <motion.a
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
+            whileHover={{ scale: 1.08 }}
+            whileTap={{ scale: 0.96 }}
             href={getSocialUrl('youtube', youtube)}
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: '#ff0000' }}
+            aria-label={t('profile.visit_youtube', 'Visitar YouTube')}
+            className={SOCIAL_ICON_BTN_CLASS}
+            style={{
+              color: '#f87171',
+              background: 'rgba(248, 113, 113, 0.1)',
+              border: '1px solid rgba(248, 113, 113, 0.25)',
+            }}
             title={t('profile.visit_youtube', 'Visitar YouTube')}
           >
-            <YoutubeIcon size={20} />
+            <YoutubeIcon size={20} aria-hidden="true" />
           </motion.a>
         )}
       </div>
@@ -390,9 +416,9 @@ function BioSection({
       >
         <div style={{ flex: 1, minWidth: '300px' }}>
           <h3>
-            <User size={18} /> {t('profile.about_me')}
+            <User size={18} aria-hidden="true" /> {t('profile.about_me')}
           </h3>
-          <div style={{ color: '#aaa', lineHeight: 1.8 }}>
+          <div style={{ color: '#d4d4d8', lineHeight: 1.8 }}>
             {profile.bio ? (
               <MarkdownRenderer content={profile.bio} />
             ) : (
@@ -595,17 +621,7 @@ export default function PublicProfile() {
             <MedalsShowcase medals={profile.medals} definitions={medalDefinitions} />
           )}
 
-          <div
-            className="premium-card"
-            style={{
-              padding: 0,
-              background: 'transparent',
-              border: 'none',
-              backdropFilter: 'none',
-            }}
-          >
-            <ProfileWall profileId={profile.id} isAdmin={isAdmin} />
-          </div>
+          <ProfileWall profileId={profile.id} isAdmin={isAdmin} />
         </div>
       </div>
 

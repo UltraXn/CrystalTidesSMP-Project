@@ -35,7 +35,7 @@ export default function CatalogFilterToolbar({
         <Search
           size={18}
           aria-hidden="true"
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"
         />
         <input
           type="text"
@@ -43,14 +43,14 @@ export default function CatalogFilterToolbar({
           placeholder="Buscar por nombre, mod, hábitat, ataque o recompensa..."
           value={searchTerm}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="w-full rounded-xl border border-white/10 bg-black/50 py-3 pl-11 pr-10 text-sm font-medium text-white placeholder-slate-500 transition-colors focus:border-teal-500 focus:outline-none focus:ring-1 focus:ring-teal-500/50"
+          className="min-h-11 w-full rounded-xl border border-white/20 bg-black/50 py-3 px-11 text-sm font-medium text-white placeholder-slate-400 transition-colors focus:border-teal-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-400"
         />
         {searchTerm && (
           <button
             type="button"
             onClick={onClearSearch}
             aria-label="Limpiar búsqueda"
-            className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer p-1 text-slate-400 hover:text-white"
+            className="absolute right-1.5 top-1/2 flex size-10 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-slate-300 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-teal-400"
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -63,14 +63,14 @@ export default function CatalogFilterToolbar({
           aria-label="Filtrar por mod"
           className="m-0 flex items-center gap-2 overflow-x-auto border-none p-0 pb-1 md:pb-0"
         >
-          <span className="mr-1 shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+          <span className="mr-1 shrink-0 text-[11px] font-bold uppercase tracking-wider text-slate-300">
             Mod:
           </span>
           <button
             type="button"
             aria-pressed={selectedMod === 'all'}
             onClick={() => onSelectMod('all')}
-            className={`shrink-0 cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+            className={`min-h-11 shrink-0 cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-400 active:scale-[0.96] ${
               selectedMod === 'all' ? ACTIVE_MOD_CHIP_CLASS : INACTIVE_MOD_CHIP_CLASS
             }`}
           >
@@ -86,7 +86,7 @@ export default function CatalogFilterToolbar({
                 type="button"
                 aria-pressed={isSelected}
                 onClick={() => onSelectMod(modName)}
-                className={`shrink-0 cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors ${
+                className={`min-h-11 shrink-0 cursor-pointer rounded-xl border px-3.5 py-2 text-xs font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-400 active:scale-[0.96] ${
                   isSelected ? ACTIVE_MOD_CHIP_CLASS : INACTIVE_MOD_CHIP_CLASS
                 }`}
               >

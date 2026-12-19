@@ -12,7 +12,11 @@ import { RulesList } from '../components/Rules/RulesList';
 import { RulesAmbientLighting } from '../components/Rules/RulesAmbientLighting';
 import { useRulesManagement } from '../components/Rules/useRulesManagement';
 
-export default function Rules() {
+interface RulesProps {
+  embedded?: boolean;
+}
+
+export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
   const { t, i18n } = useTranslation();
   const { user, profile } = useAuth();
 
@@ -54,10 +58,10 @@ export default function Rules() {
 
   return (
     <div className="relative w-full">
-      <Section title={t('rules.title') || 'Normas del Servidor'} headingLevel="h1">
+      <Section title={t('rules.title') || 'Normas del Servidor'} headingLevel={embedded ? 'h2' : 'h1'}>
         <div className="relative z-10 flex w-full flex-col items-center pb-20">
           <div className="mx-auto mb-12 w-full max-w-5xl space-y-6 text-center">
-            <p className="mx-auto max-w-3xl text-base/relaxed text-gray-400 md:text-lg">
+            <p className="mx-auto max-w-3xl text-base/relaxed text-slate-300 text-pretty md:text-lg">
               {t('rules.intro') ||
                 'Para mantener una comunidad sana y divertida, es fundamental respetar estas normas de convivencia. El incumplimiento puede llevar a sanciones severas.'}
             </p>
@@ -95,9 +99,9 @@ export default function Rules() {
                     setEditRuleId(null);
                     setFormData(INITIAL_FORM_DATA);
                   }}
-                  className="hover:bg-(--accent) cursor-pointer rounded-full bg-white px-8 py-3.5 text-xs font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:scale-105"
+                  className="hover:bg-(--accent) inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white px-8 py-3.5 text-xs font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:scale-105 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
                 >
-                  <Plus className="mr-2 inline" size={16} />{' '}
+                  <Plus className="mr-2 inline" size={16} aria-hidden="true" />{' '}
                   {t('rules.new_rule', 'Nueva Normativa')}
                 </button>
               </div>
@@ -134,15 +138,15 @@ export default function Rules() {
 
       <AnimatePresence>
         {toastMessage && (
-          <motion.div
+          <motion.output
             initial={{ opacity: 0, y: 50, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.9 }}
-            className="z-1000 border-(--accent)/30 fixed bottom-10 right-10 flex items-center gap-3 rounded-2xl border bg-black/90 px-6 py-4 text-xs font-black uppercase tracking-widest text-white shadow-2xl backdrop-blur-md"
+            className="z-1000 border-(--accent)/40 fixed bottom-6 right-6 flex items-center gap-3 rounded-2xl border bg-black/95 px-6 py-4 text-xs font-black uppercase tracking-widest text-white shadow-2xl backdrop-blur-md sm:bottom-10 sm:right-10"
           >
-            <span className="bg-(--accent) size-2.5 animate-ping rounded-full" />
+            <span className="bg-(--accent) size-2.5 animate-ping rounded-full" aria-hidden="true" />
             {toastMessage}
-          </motion.div>
+          </motion.output>
         )}
       </AnimatePresence>
 

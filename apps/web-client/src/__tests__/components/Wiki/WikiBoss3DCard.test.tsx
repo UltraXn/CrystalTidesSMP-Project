@@ -129,7 +129,7 @@ describe("WikiBoss3DCard Component", () => {
       screen.getByRole("region", { name: /Visualizador 3D interactivo/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: /Ignis, Flame Monarch/i }),
+      screen.getByRole("heading", { level: 1, name: /Ignis, Flame Monarch/i }),
     ).toBeInTheDocument();
     expect(screen.getByText("Señor del Nether")).toBeInTheDocument();
   });

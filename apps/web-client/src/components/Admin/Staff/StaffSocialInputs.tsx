@@ -2,6 +2,7 @@ import { StaffCardData } from './types';
 
 const DiscordIcon = () => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={16}
     height={16}
@@ -14,6 +15,7 @@ const DiscordIcon = () => (
 
 const TwitchIcon = () => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={16}
     height={16}
@@ -27,6 +29,7 @@ const TwitchIcon = () => (
 
 const TwitterIcon = () => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={16}
     height={16}
@@ -39,6 +42,7 @@ const TwitterIcon = () => (
 
 const YoutubeIcon = () => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={16}
     height={16}

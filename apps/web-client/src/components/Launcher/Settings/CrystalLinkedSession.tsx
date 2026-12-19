@@ -61,22 +61,23 @@ export function CrystalLinkedSession({ session, onLogout }: Readonly<CrystalLink
         onClick={onLogout}
         style={{
           background: 'rgba(239, 68, 68, 0.1)',
-          border: '1px solid rgba(239, 68, 68, 0.25)',
-          color: 'var(--danger)',
+          border: '1px solid rgba(239, 68, 68, 0.35)',
+          color: 'var(--error, #ef4444)',
           fontSize: 12,
           fontWeight: 700,
           cursor: 'pointer',
+          minHeight: 40,
           padding: '8px 16px',
           borderRadius: 8,
           transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
         }}
         onMouseEnter={(e) => {
           e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.18)';
-          e.currentTarget.style.borderColor = 'var(--danger)';
+          e.currentTarget.style.borderColor = 'var(--error, #ef4444)';
         }}
         onMouseLeave={(e) => {
           e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
-          e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.25)';
+          e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 0.35)';
         }}
       >
         Desvincular Cuenta

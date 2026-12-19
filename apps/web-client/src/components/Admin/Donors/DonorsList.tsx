@@ -26,7 +26,7 @@ function DonorCardItem({ donor, index, onEdit, onDelete }: Readonly<DonorCardIte
   const { t } = useTranslation();
   const handleEdit = () => onEdit(donor);
   const handleDelete = () => onDelete(donor.id);
-  const skinUrl = donor.skinUrl ?? `https://mc-heads.net/avatar/${donor.name}/64`;
+  const skinUrl = donor.skinUrl?.trim() || `https://mc-heads.net/avatar/${donor.name || 'Steve'}/64`;
 
   return (
     <Draggable draggableId={donor.id} index={index}>
@@ -34,7 +34,7 @@ function DonorCardItem({ donor, index, onEdit, onDelete }: Readonly<DonorCardIte
         <div className="donor-card-premium" ref={provided.innerRef} {...provided.draggableProps}>
           <div className="donor-card-accent"></div>
           <div {...provided.dragHandleProps} className="donor-drag-handle">
-            <GripVertical />
+            <GripVertical aria-hidden="true" />
           </div>
 
           <div className="donor-card-header">
@@ -62,10 +62,10 @@ function DonorCardItem({ donor, index, onEdit, onDelete }: Readonly<DonorCardIte
 
           <div className="donor-card-actions">
             <button type="button" onClick={handleEdit} className="donor-btn-action edit">
-              <Edit size={14} /> {t('admin.polls.edit_btn', 'Editar')}
+              <Edit size={14} aria-hidden="true" /> {t('admin.polls.edit_btn', 'Editar')}
             </button>
             <button type="button" onClick={handleDelete} className="donor-btn-action delete">
-              <Trash2 size={14} /> {t('admin.donors.delete_btn', 'Eliminar')}
+              <Trash2 size={14} aria-hidden="true" /> {t('admin.donors.delete_btn', 'Eliminar')}
             </button>
           </div>
         </div>
@@ -101,9 +101,16 @@ export default function DonorsList({
               >
                 <Crown
                   size={48}
-                  style={{ opacity: 0.1, marginBottom: '1.5rem', color: 'var(--accent)' }}
+                  aria-hidden="true"
+                  style={{ opacity: 0.45, marginBottom: '1.5rem', color: 'var(--accent)' }}
                 />
-                <p style={{ color: 'rgba(255,255,255,0.3)', marginBottom: '2rem' }}>
+                <p
+                  style={{
+                    color: 'rgba(255,255,255,0.74)',
+                    marginBottom: '2rem',
+                    textWrap: 'pretty',
+                  }}
+                >
                   {t('admin.donors.empty_msg')}
                 </p>
                 <button type="button" onClick={onImport} className="modal-btn-secondary">

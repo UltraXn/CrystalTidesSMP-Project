@@ -51,6 +51,7 @@ export const SidebarUserFooter: React.FC<Readonly<SidebarUserFooterProps>> = ({
     <>
       {/* Quick Actions (Social Panel & Diagnostic simulation) */}
       <div
+        className="launcher-sidebar-footer"
         style={{
           display: 'flex',
           flexDirection: 'column',
@@ -59,23 +60,26 @@ export const SidebarUserFooter: React.FC<Readonly<SidebarUserFooterProps>> = ({
           width: '100%',
           marginBottom: 12,
           paddingTop: 8,
-          borderTop: '1px solid rgba(255, 255, 255, 0.06)',
+          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
         }}
       >
         {/* Social toggle */}
         <button
           type="button"
+          className="launcher-nav-btn"
+          aria-label="Amigos en línea"
+          aria-pressed={showSocial}
           onClick={onToggleSocial}
           title="Amigos en Línea"
           style={{
-            width: 38,
-            height: 38,
+            width: 40,
+            height: 40,
             borderRadius: 10,
             border: showSocial
               ? '1px solid rgba(45, 212, 191, 0.5)'
-              : '1px solid rgba(255, 255, 255, 0.08)',
-            backgroundColor: showSocial ? 'rgba(45, 212, 191, 0.15)' : 'rgba(255, 255, 255, 0.03)',
-            color: showSocial ? '#2DD4BF' : 'rgba(255, 255, 255, 0.6)',
+              : '1px solid rgba(255, 255, 255, 0.12)',
+            backgroundColor: showSocial ? 'rgba(45, 212, 191, 0.15)' : 'rgba(255, 255, 255, 0.04)',
+            color: showSocial ? '#2DD4BF' : 'rgba(226, 232, 240, 0.8)',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
@@ -83,8 +87,9 @@ export const SidebarUserFooter: React.FC<Readonly<SidebarUserFooterProps>> = ({
             position: 'relative',
           }}
         >
-          <Users size={16} />
+          <Users size={16} aria-hidden="true" />
           <span
+            aria-hidden="true"
             style={{
               position: 'absolute',
               top: 4,
@@ -100,22 +105,24 @@ export const SidebarUserFooter: React.FC<Readonly<SidebarUserFooterProps>> = ({
         {/* Crash modal simulation toggle */}
         <button
           type="button"
+          className="launcher-nav-btn"
+          aria-label="Simular diagnóstico de crash"
           onClick={onOpenCrashModal}
           title="Simular Diagnóstico de Crash"
           style={{
-            width: 38,
-            height: 38,
+            width: 40,
+            height: 40,
             borderRadius: 10,
-            border: '1px solid rgba(239, 68, 68, 0.2)',
-            backgroundColor: 'rgba(239, 68, 68, 0.05)',
-            color: '#EF4444',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
+            backgroundColor: 'rgba(239, 68, 68, 0.08)',
+            color: '#F87171',
             cursor: 'pointer',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
           }}
         >
-          <AlertTriangle size={15} />
+          <AlertTriangle size={15} aria-hidden="true" />
         </button>
       </div>
 
@@ -131,15 +138,17 @@ export const SidebarUserFooter: React.FC<Readonly<SidebarUserFooterProps>> = ({
       >
         <button
           type="button"
+          className="launcher-nav-btn"
           onClick={() => setShowAccountMenu(!showAccountMenu)}
           aria-label="Cambiar de cuenta"
+          aria-expanded={showAccountMenu}
           title="Cambiar de Cuenta"
           style={{
             width: 40,
             height: 40,
             borderRadius: 12,
             overflow: 'hidden',
-            border: showAccountMenu ? '2px solid #2DD4BF' : '1px solid rgba(255, 255, 255, 0.12)',
+            border: showAccountMenu ? '2px solid #2DD4BF' : '1px solid rgba(255, 255, 255, 0.16)',
             backgroundColor: 'rgba(255, 255, 255, 0.04)',
             cursor: 'pointer',
             display: 'flex',
@@ -185,16 +194,17 @@ export const SidebarUserFooter: React.FC<Readonly<SidebarUserFooterProps>> = ({
 
         <button
           type="button"
+          className="launcher-nav-btn"
           onClick={logout}
           title="Cerrar sesión"
           aria-label="Cerrar sesión"
           style={{
-            width: 38,
-            height: 38,
+            width: 40,
+            height: 40,
             borderRadius: 10,
-            border: '1px solid rgba(239, 68, 68, 0.2)',
+            border: '1px solid rgba(239, 68, 68, 0.3)',
             backgroundColor: 'transparent',
-            color: '#EF4444',
+            color: '#F87171',
             fontSize: 16,
             cursor: 'pointer',
             display: 'flex',

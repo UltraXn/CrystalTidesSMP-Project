@@ -157,10 +157,10 @@ export default function LocationsManager() {
               gap: '1rem',
             }}
           >
-            <MapPin style={{ color: 'var(--accent)' }} />{' '}
+            <MapPin style={{ color: 'var(--accent)' }} aria-hidden="true" />{' '}
             {t('locations_manager.title', 'Gestor de Lugares y Lore')}
           </h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'rgba(255,255,255,0.4)' }}>
+          <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'rgba(255,255,255,0.74)' }}>
             {t(
               'locations_manager.subtitle',
               'Administra los puntos de interés y la historia del mundo.',

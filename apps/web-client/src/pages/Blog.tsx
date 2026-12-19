@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, ArrowRight, Tag } from 'lucide-react';
+import { Calendar, ArrowRight, Tag, Heart, Swords, Settings, Sparkles } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import Section from '../components/Layout/Section';
 import { useTranslation } from 'react-i18next';
@@ -41,13 +41,6 @@ const CONSTANTS = {
   MAX_DISPLAYED_ARTICLES: 4,
 } as const;
 
-const CATEGORY_EMOJIS: Readonly<Record<string, string>> = {
-  Evento: '🐉',
-  Sistema: '⚙️',
-  Anuncio: '⚔️',
-};
-const DEFAULT_CATEGORY_EMOJI = '⚔️';
-
 const DEFAULT_FALLBACK_NEWS: Article[] = [
   {
     id: 'fallback-1',
@@ -61,8 +54,10 @@ const DEFAULT_FALLBACK_NEWS: Article[] = [
   },
 ];
 
-function getCategoryEmoji(category: string): string {
-  return CATEGORY_EMOJIS[category] || DEFAULT_CATEGORY_EMOJI;
+function CategoryFallbackIcon({ category, size }: Readonly<{ category: string; size: number }>) {
+  if (category === 'Evento') return <Sparkles size={size} aria-hidden="true" />;
+  if (category === 'Sistema') return <Settings size={size} aria-hidden="true" />;
+  return <Swords size={size} aria-hidden="true" />;
 }
 
 function resolveArticleTitle(article: Article, isEn: boolean): string {
@@ -83,8 +78,8 @@ function getArticleThreadUrl(article: Article): string {
   return `/forum/thread/news/${article.slug ?? article.id}`;
 }
 
-function formatArticleDate(dateString: string): string {
-  return new Date(dateString).toLocaleDateString('es-ES', { timeZone: 'UTC' });
+function formatArticleDate(dateString: string, isEn: boolean): string {
+  return new Date(dateString).toLocaleDateString(isEn ? 'en-US' : 'es-ES', { timeZone: 'UTC' });
 }
 
 function generateLikeParticles(): Particle[] {
@@ -138,8 +133,8 @@ interface LikeButtonProps {
   initialIsLiked?: boolean;
 }
 
-// Like Button Component with Magic Particles and Server State
 const LikeButton = ({ articleId, initialLikes = 0, initialIsLiked = false }: LikeButtonProps) => {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const isFallback = String(articleId).startsWith('fallback');
   const [likes, setLikes] = useState<number>(initialLikes);
@@ -208,20 +203,25 @@ const LikeButton = ({ articleId, initialLikes = 0, initialIsLiked = false }: Lik
   };
 
   const buttonStyleClass = isLiked
-    ? 'bg-(--accent)/25 text-(--accent) border-(--accent)/40 shadow-(--accent)/10 scale-105 shadow-lg'
-    : 'border-white/10 bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white';
+    ? 'bg-(--accent)/25 text-(--accent) border-(--accent)/50 shadow-(--accent)/10 shadow-lg'
+    : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white';
 
   return (
     <div className="relative inline-block">
       <button
-        aria-label={isLiked ? 'Ya te gusta' : 'Dar me gusta'}
+        aria-label={isLiked ? t('blog.liked_aria', 'Ya te gusta') : t('blog.like_aria', 'Dar me gusta')}
+        aria-pressed={isLiked}
         data-testid="like-button"
         type="button"
         disabled={loading || isLiked}
         onClick={handleLike}
-        className={`flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-black transition-colors ${buttonStyleClass} ${loading ? 'opacity-70' : ''}`}
+        className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-black tabular-nums transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) disabled:cursor-default ${buttonStyleClass} ${loading ? 'opacity-70' : ''}`}
       >
-        <span className="text-sm leading-none">{isLiked ? '💙' : '🤍'}</span>
+        <Heart
+          size={14}
+          aria-hidden="true"
+          className={isLiked ? 'fill-current text-(--accent)' : 'text-slate-300'}
+        />
         <span>{likes}</span>
       </button>
 
@@ -229,6 +229,7 @@ const LikeButton = ({ articleId, initialLikes = 0, initialIsLiked = false }: Lik
         {particles.map((particle) => (
           <motion.span
             key={particle.id}
+            aria-hidden="true"
             initial={{ opacity: 1, scale: 0.6, x: 0, y: 0 }}
             animate={{
               opacity: 0,
@@ -252,48 +253,55 @@ const LikeButton = ({ articleId, initialLikes = 0, initialIsLiked = false }: Lik
 // Featured News Card - Spans 2 Columns
 const FeaturedNewsCard = ({ article, isLiked }: { article: Article; isLiked?: boolean }) => {
   const { t, i18n } = useTranslation();
-  const isEn = i18n.language === 'en';
+  const isEn = i18n.language.startsWith('en');
 
   const title = resolveArticleTitle(article, isEn);
   const content = resolveArticleContent(article, isEn, t('blog.empty'));
 
   return (
-    <div className="rounded-4xl hover:border-(--accent)/30 hover:shadow-(--accent)/10 group flex h-full flex-col overflow-hidden border border-white/10 bg-black/40 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5 hover:shadow-2xl">
+    <article className="rounded-4xl hover:border-(--accent)/40 hover:shadow-(--accent)/10 group flex h-full min-w-0 flex-col overflow-hidden border border-white/15 bg-black/45 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5 hover:shadow-2xl">
       <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-white/5">
         {article.image ? (
           <img
             src={article.image}
             alt={title}
+            loading="lazy"
+            decoding="async"
             className="size-full object-cover transition-transform duration-1000 group-hover:scale-105"
           />
         ) : (
-          <div className="text-9xl opacity-10 transition-opacity group-hover:opacity-20">
-            {getCategoryEmoji(article.category)}
+          <div className="text-slate-400 opacity-30 transition-opacity group-hover:opacity-50">
+            <CategoryFallbackIcon category={article.category} size={84} />
           </div>
         )}
-        <div className="text-(--accent) absolute left-6 top-6 flex items-center gap-2 rounded-full border border-white/10 bg-black/80 px-4 py-2 text-[10px] font-black uppercase tracking-widest backdrop-blur-md">
-          <Tag size={12} /> {article.category}
+        <div className="text-(--accent) absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/15 bg-black/85 px-4 py-2 text-[11px] font-black uppercase tracking-widest backdrop-blur-md sm:left-6 sm:top-6">
+          <Tag size={12} aria-hidden="true" /> {article.category}
         </div>
       </div>
 
-      <div className="flex grow flex-col gap-6 p-8 md:p-10">
-        <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-gray-500">
-          <Calendar size={12} /> {formatArticleDate(article.created_at)}
+      <div className="flex grow flex-col gap-5 p-6 sm:p-8 md:p-10">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 tabular-nums">
+          <Calendar size={13} aria-hidden="true" /> {formatArticleDate(article.created_at, isEn)}
         </div>
 
-        <h3 className="group-hover:text-(--accent) text-3xl/tight font-black tracking-tighter text-white transition-colors md:text-4xl">
+        <h3 className="group-hover:text-(--accent) text-2xl/tight font-black tracking-tight text-white text-balance transition-colors sm:text-3xl md:text-4xl">
           {title}
         </h3>
 
-        <p className="line-clamp-3 grow text-base/relaxed font-medium text-gray-400">{content}</p>
+        <p className="line-clamp-3 grow text-base/relaxed font-medium text-slate-300 text-pretty">
+          {content}
+        </p>
 
-        <div className="mt-4 flex items-center justify-between">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <Link
             to={getArticleThreadUrl(article)}
-            className="text-(--accent) group/link inline-flex items-center gap-2 text-sm font-black uppercase tracking-widest transition-colors hover:translate-x-2"
+            className="text-(--accent) group/link inline-flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-black uppercase tracking-widest transition-colors hover:translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
           >
             {t('blog.read_more')}
-            <ArrowRight className="transition-transform group-hover/link:translate-x-1" />
+            <ArrowRight
+              aria-hidden="true"
+              className="transition-transform group-hover/link:translate-x-1"
+            />
           </Link>
 
           <LikeButton
@@ -303,56 +311,62 @@ const FeaturedNewsCard = ({ article, isLiked }: { article: Article; isLiked?: bo
           />
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
 // Compact News Card for Right Column
 const CompactNewsCard = ({ article, isLiked }: { article: Article; isLiked?: boolean }) => {
   const { t, i18n } = useTranslation();
-  const isEn = i18n.language === 'en';
+  const isEn = i18n.language.startsWith('en');
 
   const title = resolveArticleTitle(article, isEn);
 
   return (
-    <div className="hover:border-(--accent)/30 hover:shadow-(--accent)/5 group flex flex-col gap-6 overflow-hidden rounded-3xl border border-white/10 bg-black/40 p-6 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5 hover:shadow-xl sm:flex-row">
+    <article className="hover:border-(--accent)/40 hover:shadow-(--accent)/5 group flex min-w-0 flex-col gap-5 overflow-hidden rounded-3xl border border-white/15 bg-black/45 p-5 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5 hover:shadow-xl sm:flex-row sm:p-6">
       <div className="relative flex h-32 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/5 sm:w-32">
         {article.image ? (
           <img
             src={article.image}
             alt={title}
+            loading="lazy"
+            decoding="async"
             className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
           />
         ) : (
-          <div className="text-4xl opacity-20 transition-opacity group-hover:opacity-40">
-            {getCategoryEmoji(article.category)}
+          <div className="text-slate-400 opacity-35 transition-opacity group-hover:opacity-60">
+            <CategoryFallbackIcon category={article.category} size={36} />
           </div>
         )}
       </div>
 
-      <div className="flex grow flex-col justify-between gap-4">
+      <div className="flex min-w-0 grow flex-col justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-between">
-            <span className="flex items-center gap-1 text-[9px] font-black uppercase tracking-widest text-gray-500">
-              <Calendar size={10} /> {formatArticleDate(article.created_at)}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-300 tabular-nums">
+              <Calendar size={11} aria-hidden="true" /> {formatArticleDate(article.created_at, isEn)}
             </span>
-            <span className="text-(--accent) text-[9px] font-black uppercase tracking-widest">
+            <span className="text-(--accent) text-[11px] font-black uppercase tracking-wider">
               {article.category}
             </span>
           </div>
 
-          <h4 className="group-hover:text-(--accent) text-lg/snug font-black text-white transition-colors">
+          <h3 className="group-hover:text-(--accent) text-lg/snug font-black text-white text-balance transition-colors">
             {title}
-          </h4>
+          </h3>
         </div>
 
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to={getArticleThreadUrl(article)}
-            className="text-(--accent) group/link inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-widest transition-colors hover:translate-x-1"
+            className="text-(--accent) group/link inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-xs font-black uppercase tracking-widest transition-colors hover:translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
           >
             {t('blog.read_more')}
-            <ArrowRight size={14} className="transition-transform group-hover/link:translate-x-1" />
+            <ArrowRight
+              size={14}
+              aria-hidden="true"
+              className="transition-transform group-hover/link:translate-x-1"
+            />
           </Link>
 
           <LikeButton
@@ -362,7 +376,7 @@ const CompactNewsCard = ({ article, isLiked }: { article: Article; isLiked?: boo
           />
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 
@@ -378,20 +392,27 @@ const CategoryFilterBar = ({
   selectedCategory,
   onSelectCategory,
 }: Readonly<CategoryFilterBarProps>) => {
+  const { t } = useTranslation();
+
   return (
-    <div className="mb-12 flex flex-wrap justify-center gap-3">
+    <div
+      className="mb-12 flex flex-wrap justify-center gap-3"
+      role="group"
+      aria-label={t('blog.filter_by_category', 'Filtrar noticias por categoría')}
+    >
       {categories.map((category) => {
         const isSelected = selectedCategory === category;
         const buttonClasses = isSelected
-          ? 'text-black'
-          : 'border border-white/5 bg-white/5 text-gray-400 hover:bg-white/10 hover:text-white';
+          ? 'text-black border-(--accent)'
+          : 'border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white';
 
         return (
           <button
             type="button"
             key={category}
+            aria-pressed={isSelected}
             onClick={() => onSelectCategory(category)}
-            className={`relative rounded-full px-6 py-2.5 text-xs font-black uppercase tracking-widest transition-colors ${buttonClasses}`}
+            className={`relative min-h-10 cursor-pointer rounded-full border px-6 py-2.5 text-xs font-black uppercase tracking-widest transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent) ${buttonClasses}`}
           >
             <span className="relative z-10">{category}</span>
             {isSelected && (
@@ -441,11 +462,11 @@ const BlogSkeletonFallback = () => (
 const BlogEmptyState = () => {
   const { t } = useTranslation();
   return (
-    <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-white/5 py-20 backdrop-blur-xl">
-      <Tag size={48} className="text-white/10" />
+    <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-white/15 py-20 backdrop-blur-xl">
+      <Tag size={48} aria-hidden="true" className="text-slate-400" />
       <div className="text-center">
-        <h3 className="mb-2 text-xl font-black text-white">{t('blog.no_news')}</h3>
-        <p className="font-medium text-gray-500">{t('blog.stay_tuned')}</p>
+        <h3 className="mb-2 text-xl font-black text-white text-balance">{t('blog.no_news')}</h3>
+        <p className="font-medium text-slate-300 text-pretty">{t('blog.stay_tuned')}</p>
       </div>
     </div>
   );
@@ -506,66 +527,64 @@ export default function Blog() {
 
   return (
     <Section title={t('blog.title')}>
-      <Section>
-        {!loading && categories.length > 1 && (
-          <CategoryFilterBar
-            categories={categories}
-            selectedCategory={selectedCategory}
-            onSelectCategory={setSelectedCategory}
-          />
-        )}
+      {!loading && categories.length > 1 && (
+        <CategoryFilterBar
+          categories={categories}
+          selectedCategory={selectedCategory}
+          onSelectCategory={setSelectedCategory}
+        />
+      )}
 
-        <Skeleton
-          name="blog-news-grid"
-          loading={loading}
-          fallback={<BlogSkeletonFallback />}
-          animate="shimmer"
-          color="#1a1a2e"
-          darkColor="#0f0f1a"
-        >
-          {filteredNews.length > 0 ? (
-            <div className="min-h-87.5 grid grid-cols-1 gap-8 lg:grid-cols-3">
-              {featuredArticle && (
-                <div className="lg:col-span-2">
-                  <FeaturedNewsCard
-                    article={featuredArticle}
-                    isLiked={likedSet.has(Number(featuredArticle.id))}
+      <Skeleton
+        name="blog-news-grid"
+        loading={loading}
+        fallback={<BlogSkeletonFallback />}
+        animate="shimmer"
+        color="#1a1a2e"
+        darkColor="#0f0f1a"
+      >
+        {filteredNews.length > 0 ? (
+          <div className="min-h-87.5 grid grid-cols-1 gap-8 lg:grid-cols-3">
+            {featuredArticle && (
+              <div className="min-w-0 lg:col-span-2">
+                <FeaturedNewsCard
+                  article={featuredArticle}
+                  isLiked={likedSet.has(Number(featuredArticle.id))}
+                />
+              </div>
+            )}
+
+            {otherArticles.length > 0 ? (
+              <div className="flex min-w-0 flex-col gap-6">
+                {otherArticles.map((article) => (
+                  <CompactNewsCard
+                    key={article.id}
+                    article={article}
+                    isLiked={likedSet.has(Number(article.id))}
                   />
+                ))}
+              </div>
+            ) : (
+              featuredArticle && (
+                <div className="rounded-4xl flex items-center justify-center border border-white/15 bg-black/30 p-8 text-center text-sm italic text-slate-300">
+                  {t('blog.no_more_in_category', 'No hay más artículos en esta categoría')}
                 </div>
-              )}
+              )
+            )}
+          </div>
+        ) : (
+          <BlogEmptyState />
+        )}
+      </Skeleton>
 
-              {otherArticles.length > 0 ? (
-                <div className="flex flex-col gap-6">
-                  {otherArticles.map((article) => (
-                    <CompactNewsCard
-                      key={article.id}
-                      article={article}
-                      isLiked={likedSet.has(Number(article.id))}
-                    />
-                  ))}
-                </div>
-              ) : (
-                featuredArticle && (
-                  <div className="rounded-4xl flex items-center justify-center border border-white/5 bg-black/20 p-8 text-center text-sm italic text-gray-500">
-                    No hay más artículos en esta categoría
-                  </div>
-                )
-              )}
-            </div>
-          ) : (
-            <BlogEmptyState />
-          )}
-        </Skeleton>
-
-        <div className="mt-16 text-center">
-          <Link
-            to="/forum/announcements"
-            className="hover:bg-(--accent) inline-flex items-center rounded-full bg-white px-10 py-4 text-sm font-black uppercase tracking-widest text-black shadow-xl shadow-black/50 transition-colors hover:scale-105 active:scale-95"
-          >
-            {t('blog.view_all')}
-          </Link>
-        </div>
-      </Section>
+      <div className="mt-16 text-center">
+        <Link
+          to="/forum/announcements"
+          className="hover:bg-(--accent) inline-flex min-h-11 items-center rounded-full bg-white px-10 py-4 text-sm font-black uppercase tracking-widest text-black shadow-xl shadow-black/50 transition-colors hover:scale-105 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+        >
+          {t('blog.view_all')}
+        </Link>
+      </div>
     </Section>
   );
 }

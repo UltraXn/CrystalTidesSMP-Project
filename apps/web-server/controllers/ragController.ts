@@ -284,7 +284,9 @@ async function ingestEntities(entities: RagEntityInput[]): Promise<number> {
     const embedding = await generateEmbedding(textToEmbed);
     const record = buildKnowledgeRecord(entity, embedding);
 
-    const { error } = await supabase.from(TABLE_MOD_KNOWLEDGE).insert(record);
+    const { error } = await supabase
+      .from(TABLE_MOD_KNOWLEDGE)
+      .upsert(record, { onConflict: 'mod_id,entity_type,entity_name' });
     if (!error) {
       insertedCount++;
     }

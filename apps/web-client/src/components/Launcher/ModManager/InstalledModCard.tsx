@@ -249,19 +249,19 @@ export const InstalledModCard: React.FC<Readonly<InstalledModCardProps>> = ({
               height: 18,
               appearance: 'none',
               backgroundColor: mod.enabled ? 'rgba(45, 212, 191, 0.3)' : 'rgba(255, 255, 255, 0.1)',
-              border: `1px solid ${mod.enabled ? CONSTANTS.ACCENT_VAR : 'rgba(255, 255, 255, 0.2)'}`,
+              border: `1px solid ${mod.enabled ? CONSTANTS.ACCENT_VAR : 'rgba(255, 255, 255, 0.25)'}`,
               borderRadius: 9,
               position: 'relative',
               cursor: mod.official ? 'not-allowed' : 'pointer',
-              outline: 'none',
               transition: CONSTANTS.INPUT_TRANSITION,
             }}
-            className="mod-toggle-switch"
+            className="mod-toggle-switch launcher-nav-btn"
           />
         </div>
 
         <button
           type="button"
+          className="launcher-nav-btn"
           aria-label={`Eliminar mod ${title}`}
           onClick={() => onDelete(mod)}
           disabled={mod.official || isBusy}
@@ -269,9 +269,11 @@ export const InstalledModCard: React.FC<Readonly<InstalledModCardProps>> = ({
             background: 'none',
             border: 'none',
             cursor: mod.official ? 'not-allowed' : 'pointer',
-            opacity: mod.official ? 0.2 : 0.6,
+            opacity: mod.official ? 0.35 : 0.8,
+            minWidth: 36,
+            minHeight: 36,
             padding: 6,
-            color: 'var(--danger)',
+            color: 'var(--error, #ef4444)',
             fontSize: 16,
             transition: CONSTANTS.INPUT_TRANSITION,
           }}
@@ -279,7 +281,7 @@ export const InstalledModCard: React.FC<Readonly<InstalledModCardProps>> = ({
             if (!mod.official && !isBusy) e.currentTarget.style.opacity = '1';
           }}
           onMouseLeave={(e) => {
-            if (!mod.official && !isBusy) e.currentTarget.style.opacity = '0.6';
+            if (!mod.official && !isBusy) e.currentTarget.style.opacity = '0.8';
           }}
         >
           🗑️

@@ -113,7 +113,7 @@ describe("WikiHostile3DCard Component", () => {
       screen.getByRole("region", { name: /Visualizador 3D Hostil/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 2, name: /Chupacabra/i }),
+      screen.getByRole("heading", { level: 1, name: /Chupacabra/i }),
     ).toBeInTheDocument();
     expect(
       screen.getByText(/Criatura Hostil Mitológica/i),
@@ -141,7 +141,7 @@ describe("WikiHostile3DCard Component", () => {
     );
 
     expect(
-      screen.queryByRole("heading", { level: 2, name: /Chupacabra/i }),
+      screen.queryByRole("heading", { level: 1, name: /Chupacabra/i }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("region", { name: /Visualizador 3D Hostil/i }),

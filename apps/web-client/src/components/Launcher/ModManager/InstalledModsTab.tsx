@@ -91,13 +91,13 @@ export const InstalledModsTab: React.FC<Readonly<InstalledModsTabProps>> = ({
               placeholder="Buscar en tus mods instalados..."
               value={filter}
               onChange={(e) => onFilterChange(e.target.value)}
+              className="launcher-nav-btn"
               style={{
                 flex: 1,
                 background: 'none',
                 border: 'none',
                 color: '#FFFFFF',
                 fontSize: 13,
-                outline: 'none',
                 padding: 0,
                 width: '100%',
               }}

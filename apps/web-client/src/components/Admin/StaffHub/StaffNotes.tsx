@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
 import Loader from '../../UI/Loader';
 import ConfirmationModal from '../../UI/ConfirmationModal';
+import { useAdminDialog } from '../useAdminDialog';
 import { supabase } from '../../../services/supabaseClient';
 import { getAuthHeaders } from '../../../services/adminAuth';
 
@@ -33,6 +34,12 @@ export default function StaffNotes() {
   const [newNoteText, setNewNoteText] = useState('');
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null);
   const isSubmittingRef = useRef(false);
+  const noteTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const { dialogRef } = useAdminDialog({
+    isOpen: showCreateModal,
+    onClose: () => setShowCreateModal(false),
+    initialFocusRef: noteTextareaRef,
+  });
 
   useEffect(() => {
     let isMounted = true;
@@ -143,9 +150,9 @@ export default function StaffNotes() {
           type="button"
           onClick={() => setShowCreateModal(true)}
           className="new-task-btn"
-          style={{ padding: '8px 16px', fontSize: '0.75rem' }}
+          style={{ padding: '8px 16px', fontSize: '0.75rem', minHeight: '44px' }}
         >
-          <Plus /> {t('admin.staff_hub.notes.new_note_btn', 'Nueva Nota')}
+          <Plus aria-hidden="true" /> {t('admin.staff_hub.notes.new_note_btn', 'Nueva Nota')}
         </button>
       </div>
 
@@ -162,14 +169,15 @@ export default function StaffNotes() {
               <p className="note-text-premium">{note.text}</p>
 
               <div className="note-footer-premium">
-                <span className="note-date-premium">{note.date}</span>
+                <span className="note-date-premium tabular-nums">{note.date}</span>
                 <button
                   type="button"
+                  aria-label={t('common.delete', 'Borrar')}
                   onClick={() => setDeleteConfirmId(note.id)}
                   className="note-delete-btn"
                   title={t('common.delete', 'Borrar')}
                 >
-                  <Trash2 size={12} />
+                  <Trash2 size={14} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -180,8 +188,15 @@ export default function StaffNotes() {
       {/* Create Note Modal */}
       {showCreateModal && (
         <dialog
+          ref={dialogRef}
           open
+          tabIndex={-1}
+          aria-modal="true"
           aria-labelledby="create-note-modal-title"
+          onCancel={(e) => {
+            e.preventDefault();
+            setShowCreateModal(false);
+          }}
           className="modal-overlay"
           style={{
             position: 'fixed',
@@ -193,8 +208,8 @@ export default function StaffNotes() {
             border: 'none',
             margin: 0,
             padding: 0,
-            width: '100vw',
-            height: '100vh',
+            width: '100%',
+            height: '100dvh',
             maxWidth: 'none',
             maxHeight: 'none',
             zIndex: 1000,
@@ -206,7 +221,7 @@ export default function StaffNotes() {
               width: '400px',
               maxWidth: '90%',
               background: '#111',
-              border: '1px solid rgba(255,255,255,0.1)',
+              border: '1px solid rgba(255,255,255,0.14)',
               borderRadius: '12px',
               boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
             }}
@@ -230,11 +245,11 @@ export default function StaffNotes() {
               </h3>
 
               <textarea
+                ref={noteTextareaRef}
                 aria-label={t(
                   'admin.staff_hub.notes.create_modal.placeholder',
                   'Contenido de la nota',
                 )}
-                autoFocus
                 value={newNoteText}
                 onChange={(e) => setNewNoteText(e.target.value)}
                 placeholder={t(
@@ -244,7 +259,7 @@ export default function StaffNotes() {
                 style={{
                   width: '100%',
                   background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  border: '1px solid rgba(255,255,255,0.14)',
                   borderRadius: '8px',
                   color: '#fff',
                   padding: '1rem',
@@ -252,7 +267,7 @@ export default function StaffNotes() {
                   resize: 'none',
                   outline: 'none',
                   marginBottom: '1.5rem',
-                  fontSize: '0.95rem',
+                  fontSize: '1rem',
                   lineHeight: '1.5',
                 }}
                 onKeyDown={(e) => {
@@ -275,7 +290,7 @@ export default function StaffNotes() {
                   type="button"
                   onClick={() => setShowCreateModal(false)}
                   className="btn-secondary"
-                  style={{ padding: '0.6rem 1.2rem' }}
+                  style={{ padding: '0.6rem 1.2rem', minHeight: '44px' }}
                 >
                   {t('admin.staff_hub.notes.create_modal.cancel', 'Cancelar')}
                 </button>
@@ -283,7 +298,7 @@ export default function StaffNotes() {
                   type="button"
                   onClick={handleCreateNote}
                   className="btn-primary"
-                  style={{ padding: '0.6rem 1.5rem' }}
+                  style={{ padding: '0.6rem 1.5rem', minHeight: '44px' }}
                 >
                   {t('admin.staff_hub.notes.create_modal.save', 'Guardar Nota')}
                 </button>

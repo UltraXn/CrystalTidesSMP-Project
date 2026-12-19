@@ -26,6 +26,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
   const [showModal, setShowModal] = useState(false);
   const [currentDonation, setCurrentDonation] = useState<Donation | null>(null);
   const [deleteConfirm, setDeleteConfirm] = useState<number | null>(null);
+  const [simNotice, setSimNotice] = useState<{ text: string; isError?: boolean } | null>(null);
 
   // TanStack Query Hooks
   const { data: donationsData, isLoading: loading } = useAdminDonations(page, 20, search);
@@ -108,7 +109,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
           <div
             style={{
               padding: '12px',
-              background: 'rgba(var(--accent-rgb), 0.1)',
+              background: 'color-mix(in oklab, var(--accent) 14%, transparent)',
               borderRadius: '16px',
               color: 'var(--accent)',
               fontSize: '1.2rem',
@@ -116,7 +117,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
               flexShrink: 0,
             }}
           >
-            <HandCoins />
+            <HandCoins aria-hidden="true" />
           </div>
           <div style={{ flex: '1', minWidth: '0' }}>
             <p
@@ -126,7 +127,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
                 fontSize: 'clamp(0.7rem, 2vw, 0.8rem)',
                 textTransform: 'uppercase',
                 letterSpacing: '0.1em',
-                opacity: 0.6,
+                color: 'rgba(255,255,255,0.74)',
               }}
             >
               {t('admin.donations.title')}
@@ -170,14 +171,23 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
               type="button"
               className="btn-secondary"
               onClick={async () => {
+                setSimNotice(null);
                 try {
                   const { simulateDonation } = await import('../../services/donationService');
                   const names = ['Killu', 'Nero', 'User123', 'CrystalFan'];
                   const name = names[Math.floor(secureRandom() * names.length)];
                   await simulateDonation(name, Math.floor(secureRandom() * 50) + 1, 'USD');
-                  alert('Donación simulada con éxito. Revisa el carrusel en el inicio.');
+                  setSimNotice({
+                    text: t(
+                      'admin.donations.sim_success',
+                      'Donación simulada con éxito. Revisa el carrusel en el inicio.',
+                    ),
+                  });
                 } catch (err) {
-                  alert('Error simulando: ' + (err instanceof Error ? err.message : String(err)));
+                  setSimNotice({
+                    isError: true,
+                    text: `${t('admin.donations.sim_error', 'Error simulando:')} ${err instanceof Error ? err.message : String(err)}`,
+                  });
                 }
               }}
               style={{ height: '52px', borderRadius: '18px', padding: '0 1.5rem', fontWeight: 700 }}
@@ -193,49 +203,68 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
                 height: '52px',
                 padding: '0 2rem',
                 borderRadius: '18px',
-                boxShadow: '0 10px 20px rgba(var(--accent-rgb), 0.2)',
+                boxShadow: '0 10px 20px color-mix(in oklab, var(--accent) 22%, transparent)',
               }}
             >
-              <Plus /> {t('admin.donations.new_btn')}
+              <Plus aria-hidden="true" /> {t('admin.donations.new_btn')}
             </button>
           </div>
         </div>
       </div>
 
+      {simNotice && (
+        <output
+          aria-live="polite"
+          style={{
+            display: 'block',
+            marginBottom: '1rem',
+            padding: '0.85rem 1.25rem',
+            borderRadius: '14px',
+            background: simNotice.isError ? 'rgba(239, 68, 68, 0.14)' : 'rgba(16, 185, 129, 0.14)',
+            border: `1px solid ${simNotice.isError ? 'rgba(248, 113, 113, 0.35)' : 'rgba(52, 211, 153, 0.35)'}`,
+            color: simNotice.isError ? '#fca5a5' : '#6ee7b7',
+            fontWeight: 700,
+            fontSize: '0.9rem',
+          }}
+        >
+          {simNotice.text}
+        </output>
+      )}
+
       <div className="donations-stats-grid">
         <div className="donation-stat-card">
           <div
             className="stat-icon-wrapper"
-            style={{ background: 'rgba(16, 185, 129, 0.1)', color: '#10b981' }}
+            style={{ background: 'rgba(16, 185, 129, 0.12)', color: '#34d399' }}
           >
-            <DollarSign />
+            <DollarSign aria-hidden="true" />
           </div>
           <div className="stat-info">
-            <span className="stat-value">{stats.total}</span>
+            <span className="stat-value tabular-nums">{stats.total}</span>
             <span className="stat-label">{t('admin.donations.stats.total')}</span>
           </div>
         </div>
         <div className="donation-stat-card">
           <div
             className="stat-icon-wrapper"
-            style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6' }}
+            style={{ background: 'rgba(59, 130, 246, 0.12)', color: '#60a5fa' }}
           >
-            <BarChart3 />
+            <BarChart3 aria-hidden="true" />
           </div>
           <div className="stat-info">
-            <span className="stat-value">{stats.count}</span>
+            <span className="stat-value tabular-nums">{stats.count}</span>
             <span className="stat-label">{t('admin.donations.stats.count')}</span>
           </div>
         </div>
         <div className="donation-stat-card">
           <div
             className="stat-icon-wrapper"
-            style={{ background: 'rgba(250, 204, 21, 0.1)', color: '#facc15' }}
+            style={{ background: 'rgba(250, 204, 21, 0.12)', color: '#fde047' }}
           >
-            <Filter />
+            <Filter aria-hidden="true" />
           </div>
           <div className="stat-info">
-            <span className="stat-value">{stats.avg}</span>
+            <span className="stat-value tabular-nums">{stats.avg}</span>
             <span className="stat-label">{t('admin.donations.stats.avg')}</span>
           </div>
         </div>

@@ -197,7 +197,7 @@ describe('Blog Page Component', () => {
 
     await waitFor(() => {
       expect(screen.getByText('6')).toBeInTheDocument();
-      expect(screen.getByText('💙')).toBeInTheDocument();
+      expect(likeButtons[0]).toHaveAttribute('aria-pressed', 'true');
     });
   });
 

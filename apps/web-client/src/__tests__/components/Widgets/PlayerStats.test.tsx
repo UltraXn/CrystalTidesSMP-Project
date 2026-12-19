@@ -4,9 +4,16 @@ import PlayerStats from '@/components/Widgets/PlayerStats';
 import { renderWithProviders } from '@/utils/test-utils';
 
 vi.mock('framer-motion', () => {
-    const Component = ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => (
-        <div {...props}>{children}</div>
-    );
+    const Component = ({
+        children,
+        initial: _initial,
+        animate: _animate,
+        exit: _exit,
+        transition: _transition,
+        whileHover: _whileHover,
+        whileTap: _whileTap,
+        ...props
+    }: React.PropsWithChildren<Record<string, unknown>>) => <div {...props}>{children}</div>;
     return {
         m: {
             div: Component,

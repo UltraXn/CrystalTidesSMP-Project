@@ -1,6 +1,7 @@
 import { Users, CheckCircle } from 'lucide-react';
 const DiscordIcon = ({ size = 14 }: { size?: number }) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
@@ -12,6 +13,7 @@ const DiscordIcon = ({ size = 14 }: { size?: number }) => (
 );
 const TwitchIcon = ({ size = 14 }: { size?: number }) => (
   <svg
+    aria-hidden="true"
     xmlns="http://www.w3.org/2000/svg"
     width={size}
     height={size}
@@ -23,6 +25,7 @@ const TwitchIcon = ({ size = 14 }: { size?: number }) => (
   </svg>
 );
 import { useTranslation, Trans } from 'react-i18next';
+import { useAdminDialog } from '../useAdminDialog';
 import { StaffCardData } from './StaffFormModal';
 
 interface StaffSyncModalProps {
@@ -39,20 +42,41 @@ export default function StaffSyncModal({
   onConfirm,
 }: Readonly<StaffSyncModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen, onClose });
 
   if (!isOpen) return null;
 
   return (
-    <div className="sync-modal-overlay">
+    <dialog
+      ref={dialogRef}
+      open
+      tabIndex={-1}
+      aria-modal="true"
+      aria-labelledby="staff-sync-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      className="sync-modal-overlay"
+      style={{
+        margin: 0,
+        padding: 0,
+        width: '100%',
+        height: '100dvh',
+        maxWidth: 'none',
+        maxHeight: 'none',
+        border: 'none',
+      }}
+    >
       <div className="sync-modal-content">
         {/* Decorative Top Line */}
         <div className="modal-accent-line"></div>
 
         <div className="sync-modal-header">
           <div className="sync-modal-icon">
-            <Users />
+            <Users aria-hidden="true" />
           </div>
-          <h3>{t('admin.staff.confirm_modal.title')}</h3>
+          <h3 id="staff-sync-modal-title">{t('admin.staff.confirm_modal.title')}</h3>
           <p>
             <Trans
               i18nKey="admin.staff.confirm_modal.detected_msg"
@@ -117,10 +141,11 @@ export default function StaffSyncModal({
             {t('admin.staff.confirm_modal.cancel')}
           </button>
           <button type="button" onClick={onConfirm} className="modal-btn-primary">
-            <CheckCircle style={{ marginRight: '8px' }} /> {t('admin.staff.confirm_modal.save')}
+            <CheckCircle style={{ marginRight: '8px' }} aria-hidden="true" />{' '}
+            {t('admin.staff.confirm_modal.save')}
           </button>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

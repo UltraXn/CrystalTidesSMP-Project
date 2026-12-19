@@ -86,7 +86,7 @@ export function DonorBasicFields({ formData, setFormData }: Readonly<DonorBasicF
           <p
             style={{
               fontSize: '0.75rem',
-              color: 'rgba(255,255,255,0.3)',
+              color: 'rgba(255,255,255,0.72)',
               marginTop: '0.5rem',
             }}
           >

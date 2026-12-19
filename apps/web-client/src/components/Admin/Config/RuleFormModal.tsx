@@ -1,6 +1,7 @@
 import { Plus, Edit2, X, Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Rule } from '../../../hooks/useAdminData';
+import { useAdminDialog } from '../useAdminDialog';
 import { RuleGeneralFields } from './RuleGeneralFields';
 import { RuleContentFields } from './RuleContentFields';
 
@@ -32,17 +33,26 @@ export function RuleFormModal({
   onTranslate,
 }: Readonly<RuleFormModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: true, onClose: onCancel });
 
   return (
     <dialog
+      ref={dialogRef}
       open
+      tabIndex={-1}
+      aria-modal="true"
       aria-labelledby="rules-editor-dialog-title"
       className="z-1000 fixed inset-0 flex size-full items-center justify-center border-none bg-transparent p-4"
+      style={{ overscrollBehavior: 'contain' }}
+      onCancel={(e) => {
+        e.preventDefault();
+        onCancel();
+      }}
       onClose={onCancel}
     >
       <button
         type="button"
-        aria-label="Cerrar modal"
+        aria-label={t('common.close', 'Cerrar modal')}
         onClick={onCancel}
         style={{
           position: 'absolute',
@@ -60,15 +70,16 @@ export function RuleFormModal({
         style={{
           position: 'relative',
           zIndex: 1,
-          background: 'rgba(20, 20, 25, 0.95)',
+          background: 'rgba(20, 20, 25, 0.96)',
           backdropFilter: 'blur(20px)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
+          border: '1px solid rgba(255, 255, 255, 0.14)',
           borderRadius: '24px',
           padding: '2rem',
           width: '100%',
           maxWidth: '800px',
-          maxHeight: '90vh',
+          maxHeight: '90dvh',
           overflowY: 'auto',
+          overscrollBehavior: 'contain',
         }}
       >
         <div
@@ -93,11 +104,11 @@ export function RuleFormModal({
           >
             {editingRule ? (
               <>
-                <Edit2 size={18} /> {t('admin.settings.rules.edit_title')}
+                <Edit2 size={18} aria-hidden="true" /> {t('admin.settings.rules.edit_title')}
               </>
             ) : (
               <>
-                <Plus size={18} /> {t('admin.settings.rules.new_title')}
+                <Plus size={18} aria-hidden="true" /> {t('admin.settings.rules.new_title')}
               </>
             )}
           </h4>
@@ -106,13 +117,19 @@ export function RuleFormModal({
             type="button"
             onClick={onCancel}
             style={{
-              background: 'transparent',
-              border: 'none',
-              color: 'rgba(255,255,255,0.5)',
+              background: 'rgba(255,255,255,0.06)',
+              border: '1px solid rgba(255,255,255,0.12)',
+              borderRadius: '10px',
+              minWidth: '40px',
+              minHeight: '40px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              color: 'rgba(255,255,255,0.78)',
               cursor: 'pointer',
             }}
           >
-            <X size={24} aria-hidden="true" />
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
 
@@ -125,12 +142,12 @@ export function RuleFormModal({
           onTranslate={onTranslate}
         />
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={onCancel}
             className="modal-btn-secondary"
-            style={{ height: '48px', padding: '0 1.5rem' }}
+            style={{ minHeight: '48px', padding: '0 1.5rem' }}
           >
             {t('admin.settings.rules.cancel_btn', 'Cancelar')}
           </button>
@@ -139,7 +156,7 @@ export function RuleFormModal({
             onClick={onSave}
             className="modal-btn-primary"
             style={{
-              height: '48px',
+              minHeight: '48px',
               padding: '0 1.5rem',
               display: 'flex',
               alignItems: 'center',
@@ -147,7 +164,7 @@ export function RuleFormModal({
             }}
             disabled={saving}
           >
-            <Save size={18} />{' '}
+            <Save size={18} aria-hidden="true" />{' '}
             {saving
               ? t('admin.settings.saving', 'Guardando...')
               : t('admin.settings.rules.save_btn', 'Guardar Regla')}

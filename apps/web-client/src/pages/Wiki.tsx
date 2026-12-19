@@ -136,7 +136,7 @@ export default function Wiki() {
   );
 
   return (
-    <div className="wiki-container max-w-437.5 mx-auto flex min-h-screen flex-col items-start gap-8 px-4 pb-20 pt-24 md:px-8 lg:flex-row">
+    <div className="wiki-container max-w-437.5 mx-auto flex min-h-dvh flex-col items-start gap-8 px-4 pb-20 pt-24 md:px-8 lg:flex-row">
       {/* 1. Iconic Left Navigation Tree Sidebar (Always Available) */}
       <WikiTreeSidebar articles={articles} />
 

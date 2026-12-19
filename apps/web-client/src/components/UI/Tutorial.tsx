@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 
 const MotionDiv = m.div;
+const MotionDialog = m.dialog;
 import { ArrowRight, ArrowLeft, X, Keyboard, User, Bell, Check, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
@@ -13,6 +14,11 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
   const [isOpen, setIsOpen] = useState(forceOpen);
   const [step, setStep] = useState(0);
   const navigate = useNavigate();
+
+  const handleClose = useCallback(() => {
+    setIsOpen(false);
+    sessionStorage.setItem('tutorial_dismissed', 'true');
+  }, []);
 
   useEffect(() => {
     if (forceOpen) {
@@ -28,10 +34,14 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
     }
   }, [user, loading, forceOpen]);
 
-  const handleClose = () => {
-    setIsOpen(false);
-    sessionStorage.setItem('tutorial_dismissed', 'true');
-  };
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, handleClose]);
 
   const nextStep = () => {
     setStep((prev) => prev + 1);
@@ -68,25 +78,25 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
     {
       title: t('tutorial.step2_title'),
       content: t('tutorial.step2_content'),
-      icon: <Keyboard size={50} color="var(--accent)" />,
+      icon: <Keyboard size={50} color="var(--accent)" aria-hidden="true" />,
       action: t('tutorial.step2_action'),
     },
     {
       title: t('tutorial.step3_title'),
       content: t('tutorial.step3_content'),
-      icon: <User size={50} color="#3b82f6" />,
+      icon: <User size={50} color="#60a5fa" aria-hidden="true" />,
       action: t('tutorial.step3_action'),
     },
     {
       title: t('tutorial.step4_title'),
       content: t('tutorial.step4_content'),
-      icon: <Bell size={50} color="#facc15" />,
+      icon: <Bell size={50} color="#facc15" aria-hidden="true" />,
       action: t('tutorial.step4_action'),
     },
     {
       title: t('tutorial.step5_title'),
       content: t('tutorial.step5_content'),
-      icon: <Check size={50} color="#4ade80" />,
+      icon: <Check size={50} color="#4ade80" aria-hidden="true" />,
       action: t('tutorial.step5_action'),
     },
   ];
@@ -99,10 +109,9 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
         <div
           style={{
             position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100vw',
-            height: '100vh',
+            inset: 0,
+            width: '100%',
+            height: '100%',
             background: 'rgba(0,0,0,0.8)',
             zIndex: 99999,
             display: 'flex',
@@ -111,7 +120,26 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
             backdropFilter: 'blur(8px)',
           }}
         >
-          <MotionDiv
+          <button
+            type="button"
+            aria-label={t('common.dismiss_backdrop', 'Descartar fondo del diálogo')}
+            tabIndex={-1}
+            onClick={handleClose}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              width: '100%',
+              height: '100%',
+              background: 'transparent',
+              border: 'none',
+              padding: 0,
+              cursor: 'default',
+            }}
+          />
+          <MotionDialog
+            open
+            aria-modal="true"
+            aria-labelledby="tutorial-dialog-title"
             initial={{ scale: 0.9, opacity: 0, y: 20 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0, y: 20 }}
@@ -125,6 +153,7 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
               padding: '2.5rem',
               textAlign: 'center',
               position: 'relative',
+              zIndex: 1,
               boxShadow: '0 0 50px rgba(0,255,255,0.2)',
             }}
           >
@@ -132,26 +161,30 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
             <div
               style={{
                 position: 'absolute',
-                top: '15px',
-                left: '15px',
+                top: '12px',
+                left: '12px',
                 display: 'flex',
-                gap: '10px',
+                gap: '8px',
               }}
             >
               <button
                 type="button"
                 onClick={() => changeLanguage('es')}
-                aria-label="Cambiar idioma a Español"
+                aria-label={t('common.change_language_es', 'Cambiar idioma a Español')}
+                aria-pressed={i18n.language === 'es'}
+                className="active:scale-[0.96]"
                 style={{
                   background: i18n.language === 'es' ? 'var(--accent)' : 'transparent',
-                  color: i18n.language === 'es' ? '#000' : '#a0a0a0',
+                  color: i18n.language === 'es' ? '#000' : '#d4d4d8',
                   border: '1px solid var(--accent)',
-                  borderRadius: '5px',
-                  padding: '2px 6px',
+                  borderRadius: '8px',
+                  minWidth: '40px',
+                  minHeight: '40px',
+                  padding: '4px 10px',
                   cursor: 'pointer',
                   fontSize: '0.8rem',
                   fontWeight: 'bold',
-                  transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
+                  transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.15s',
                 }}
               >
                 ES
@@ -159,17 +192,21 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
               <button
                 type="button"
                 onClick={() => changeLanguage('en')}
-                aria-label="Change language to English"
+                aria-label={t('common.change_language_en', 'Change language to English')}
+                aria-pressed={i18n.language === 'en'}
+                className="active:scale-[0.96]"
                 style={{
                   background: i18n.language === 'en' ? 'var(--accent)' : 'transparent',
-                  color: i18n.language === 'en' ? '#000' : '#a0a0a0',
+                  color: i18n.language === 'en' ? '#000' : '#d4d4d8',
                   border: '1px solid var(--accent)',
-                  borderRadius: '5px',
-                  padding: '2px 6px',
+                  borderRadius: '8px',
+                  minWidth: '40px',
+                  minHeight: '40px',
+                  padding: '4px 10px',
                   cursor: 'pointer',
                   fontSize: '0.8rem',
                   fontWeight: 'bold',
-                  transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
+                  transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.15s',
                 }}
               >
                 EN
@@ -180,29 +217,37 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Cerrar tutorial"
+              aria-label={t('tutorial.close_aria', 'Cerrar tutorial')}
+              className="hover:bg-white/10 active:scale-[0.96]"
               style={{
                 position: 'absolute',
-                top: '15px',
-                right: '15px',
+                top: '12px',
+                right: '12px',
                 background: 'transparent',
                 border: 'none',
-                color: '#666',
+                color: '#d4d4d8',
                 cursor: 'pointer',
+                minWidth: '44px',
+                minHeight: '44px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: '10px',
                 fontSize: '1.2rem',
               }}
             >
-              <X />
+              <X size={20} aria-hidden="true" />
             </button>
 
             {/* Progress Dots */}
             <div
+              aria-hidden="true"
               style={{
                 display: 'flex',
                 justifyContent: 'center',
                 gap: '8px',
                 marginBottom: '2rem',
-                marginTop: '1rem',
+                marginTop: '1.5rem',
               }}
             >
               {STEPS.map((stepItem, i) => (
@@ -212,8 +257,8 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
                     width: '10px',
                     height: '10px',
                     borderRadius: '50%',
-                    background: i === step ? 'var(--accent)' : '#333',
-                    transition: 'background 0.3s',
+                    background: i === step ? 'var(--accent)' : '#52525b',
+                    transition: 'background-color 0.3s',
                   }}
                 />
               ))}
@@ -239,12 +284,15 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
                 >
                   {STEPS[step].icon}
                 </div>
-                <h2 style={{ marginBottom: '1rem', color: '#fff', fontSize: '1.8rem' }}>
+                <h2
+                  id="tutorial-dialog-title"
+                  style={{ marginBottom: '1rem', color: '#fff', fontSize: '1.8rem' }}
+                >
                   {STEPS[step].title}
                 </h2>
                 <p
                   style={{
-                    color: '#aaa',
+                    color: '#d4d4d8',
                     lineHeight: '1.6',
                     marginBottom: '2.5rem',
                     minHeight: '60px',
@@ -265,30 +313,30 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
                     onClick={prevStep}
                     style={{
                       padding: '0.8rem',
+                      minHeight: '44px',
                       fontSize: '0.95rem',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       gap: '0.5rem',
                       background: 'rgba(255,255,255,0.08)',
-                      border: '1px solid rgba(255,255,255,0.15)',
+                      border: '1px solid rgba(255,255,255,0.28)',
                       color: '#fff',
                       borderRadius: '8px',
                       cursor: 'pointer',
                       flex: 1,
                       fontWeight: '600',
                       transition:
-                        'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
+                        'color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.15s',
                       textTransform: 'uppercase',
                       letterSpacing: '0.5px',
                     }}
                   >
-                    <ArrowLeft size={10} /> {t('tutorial.back')}
+                    <ArrowLeft size={14} aria-hidden="true" /> {t('tutorial.back')}
                   </button>
                 )}
 
                 <button
-                  aria-label="Action"
                   type="button"
                   className="btn-primary"
                   onClick={() => {
@@ -300,6 +348,7 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
                   }}
                   style={{
                     padding: '0.8rem',
+                    minHeight: '44px',
                     fontSize: '0.95rem',
                     display: 'flex',
                     alignItems: 'center',
@@ -313,21 +362,20 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
                     boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
                   }}
                 >
-                  {STEPS[step].action} <ArrowRight size={12} />
+                  {STEPS[step].action} <ArrowRight size={14} aria-hidden="true" />
                 </button>
               </div>
-
-              {/* Register Link Button (Always visible or just on last step? "botón que lleve a register" implying an alternative or final call to action) */}
-              {/* Only showing prominently on the last step or as a secondary option always? Let's put it on the last step as a strong CTA */}
 
               {step === STEPS.length - 1 && (
                 <button
                   type="button"
                   onClick={handleRegister}
+                  className="active:scale-[0.96]"
                   style={{
                     background: 'transparent',
                     border: '1px solid var(--accent)',
                     color: 'var(--accent)',
+                    minHeight: '44px',
                     padding: '0.8rem',
                     borderRadius: 'var(--radius)',
                     cursor: 'pointer',
@@ -337,13 +385,14 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
                     justifyContent: 'center',
                     gap: '0.5rem',
                     marginTop: '0.5rem',
+                    transition: 'background-color 0.2s, transform 0.15s',
                   }}
                 >
-                  <UserPlus /> {t('navbar.register') || 'Registrarse'}
+                  <UserPlus size={16} aria-hidden="true" /> {t('navbar.register', 'Registrarse')}
                 </button>
               )}
             </div>
-          </MotionDiv>
+          </MotionDialog>
         </div>
       )}
     </AnimatePresence>

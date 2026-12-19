@@ -59,11 +59,13 @@ export const GachaHeader: React.FC<Readonly<GachaHeaderProps>> = ({
       {canAccessDev && isDevMode && (
         <div className="dev-test-bar glass-morphism" ref={devBarRef}>
           <div className="dev-section result-mode">
-            <span className="dev-label">RESULTADO FORZADO:</span>
+            <span className="dev-label">
+              {t('gacha.dev.forced_result', 'RESULTADO FORZADO:')}
+            </span>
             <div className="dev-btn-group">
               {(['random', 'win', 'loss'] as const).map((mode) => (
                 <button
-                  aria-label={`Modo forzado: ${mode}`}
+                  aria-label={t('gacha.dev.mode_aria', 'Modo forzado: {{mode}}', { mode })}
                   aria-pressed={testForceResult === mode}
                   type="button"
                   key={mode}
@@ -78,25 +80,27 @@ export const GachaHeader: React.FC<Readonly<GachaHeaderProps>> = ({
               ))}
             </div>
           </div>
-          <div className="dev-separator"></div>
+          <div className="dev-separator" aria-hidden="true"></div>
           <div className="dev-section consumption-mode">
-            <span className="dev-label">CONSUMO REAL:</span>
+            <span className="dev-label">
+              {t('gacha.dev.real_consumption', 'CONSUMO REAL:')}
+            </span>
             <button
-              aria-label="Alternar consumo real de saldo"
+              aria-label={t('gacha.dev.toggle_consumption', 'Alternar consumo real de saldo')}
               aria-pressed={forceDeduction}
               type="button"
               className={`dev-toggle-btn ${forceDeduction ? 'active' : ''}`}
               onClick={() => setForceDeduction(!forceDeduction)}
             >
-              <div className="toggle-track">
+              <div className="toggle-track" aria-hidden="true">
                 <div className="toggle-thumb"></div>
               </div>
               <span>{forceDeduction ? 'ON' : 'OFF'}</span>
             </button>
           </div>
-          <div className="dev-separator"></div>
+          <div className="dev-separator" aria-hidden="true"></div>
           <div className="dev-section add-coins">
-            <span className="dev-label">INYECTAR SALDO:</span>
+            <span className="dev-label">{t('gacha.dev.inject_funds', 'INYECTAR SALDO:')}</span>
             <div className="dev-btn-group">
               <button type="button" className="dev-btn add-btn" onClick={() => addFunds(500000)}>
                 <span className="tabular-nums">+500k KC</span>
@@ -106,13 +110,15 @@ export const GachaHeader: React.FC<Readonly<GachaHeaderProps>> = ({
               </button>
             </div>
           </div>
-          <div className="dev-separator"></div>
+          <div className="dev-separator" aria-hidden="true"></div>
           <div className="dev-section quick-tiers">
-            <span className="dev-label">PROBAR MÁQUINA:</span>
+            <span className="dev-label">{t('gacha.dev.test_machine', 'PROBAR MÁQUINA:')}</span>
             <div className="dev-btn-group">
               {GACHA_TIERS.map((tier) => (
                 <button
-                  aria-label={`Seleccionar máquina ${tier.name}`}
+                  aria-label={t('gacha.dev.select_machine', 'Seleccionar máquina {{name}}', {
+                    name: tier.name,
+                  })}
                   aria-pressed={selectedTier.id === tier.id}
                   type="button"
                   key={tier.id}

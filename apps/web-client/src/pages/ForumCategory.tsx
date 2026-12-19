@@ -147,20 +147,20 @@ function CategoryHeader({ isNewsCategory }: Readonly<CategoryHeaderProps>) {
   const { t } = useTranslation();
 
   return (
-    <div className="mb-8 flex items-center justify-between rounded-2xl border border-white/5 bg-black/40 p-4 backdrop-blur-md">
+    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-black/40 p-4 backdrop-blur-md">
       <Link
         to="/forum"
-        className="hover:text-(--accent) flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-gray-400 transition-colors"
+        className="hover:text-(--accent) focus-visible:outline-(--accent) inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold uppercase tracking-widest text-gray-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
       >
-        <ArrowLeft /> {t('forum_category.back_link')}
+        <ArrowLeft aria-hidden="true" /> {t('forum_category.back_link')}
       </Link>
 
       {!isNewsCategory && (
         <Link
           to={FORUM_CREATE_PATH}
-          className="bg-(--accent) shadow-(--accent)/20 flex items-center gap-2 rounded-xl px-6 py-3 text-xs font-black uppercase tracking-widest text-black shadow-lg transition-transform hover:scale-105"
+          className="bg-(--accent) shadow-(--accent)/20 focus-visible:outline-(--accent) inline-flex min-h-11 items-center gap-2 rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest text-black shadow-lg transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
         >
-          <Pen /> {t('forum_category.new_thread')}
+          <Pen aria-hidden="true" /> {t('forum_category.new_thread')}
         </Link>
       )}
     </div>
@@ -172,7 +172,6 @@ function CategoryLoadingState() {
 
   return (
     <div className="flex flex-col items-center justify-center gap-4 py-20">
-      <div className="border-t-(--accent) size-12 animate-spin rounded-full border-4 border-white/10" />
       <Loader text={t('forum_category.loading')} />
     </div>
   );
@@ -186,17 +185,23 @@ function EmptyThreadsState({ isNewsCategory }: Readonly<EmptyThreadsStateProps>)
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-dashed border-white/10 py-20">
-      <MessageSquare className="text-6xl text-white/10" />
+    <output
+      aria-live="polite"
+      className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-dashed border-white/15 py-20"
+    >
+      <MessageSquare className="text-6xl text-white/25" aria-hidden="true" />
       <div className="text-center">
-        <p className="mb-4 font-medium text-gray-400">{t('forum_category.no_threads')}</p>
+        <p className="mb-4 font-medium text-gray-300">{t('forum_category.no_threads')}</p>
         {!isNewsCategory && (
-          <Link to={FORUM_CREATE_PATH} className="text-(--accent) font-bold hover:underline">
+          <Link
+            to={FORUM_CREATE_PATH}
+            className="text-(--accent) focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-lg px-4 font-bold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
             {t('forum_category.be_first')}
           </Link>
         )}
       </div>
-    </div>
+    </output>
   );
 }
 
@@ -214,12 +219,16 @@ function ThreadRow({ thread, isNewsCategory }: Readonly<ThreadRowProps>) {
 
   const iconStyle = thread.pinned
     ? 'bg-(--accent)/10 text-(--accent)'
-    : 'bg-white/5 text-gray-500 group-hover:bg-white/10 group-hover:text-gray-300';
+    : 'bg-white/5 text-gray-300 group-hover:bg-white/10 group-hover:text-white';
 
   return (
-    <Link to={threadUrl} className="group block">
-      <div className="hover:border-(--accent)/30 hover:shadow-(--accent)/5 flex items-center gap-6 rounded-2xl border border-white/5 bg-black/40 p-6 backdrop-blur-xl transition-colors duration-300 hover:-translate-y-1 hover:bg-white/5 hover:shadow-xl">
+    <Link
+      to={threadUrl}
+      className="group focus-visible:outline-(--accent) block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
+    >
+      <div className="hover:border-(--accent)/35 hover:shadow-(--accent)/5 flex items-center gap-6 rounded-2xl border border-white/12 bg-black/40 p-6 backdrop-blur-xl transition-colors duration-300 hover:-translate-y-1 hover:bg-white/5 hover:shadow-xl">
         <div
+          aria-hidden="true"
           className={`flex size-12 shrink-0 items-center justify-center rounded-full text-xl ${iconStyle}`}
         >
           {thread.pinned ? <Pin className="rotate-45" /> : <MessageSquare />}
@@ -232,35 +241,35 @@ function ThreadRow({ thread, isNewsCategory }: Readonly<ThreadRowProps>) {
                 {thread.tag}
               </span>
             )}
-            <h3 className="group-hover:text-(--accent) truncate text-lg font-bold text-white transition-colors">
+            <h2 className="group-hover:text-(--accent) min-w-0 truncate text-lg font-bold text-white transition-colors">
               {thread.title}
-            </h3>
+            </h2>
           </div>
 
-          <div className="flex items-center gap-6 text-xs font-bold uppercase tracking-widest text-gray-500">
+          <div className="flex flex-wrap items-center gap-6 text-xs font-bold uppercase tracking-widest text-gray-300">
             <span className="flex items-center gap-2">
-              <User className="text-(--accent)/50" /> {thread.author}
+              <User className="text-(--accent)/80" aria-hidden="true" /> {thread.author}
             </span>
-            <span className="flex items-center gap-2">
-              <Clock className="text-(--accent)/50" /> {thread.lastActivity}
+            <span className="flex items-center gap-2 tabular-nums">
+              <Clock className="text-(--accent)/80" aria-hidden="true" /> {thread.lastActivity}
             </span>
           </div>
         </div>
 
-        <div className="hidden shrink-0 gap-8 border-l border-white/5 pl-8 text-center sm:flex">
+        <div className="hidden shrink-0 gap-8 border-l border-white/10 pl-8 text-center sm:flex">
           <div className="flex flex-col">
-            <span className="group-hover:text-(--accent) text-xl font-black text-white transition-colors">
+            <span className="group-hover:text-(--accent) text-xl font-black tabular-nums text-white transition-colors">
               {thread.replies}
             </span>
-            <span className="text-[10px] uppercase tracking-widest text-gray-500">
+            <span className="text-[10px] uppercase tracking-widest text-gray-300">
               {t('forum_category.replies')}
             </span>
           </div>
           <div className="flex flex-col">
-            <span className="group-hover:text-(--accent) text-xl font-black text-white transition-colors">
+            <span className="group-hover:text-(--accent) text-xl font-black tabular-nums text-white transition-colors">
               {thread.views}
             </span>
-            <span className="text-[10px] uppercase tracking-widest text-gray-500">
+            <span className="text-[10px] uppercase tracking-widest text-gray-300">
               {t('forum_category.views')}
             </span>
           </div>
@@ -291,7 +300,7 @@ export default function ForumCategory() {
 
   return (
     <div className="min-h-screen pt-24">
-      <Section title={categoryTitle}>
+      <Section title={categoryTitle} headingLevel="h1">
         <div className="mx-auto max-w-4xl">
           <CategoryHeader isNewsCategory={isNewsCategory} />
 

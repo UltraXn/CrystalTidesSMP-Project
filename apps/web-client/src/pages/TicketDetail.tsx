@@ -83,27 +83,43 @@ interface TicketHeaderProps {
 }
 
 function TicketHeader({ subject, ticketId, status, onBack }: Readonly<TicketHeaderProps>) {
+  const { t } = useTranslation();
+
   return (
     <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
       <button
-        aria-label="Action"
+        aria-label={t('common.back', 'Volver')}
         type="button"
         onClick={onBack}
+        className="focus-visible:outline-(--accent) rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
         style={{
-          background: 'none',
-          border: 'none',
+          background: 'rgba(255,255,255,0.06)',
+          border: '1px solid rgba(255,255,255,0.16)',
           color: 'white',
           fontSize: '1.2rem',
+          minWidth: '44px',
+          minHeight: '44px',
+          display: 'inline-flex',
+          alignItems: 'center',
+          justifyContent: 'center',
           cursor: 'pointer',
         }}
       >
-        <ArrowLeft />
+        <ArrowLeft aria-hidden="true" />
       </button>
       <div>
-        <h2 style={{ margin: 0 }}>
+        <h1 style={{ margin: 0, fontSize: '1.5rem', textWrap: 'balance' }}>
           {subject}{' '}
-          <span style={{ fontSize: '0.8rem', opacity: 0.7 }}>#{ticketId?.slice(0, 6)}</span>
-        </h2>
+          <span
+            style={{
+              fontSize: '0.85rem',
+              color: '#a1a1aa',
+              fontVariantNumeric: 'tabular-nums',
+            }}
+          >
+            #{ticketId?.slice(0, 6)}
+          </span>
+        </h1>
         <TicketStatusBadge status={status} />
       </div>
     </div>
@@ -136,11 +152,12 @@ function MessageBubble({ message, isMe }: Readonly<MessageBubbleProps>) {
       <div
         style={{
           background: isMe ? 'var(--accent)' : '#2c3e50',
-          color: 'white',
+          color: isMe ? '#0b0c10' : 'white',
           padding: '0.8rem 1.2rem',
           borderRadius: isMe ? '1rem 1rem 0 1rem' : '1rem 1rem 1rem 0',
           position: 'relative',
           boxShadow: '0 2px 5px rgba(0,0,0,0.2)',
+          textWrap: 'pretty',
         }}
       >
         {message.is_staff && (
@@ -160,12 +177,19 @@ function MessageBubble({ message, isMe }: Readonly<MessageBubbleProps>) {
               gap: '0.2rem',
             }}
           >
-            <Shield size={10} /> STAFF
+            <Shield size={10} aria-hidden="true" /> STAFF
           </div>
         )}
         {message.message}
       </div>
-      <span style={{ fontSize: '0.65rem', color: 'var(--muted)', marginTop: '0.3rem' }}>
+      <span
+        style={{
+          fontSize: '0.7rem',
+          color: '#a1a1aa',
+          marginTop: '0.3rem',
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
         {formattedTime}
       </span>
     </motion.div>
@@ -189,6 +213,8 @@ function ConversationThread({
         flex: 1,
         padding: '1.5rem',
         overflowY: 'auto',
+        overscrollBehavior: 'contain',
+        scrollbarGutter: 'stable',
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
@@ -242,26 +268,30 @@ function TicketReplyBox({ isClosed, onSendMessage }: Readonly<TicketReplyBoxProp
       }}
     >
       <input
-        aria-label="Input field"
+        aria-label={placeholder}
         type="text"
         placeholder={placeholder}
         {...register('message')}
         disabled={isDisabled}
+        className="focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2"
         style={{
           flex: 1,
-          padding: '0.8rem',
+          minHeight: '44px',
+          padding: '0.8rem 1rem',
           borderRadius: '2rem',
           background: '#0f0f1a',
-          border: '1px solid #333',
+          border: '1px solid rgba(255,255,255,0.25)',
           color: 'white',
         }}
       />
       <button
-        aria-label="Action"
+        aria-label={t('support.send_message', 'Enviar mensaje')}
         type="submit"
         disabled={isDisabled}
-        className="cta-button"
+        className="cta-button focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
         style={{
+          minWidth: '44px',
+          minHeight: '44px',
           width: '45px',
           height: '45px',
           borderRadius: '50%',
@@ -271,7 +301,7 @@ function TicketReplyBox({ isClosed, onSendMessage }: Readonly<TicketReplyBoxProp
           padding: 0,
         }}
       >
-        <Send size={18} />
+        <Send size={18} aria-hidden="true" />
       </button>
     </form>
   );
@@ -402,7 +432,7 @@ export default function TicketDetail() {
   return (
     <div
       className="container"
-      style={{ paddingTop: '6rem', minHeight: '90vh', display: 'flex', flexDirection: 'column' }}
+      style={{ paddingTop: '6rem', minHeight: '90dvh', display: 'flex', flexDirection: 'column' }}
     >
       <TicketHeader
         subject={ticket?.subject}

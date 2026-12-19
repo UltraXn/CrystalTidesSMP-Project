@@ -1,5 +1,7 @@
+import { useEffect } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { CheckCircle2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface SuccessModalProps {
   isOpen: boolean;
@@ -15,9 +17,21 @@ export default function SuccessModal({
   onClose,
   title,
   message,
-  buttonText = 'Aceptar',
+  buttonText,
   onAction,
 }: Readonly<SuccessModalProps>) {
+  const { t } = useTranslation();
+  const resolvedButtonText = buttonText ?? t('common.accept', 'Aceptar');
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   return (
@@ -39,23 +53,43 @@ export default function SuccessModal({
           alignItems: 'center',
           justifyContent: 'center',
           zIndex: 2000,
+          overscrollBehavior: 'contain',
         }}
       >
+        <button
+          type="button"
+          aria-label={t('common.dismiss_backdrop', 'Descartar fondo del diálogo')}
+          tabIndex={-1}
+          onClick={onClose}
+          style={{
+            position: 'fixed',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            cursor: 'default',
+          }}
+        />
         <m.dialog
           open
+          aria-modal="true"
           aria-labelledby="success-modal-title"
           initial={{ scale: 0.9, y: 20, opacity: 0 }}
           animate={{ scale: 1, y: 0, opacity: 1 }}
           exit={{ scale: 0.9, y: 20, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 25 }}
           style={{
+            position: 'relative',
+            zIndex: 1,
             background: 'linear-gradient(145deg, #1a1a20, #0d0d10)',
             padding: '2.5rem',
             borderRadius: '20px',
             maxWidth: '450px',
             width: '90%',
             textAlign: 'center',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
+            border: '1px solid rgba(255, 255, 255, 0.16)',
             boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 30px rgba(137, 217, 209, 0.1)',
           }}
         >
@@ -72,6 +106,7 @@ export default function SuccessModal({
               }}
             />
             <div
+              aria-hidden="true"
               style={{
                 position: 'absolute',
                 bottom: '-5px',
@@ -94,9 +129,7 @@ export default function SuccessModal({
             style={{
               fontSize: '1.8rem',
               marginBottom: '1rem',
-              background: 'linear-gradient(to right, #fff, #89D9D1)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
+              color: '#ffffff',
               fontWeight: '800',
             }}
           >
@@ -104,7 +137,7 @@ export default function SuccessModal({
           </h2>
 
           <p
-            style={{ color: '#ccc', lineHeight: '1.6', marginBottom: '2rem', fontSize: '1.05rem' }}
+            style={{ color: '#d4d4d8', lineHeight: '1.6', marginBottom: '2rem', fontSize: '1.05rem' }}
           >
             {message}
           </p>
@@ -112,10 +145,18 @@ export default function SuccessModal({
           <button
             type="button"
             onClick={onAction || onClose}
-            className="btn-submit"
-            style={{ margin: 0 }}
+            className="btn-submit active:scale-[0.96]"
+            style={{
+              margin: 0,
+              minHeight: '44px',
+              padding: '0.85rem 1.75rem',
+              cursor: 'pointer',
+              borderRadius: '10px',
+              fontWeight: 700,
+              transition: 'filter 0.15s ease, transform 0.15s ease',
+            }}
           >
-            {buttonText}
+            {resolvedButtonText}
           </button>
         </m.dialog>
       </m.div>

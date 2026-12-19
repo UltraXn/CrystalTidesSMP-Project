@@ -38,16 +38,18 @@ function BossTabNavigationHeader({
           <button
             key={tab.id}
             type="button"
+            aria-pressed={isActive}
             onClick={() => setActiveTab(tab.id)}
             style={{
-              padding: '0.4rem 0.7rem',
+              minHeight: '40px',
+              padding: '0.4rem 0.75rem',
               borderRadius: '6px',
-              fontSize: '0.75rem',
+              fontSize: '0.78rem',
               fontWeight: 'bold',
               border: '1px solid',
-              borderColor: isActive ? '#ef4444' : 'rgba(255,255,255,0.1)',
-              background: isActive ? 'rgba(239, 68, 68, 0.25)' : 'rgba(0,0,0,0.3)',
-              color: isActive ? '#fca5a5' : '#888',
+              borderColor: isActive ? '#f87171' : 'rgba(255,255,255,0.16)',
+              background: isActive ? 'rgba(239, 68, 68, 0.25)' : 'rgba(0,0,0,0.35)',
+              color: isActive ? '#fca5a5' : '#cbd5e1',
               cursor: 'pointer',
             }}
           >
@@ -271,20 +273,31 @@ Responde ÚNICAMENTE con el objeto JSON válido sin texto markdown adicional alr
               gap: '0.5rem',
             }}
           >
-            <Bot size={20} className="text-purple-400" /> Asistente IA - Importador & Generador JSON
+            <Bot size={20} className="text-purple-400" aria-hidden="true" /> Asistente IA - Importador & Generador JSON
             3D
           </h3>
           <button
             type="button"
             aria-label="Cerrar modal"
             onClick={onClose}
-            style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}
+            style={{
+              background: 'rgba(255,255,255,0.06)',
+              border: '1px solid rgba(255,255,255,0.14)',
+              borderRadius: '8px',
+              color: '#cbd5e1',
+              cursor: 'pointer',
+              minWidth: '40px',
+              minHeight: '40px',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
           >
-            <X size={18} />
+            <X size={18} aria-hidden="true" />
           </button>
         </div>
 
-        <p style={{ fontSize: '0.78rem', color: '#aaa', marginBottom: '1rem', lineHeight: '1.5' }}>
+        <p style={{ fontSize: '0.8rem', color: '#cbd5e1', marginBottom: '1rem', lineHeight: '1.5', textWrap: 'pretty' }}>
           Pega aquí la respuesta en formato <strong>JSON</strong> producida por ChatGPT, Gemini,
           Claude o cualquier modelo IA. Todos los campos (fases, modelo 3D, HP, habilidades y
           variantes) se auto-completarán automáticamente.
@@ -295,20 +308,21 @@ Responde ÚNICAMENTE con el objeto JSON válido sin texto markdown adicional alr
             type="button"
             onClick={handleCopyPrompt}
             style={{
-              background: 'rgba(168, 85, 247, 0.15)',
-              border: '1px solid rgba(168, 85, 247, 0.3)',
-              color: '#d8b4fe',
-              padding: '0.4rem 0.8rem',
+              background: 'rgba(168, 85, 247, 0.16)',
+              border: '1px solid rgba(192, 132, 252, 0.4)',
+              color: '#e9d5ff',
+              minHeight: '40px',
+              padding: '0.4rem 0.85rem',
               borderRadius: '6px',
-              fontSize: '0.75rem',
+              fontSize: '0.78rem',
               fontWeight: 'bold',
               cursor: 'pointer',
-              display: 'flex',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.35rem',
             }}
           >
-            {copiedPrompt ? <Check size={14} /> : <Copy size={14} />}
+            {copiedPrompt ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
             {copiedPrompt ? '¡Prompt Copiado!' : '📋 Copiar Prompt para IA'}
           </button>
         </div>
@@ -322,24 +336,25 @@ Responde ÚNICAMENTE con el objeto JSON válido sin texto markdown adicional alr
           style={{
             width: '100%',
             background: 'rgba(0,0,0,0.6)',
-            border: '1px solid rgba(255,255,255,0.1)',
+            border: '1px solid rgba(255,255,255,0.16)',
             borderRadius: '8px',
             padding: '0.8rem',
             color: '#a7f3d0',
             fontFamily: 'monospace',
             fontSize: '0.8rem',
-            outline: 'none',
             boxSizing: 'border-box',
             marginBottom: '1rem',
           }}
         />
 
         {importStatus && (
-          <div
+          <output
+            aria-live="polite"
             style={{
+              display: 'block',
               padding: '0.6rem 0.8rem',
               borderRadius: '6px',
-              fontSize: '0.78rem',
+              fontSize: '0.8rem',
               fontWeight: 'bold',
               marginBottom: '1rem',
               background: importStatus.startsWith('✅')
@@ -348,12 +363,12 @@ Responde ÚNICAMENTE con el objeto JSON válido sin texto markdown adicional alr
               color: importStatus.startsWith('✅') ? '#86efac' : '#fca5a5',
               border: '1px solid',
               borderColor: importStatus.startsWith('✅')
-                ? 'rgba(34, 197, 94, 0.3)'
-                : 'rgba(239, 68, 68, 0.3)',
+                ? 'rgba(34, 197, 94, 0.35)'
+                : 'rgba(248, 113, 113, 0.35)',
             }}
           >
             {importStatus}
-          </div>
+          </output>
         )}
 
         <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem' }}>
@@ -361,12 +376,14 @@ Responde ÚNICAMENTE con el objeto JSON válido sin texto markdown adicional alr
             type="button"
             onClick={onClose}
             style={{
-              background: 'transparent',
-              border: 'none',
-              color: '#888',
+              background: 'rgba(255,255,255,0.06)',
+              border: '1px solid rgba(255,255,255,0.16)',
+              borderRadius: '6px',
+              color: '#cbd5e1',
+              minHeight: '40px',
               padding: '0.5rem 1rem',
               cursor: 'pointer',
-              fontSize: '0.8rem',
+              fontSize: '0.82rem',
             }}
           >
             Cancelar
@@ -529,7 +546,7 @@ export function BossMetadataFields({ formData, setFormData }: Readonly<BossMetad
           style={{
             fontSize: '0.85rem',
             fontWeight: 'bold',
-            color: '#ef4444',
+            color: '#f87171',
             textTransform: 'uppercase',
             letterSpacing: '1px',
             display: 'flex',
@@ -540,7 +557,7 @@ export function BossMetadataFields({ formData, setFormData }: Readonly<BossMetad
           <span>🐉 Configuración de Entidades, Mods & Bosses 3D</span>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', flexWrap: 'wrap' }}>
           <button
             type="button"
             onClick={() => setShowAiModal(true)}
@@ -548,38 +565,44 @@ export function BossMetadataFields({ formData, setFormData }: Readonly<BossMetad
               background: 'rgba(168, 85, 247, 0.2)',
               border: '1px solid rgba(168, 85, 247, 0.5)',
               color: '#e9d5ff',
-              padding: '0.35rem 0.65rem',
+              minHeight: '40px',
+              padding: '0.4rem 0.75rem',
               borderRadius: '6px',
               cursor: 'pointer',
-              fontSize: '0.72rem',
+              fontSize: '0.75rem',
               fontWeight: 'bold',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.35rem',
             }}
             title="Importar una entidad completa pegando un JSON generado por IA"
           >
-            <Sparkles size={13} /> ✨ Importar desde IA / JSON
+            <Sparkles size={14} aria-hidden="true" /> ✨ Importar desde IA / JSON
           </button>
           <button
             type="button"
             onClick={handleCopyCurrentJson}
             style={{
-              background: 'rgba(59, 130, 246, 0.15)',
-              border: '1px solid rgba(59, 130, 246, 0.4)',
+              background: 'rgba(59, 130, 246, 0.16)',
+              border: '1px solid rgba(96, 165, 250, 0.45)',
               color: '#bfdbfe',
-              padding: '0.35rem 0.65rem',
+              minHeight: '40px',
+              padding: '0.4rem 0.75rem',
               borderRadius: '6px',
               cursor: 'pointer',
-              fontSize: '0.72rem',
+              fontSize: '0.75rem',
               fontWeight: 'bold',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.35rem',
             }}
             title="Copiar la configuración actual del Boss en formato JSON"
           >
-            {copiedJson ? <Check size={13} /> : <FileCode size={13} />}
+            {copiedJson ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <FileCode size={14} aria-hidden="true" />
+            )}
             {copiedJson ? '¡JSON Copiado!' : 'Copiar JSON Boss'}
           </button>
         </div>

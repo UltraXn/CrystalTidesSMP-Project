@@ -7,6 +7,7 @@ import WikiBoss3DCard from '../../Wiki/WikiBoss3DCard';
 import { useTranslation } from 'react-i18next';
 import { TFunction } from 'i18next';
 import { WikiArticle } from '../../../services/wikiService';
+import { useAdminDialog } from '../useAdminDialog';
 import { BossMetadataFields } from './BossForm/BossMetadataFields';
 
 const INPUT_BORDER = '1px solid rgba(255, 255, 255, 0.1)';
@@ -140,7 +141,7 @@ function WikiArticleEditorFields({
 }: Readonly<WikiArticleEditorFieldsProps>) {
   return (
     <>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem' }}>
         <div className="input-group" style={{ marginBottom: '1.5rem' }}>
           <label
             htmlFor="wiki-article-title"
@@ -148,7 +149,7 @@ function WikiArticleEditorFields({
               display: 'block',
               fontSize: '0.75rem',
               textTransform: 'uppercase',
-              color: '#555',
+              color: '#cbd5e1',
               marginBottom: '0.5rem',
               letterSpacing: '1px',
             }}
@@ -169,7 +170,6 @@ function WikiArticleEditorFields({
               borderRadius: '8px',
               padding: INPUT_PADDING,
               color: '#fff',
-              outline: 'none',
             }}
           />
         </div>
@@ -180,7 +180,7 @@ function WikiArticleEditorFields({
               display: 'block',
               fontSize: '0.75rem',
               textTransform: 'uppercase',
-              color: '#555',
+              color: '#cbd5e1',
               marginBottom: '0.5rem',
               letterSpacing: '1px',
             }}
@@ -203,7 +203,6 @@ function WikiArticleEditorFields({
               borderRadius: '8px',
               padding: INPUT_PADDING,
               color: '#fff',
-              outline: 'none',
             }}
           />
         </div>
@@ -330,7 +329,7 @@ function WikiArticleEditorFields({
             display: 'block',
             fontSize: '0.75rem',
             textTransform: 'uppercase',
-            color: '#555',
+            color: '#cbd5e1',
             marginBottom: '0.5rem',
             letterSpacing: '1px',
           }}
@@ -350,7 +349,6 @@ function WikiArticleEditorFields({
             borderRadius: '8px',
             padding: INPUT_PADDING,
             color: '#fff',
-            outline: 'none',
             fontFamily: 'monospace',
             fontSize: '0.9rem',
           }}
@@ -399,6 +397,7 @@ function WikiArticleForm({
         style={{
           display: 'flex',
           gap: '0.5rem',
+          flexWrap: 'wrap',
           marginBottom: '1.5rem',
           borderBottom: INPUT_BORDER,
           paddingBottom: '0.8rem',
@@ -406,43 +405,47 @@ function WikiArticleForm({
       >
         <button
           type="button"
+          aria-pressed={viewMode === 'editor'}
           onClick={() => setViewMode('editor')}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.4rem',
+            minHeight: '42px',
             padding: '0.5rem 1rem',
             borderRadius: '8px',
             background: viewMode === 'editor' ? 'rgba(255, 255, 255, 0.15)' : 'transparent',
             border:
               '1px solid ' + (viewMode === 'editor' ? 'rgba(255, 255, 255, 0.3)' : 'transparent'),
-            color: viewMode === 'editor' ? '#fff' : '#888',
+            color: viewMode === 'editor' ? '#fff' : '#cbd5e1',
             cursor: 'pointer',
             fontSize: '0.85rem',
             fontWeight: 'bold',
           }}
         >
-          <Edit3 size={15} /> Editor
+          <Edit3 size={15} aria-hidden="true" /> {t('admin.wiki.tab_editor', 'Editor')}
         </button>
         <button
           type="button"
+          aria-pressed={viewMode === 'preview'}
           onClick={() => setViewMode('preview')}
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             gap: '0.4rem',
+            minHeight: '42px',
             padding: '0.5rem 1rem',
             borderRadius: '8px',
             background: viewMode === 'preview' ? 'rgba(239, 68, 68, 0.2)' : 'transparent',
             border:
-              '1px solid ' + (viewMode === 'preview' ? 'rgba(239, 68, 68, 0.5)' : 'transparent'),
-            color: viewMode === 'preview' ? '#fca5a5' : '#888',
+              '1px solid ' + (viewMode === 'preview' ? 'rgba(248, 113, 113, 0.5)' : 'transparent'),
+            color: viewMode === 'preview' ? '#fca5a5' : '#cbd5e1',
             cursor: 'pointer',
             fontSize: '0.85rem',
             fontWeight: 'bold',
           }}
         >
-          <Eye size={15} /> Vista Previa en Vivo
+          <Eye size={15} aria-hidden="true" /> {t('admin.wiki.tab_preview', 'Vista Previa en Vivo')}
         </button>
       </div>
 
@@ -452,15 +455,17 @@ function WikiArticleForm({
         <WikiArticleEditorFields formData={formData} setFormData={setFormData} t={t} />
       )}
 
-      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
+      <div style={{ display: 'flex', justifyContent: 'flex-end', flexWrap: 'wrap', gap: '1rem', marginTop: '2rem' }}>
         <button
           type="button"
           onClick={onClose}
           style={{
+            minHeight: '44px',
             padding: '0.8rem 2rem',
-            color: '#666',
-            background: 'transparent',
-            border: 'none',
+            color: '#cbd5e1',
+            background: 'rgba(255, 255, 255, 0.05)',
+            border: '1px solid rgba(255, 255, 255, 0.16)',
+            borderRadius: '8px',
             cursor: 'pointer',
           }}
         >
@@ -471,23 +476,25 @@ function WikiArticleForm({
           disabled={saving}
           className="btn-primary"
           style={{
+            minHeight: '44px',
             padding: '0.8rem 3rem',
             minWidth: '180px',
             display: 'flex',
+            alignItems: 'center',
             justifyContent: 'center',
           }}
         >
           {saving ? (
-            <Loader2 className="animate-spin" size={20} />
+            <Loader2 className="animate-spin" size={20} aria-hidden="true" />
           ) : (
             <>
               {isEditing ? (
                 <>
-                  <Save style={{ marginRight: '8px' }} /> {t('admin.wiki.update_btn')}
+                  <Save aria-hidden="true" style={{ marginRight: '8px' }} /> {t('admin.wiki.update_btn')}
                 </>
               ) : (
                 <>
-                  <Save style={{ marginRight: '8px' }} /> {t('admin.wiki.publish_btn')}
+                  <Save aria-hidden="true" style={{ marginRight: '8px' }} /> {t('admin.wiki.publish_btn')}
                 </>
               )}
             </>
@@ -507,6 +514,7 @@ export default function WikiArticleFormModal({
   saving,
 }: Readonly<WikiArticleFormModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen, onClose });
 
   return (
     <AnimatePresence>
@@ -525,11 +533,19 @@ export default function WikiArticleFormModal({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            padding: '2rem',
+            padding: '1rem',
+            overscrollBehavior: 'contain',
           }}
         >
           <motion.dialog
+            ref={dialogRef}
             open
+            aria-modal="true"
+            tabIndex={-1}
+            onCancel={(e) => {
+              e.preventDefault();
+              onClose();
+            }}
             aria-labelledby="wiki-article-modal-title"
             initial={{ scale: 0.9, y: 20 }}
             animate={{ scale: 1, y: 0 }}
@@ -540,9 +556,10 @@ export default function WikiArticleFormModal({
               borderRadius: '20px',
               width: '100%',
               maxWidth: '1250px',
-              maxHeight: '90vh',
+              maxHeight: '90dvh',
               overflowY: 'auto',
-              padding: '2.5rem',
+              overscrollBehavior: 'contain',
+              padding: 'clamp(1.25rem, 3vw, 2.5rem)',
             }}
           >
             <div
@@ -550,6 +567,7 @@ export default function WikiArticleFormModal({
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
+                gap: '1rem',
                 marginBottom: '2rem',
               }}
             >
@@ -560,7 +578,19 @@ export default function WikiArticleFormModal({
                 aria-label={t('common.close', 'Cerrar ventana')}
                 type="button"
                 onClick={onClose}
-                style={{ background: 'none', border: 'none', color: '#555', cursor: 'pointer' }}
+                style={{
+                  background: 'rgba(255,255,255,0.06)',
+                  border: '1px solid rgba(255,255,255,0.14)',
+                  borderRadius: '8px',
+                  color: '#cbd5e1',
+                  cursor: 'pointer',
+                  minWidth: '40px',
+                  minHeight: '40px',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  flexShrink: 0,
+                }}
               >
                 <X size={20} aria-hidden="true" />
               </button>

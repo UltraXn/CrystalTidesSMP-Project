@@ -11,9 +11,16 @@ vi.mock('@/hooks/useAdminData', () => ({
 }));
 
 vi.mock('framer-motion', () => {
-    const Component = ({ children, ...props }: React.PropsWithChildren<Record<string, unknown>>) => (
-        <div {...props}>{children}</div>
-    );
+    const Component = ({
+        children,
+        initial: _initial,
+        animate: _animate,
+        exit: _exit,
+        transition: _transition,
+        whileHover: _whileHover,
+        whileTap: _whileTap,
+        ...props
+    }: React.PropsWithChildren<Record<string, unknown>>) => <div {...props}>{children}</div>;
     return {
         m: { img: Component, div: Component, button: Component },
         motion: { img: Component, div: Component, button: Component },
@@ -31,5 +38,12 @@ describe('RootLayout', () => {
 
         const mainContent = document.getElementById('main-content');
         expect(mainContent).toBeInTheDocument();
+        expect(screen.getByRole('navigation', { name: /redes sociales/i })).toBeInTheDocument();
+    });
+
+    it('hides SocialSidebar on wiki routes to prevent sidebar overlap', () => {
+        renderWithProviders(<RootLayout />, { initialEntries: ['/wiki'] });
+
+        expect(screen.queryByRole('navigation', { name: /redes sociales/i })).not.toBeInTheDocument();
     });
 });

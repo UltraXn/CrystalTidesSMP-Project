@@ -64,7 +64,7 @@ export default function KanbanColumn({
           textAlign: 'inherit',
         }}
       >
-        <span className="column-count-premium">{cards.length}</span>
+        <span className="column-count-premium tabular-nums">{cards.length}</span>
 
         <div className="column-header-center">
           <div
@@ -75,7 +75,11 @@ export default function KanbanColumn({
         </div>
 
         <div className="toggle-icon-premium">
-          {isExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
+          {isExpanded ? (
+            <ChevronDown size={14} aria-hidden="true" />
+          ) : (
+            <ChevronRight size={14} aria-hidden="true" />
+          )}
         </div>
       </button>
 
@@ -92,7 +96,7 @@ export default function KanbanColumn({
           ))}
           {cards.length === 0 && (
             <div className="empty-column-placeholder">
-              <Layers />
+              <Layers aria-hidden="true" />
               <span>{t('admin.staff_hub.kanban.empty', 'Vacío')}</span>
             </div>
           )}

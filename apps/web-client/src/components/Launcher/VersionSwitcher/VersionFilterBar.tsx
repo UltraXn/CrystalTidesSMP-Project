@@ -32,28 +32,28 @@ export const VersionFilterBar: React.FC<Readonly<VersionFilterBarProps>> = ({
       <div
         style={{
           flex: 1,
-          minWidth: 200,
+          minWidth: 160,
           display: 'flex',
           alignItems: 'center',
           gap: 8,
           backgroundColor: 'rgba(255, 255, 255, 0.04)',
-          border: '1px solid rgba(255, 255, 255, 0.08)',
+          border: '1px solid rgba(255, 255, 255, 0.15)',
           borderRadius: 10,
           padding: '6px 12px',
         }}
       >
-        <Search size={14} aria-hidden="true" color="rgba(255, 255, 255, 0.4)" />
+        <Search size={14} aria-hidden="true" color="rgba(226, 232, 240, 0.8)" />
         <input
           type="text"
           aria-label="Buscar versión por número o nombre"
           placeholder="Buscar por versión o nombre..."
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
+          className="launcher-nav-btn"
           style={{
             flex: 1,
             background: 'none',
             border: 'none',
-            outline: 'none',
             color: '#FFF',
             fontSize: 12,
           }}
@@ -63,7 +63,7 @@ export const VersionFilterBar: React.FC<Readonly<VersionFilterBarProps>> = ({
       {/* Loader Pills */}
       <fieldset
         aria-label="Filtrar por mod loader"
-        style={{ display: 'flex', gap: 6, border: 'none', margin: 0, padding: 0 }}
+        style={{ display: 'flex', flexWrap: 'wrap', gap: 6, border: 'none', margin: 0, padding: 0 }}
       >
         {LOADERS.map((loader) => (
           <button

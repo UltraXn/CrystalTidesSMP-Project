@@ -51,13 +51,17 @@ export default function EventsList({
           </h3>
           <p
             style={{
-              color: 'rgba(255,255,255,0.4)',
+              color: 'rgba(255,255,255,0.74)',
               maxWidth: '400px',
               margin: '0 auto 2.5rem',
               lineHeight: '1.6',
+              textWrap: 'pretty',
             }}
           >
-            Todavía no has programado ningún evento. ¡Empieza creando uno nuevo!
+            {t(
+              'admin.events.empty_subtitle',
+              'Todavía no has programado ningún evento. ¡Empieza creando uno nuevo!',
+            )}
           </p>
           <button
             type="button"
@@ -65,7 +69,8 @@ export default function EventsList({
             onClick={onNew}
             style={{ padding: '1rem 2.5rem', fontSize: '1rem' }}
           >
-            <Plus style={{ marginRight: '10px' }} /> {t('admin.events.create_title')}
+            <Plus style={{ marginRight: '10px' }} aria-hidden="true" />{' '}
+            {t('admin.events.create_title')}
           </button>
         </div>
       </div>
@@ -77,7 +82,7 @@ export default function EventsList({
       {events.map((event) => (
         <div key={event.id} className="event-card-premium">
           <div className="event-card-top">
-            <div className="event-type-badge">{iconMap[event.type] || <Hammer />}</div>
+            <div className="event-type-badge">{iconMap[event.type] || <Hammer aria-hidden="true" />}</div>
             <span
               className="event-status-badge"
               style={{
@@ -98,8 +103,11 @@ export default function EventsList({
 
           <div className="event-card-footer">
             <div className="event-stats">
-              <Users size={18} style={{ color: 'var(--accent)' }} />
-              <span>{event.registrations?.length ?? 0} Registrados</span>
+              <Users size={18} style={{ color: 'var(--accent)' }} aria-hidden="true" />
+              <span className="tabular-nums">
+                {event.registrations?.length ?? 0}{' '}
+                {t('admin.events.registrations.registered_label', 'Registrados')}
+              </span>
             </div>
             <div className="event-actions">
               <button
@@ -107,24 +115,27 @@ export default function EventsList({
                 onClick={() => event.id && onViewRegistrations(event.id)}
                 className="event-btn-action"
                 title={t('admin.events.registrations.view_tooltip')}
+                aria-label={t('admin.events.registrations.view_tooltip')}
               >
-                <Users />
+                <Users aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => onEdit(event)}
                 className="event-btn-action"
                 title={t('admin.events.edit_title')}
+                aria-label={t('admin.events.edit_title')}
               >
-                <Edit />
+                <Edit aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => event.id && onDelete(event.id)}
                 className="event-btn-action delete"
                 title={t('admin.events.delete_tooltip')}
+                aria-label={t('admin.events.delete_tooltip')}
               >
-                <Trash2 />
+                <Trash2 aria-hidden="true" />
               </button>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
+import { useTranslation } from 'react-i18next';
 
 declare global {
     interface Window {
@@ -53,7 +54,9 @@ interface KoFiButtonProps {
     text?: string;
 }
 
-const KoFiButton = ({ kofiId = "G2G03Y8FL", text = "¡Dona por Ko-Fi!" }: KoFiButtonProps) => {
+const KoFiButton = ({ kofiId = "G2G03Y8FL", text }: KoFiButtonProps) => {
+    const { t } = useTranslation();
+    const label = text ?? t('hero.kofi_btn', '¡Dona por Ko-Fi!');
     const iconRef = useRef<HTMLImageElement>(null);
     const animationRef = useRef<gsap.core.Tween | null>(null);
 
@@ -84,7 +87,7 @@ const KoFiButton = ({ kofiId = "G2G03Y8FL", text = "¡Dona por Ko-Fi!" }: KoFiBu
             href={`https://ko-fi.com/${kofiId}`}
             target="_blank"
             rel="noopener noreferrer"
-            className='flex items-center gap-2 mt-6 px-6 py-2 bg-(--accent) text-black font-black uppercase tracking-widest rounded-xl hover:scale-105 transition-transform shadow-lg shadow-(--accent)/20 btn-donate-hero'
+            className='bg-(--accent) shadow-(--accent)/20 btn-donate-hero mt-6 flex min-h-11 items-center gap-2 rounded-xl px-6 py-2 font-black uppercase tracking-widest text-black shadow-lg transition-[transform,background-color,color,border-color,box-shadow] hover:scale-[1.03] active:scale-[0.96]'
             onMouseEnter={handleMouseEnter}
             onMouseLeave={handleMouseLeave}
             style={{
@@ -94,10 +97,11 @@ const KoFiButton = ({ kofiId = "G2G03Y8FL", text = "¡Dona por Ko-Fi!" }: KoFiBu
             <img
                 ref={iconRef}
                 src="https://storage.ko-fi.com/cdn/cup-border.png"
-                alt="Ko-fi donation icon"
+                alt=""
+                aria-hidden="true"
                 style={{ height: '20px', width: 'auto', display: 'block' }}
             />
-            <span>{text}</span>
+            <span>{label}</span>
         </a>
     );
 }

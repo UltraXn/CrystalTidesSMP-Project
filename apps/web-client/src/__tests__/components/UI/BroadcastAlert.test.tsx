@@ -36,7 +36,7 @@ describe("BroadcastAlert", () => {
   it("should render the alert when config is active and visible", () => {
     render(<BroadcastAlert />);
     expect(screen.getByText("Test Alert")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /action/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /cerrar aviso|close/i })).toBeInTheDocument();
   });
 
   it("should not render the alert when config is not active", () => {
@@ -49,7 +49,7 @@ describe("BroadcastAlert", () => {
 
   it("should not render the alert when user clicks close button", async () => {
     render(<BroadcastAlert />);
-    const closeButton = screen.getByRole("button", { name: /action/i });
+    const closeButton = screen.getByRole("button", { name: /cerrar aviso|close/i });
     await user.click(closeButton);
     expect(screen.queryByText("Test Alert")).not.toBeInTheDocument();
   });
@@ -69,7 +69,7 @@ describe("BroadcastAlert", () => {
     render(<BroadcastAlert />);
     const textElement = screen.getByText("Test Alert");
     const container = textElement.closest("div");
-    expect(container).toHaveStyle({ background: "#ef4444", color: "#fff" });
+    expect(container).toHaveStyle({ background: "#dc2626", color: "#fff" });
   });
 
   it("should render with correct styles for info type", () => {
@@ -80,7 +80,7 @@ describe("BroadcastAlert", () => {
     render(<BroadcastAlert />);
     const textElement = screen.getByText("Test Alert");
     const container = textElement.closest("div");
-    expect(container).toHaveStyle({ background: "#3b82f6", color: "#fff" });
+    expect(container).toHaveStyle({ background: "#1d4ed8", color: "#fff" });
   });
 
   it("should handle real-time updates from broadcastChanged event", async () => {

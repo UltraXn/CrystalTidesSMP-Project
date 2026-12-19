@@ -96,23 +96,25 @@ export default function DonationFeed({ mockDonations }: Readonly<DonationFeedPro
     };
   }, [mockDonations]);
 
-  const renderDonationCard = (donation: Donation, keyPrefix: string) => {
+  const renderDonationCard = (donation: Donation, keyPrefix: string, isDuplicate = false) => {
     const baseId =
       donation.id ?? donation.message_id ?? `card-${donation.from_name}-${donation.created_at}`;
     const id = `${keyPrefix}-${baseId}`;
     const isNew = newDonationIds.has(baseId);
-    const amount = Number(donation.amount);
+    const parsedAmount = Number(donation.amount);
+    const amount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
     const isPremium = amount >= 20; // Brillo dorado para donaciones >= 20
 
     return (
       <div
+        aria-hidden={isDuplicate || undefined}
         className={`donation-card ${isNew ? 'new-donation' : ''} ${isPremium ? 'premium-glow' : ''}`}
         key={id}
       >
         <div className="donation-header">
           <div className="donation-user">
-            <div className="donation-avatar">
-              <User size={20} />
+            <div className="donation-avatar" aria-hidden="true">
+              <User size={20} aria-hidden="true" />
             </div>
             <div className="donation-info">
               <h4>{donation.from_name}</h4>
@@ -120,16 +122,16 @@ export default function DonationFeed({ mockDonations }: Readonly<DonationFeedPro
             </div>
           </div>
           <div className="donation-amount-badge">
-            <Heart size={14} fill="currentColor" />
+            <Heart size={14} fill="currentColor" aria-hidden="true" />
             {donation.currency} {amount.toFixed(2)}
           </div>
         </div>
         {donation.message && (
-          <div className="donation-message">
+          <blockquote className="donation-message">
             "
             {i18n.language === 'en' && donation.message_en ? donation.message_en : donation.message}
             "
-          </div>
+          </blockquote>
         )}
       </div>
     );
@@ -184,8 +186,8 @@ export default function DonationFeed({ mockDonations }: Readonly<DonationFeedPro
           </div>
         ) : (
           <div className="donation-scroll-track">
-            {donations.map((d, i) => renderDonationCard(d, `A-${i}`))}
-            {donations.map((d, i) => renderDonationCard(d, `B-${i}`))}
+            {donations.map((d, i) => renderDonationCard(d, `A-${i}`, false))}
+            {donations.map((d, i) => renderDonationCard(d, `B-${i}`, true))}
           </div>
         )}
       </div>

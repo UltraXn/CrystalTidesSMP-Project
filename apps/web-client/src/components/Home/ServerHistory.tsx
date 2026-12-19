@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
-import { History } from 'lucide-react';
 import { Skeleton } from 'boneyard-js/react';
 import { useTranslation } from 'react-i18next';
 import Section from '../Layout/Section';
@@ -40,14 +39,10 @@ export default function ServerHistory() {
       <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Header Section */}
         <div className="mb-14 text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#00e5ff]/30 bg-[#00e5ff]/10 px-4 py-1.5 text-xs font-black uppercase tracking-widest text-[#00e5ff] backdrop-blur-md">
-            <History className="size-3.5" />
-            <span>{t('history_section.badge', 'NUESTRA HISTORIA')}</span>
-          </div>
-          <h2 className="mt-4 text-3xl font-black uppercase tracking-tight text-white sm:text-5xl md:text-6xl">
+          <h2 className="text-[clamp(2rem,1.25rem+3vw,3.75rem)] font-black uppercase tracking-tight text-white text-balance">
             {t('history_section.title', 'Historia de CrystalTides SMP')}
           </h2>
-          <p className="mx-auto mt-4 max-w-2xl text-sm font-medium text-gray-400 sm:text-base">
+          <p className="mx-auto mt-4 max-w-2xl text-sm font-medium text-slate-300 text-pretty sm:text-base">
             {t(
               'history_section.desc',
               'De una pequeña pecerita entre amigos a una red comunitaria dedicada.',

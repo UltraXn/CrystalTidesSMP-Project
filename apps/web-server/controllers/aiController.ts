@@ -1,8 +1,10 @@
+import crypto from 'node:crypto';
 import { Request, Response } from 'express';
+import { internalAIPipelineBodySchema } from '@crystaltides/shared';
 import { supabase } from '../services/ragService.js';
 import { generateNewspaperEdition } from '../services/newspaperService.js';
 import { generateDailyQuests } from '../services/questService.js';
-import { executeDailyAIPipeline } from '../services/aiCronService.js';
+import { executeDailyAIPipeline, executeBossPollJob } from '../services/aiCronService.js';
 import { generateAIBossPoll } from '../services/aiPollService.js';
 
 const TABLE_NEWSPAPER = 'ai_newspaper_editions';
@@ -168,8 +170,77 @@ export async function triggerQuestsGeneration(req: Request, res: Response): Prom
  */
 export async function triggerFullPipeline(req: Request, res: Response): Promise<void> {
   try {
-    await executeDailyAIPipeline();
-    res.json({ message: 'Pipeline diario de IA ejecutado correctamente.' });
+    const result = await executeDailyAIPipeline();
+    res.json({ message: 'Pipeline diario de IA ejecutado correctamente.', result });
+  } catch (err: unknown) {
+    sendErrorResponse(res, err);
+  }
+}
+
+function verifySchedulerSecretToken(req: Request): { ok: boolean; status: 401 | 503; error?: string } {
+  const configuredSecret = (process.env.SCHEDULER_SECRET ?? process.env.BOT_API_KEY ?? '').trim();
+  if (!configuredSecret) {
+    return {
+      ok: false,
+      status: 503,
+      error: 'SCHEDULER_SECRET is not configured on the server.',
+    };
+  }
+
+  const headerSecret = req.headers['x-scheduler-secret'];
+  const authHeader = req.headers.authorization;
+  let candidate = '';
+  if (typeof headerSecret === 'string' && headerSecret.trim()) {
+    candidate = headerSecret.trim();
+  } else if (typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')) {
+    candidate = authHeader.slice(7).trim();
+  }
+
+  const candidateBuf = Buffer.from(candidate);
+  const expectedBuf = Buffer.from(configuredSecret);
+  if (
+    candidateBuf.length === 0 ||
+    candidateBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(candidateBuf, expectedBuf)
+  ) {
+    return { ok: false, status: 401, error: 'Unauthorized scheduler request' };
+  }
+
+  return { ok: true, status: 401 };
+}
+
+/**
+ * POST /api/ai/internal/run-pipeline (Cloud Scheduler)
+ * Dispara el pipeline de Orion Fase 0 usando lock idempotente en `background_jobs`.
+ */
+export async function triggerInternalSchedulerPipeline(req: Request, res: Response): Promise<void> {
+  try {
+    const authCheck = verifySchedulerSecretToken(req);
+    if (!authCheck.ok) {
+      res.status(authCheck.status).json({ error: authCheck.error });
+      return;
+    }
+
+    const parsedBody = internalAIPipelineBodySchema.safeParse(req.body ?? {});
+    if (!parsedBody.success) {
+      res.status(400).json({ error: 'Invalid scheduler payload' });
+      return;
+    }
+
+    const { job, run_key } = parsedBody.data;
+    const results: Record<string, unknown> = {};
+
+    if (job === 'daily' || job === 'all') {
+      results.daily = await executeDailyAIPipeline(run_key ? `${run_key}:daily` : undefined);
+    }
+
+    if (job === 'boss_poll' || job === 'all') {
+      results.boss_poll = await executeBossPollJob(
+        run_key ? `${run_key}:boss_poll` : undefined,
+      );
+    }
+
+    res.json({ success: true, job, results });
   } catch (err: unknown) {
     sendErrorResponse(res, err);
   }

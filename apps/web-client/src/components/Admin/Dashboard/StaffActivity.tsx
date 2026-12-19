@@ -52,7 +52,7 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
             justifyContent: 'center',
           }}
         >
-          <Users style={{ color: 'var(--accent)' }} />
+          <Users style={{ color: 'var(--accent)' }} aria-hidden="true" />
         </div>
         <span style={{ fontSize: '1.1rem', fontWeight: '800', color: '#fff' }}>
           {t('admin.dashboard.staff.title')}
@@ -69,6 +69,7 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
               borderRadius: '8px',
               marginLeft: 'auto',
               letterSpacing: '0.5px',
+              fontVariantNumeric: 'tabular-nums',
             }}
           >
             {staffOnline.length} ON
@@ -79,7 +80,13 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
       <div style={{ flex: 1 }}>
         {serverOnline || staffOnline.length > 0 ? (
           <div
-            style={{ maxHeight: '350px', overflowY: 'auto', paddingRight: '5px' }}
+            style={{
+              maxHeight: '350px',
+              overflowY: 'auto',
+              overscrollBehavior: 'contain',
+              scrollbarGutter: 'stable',
+              paddingRight: '5px',
+            }}
             className="custom-scrollbar"
           >
             {staffOnline.length > 0 ? (
@@ -97,7 +104,6 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
                   alignItems: 'center',
                   justifyContent: 'center',
                   padding: '3rem 0',
-                  opacity: 0.5,
                 }}
               >
                 <div
@@ -105,20 +111,20 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
                     width: '64px',
                     height: '64px',
                     borderRadius: '50%',
-                    background: 'rgba(255,255,255,0.03)',
+                    background: 'rgba(255,255,255,0.05)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     marginBottom: '1rem',
                   }}
                 >
-                  <Users size={24} style={{ color: 'rgba(255,255,255,0.4)' }} />
+                  <Users size={24} style={{ color: 'rgba(255,255,255,0.72)' }} aria-hidden="true" />
                 </div>
                 <p
                   style={{
                     margin: 0,
                     fontStyle: 'italic',
-                    color: 'rgba(255,255,255,0.4)',
+                    color: 'rgba(255,255,255,0.74)',
                     fontWeight: '500',
                   }}
                 >
@@ -136,7 +142,7 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
               justifyContent: 'center',
             }}
           >
-            <p style={{ color: 'rgba(255,255,255,0.3)', textAlign: 'center', fontWeight: '500' }}>
+            <p style={{ color: 'rgba(255,255,255,0.72)', textAlign: 'center', fontWeight: '500' }}>
               {t('admin.dashboard.staff.offline_msg')}
             </p>
           </div>

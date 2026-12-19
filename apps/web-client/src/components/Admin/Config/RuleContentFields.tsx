@@ -32,6 +32,8 @@ export function RuleContentFields({
             display: 'flex',
             justifyContent: JUSTIFY_SPACE_BETWEEN,
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
             marginBottom: '0.5rem',
           }}
         >
@@ -46,19 +48,20 @@ export function RuleContentFields({
             type="button"
             className="modal-btn-secondary"
             style={{
-              padding: '0.2rem 0.8rem',
-              fontSize: '0.7rem',
-              display: 'flex',
+              minHeight: '40px',
+              padding: '0.35rem 0.85rem',
+              fontSize: '0.78rem',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.35rem',
             }}
             onClick={() => onTranslate(formData.title ?? '', 'en', 'title_en')}
             disabled={!formData.title}
           >
             {translatingField === 'title_en' ? (
-              <Loader2 className="spin" size={12} />
+              <Loader2 className="spin" size={14} aria-hidden="true" />
             ) : (
-              <Languages size={12} />
+              <Languages size={14} aria-hidden="true" />
             )}{' '}
             {t('admin.settings.rules.translate_to_en', 'Traducir a EN')}
           </button>
@@ -79,6 +82,8 @@ export function RuleContentFields({
             display: 'flex',
             justifyContent: JUSTIFY_SPACE_BETWEEN,
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
             marginBottom: '0.5rem',
           }}
         >
@@ -93,19 +98,20 @@ export function RuleContentFields({
             type="button"
             className="modal-btn-secondary"
             style={{
-              padding: '0.2rem 0.8rem',
-              fontSize: '0.7rem',
-              display: 'flex',
+              minHeight: '40px',
+              padding: '0.35rem 0.85rem',
+              fontSize: '0.78rem',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.35rem',
             }}
             onClick={() => onTranslate(formData.title_en ?? '', 'es', 'title')}
             disabled={!formData.title_en}
           >
             {translatingField === 'title' ? (
-              <Loader2 className="spin" size={12} />
+              <Loader2 className="spin" size={14} aria-hidden="true" />
             ) : (
-              <Languages size={12} />
+              <Languages size={14} aria-hidden="true" />
             )}{' '}
             {t('admin.settings.rules.translate_to_es', 'Traducir a ES')}
           </button>
@@ -126,6 +132,8 @@ export function RuleContentFields({
             display: 'flex',
             justifyContent: JUSTIFY_SPACE_BETWEEN,
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
             marginBottom: '0.5rem',
           }}
         >
@@ -140,19 +148,20 @@ export function RuleContentFields({
             type="button"
             className="modal-btn-secondary"
             style={{
-              padding: '0.2rem 0.8rem',
-              fontSize: '0.7rem',
-              display: 'flex',
+              minHeight: '40px',
+              padding: '0.35rem 0.85rem',
+              fontSize: '0.78rem',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.35rem',
             }}
             onClick={() => onTranslate(formData.content ?? '', 'en', 'content_en')}
             disabled={!formData.content}
           >
             {translatingField === 'content_en' ? (
-              <Loader2 className="spin" size={12} />
+              <Loader2 className="spin" size={14} aria-hidden="true" />
             ) : (
-              <Languages size={12} />
+              <Languages size={14} aria-hidden="true" />
             )}{' '}
             {t('admin.settings.rules.translate_to_en', 'Traducir a EN')}
           </button>
@@ -173,6 +182,8 @@ export function RuleContentFields({
             display: 'flex',
             justifyContent: JUSTIFY_SPACE_BETWEEN,
             alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: '0.5rem',
             marginBottom: '0.5rem',
           }}
         >
@@ -187,19 +198,20 @@ export function RuleContentFields({
             type="button"
             className="modal-btn-secondary"
             style={{
-              padding: '0.2rem 0.8rem',
-              fontSize: '0.7rem',
-              display: 'flex',
+              minHeight: '40px',
+              padding: '0.35rem 0.85rem',
+              fontSize: '0.78rem',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: '0.3rem',
+              gap: '0.35rem',
             }}
             onClick={() => onTranslate(formData.content_en ?? '', 'es', 'content')}
             disabled={!formData.content_en}
           >
             {translatingField === 'content' ? (
-              <Loader2 className="spin" size={12} />
+              <Loader2 className="spin" size={14} aria-hidden="true" />
             ) : (
-              <Languages size={12} />
+              <Languages size={14} aria-hidden="true" />
             )}{' '}
             {t('admin.settings.rules.translate_to_es', 'Traducir a ES')}
           </button>

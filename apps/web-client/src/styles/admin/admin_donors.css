@@ -16,22 +16,22 @@
 .donor-card-premium {
     position: relative;
     background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 28px;
     padding: 2rem;
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: background-color 0.25s, border-color 0.25s, transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s;
     overflow: hidden;
 }
 
 .donor-card-premium:hover {
     background: rgba(255, 255, 255, 0.05);
-    border-color: rgba(var(--accent-rgb), 0.3);
-    transform: translateY(-5px);
+    border-color: color-mix(in oklab, var(--accent) 35%, transparent);
+    transform: translateY(-4px);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
-                0 0 0 1px rgba(var(--accent-rgb), 0.1);
+                0 0 0 1px color-mix(in oklab, var(--accent) 16%, transparent);
 }
 
 .donor-card-accent {
@@ -91,22 +91,23 @@
 }
 
 .donor-rank-badge {
-    font-size: 0.65rem;
+    font-size: 0.7rem;
     font-weight: 900;
     text-transform: uppercase;
-    padding: 2px 8px;
-    background: rgba(var(--accent-rgb), 0.1);
+    padding: 3px 8px;
+    background: color-mix(in oklab, var(--accent) 14%, transparent);
     color: var(--accent);
     border-radius: 6px;
     letter-spacing: 0.05em;
-    border: 1px solid rgba(var(--accent-rgb), 0.1);
+    border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
 }
 
 .donor-description {
     font-size: 0.95rem;
-    color: rgba(255, 255, 255, 0.5);
+    color: rgba(255, 255, 255, 0.76);
     line-height: 1.6;
     font-style: italic;
+    text-wrap: pretty;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -119,16 +120,16 @@
     gap: 0.75rem;
     margin-top: auto;
     padding-top: 1rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .donor-btn-action {
     flex: 1;
-    height: 42px;
+    min-height: 44px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    background: rgba(255, 255, 255, 0.03);
-    color: rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.84);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -136,7 +137,7 @@
     font-size: 0.85rem;
     font-weight: 700;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .donor-btn-action:hover {
@@ -145,28 +146,34 @@
 }
 
 .donor-btn-action.edit:hover {
-    background: rgba(var(--accent-rgb), 0.1);
+    background: color-mix(in oklab, var(--accent) 15%, transparent);
     color: var(--accent);
-    border-color: rgba(var(--accent-rgb), 0.2);
+    border-color: color-mix(in oklab, var(--accent) 30%, transparent);
 }
 
 .donor-btn-action.delete:hover {
-    background: rgba(239, 68, 68, 0.1);
-    color: #ef4444;
-    border-color: rgba(239, 68, 68, 0.2);
+    background: rgba(239, 68, 68, 0.16);
+    color: #fca5a5;
+    border-color: rgba(248, 113, 113, 0.35);
 }
 
 .donor-drag-handle {
     position: absolute;
-    top: 1.5rem;
-    right: 1.5rem;
-    color: rgba(255, 255, 255, 0.1);
+    top: 1rem;
+    right: 1rem;
+    min-width: 40px;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    color: rgba(255, 255, 255, 0.55);
     cursor: grab;
-    transition: color 0.2s;
+    transition: color 0.2s, background-color 0.2s;
 }
 
 .donor-card-premium:hover .donor-drag-handle {
-    color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.85);
 }
 
 /* Modal Specifics */
@@ -199,23 +206,25 @@
 
 .rank-select-item {
     cursor: pointer;
+    min-height: 44px;
     display: flex;
     align-items: center;
     gap: 8px;
-    padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
+    padding: 8px 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 12px;
-    transition: all 0.2s;
+    color: rgba(255, 255, 255, 0.85);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .rank-select-item:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.09);
 }
 
 .rank-select-item.active {
-    background: rgba(var(--accent-rgb), 0.1);
-    border-color: rgba(var(--accent-rgb), 0.3);
+    background: color-mix(in oklab, var(--accent) 14%, transparent);
+    border-color: color-mix(in oklab, var(--accent) 40%, transparent);
     color: var(--accent);
 }
 

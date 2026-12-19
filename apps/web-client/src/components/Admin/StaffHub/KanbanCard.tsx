@@ -89,7 +89,7 @@ export default function KanbanCard({
               }}
             />
           ) : (
-            <UserCircle2 color="#333" size={18} />
+            <UserCircle2 color="#94a3b8" size={18} aria-hidden="true" />
           )}
           <span className="card-assignee-name">
             {card.assignee === 'Unassigned' || !card.assignee
@@ -113,15 +113,15 @@ function renderCardDateBadge(
   if (columnId === 'idea') {
     return (
       <div className="card-date-badge backlog">
-        <Clock size={10} color="#666" />
+        <Clock size={10} color="#cbd5e1" aria-hidden="true" />
         <span>{t('admin.staff_hub.kanban.card.backlog', 'Por confirmar')}</span>
       </div>
     );
   }
   if (dueDate) {
     return (
-      <div className="card-date-badge">
-        <Clock size={10} color="var(--accent)" />
+      <div className="card-date-badge tabular-nums">
+        <Clock size={10} color="var(--accent)" aria-hidden="true" />
         <span style={{ fontWeight: '800' }}>
           {hasTime
             ? formatTime(dueDate, {
@@ -137,8 +137,8 @@ function renderCardDateBadge(
 }
 
 function getPriorityColor(p: string) {
-  if (p === 'High') return '#ef4444';
-  if (p === 'Medium') return '#facc15';
-  if (p === 'Low') return '#10b981';
-  return '#ccc';
+  if (p === 'High') return '#f87171';
+  if (p === 'Medium') return '#fde047';
+  if (p === 'Low') return '#34d399';
+  return '#cbd5e1';
 }

@@ -140,33 +140,35 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
               aria-expanded={isOpen}
               aria-controls={contentId}
               onClick={() => handleToggle(faq.id)}
-              className="flex w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors sm:p-5"
+              className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 p-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--accent) sm:p-5"
             >
-              <div className="flex items-center gap-3 sm:gap-3.5">
+              <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
                 <div
-                  className={`flex size-9 shrink-0 items-center justify-center rounded-xl border transition-[colors,border-color,box-shadow] duration-300 ${
+                  aria-hidden="true"
+                  className={`flex size-9 shrink-0 items-center justify-center rounded-xl border transition-[color,background-color,border-color,box-shadow] duration-300 ${
                     isOpen
                       ? 'border-(--accent)/50 bg-(--accent)/15 text-(--accent) shadow-[0_0_15px_rgba(137,217,209,0.3)]'
-                      : 'border-white/10 bg-white/5 text-gray-400'
+                      : 'border-white/15 bg-white/5 text-slate-300'
                   }`}
                 >
                   <Icon className="size-4.5" />
                 </div>
-                <div>
-                  <span className="block text-[11px] font-black uppercase tracking-wider text-cyan-400/80">
-                    {faq.categoryLabel}
-                  </span>
-                  <h3 className="mt-0.5 text-xs font-bold text-white sm:text-sm">
+                <div className="min-w-0">
+                  <h3 className="text-xs font-bold text-white text-balance sm:text-sm">
                     {t(faq.questionKey, faq.defaultQuestion)}
                   </h3>
+                  <span className="mt-0.5 block text-[11px] font-bold uppercase tracking-wider text-cyan-300">
+                    {faq.categoryLabel}
+                  </span>
                 </div>
               </div>
 
               <div
-                className={`flex size-7 shrink-0 items-center justify-center rounded-lg border transition-transform duration-300 ${
+                aria-hidden="true"
+                className={`flex size-8 shrink-0 items-center justify-center rounded-lg border transition-transform duration-300 ${
                   isOpen
                     ? 'border-(--accent)/40 bg-(--accent)/10 text-(--accent) rotate-180'
-                    : 'border-white/10 bg-white/5 text-gray-400'
+                    : 'border-white/15 bg-white/5 text-slate-300'
                 }`}
               >
                 <ChevronDown className="size-3.5" />
@@ -181,7 +183,7 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
               }`}
             >
               <div className="min-h-0">
-                <div className="border-t border-white/5 bg-black/40 px-5 py-4 text-xs/relaxed text-gray-300 sm:px-6 sm:py-5 sm:text-sm/relaxed">
+                <div className="border-t border-white/10 bg-black/40 px-5 py-4 text-xs/relaxed text-slate-200 text-pretty sm:px-6 sm:py-5 sm:text-sm/relaxed">
                   <p>{t(faq.answerKey, faq.defaultAnswer)}</p>
                 </div>
               </div>
@@ -193,12 +195,12 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
   );
 
   const discordCallout = (
-    <div className="bg-linear-to-r relative z-10 flex flex-col items-center justify-between gap-3.5 rounded-2xl border border-white/10 from-purple-950/20 via-black/40 to-cyan-950/20 p-5 text-center sm:flex-row sm:text-left">
+    <div className="bg-linear-to-r relative z-10 flex flex-col items-center justify-between gap-3.5 rounded-2xl border border-white/15 from-purple-950/20 via-black/40 to-cyan-950/20 p-5 text-center sm:flex-row sm:text-left">
       <div className="space-y-0.5">
         <h4 className="text-xs font-black uppercase tracking-wider text-white">
           {t('home.faq.footer_q', '¿Tienes alguna otra duda o consulta?')}
         </h4>
-        <p className="text-[11px] text-gray-400">
+        <p className="text-xs text-slate-300 text-pretty">
           {t(
             'home.faq.footer_a',
             'Nuestra comunidad y equipo de Staff están siempre disponibles en Discord.',
@@ -209,7 +211,7 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
         href="https://discord.com/invite/TDmwYNnvyT"
         target="_blank"
         rel="noopener noreferrer"
-        className="hover:border-(--accent)/50 hover:bg-(--accent)/10 inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-[11px] font-black uppercase tracking-widest text-white shadow-lg transition-[transform,colors,background-color,border-color,box-shadow] duration-300 hover:scale-105 active:scale-95"
+        className="hover:border-(--accent)/50 hover:bg-(--accent)/10 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-lg transition-[transform,color,background-color,border-color,box-shadow] duration-300 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
       >
         <span>{t('home.faq.join_discord', 'Ir a Discord')}</span>
       </a>
@@ -221,14 +223,17 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
       <div id="faq" className="flex flex-col gap-6">
         <div>
           <div className="mb-3 flex items-center gap-3">
-            <div className="bg-(--accent)/10 text-(--accent) border-(--accent)/20 flex size-12 shrink-0 items-center justify-center rounded-2xl border text-xl">
+            <div
+              aria-hidden="true"
+              className="bg-(--accent)/10 text-(--accent) border-(--accent)/20 flex size-12 shrink-0 items-center justify-center rounded-2xl border text-xl"
+            >
               <HelpCircle />
             </div>
-            <h3 className="text-3xl font-black uppercase tracking-tighter text-white">
+            <h3 className="text-3xl font-black uppercase tracking-tighter text-white text-balance">
               {t('home.faq.section_title', 'Preguntas Frecuentes')}
             </h3>
           </div>
-          <p className="text-xs font-medium text-gray-400 sm:text-sm">
+          <p className="text-xs font-medium text-slate-300 text-pretty sm:text-sm">
             {t(
               'home.faq.section_subtitle',
               'Resolvemos las dudas más habituales sobre conexión, compatibilidad, reglas y el launcher de CrystalTides SMP.',
@@ -246,7 +251,7 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
     <Section
       title={
         <div className="flex items-center justify-center gap-3">
-          <HelpCircle className="text-(--accent) text-3xl" />
+          <HelpCircle aria-hidden="true" className="text-(--accent) text-3xl" />
           <span className="uppercase tracking-widest text-white">
             {t('home.faq.section_title', 'Preguntas Frecuentes')}
           </span>
@@ -255,7 +260,7 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
     >
       <div className="relative mx-auto max-w-4xl space-y-8 px-4">
         {/* Subtitle */}
-        <p className="mx-auto max-w-2xl text-center text-sm/relaxed font-medium text-gray-400 sm:text-base">
+        <p className="mx-auto max-w-2xl text-center text-sm/relaxed font-medium text-slate-300 text-pretty sm:text-base">
           {t(
             'home.faq.section_subtitle',
             'Resolvemos las dudas más habituales sobre conexión, compatibilidad, reglas y el launcher de CrystalTides SMP.',
@@ -282,10 +287,10 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
             return (
               <div
                 key={faq.id}
-                className={`overflow-hidden rounded-2xl border transition-[colors,border-color,box-shadow] duration-300 ${
+                className={`overflow-hidden rounded-2xl border transition-[color,border-color,box-shadow] duration-300 ${
                   isOpen
                     ? 'border-(--accent)/40 bg-[#090d16]/95 shadow-[0_0_30px_rgba(137,217,209,0.1)]'
-                    : 'border-white/10 bg-[#080b12]/70 hover:border-white/20 hover:bg-[#0a0e18]/80'
+                    : 'border-white/15 bg-[#080b12]/70 hover:border-white/25 hover:bg-[#0a0e18]/80'
                 }`}
               >
                 <button
@@ -294,33 +299,35 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
                   aria-expanded={isOpen}
                   aria-controls={contentId}
                   onClick={() => handleToggle(faq.id)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 p-5 text-left transition-colors sm:p-6"
+                  className="flex min-h-12 w-full cursor-pointer items-center justify-between gap-4 p-5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--accent) sm:p-6"
                 >
-                  <div className="flex items-center gap-3.5 sm:gap-4">
+                  <div className="flex min-w-0 items-center gap-3.5 sm:gap-4">
                     <div
-                      className={`flex size-10 shrink-0 items-center justify-center rounded-xl border transition-[colors,border-color,box-shadow] duration-300 ${
+                      aria-hidden="true"
+                      className={`flex size-10 shrink-0 items-center justify-center rounded-xl border transition-[color,background-color,border-color,box-shadow] duration-300 ${
                         isOpen
                           ? 'border-(--accent)/50 bg-(--accent)/15 text-(--accent) shadow-[0_0_15px_rgba(137,217,209,0.3)]'
-                          : 'border-white/10 bg-white/5 text-gray-400'
+                          : 'border-white/15 bg-white/5 text-slate-300'
                       }`}
                     >
                       <Icon className="size-5" />
                     </div>
-                    <div>
-                      <span className="block text-xs font-black uppercase tracking-wider text-cyan-400/80">
-                        {faq.categoryLabel}
-                      </span>
-                      <h3 className="mt-0.5 text-sm font-bold text-white sm:text-base">
+                    <div className="min-w-0">
+                      <h3 className="text-sm font-bold text-white text-balance sm:text-base">
                         {t(faq.questionKey, faq.defaultQuestion)}
                       </h3>
+                      <span className="mt-0.5 block text-xs font-bold uppercase tracking-wider text-cyan-300">
+                        {faq.categoryLabel}
+                      </span>
                     </div>
                   </div>
 
                   <div
+                    aria-hidden="true"
                     className={`flex size-8 shrink-0 items-center justify-center rounded-lg border transition-transform duration-300 ${
                       isOpen
                         ? 'border-(--accent)/40 bg-(--accent)/10 text-(--accent) rotate-180'
-                        : 'border-white/10 bg-white/5 text-gray-400'
+                        : 'border-white/15 bg-white/5 text-slate-300'
                     }`}
                   >
                     <ChevronDown className="size-4" />
@@ -335,7 +342,7 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
                   }`}
                 >
                   <div className="min-h-0">
-                    <div className="border-t border-white/5 bg-black/40 px-6 py-5 text-sm/relaxed text-gray-300 sm:px-8 sm:py-6">
+                    <div className="border-t border-white/10 bg-black/40 px-6 py-5 text-sm/relaxed text-slate-200 text-pretty sm:px-8 sm:py-6">
                       <p>{t(faq.answerKey, faq.defaultAnswer)}</p>
                     </div>
                   </div>
@@ -346,12 +353,12 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
         </div>
 
         {/* Footer Help Callout */}
-        <div className="bg-linear-to-r relative z-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/10 from-purple-950/20 via-black/40 to-cyan-950/20 p-6 text-center sm:flex-row sm:text-left">
+        <div className="bg-linear-to-r relative z-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-white/15 from-purple-950/20 via-black/40 to-cyan-950/20 p-6 text-center sm:flex-row sm:text-left">
           <div className="space-y-1">
             <h4 className="text-sm font-black uppercase tracking-wider text-white">
               {t('home.faq.footer_q', '¿Tienes alguna otra duda o consulta?')}
             </h4>
-            <p className="text-xs text-gray-400">
+            <p className="text-xs text-slate-300 text-pretty">
               {t(
                 'home.faq.footer_a',
                 'Nuestra comunidad y equipo de Staff están siempre disponibles en Discord.',
@@ -362,7 +369,7 @@ export default function FaqSection({ embedded = false }: Readonly<FaqSectionProp
             href="https://discord.com/invite/TDmwYNnvyT"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:border-(--accent)/50 hover:bg-(--accent)/10 inline-flex shrink-0 items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-5 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-lg transition-[transform,colors,background-color,border-color,box-shadow] duration-300 hover:scale-105 active:scale-95"
+            className="hover:border-(--accent)/50 hover:bg-(--accent)/10 inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-2.5 text-xs font-black uppercase tracking-widest text-white shadow-lg transition-[transform,color,background-color,border-color,box-shadow] duration-300 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
           >
             <span>{t('home.faq.join_discord', 'Ir a Discord')}</span>
           </a>

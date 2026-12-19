@@ -29,7 +29,7 @@ export function WikiInfobox3DViewport({
     <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-black/60 shadow-inner">
       <div
         ref={containerRef}
-        className="h-65 relative flex w-full cursor-grab items-center justify-center focus:outline-none active:cursor-grabbing"
+        className="h-65 relative flex w-full cursor-grab items-center justify-center active:cursor-grabbing"
       >
         <canvas
           ref={canvasRef}
@@ -59,14 +59,14 @@ export function WikiInfobox3DViewport({
             type="button"
             onClick={resetRotation}
             aria-label="Restablecer rotación 3D"
-            className="hover:text-(--accent) cursor-pointer rounded-lg border border-white/10 bg-black/60 p-1.5 text-xs text-white/70 transition-colors hover:bg-[#168c80]/40"
+            className="hover:text-(--accent) focus-visible:outline-(--accent) flex size-11 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-black/70 text-xs text-neutral-200 transition-colors hover:bg-[#168c80]/40 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             title="Restablecer Rotación"
           >
-            <RotateCcw size={13} aria-hidden="true" />
+            <RotateCcw size={15} aria-hidden="true" />
           </button>
         </div>
 
-        <div className="absolute bottom-2 left-2 font-mono text-[10px] tracking-wider text-white/40">
+        <div className="pointer-events-none absolute bottom-2 left-2 font-mono text-[10px] tracking-wider text-neutral-300">
           Arrastra para rotar 360°
         </div>
       </div>
@@ -77,10 +77,10 @@ export function WikiInfobox3DViewport({
             type="button"
             aria-pressed={activePhase === 1}
             onClick={() => onPhaseChange(1)}
-            className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-black transition-colors ${
+            className={`focus-visible:outline-(--accent) min-h-11 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] ${
               activePhase === 1
                 ? 'bg-[#168c80] text-white shadow-md'
-                : 'bg-white/5 text-white/50 hover:text-white'
+                : 'bg-white/10 text-neutral-200 hover:text-white'
             }`}
           >
             Fase 1
@@ -89,10 +89,10 @@ export function WikiInfobox3DViewport({
             type="button"
             aria-pressed={activePhase === 2}
             onClick={() => onPhaseChange(2)}
-            className={`cursor-pointer rounded-lg px-3 py-1 text-xs font-black transition-colors ${
+            className={`min-h-11 cursor-pointer rounded-lg px-3.5 py-2 text-xs font-black transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96] ${
               activePhase === 2
-                ? 'bg-red-500 text-white shadow-md'
-                : 'bg-white/5 text-white/50 hover:text-white'
+                ? 'bg-red-600 text-white shadow-md'
+                : 'bg-white/10 text-neutral-200 hover:text-white'
             }`}
           >
             Fase 2 (Frenesí)

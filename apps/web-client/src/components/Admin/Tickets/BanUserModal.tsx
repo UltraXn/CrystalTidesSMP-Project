@@ -5,6 +5,7 @@ import { supabase } from '../../../services/supabaseClient';
 import { getAuthHeaders } from '../../../services/adminAuth';
 import { Ticket, AlertData } from './types';
 import { CustomAlert } from './Shared';
+import { useAdminDialog } from '../useAdminDialog';
 
 interface BanUserModalProps {
   ticket?: Ticket;
@@ -14,6 +15,7 @@ interface BanUserModalProps {
 
 export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserModalProps>) {
   const { t } = useTranslation();
+  const { dialogRef } = useAdminDialog({ isOpen: true, onClose });
   const [nickname, setNickname] = useState('');
   const [reason, setReason] = useState('');
   const [duration, setDuration] = useState('temp');
@@ -70,12 +72,32 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
   };
 
   return (
-    <div className="modal-overlay" style={{ backdropFilter: 'blur(5px)' }}>
+    <dialog
+      ref={dialogRef}
+      open
+      tabIndex={-1}
+      aria-modal="true"
+      aria-labelledby="ban-user-modal-title"
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      className="modal-overlay"
+      style={{
+        backdropFilter: 'blur(5px)',
+        margin: 0,
+        width: '100%',
+        height: '100dvh',
+        maxWidth: 'none',
+        maxHeight: 'none',
+        border: 'none',
+      }}
+    >
       <div
         className="admin-card modal-content"
         style={{
           width: '450px',
-          border: '1px solid #ef4444',
+          border: '1px solid #f87171',
           boxShadow: '0 0 20px rgba(239, 68, 68, 0.2)',
         }}
       >
@@ -89,25 +111,26 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
             paddingBottom: '1rem',
           }}
         >
-          <Gavel color="#ef4444" size={20} />
-          <h3 style={{ margin: 0, color: '#fff' }}>
+          <Gavel color="#f87171" size={20} aria-hidden="true" />
+          <h3 id="ban-user-modal-title" style={{ margin: 0, color: '#fff' }}>
             {t('admin.tickets.ban_modal.title', 'Banear Usuario Importuno')}
           </h3>
         </div>
 
-        <form onSubmit={handleBan}>
+        <form noValidate onSubmit={handleBan}>
           <div style={{ marginBottom: '1rem' }}>
             <label htmlFor="ban-nickname" className="admin-label">
               {t('admin.tickets.ban_modal.nickname', 'Nickname (Exacto)')}
             </label>
             <input
               id="ban-nickname"
+              required
               className="admin-input"
               value={nickname}
               onChange={(e) => setNickname(e.target.value)}
               placeholder={t('admin.tickets.ban_modal.nick_ph', 'Ej: Notch')}
             />
-            <div style={{ fontSize: '0.75rem', color: '#666', marginTop: '0.3rem' }}>
+            <div style={{ fontSize: '0.75rem', color: '#9ca3af', marginTop: '0.3rem' }}>
               {t('admin.tickets.ban_modal.nick_hint', 'Asegúrate de copiarlo bien del chat.')}
             </div>
           </div>
@@ -119,25 +142,29 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
             <div style={{ display: 'flex', gap: '1rem' }}>
               <button
                 type="button"
+                aria-pressed={duration === 'temp'}
                 className={`admin-tab-btn ${duration === 'temp' ? 'active' : ''}`}
                 onClick={() => setDuration('temp')}
                 style={{
                   flex: 1,
+                  minHeight: '44px',
                   textAlign: 'center',
-                  borderColor: duration === 'temp' ? 'var(--accent)' : '#333',
+                  borderColor: duration === 'temp' ? 'var(--accent)' : '#4b5563',
                 }}
               >
                 {t('admin.tickets.ban_modal.temp', 'Temporal')}
               </button>
               <button
                 type="button"
+                aria-pressed={duration === 'perm'}
                 className={`admin-tab-btn ${duration === 'perm' ? 'active' : ''}`}
                 onClick={() => setDuration('perm')}
                 style={{
                   flex: 1,
+                  minHeight: '44px',
                   textAlign: 'center',
-                  borderColor: duration === 'perm' ? '#ef4444' : '#333',
-                  color: duration === 'perm' ? '#ef4444' : '#aaa',
+                  borderColor: duration === 'perm' ? '#f87171' : '#4b5563',
+                  color: duration === 'perm' ? '#f87171' : '#cbd5e1',
                 }}
               >
                 {t('admin.tickets.ban_modal.perm', 'Permanente')}
@@ -206,20 +233,20 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
               paddingTop: '1rem',
             }}
           >
-            <button type="button" onClick={onClose} className="btn-secondary">
+            <button type="button" onClick={onClose} className="btn-secondary" style={{ minHeight: '44px' }}>
               {t('admin.tickets.create_modal.cancel', 'Cancelar')}
             </button>
             <button
               type="submit"
               className="btn-primary"
               disabled={loading}
-              style={{ background: '#ef4444', border: 'none', color: '#fff' }}
+              style={{ minHeight: '44px', background: '#b91c1c', border: 'none', color: '#fff' }}
             >
               {loading ? (
-                <Loader2 className="animate-spin" />
+                <Loader2 className="animate-spin" aria-hidden="true" />
               ) : (
                 <>
-                  <Gavel /> {t('admin.tickets.ban_modal.submit', 'Aplicar Martillo')}
+                  <Gavel aria-hidden="true" /> {t('admin.tickets.ban_modal.submit', 'Aplicar Martillo')}
                 </>
               )}
             </button>
@@ -229,6 +256,6 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
       {alert && (
         <CustomAlert message={alert.message} type={alert.type} onClose={() => setAlert(null)} />
       )}
-    </div>
+    </dialog>
   );
 }

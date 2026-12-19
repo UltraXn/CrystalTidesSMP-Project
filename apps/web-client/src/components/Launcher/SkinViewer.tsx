@@ -40,8 +40,8 @@ export const SkinViewer: React.FC<Readonly<SkinViewerProps>> = ({
       try {
         skinViewer = new skinview3d.SkinViewer({
           canvas: canvasRef.current!,
-          width: canvasRef.current!.clientWidth || 220,
-          height: canvasRef.current!.clientHeight || 340,
+          width: Math.max(canvasRef.current!.clientWidth || 220, 180),
+          height: Math.max(canvasRef.current!.clientHeight || 300, 220),
           skin: skinUrl,
         });
 
@@ -95,18 +95,28 @@ export const SkinViewer: React.FC<Readonly<SkinViewerProps>> = ({
 
     initViewer();
 
-    // Resize handler
+    // Resize handler (handles both viewport and container-query reflows)
     const handleResize = () => {
       if (skinViewer && canvasRef.current) {
-        skinViewer.width = canvasRef.current.clientWidth;
-        skinViewer.height = canvasRef.current.clientHeight;
+        const nextWidth = canvasRef.current.clientWidth;
+        const nextHeight = canvasRef.current.clientHeight;
+        if (nextWidth > 0 && nextHeight > 0) {
+          skinViewer.width = nextWidth;
+          skinViewer.height = nextHeight;
+        }
       }
     };
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(handleResize);
+    if (resizeObserver && canvasRef.current) {
+      resizeObserver.observe(canvasRef.current);
+    }
 
     return () => {
       isSubscribed = false;
       window.removeEventListener('resize', handleResize);
+      resizeObserver?.disconnect();
       const sv = skinViewer as unknown as { dispose?: () => void } | null;
       if (sv && typeof sv.dispose === 'function') {
         try {
@@ -160,14 +170,15 @@ export const SkinViewer: React.FC<Readonly<SkinViewerProps>> = ({
   }, [capeUrl]);
 
   return (
-    <div style={{ width: '100%', height: '100%', position: 'relative', ...style }}>
+    <div style={{ width: '100%', height: '100%', minHeight: 220, position: 'relative', ...style }}>
       <canvas
         ref={canvasRef}
+        aria-label={`Vista 3D interactiva de la skin de ${username}`}
+        className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
         style={{
           width: '100%',
           height: '100%',
           display: 'block',
-          outline: 'none',
           cursor: 'grab',
         }}
       />

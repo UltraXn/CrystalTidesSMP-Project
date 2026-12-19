@@ -155,7 +155,8 @@ describe('ConfirmationModal', () => {
         isDanger={true}
       />,
     );
-    expect(screen.getByTestId('confirmation-modal-confirm')).toHaveStyle({ background: '#e74c3c' });
+    const confirmBtn = screen.getByTestId('confirmation-modal-confirm');
+    expect(confirmBtn).toHaveStyle({ background: '#dc2626', color: '#fff' });
   });
 
   it('should render default styles when isDanger is false', () => {
@@ -171,6 +172,7 @@ describe('ConfirmationModal', () => {
     );
     expect(screen.getByTestId('confirmation-modal-confirm')).toHaveStyle({
       background: 'var(--accent)',
+      color: '#000',
     });
   });
 

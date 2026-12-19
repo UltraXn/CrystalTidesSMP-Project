@@ -31,14 +31,15 @@ export const AboutRolesBranchList: React.FC<Readonly<AboutRolesBranchListProps>>
             aria-selected={isActive}
             aria-controls={`role-panel-${role.id}`}
             onClick={() => onSelectRole(role.id)}
-            className={`group relative flex cursor-pointer items-center justify-between overflow-hidden rounded-2xl border p-4 text-left backdrop-blur-md transition-colors duration-300 ${
+            className={`group relative flex min-h-14 cursor-pointer items-center justify-between overflow-hidden rounded-2xl border p-4 text-left backdrop-blur-md transition-colors duration-300 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
               isActive
-                ? 'border-white/20 bg-white/5 shadow-[0_4px_20px_rgba(0,0,0,0.3)]'
-                : 'bg-white/3 border-white/5 hover:border-white/15 hover:bg-white/5'
+                ? 'border-white/30 bg-white/10 shadow-[0_4px_20px_rgba(0,0,0,0.3)]'
+                : 'bg-white/3 border-white/15 hover:border-white/25 hover:bg-white/5'
             }`}
           >
             {isActive && (
               <div
+                aria-hidden="true"
                 className="pointer-events-none absolute -inset-10 rounded-full opacity-25 blur-xl"
                 style={{
                   background: `radial-gradient(circle, ${role.colorHex} 0%, transparent 70%)`,
@@ -46,34 +47,38 @@ export const AboutRolesBranchList: React.FC<Readonly<AboutRolesBranchListProps>>
               />
             )}
 
-            <div className="relative z-10 flex items-center gap-4">
+            <div className="relative z-10 flex min-w-0 items-center gap-4">
               <div
                 className="flex size-12 shrink-0 items-center justify-center rounded-xl border p-2 shadow-md transition-colors duration-300"
                 style={{
-                  borderColor: isActive ? `${role.colorHex}80` : 'rgba(255,255,255,0.08)',
+                  borderColor: isActive ? `${role.colorHex}80` : 'rgba(255,255,255,0.12)',
                   backgroundColor: isActive ? `${role.colorHex}25` : 'rgba(0,0,0,0.5)',
                 }}
               >
                 <img
                   src={role.iconUrl}
-                  alt={role.title}
+                  alt=""
+                  aria-hidden="true"
+                  width={28}
+                  height={28}
                   className="size-7 object-contain drop-shadow-md"
                 />
               </div>
 
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-sm font-black tracking-tight text-white transition-colors group-hover:text-white">
                   {t(`about.roles.branch.${role.id}.title`, role.title)}
                 </h3>
-                <p className="text-xs font-medium text-gray-400">
+                <p className="text-xs font-medium text-slate-300">
                   {t(`about.roles.branch.${role.id}.subtitle`, role.subtitle)}
                 </p>
               </div>
             </div>
 
             <div
+              aria-hidden="true"
               className={`size-3 shrink-0 rounded-full border transition-colors ${
-                isActive ? 'scale-110 shadow-sm' : 'border-white/20 bg-transparent opacity-30'
+                isActive ? 'shadow-sm' : 'border-white/25 bg-transparent opacity-40'
               }`}
               style={{
                 backgroundColor: isActive ? role.colorHex : 'transparent',

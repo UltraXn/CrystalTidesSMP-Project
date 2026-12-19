@@ -28,21 +28,13 @@ interface HeroBackgroundCarouselProps {
 const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarouselProps) => {
   // React: uso de referencia estable por defecto
   const [loadSecondary, setLoadSecondary] = useState(false);
-  const prefersReducedMotion =
-    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const plugins = useMemo(() => {
-    const list = [createFade()]; // Embla: invocación de fábrica segura
-    if (!prefersReducedMotion) {
-      list.unshift(createAutoplay({ delay: 6000, stopOnInteraction: false })); // Embla: invocación de fábrica segura
-    }
-    return list;
-  }, [prefersReducedMotion]);
-
-  const [emblaRef] = useEmblaCarousel(
-    { loop: !prefersReducedMotion, watchDrag: false, duration: 40 },
-    plugins,
+  const plugins = useMemo(
+    () => [createAutoplay({ delay: 6000, stopOnInteraction: false }), createFade()],
+    [],
   );
+
+  const [emblaRef] = useEmblaCarousel({ loop: true, watchDrag: false, duration: 40 }, plugins);
 
   useEffect(() => {
     const timer = setTimeout(() => setLoadSecondary(true), 2500);
@@ -69,7 +61,7 @@ const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarou
                 src={slide.image}
                 alt=""
                 aria-hidden="true"
-                className="animate-slow-zoom absolute inset-0 size-full object-cover motion-reduce:animate-none"
+                className="animate-slow-zoom absolute inset-0 size-full object-cover"
                 fetchPriority={index === 0 ? 'high' : 'low'}
                 loading={index === 0 ? 'eager' : 'lazy'}
                 decoding="async"
@@ -97,7 +89,7 @@ const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarou
                   {slide.buttonText && (
                     <a
                       href={slide.link ?? '#'}
-                      className="bg-(--accent) inline-block rounded-2xl px-8 py-4 font-black uppercase tracking-widest text-black shadow-2xl transition-colors hover:scale-110 active:scale-95"
+                      className="bg-(--accent) inline-flex min-h-11 items-center justify-center rounded-2xl px-8 py-4 font-black uppercase tracking-widest text-black shadow-2xl transition-[background-color,color,transform] duration-200 hover:scale-[1.03] active:scale-[0.96]"
                     >
                       {slide.buttonText}
                     </a>

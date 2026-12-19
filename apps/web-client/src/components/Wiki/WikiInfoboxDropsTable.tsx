@@ -14,10 +14,10 @@ export function WikiInfoboxDropsTable({ drops }: Readonly<WikiInfoboxDropsTableP
         {drops.map((drop) => (
           <div
             key={`drop-${drop}`}
-            className="flex items-center justify-between rounded-lg border border-white/5 bg-black/40 p-2 text-xs"
+            className="flex items-center justify-between rounded-lg bg-black/40 p-2 text-xs"
           >
-            <span className="font-medium text-white/80">{drop.split('(')[0].trim()}</span>
-            <span className="text-(--accent) rounded-md border border-[#89d9d1]/20 bg-[#168c80]/20 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums">
+            <span className="font-medium text-neutral-200">{drop.split('(')[0].trim()}</span>
+            <span className="text-(--accent) rounded-md border border-[#89d9d1]/30 bg-[#168c80]/25 px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums">
               {drop.includes('(') ? `(${drop.split('(')[1]}` : '100%'}
             </span>
           </div>

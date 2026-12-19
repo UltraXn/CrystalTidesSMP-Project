@@ -78,8 +78,7 @@ const CONSTANTS = {
   DEFAULT_ACHIEVEMENT_ICON: '⭐',
   PREVIEW_BG: 'rgba(255,255,255,0.05)',
   BORDER_SEPARATOR: '1px solid rgba(255,255,255,0.1)',
-  TRANSLATE_TITLE: 'Traducir Automatically (via MyMemory API)',
-  VERSION_EN_LABEL: 'VERSION INGLÉS',
+  TRANSLATE_TITLE: 'Traducir automáticamente (vía MyMemory API)',
   INPUT_PREMIUM: 'input-premium',
   TEXTAREA_PREMIUM: 'textarea-premium',
 } as const;
@@ -144,6 +143,7 @@ const AutoTranslateButton = ({
   onClick,
   ariaLabel,
 }: Readonly<AutoTranslateButtonProps>) => {
+  const { t } = useTranslation();
   return (
     <button
       aria-label={ariaLabel}
@@ -153,18 +153,24 @@ const AutoTranslateButton = ({
       style={{
         background: 'none',
         border: 'none',
+        borderRadius: '8px',
+        minHeight: '40px',
+        padding: '0.25rem 0.5rem',
         cursor: isTranslating ? 'wait' : 'pointer',
         color: 'var(--accent)',
-        fontSize: '0.7rem',
-        display: 'flex',
+        fontSize: '0.75rem',
+        display: 'inline-flex',
         alignItems: 'center',
         gap: '4px',
-        opacity: isTranslating ? 0.5 : 0.8,
+        opacity: isTranslating ? 0.65 : 1,
+        transition: 'opacity 0.2s ease, background-color 0.2s ease',
       }}
-      title={CONSTANTS.TRANSLATE_TITLE}
+      title={t('admin.gamification.translate_title', CONSTANTS.TRANSLATE_TITLE)}
     >
-      <Languages size={12} className={isTranslating ? 'animate-spin' : ''} aria-hidden="true" />
-      {isTranslating ? 'Translating...' : 'Auto-Translate'}
+      <Languages size={14} className={isTranslating ? 'animate-spin' : ''} aria-hidden="true" />
+      {isTranslating
+        ? t('admin.gamification.translating', 'Traduciendo...')
+        : t('admin.gamification.translate_btn', 'Auto-traducir')}
     </button>
   );
 };
@@ -390,13 +396,13 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
           >
             <div
               style={{
-                fontSize: '0.7rem',
-                color: '#666',
+                fontSize: '0.75rem',
+                color: '#cbd5e1',
                 textTransform: 'uppercase',
                 fontWeight: 'bold',
               }}
             >
-              {CONSTANTS.VERSION_EN_LABEL}
+              {t('admin.gamification.version_en', 'VERSIÓN INGLÉS')}
             </div>
             <AutoTranslateButton
               ariaLabel={t(
@@ -671,17 +677,17 @@ const AchievementCardEdit = ({
           >
             <div
               style={{
-                fontSize: '0.7rem',
-                color: '#666',
+                fontSize: '0.75rem',
+                color: '#cbd5e1',
                 textTransform: 'uppercase',
                 fontWeight: 'bold',
               }}
             >
-              {CONSTANTS.VERSION_EN_LABEL}
+              {t('admin.gamification.version_en', 'VERSIÓN INGLÉS')}
             </div>
             <AutoTranslateButton
               ariaLabel={t(
-                'admin.gamification.auto_translate',
+                'admin.gamification.auto_translate_achievement',
                 'Traducir logro automáticamente al inglés',
               )}
               isTranslating={isTranslating}

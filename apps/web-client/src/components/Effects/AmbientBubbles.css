@@ -61,9 +61,3 @@
         display: none;
     }
 }
-
-@media (prefers-reduced-motion: reduce) {
-    .ambient-bubbles-container {
-        display: none;
-    }
-}

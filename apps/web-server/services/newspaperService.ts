@@ -1,6 +1,10 @@
+import { newspaperMarkdownSchema } from '@crystaltides/shared';
 import { supabase, searchModKnowledge } from './ragService.js';
 import { buildPressAgentPrompt } from './prompts/pressAgentPrompt.js';
-import { generateResilientLLMResponse } from './llmFallbackPipeline.js';
+import {
+  generateResilientLLMResponse,
+  getNewspaperFallbackMarkdown,
+} from './llmFallbackPipeline.js';
 
 const CONSTANTS = {
   FIELD_CREATED_AT: 'created_at',
@@ -346,15 +350,23 @@ export async function generateNewspaperEdition(): Promise<GeneratedNewspaperEdit
     temperature: 0.8,
   });
 
-  const { headline, summary } = extractHeadlineAndSummary(llmResult.text);
+  const validatedMarkdown = newspaperMarkdownSchema.safeParse(llmResult.text);
+  const fullMarkdown = validatedMarkdown.success
+    ? validatedMarkdown.data
+    : getNewspaperFallbackMarkdown();
+  if (!validatedMarkdown.success) {
+    console.warn('⚠️ Salida del Cronista no cumplió esquema Zod; usando plantilla determinista.');
+  }
+
+  const { headline, summary } = extractHeadlineAndSummary(fullMarkdown);
 
   const editionRecord: GeneratedNewspaperEdition = {
     issue_number: issueNumber,
     issue_date: todayStr,
     headline,
     front_page_summary: summary,
-    full_markdown: llmResult.text,
-    provider_used: llmResult.provider,
+    full_markdown: fullMarkdown,
+    provider_used: validatedMarkdown.success ? llmResult.provider : 'local_template',
   };
 
   const { data: savedData, error: dbErr } = await supabase
@@ -369,7 +381,7 @@ export async function generateNewspaperEdition(): Promise<GeneratedNewspaperEdit
     console.log(`✨ Edición #${issueNumber} guardada exitosamente en Supabase.`);
   }
 
-  await syncForumAnnouncementThread(issueNumber, todayStr, headline, llmResult.text);
+  await syncForumAnnouncementThread(issueNumber, todayStr, headline, fullMarkdown);
   await sendNewspaperToDiscordWebhook(editionRecord);
 
   return (savedData as GeneratedNewspaperEdition | null) || editionRecord;
