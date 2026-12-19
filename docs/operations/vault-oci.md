@@ -5,8 +5,10 @@ repo. Es el primer paso del cutover a OCI del
 [PR #29](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/29)
 (`docs/operations/oci-web-migration.md`, riesgo "Vault en modo dev").
 
-> **Nada de esto está aplicado en la VM.** Los pasos marcados con ⚠ cambian producción,
-> rotan credenciales o tocan DNS: se hacen solo con confirmación explícita.
+> **Aplicado el 2026-12-19, con desvíos** (Cloud Run ya no existía, así que no hubo paso 4).
+> Faltan el paso 5 y el cierre del paso 6. Ver
+> [`oci-cutover-2026-12-19.md`](oci-cutover-2026-12-19.md). Los pasos marcados con ⚠ cambian
+> producción, rotan credenciales o tocan DNS: se hacen solo con confirmación explícita.
 
 ## Problemas que resuelve
 

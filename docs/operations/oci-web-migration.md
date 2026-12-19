@@ -1,7 +1,8 @@
 # Migración del web de GCP (Cloud Run) a OCI
 
-Estado: **preparado en el repo, sin aplicar**. Nada de esto toca infraestructura real
-hasta que se sigan, a mano, los pasos de la [lista de cutover](#lista-de-cutover).
+Estado: **cutover hecho el 2026-12-19**, adelantado por el cierre de la facturación de GCP
+y con desvíos respecto a este plan. Qué se hizo, el estado final y los pendientes están en
+[`oci-cutover-2026-12-19.md`](oci-cutover-2026-12-19.md).
 
 Alcance: la API `apps/web-server` y la SPA `apps/web-client`. Supabase no se mueve. El
 servidor de juego (Paper + CrystalCore) y su MySQL tampoco.
