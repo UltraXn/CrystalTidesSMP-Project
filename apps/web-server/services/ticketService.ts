@@ -76,21 +76,25 @@ export const updateTicketStatus = async (ticketId: number, status: string) => {
 /**
  * Get ticket statistics (counts)
  */
-export const getTicketStats = async () => {
+export const getTicketStats = async (signal?: AbortSignal) => {
   // Count open tickets
-  const { count: openCount, error: errorOpen } = await supabase
+  const open = supabase
     .from('tickets')
     .select('*', { count: 'exact', head: true })
     .eq('status', 'open');
 
   // Count urgent/high tickets
-  const { count: urgentCount, error: errorUrgent } = await supabase
+  const urgent = supabase
     .from('tickets')
     .select('*', { count: 'exact', head: true })
     .in('priority', ['high', 'urgent'])
     .neq('status', 'closed')
     .neq('status', 'resolved');
 
+  const [{ count: openCount, error: errorOpen }, { count: urgentCount, error: errorUrgent }] =
+    await Promise.all(
+      signal ? [open.abortSignal(signal), urgent.abortSignal(signal)] : [open, urgent],
+    );
   if (errorOpen || errorUrgent) throw errorOpen || errorUrgent;
 
   return {

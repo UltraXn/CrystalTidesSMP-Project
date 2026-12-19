@@ -4,8 +4,11 @@ function createMockPool(): mysql.Pool {
   console.warn('⚠️ [Database] Using Mock Database Pool (MOCK_DATABASE=true)');
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const mockQueryHandler = async (sql: string, values?: any[]): Promise<[any, any]> => {
-    const sqlUpper = sql.toUpperCase();
+  const mockQueryHandler = async (
+    statement: string | mysql.QueryOptions,
+    values?: any[],
+  ): Promise<[any, any]> => {
+    const sqlUpper = (typeof statement === 'string' ? statement : statement.sql).toUpperCase();
 
     // 1. SHOW TABLES
     if (sqlUpper.includes('SHOW TABLES')) {
@@ -77,6 +80,9 @@ function createMockPool(): mysql.Pool {
     getConnection: async () => ({
       query: mockQueryHandler,
       execute: mockQueryHandler,
+      beginTransaction: async () => {},
+      commit: async () => {},
+      rollback: async () => {},
       release: () => {},
     }),
     end: async () => {},

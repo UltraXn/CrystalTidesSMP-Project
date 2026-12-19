@@ -786,7 +786,7 @@ export const TIER_COOLDOWNS: Record<string, number> = {
   emerald: 48,
   diamond: 72,
   iridium: 96,
-  ultra: 0,
+  ultra: 24,
 };
 
 export const TIER_PREFIXES: Record<string, string> = {

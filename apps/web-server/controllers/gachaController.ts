@@ -66,6 +66,11 @@ interface GachaErrorDefinition {
 // Error Mappings (Lookup Map for Cognitive Complexity <= 15)
 // ============================================================================
 const GACHA_ERROR_MAP: Readonly<Record<string, GachaErrorDefinition>> = {
+  GACHA_REQUEST_CONFLICT: {
+    statusCode: 409,
+    code: 'GACHA_REQUEST_CONFLICT',
+    message: 'The request ID was already used with different roll parameters.',
+  },
   ACCOUNT_NOT_LINKED: {
     statusCode: HTTP_STATUS_BAD_REQUEST,
     code: 'NOT_LINKED',
@@ -238,9 +243,11 @@ export const roll = async (req: Request, res: Response): Promise<Response> => {
     }
 
     const isAdmin = isUserAdmin(user.role);
-    const params = resolveRollParams(user, isAdmin, req.body as Partial<RollGachaPayload>);
+    const body = req.body as RollGachaPayload;
+    const params = resolveRollParams(user, isAdmin, body);
 
     const reward = await gachaService.rollGacha(
+      { actorId: user.id, requestId: body.requestId },
       params.targetUserId,
       params.tierId,
       params.quantity,

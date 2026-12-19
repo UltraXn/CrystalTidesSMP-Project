@@ -4,8 +4,11 @@ import { RowDataPacket } from 'mysql2';
 import { createClient, SupabaseClient, User } from '@supabase/supabase-js';
 import * as minecraftService from '../services/minecraftService.js';
 import * as skinService from '../services/skinService.js';
+import { encodeQueueCommand } from '../services/commandService.js';
 import pool from '../config/database.js';
 import { ensureString } from '../utils/typeUtils.js';
+import { STAFF_ROLES } from '../utils/roleUtils.js';
+import type { Pool, PoolConnection, ResultSetHeader } from 'mysql2/promise';
 
 // --- CONSTANTS ---
 /**
@@ -163,21 +166,24 @@ async function syncSupabaseMetadata(
   }
 }
 
+type SqlExecutor = Pick<Pool | PoolConnection, 'execute'>;
+
 async function syncMinecraftLink(
   sourceId: string,
   playerName: string,
   targetUserId: string,
+  executor: SqlExecutor = pool,
 ): Promise<void> {
-  await pool.execute(SQL.DELETE_BY_MINECRAFT_UUID, [sourceId]);
+  await executor.execute(SQL.DELETE_BY_MINECRAFT_UUID, [sourceId]);
 
-  const [existing] = await pool.execute<LinkedAccountRecord[]>(SQL.SELECT_LINK_BY_WEB_ID, [
+  const [existing] = await executor.execute<LinkedAccountRecord[]>(SQL.SELECT_LINK_BY_WEB_ID, [
     targetUserId,
   ]);
 
   if (existing.length > 0) {
     const oldRow = existing[0];
-    await pool.execute(SQL.DELETE_BY_WEB_USER_ID, [targetUserId]);
-    await pool.execute(SQL.INSERT_FULL_LINK, [
+    await executor.execute(SQL.DELETE_BY_WEB_USER_ID, [targetUserId]);
+    await executor.execute(SQL.INSERT_FULL_LINK, [
       sourceId,
       playerName,
       targetUserId,
@@ -187,7 +193,7 @@ async function syncMinecraftLink(
       oldRow.unlocked_tiers ?? null,
     ]);
   } else {
-    await pool.execute(SQL.INSERT_BASIC_LINK, [sourceId, playerName, targetUserId]);
+    await executor.execute(SQL.INSERT_BASIC_LINK, [sourceId, playerName, targetUserId]);
   }
 }
 
@@ -195,9 +201,10 @@ async function syncDiscordLink(
   sourceId: string,
   playerName: string,
   targetUserId: string,
+  executor: SqlExecutor = pool,
 ): Promise<void> {
-  await pool.execute(SQL.CLEAR_DISCORD_BY_DISCORD_ID, [sourceId]);
-  await pool.execute(SQL.UPDATE_DISCORD_BY_WEB_ID, [sourceId, playerName, targetUserId]);
+  await executor.execute(SQL.CLEAR_DISCORD_BY_DISCORD_ID, [sourceId]);
+  await executor.execute(SQL.UPDATE_DISCORD_BY_WEB_ID, [sourceId, playerName, targetUserId]);
 }
 
 async function syncDatabaseLink(
@@ -205,14 +212,15 @@ async function syncDatabaseLink(
   sourceId: string,
   playerName: string,
   targetUserId: string,
+  executor: SqlExecutor = pool,
 ): Promise<void> {
   if (source === SOURCES.MINECRAFT) {
-    await syncMinecraftLink(sourceId, playerName, targetUserId);
+    await syncMinecraftLink(sourceId, playerName, targetUserId, executor);
     return;
   }
 
   if (source === SOURCES.DISCORD) {
-    await syncDiscordLink(sourceId, playerName, targetUserId);
+    await syncDiscordLink(sourceId, playerName, targetUserId, executor);
   }
 }
 
@@ -429,14 +437,16 @@ export const getSkin = async (req: Request, res: Response) => {
   }
 };
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const isStaffRole = (role?: string): boolean =>
+  Boolean(role && STAFF_ROLES.includes(role.toLowerCase()));
+
 export const verifyLinkCode = async (req: Request, res: Response) => {
   try {
     const { code } = req.body;
     const authUserId = getAuthUserId(req as AuthenticatedRequest);
-    const userRole = (req as AuthenticatedRequest).user?.role?.toLowerCase();
-    const isStaff = Boolean(
-      userRole && ['admin', 'owner', 'developer', 'moderator', 'staff'].includes(userRole),
-    );
+    const isStaff = isStaffRole((req as AuthenticatedRequest).user?.role);
     const targetUserId = authUserId ?? (isStaff ? req.body.userId : undefined);
 
     if (!code || !targetUserId) {
@@ -448,18 +458,49 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
     }
 
     const upperCode = code.toUpperCase();
-    const [rows] = await pool.execute<UniversalLinkRecord[]>(SQL.SELECT_UNIVERSAL_LINK, [
-      upperCode,
-    ]);
+    const conn = await pool.getConnection();
+    let verification: UniversalLinkRecord;
 
-    if (rows.length === 0) {
-      return res.status(404).json({ error: 'Código inválido o inexistente.' });
-    }
+    try {
+      await conn.beginTransaction();
+      const [rows] = await conn.execute<UniversalLinkRecord[]>(
+        `${SQL.SELECT_UNIVERSAL_LINK} FOR UPDATE`,
+        [upperCode],
+      );
 
-    const verification = rows[0];
-    if (Date.now() > Number(verification.expires_at)) {
-      await pool.execute(SQL.DELETE_UNIVERSAL_CODE, [upperCode]);
-      return res.status(400).json({ error: 'El código ha expirado.' });
+      if (rows.length === 0) {
+        await conn.rollback();
+        return res.status(404).json({ error: 'Código inválido o inexistente.' });
+      }
+
+      verification = rows[0];
+      const [deleteResult] = await conn.execute<ResultSetHeader>(SQL.DELETE_UNIVERSAL_CODE, [
+        upperCode,
+      ]);
+
+      if (deleteResult.affectedRows !== 1) {
+        await conn.rollback();
+        return res.status(404).json({ error: 'Código inválido o ya utilizado.' });
+      }
+
+      if (Date.now() > Number(verification.expires_at)) {
+        await conn.commit();
+        return res.status(400).json({ error: 'El código ha expirado.' });
+      }
+
+      await syncDatabaseLink(
+        verification.source,
+        verification.source_id,
+        verification.player_name,
+        targetUserId,
+        conn,
+      );
+      await conn.commit();
+    } catch (txError) {
+      await conn.rollback().catch(() => {});
+      throw txError;
+    } finally {
+      conn.release();
     }
 
     const {
@@ -468,9 +509,6 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
       player_name: playerName,
       avatar_url: avatarUrl,
     } = verification;
-
-    await syncDatabaseLink(source, sourceId, playerName, targetUserId);
-    await pool.execute(SQL.DELETE_UNIVERSAL_CODE, [upperCode]);
 
     const token = extractAuthToken(req);
     if (source === SOURCES.MINECRAFT) {
@@ -498,11 +536,8 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
 export const initWebLink = async (req: Request, res: Response) => {
   try {
     const authUserId = getAuthUserId(req as AuthenticatedRequest);
-    const userRole = (req as AuthenticatedRequest).user?.role?.toLowerCase();
-    const isStaff = Boolean(
-      userRole && ['admin', 'owner', 'developer', 'moderator', 'staff'].includes(userRole),
-    );
-    const userId = (isStaff && req.body.userId) || authUserId || req.body.userId;
+    const isStaff = isStaffRole((req as AuthenticatedRequest).user?.role);
+    const userId = (isStaff && req.body.userId) || authUserId;
     if (!userId) {
       return res.status(400).json({ error: ERRORS.USER_ID_REQUIRED });
     }
@@ -532,10 +567,24 @@ export const initWebLink = async (req: Request, res: Response) => {
 
 export const checkLinkStatus = async (req: Request, res: Response) => {
   try {
-    const userId = ensureString(req.query.userId);
-    if (!userId) {
-      return res.status(400).json({ error: ERRORS.USER_ID_REQUIRED });
+    const authUserId = getAuthUserId(req as AuthenticatedRequest);
+    if (!authUserId) {
+      return res.status(401).json({ error: ERRORS.UNAUTHORIZED });
     }
+
+    const requestedUserId = ensureString(req.query.userId);
+    const isStaff = isStaffRole((req as AuthenticatedRequest).user?.role);
+
+    if (requestedUserId) {
+      if (!UUID_REGEX.test(requestedUserId)) {
+        return res.status(400).json({ error: 'Invalid userId format' });
+      }
+      if (requestedUserId !== authUserId && !isStaff) {
+        return res.status(403).json({ error: 'Forbidden' });
+      }
+    }
+
+    const userId = requestedUserId && isStaff ? requestedUserId : authUserId;
 
     if (!supabase) {
       return res.status(503).json({ error: 'Supabase not configured' });
@@ -608,7 +657,9 @@ export const unlinkAccount = async (req: Request, res: Response) => {
 
     if (minecraftName) {
       try {
-        await pool.execute(SQL.INSERT_PENDING_COMMAND, [`crystalcore sync ${minecraftName}`]);
+        await pool.execute(SQL.INSERT_PENDING_COMMAND, [
+          encodeQueueCommand(`crystalcore sync ${minecraftName}`),
+        ]);
       } catch (dbError) {
         console.error(
           'Warning: Could not insert sync command (Plugin likely not updated or table missing):',

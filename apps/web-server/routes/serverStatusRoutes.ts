@@ -1,20 +1,15 @@
 import express, { Request, Response } from 'express';
-import util from 'minecraft-server-util';
+import { getMinecraftAddress, pingMinecraft } from '../services/minecraftStatusService.js';
 
 const router = express.Router();
 
 // Route: Get Live Server Status (Online/Offline, Player Count, List)
 // Endpoint: /api/status/live
 router.get('/live', async (req: Request, res: Response) => {
-  const host = process.env.MC_SERVER_HOST ?? 'localhost';
-  const port = Number.parseInt(process.env.MC_SERVER_PORT as string) || 25565;
+  const { host, port } = getMinecraftAddress();
 
   try {
-    // Use Java Status (Query Protocol) - Fast & Standard
-    const result = await util.status(host, port, {
-      timeout: 3000,
-      enableSRV: true,
-    });
+    const result = await pingMinecraft({ host, port });
 
     // Success
     res.json({

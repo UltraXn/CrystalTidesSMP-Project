@@ -533,3 +533,143 @@ export const getPlayerStats = async (usernameFragment: string): Promise<PlayerSt
     top1ExploradorScore: benchmarks.top1ExploradorScore,
   };
 };
+
+export type LeaderboardCategory = 'playtime' | 'kills' | 'money' | 'mob_kills';
+
+export interface LeaderboardEntry {
+  rank: number;
+  username: string;
+  uuid: string;
+  value: number;
+  formattedValue: string;
+}
+
+const LEADERBOARD_TTL_MS = 2 * 60 * 1000;
+const leaderboardCache = new Map<string, { entries: LeaderboardEntry[]; expiresAt: number }>();
+
+export const clearLeaderboardCache = (): void => {
+  leaderboardCache.clear();
+};
+
+export const getLeaderboard = async (
+  category: LeaderboardCategory = 'playtime',
+  limit = 25,
+): Promise<LeaderboardEntry[]> => {
+  const safeLimit = Math.min(Math.max(Math.floor(limit), 1), 100);
+  const cacheKey = `${category}:${safeLimit}`;
+  const cached = leaderboardCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.entries;
+  }
+
+  try {
+    let entries: LeaderboardEntry[] = [];
+
+    if (category === 'playtime') {
+      const [rows] = await db.query<RowDataPacket[]>(
+        `
+        SELECT u.uuid, u.name AS username, COALESCE(SUM(s.session_end - s.session_start), 0) AS metric
+        FROM plan_users u
+        JOIN plan_sessions s ON u.id = s.user_id
+        GROUP BY u.id, u.uuid, u.name
+        HAVING metric > 0
+        ORDER BY metric DESC
+        LIMIT ?
+        `,
+        [safeLimit],
+      );
+      entries = rows.map((row, idx) => {
+        const ms = Number(row.metric) || 0;
+        return {
+          rank: idx + 1,
+          username: String(row.username),
+          uuid: String(row.uuid),
+          value: ms,
+          formattedValue: formatPlaytime(ms),
+        };
+      });
+    } else if (category === 'kills') {
+      const [rows] = await db.query<RowDataPacket[]>(
+        `
+        SELECT u.uuid, u.name AS username, COUNT(k.id) AS metric
+        FROM plan_users u
+        JOIN plan_kills k ON u.uuid = k.killer_uuid
+        GROUP BY u.uuid, u.name
+        HAVING metric > 0
+        ORDER BY metric DESC
+        LIMIT ?
+        `,
+        [safeLimit],
+      );
+      entries = rows.map((row, idx) => {
+        const kills = Number(row.metric) || 0;
+        return {
+          rank: idx + 1,
+          username: String(row.username),
+          uuid: String(row.uuid),
+          value: kills,
+          formattedValue: kills.toLocaleString('es-ES'),
+        };
+      });
+    } else if (category === 'mob_kills') {
+      const [rows] = await db.query<RowDataPacket[]>(
+        `
+        SELECT u.uuid, u.name AS username, COALESCE(SUM(s.mob_kills), 0) AS metric
+        FROM plan_users u
+        JOIN plan_sessions s ON u.id = s.user_id
+        GROUP BY u.id, u.uuid, u.name
+        HAVING metric > 0
+        ORDER BY metric DESC
+        LIMIT ?
+        `,
+        [safeLimit],
+      );
+      entries = rows.map((row, idx) => {
+        const mobs = Number(row.metric) || 0;
+        return {
+          rank: idx + 1,
+          username: String(row.username),
+          uuid: String(row.uuid),
+          value: mobs,
+          formattedValue: mobs.toLocaleString('es-ES'),
+        };
+      });
+    } else if (category === 'money') {
+      const [rows] = await db.query<RowDataPacket[]>(
+        `
+        SELECT u.uuid, u.name AS username, MAX(COALESCE(uv.double_value, 0)) AS metric
+        FROM plan_users u
+        JOIN plan_extension_user_values uv ON u.uuid = uv.uuid
+        JOIN plan_extension_providers ep ON uv.provider_id = ep.id
+        JOIN plan_extension_plugins pl ON ep.plugin_id = pl.id
+        WHERE (pl.name LIKE '%Economy%' OR pl.name LIKE '%Vault%')
+          AND (ep.name LIKE '%Balance%' OR ep.text LIKE '%Balance%' OR ep.name LIKE '%vault_eco_balance%')
+        GROUP BY u.uuid, u.name
+        HAVING metric > 0
+        ORDER BY metric DESC
+        LIMIT ?
+        `,
+        [safeLimit],
+      );
+      entries = rows.map((row, idx) => {
+        const money = Number(row.metric) || 0;
+        return {
+          rank: idx + 1,
+          username: String(row.username),
+          uuid: String(row.uuid),
+          value: money,
+          formattedValue: formatMoneyCompact(money),
+        };
+      });
+    }
+
+    leaderboardCache.set(cacheKey, {
+      entries,
+      expiresAt: Date.now() + LEADERBOARD_TTL_MS,
+    });
+    return entries;
+  } catch (error) {
+    console.warn(`[PlayerStats] Leaderboard query failed for ${category}:`, error);
+    return [];
+  }
+};

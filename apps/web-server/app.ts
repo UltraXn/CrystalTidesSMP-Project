@@ -33,6 +33,7 @@ import ragRoutes from './routes/ragRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import honeypotRoutes from './routes/honeypotRoutes.js';
 import launcherRoutes from './routes/launcherRoutes.js';
+import sitemapRoutes from './routes/sitemapRoutes.js';
 import { checkCanaryToken } from './middleware/honeypotMiddleware.js';
 import { initCleanupJob } from './services/cleanupService.js';
 
@@ -113,6 +114,7 @@ if (process.env.NODE_ENV !== 'test') {
 app.use(hpp()); // Protect against HTTP Parameter Pollution attacks
 
 // Routes
+app.use('/', sitemapRoutes); // Dynamic XML sitemap for search engines
 app.use('/', honeypotRoutes); // Stealth honeypot & scanner decoys
 app.use('/api/system', systemRoutes);
 app.use('/api/admin', uploadLimiter, adminRoutes); // Admin Mod Uploads

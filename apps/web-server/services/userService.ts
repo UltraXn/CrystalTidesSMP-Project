@@ -382,11 +382,17 @@ async function lookupUserByProfile(identifier: string): Promise<User | null> {
 
     for (const variant of uniqueVariants) {
       const escaped = escapeIlikePattern(variant);
-      const { data, error } = await supabase
-        .from(CONSTANTS.PROFILES_TABLE)
-        .select('id')
-        .ilike('username', escaped)
-        .limit(1);
+      let query = supabase.from(CONSTANTS.PROFILES_TABLE).select('id');
+
+      if (UUID_REGEX.test(variant)) {
+        query = query.or(`id.eq.${variant},minecraft_uuid.eq.${variant}`);
+      } else {
+        query = query.or(
+          `username.ilike.${escaped},minecraft_nick.ilike.${escaped},minecraft_name.ilike.${escaped}`,
+        );
+      }
+
+      const { data, error } = await query.limit(1);
 
       if (error) throw error;
       const profile = (data as { id: string }[] | null)?.[0];

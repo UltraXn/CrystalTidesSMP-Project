@@ -1,28 +1,28 @@
 import { z } from 'zod';
 
+const option = z.object({
+  label: z.string().trim().min(1).max(255),
+  label_en: z.string().max(255).optional(),
+});
+
 export const createPollPayloadSchema = z.object({
-  question: z.string().min(5, 'Question too short').max(255),
-  description: z.string().max(500).optional(),
-  options: z
-    .array(
-      z.object({
-        text: z.string().min(1, 'Option text cannot be empty'),
-      }),
-    )
-    .min(2, 'At least two options are required'),
-  expires_at: z.string().datetime().optional(),
+  title: z.string().trim().min(1).max(255),
+  title_en: z.string().max(255).optional(),
+  question: z.string().trim().min(5).max(255),
+  question_en: z.string().max(255).optional(),
+  options: z.array(option).min(2).max(50),
+  closes_at: z.string().datetime().nullable().optional(),
 });
 
-export const votePollPayloadSchema = z.object({
-  pollId: z.union([z.string(), z.number()]),
-  optionId: z.union([z.string(), z.number()]),
-});
+const id = z
+  .union([z.string().regex(/^\d+$/), z.number()])
+  .transform(Number)
+  .pipe(z.number().int().positive());
+export const votePollPayloadSchema = z.object({ pollId: id, optionId: id });
 
-export const updatePollPayloadSchema = z.object({
-  question: z.string().min(5).max(255).optional(),
-  description: z.string().max(500).optional(),
-  active: z.boolean().optional(),
-});
+export const updatePollPayloadSchema = createPollPayloadSchema
+  .partial()
+  .refine((value) => Object.keys(value).length > 0);
 
 // Express route wrapper schemas
 export const createPollSchema = z.object({
