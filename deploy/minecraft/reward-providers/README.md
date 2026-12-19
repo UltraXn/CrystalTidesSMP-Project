@@ -1,6 +1,25 @@
 # Persistencia de recompensas de Gacha
 
-La API escribe una fila por premio con el UUID del jugador y un ID de entrega.
+## Entrega activa con CrystalCore b4381ce
+
+Antes de actualizar la API, aplica `database/minecraft/migrations/20261218_gacha_roll_receipts.sql`
+en la base MySQL del juego. Comprueba que `linked_accounts` y `web_pending_commands`
+usen InnoDB y que la firma y los comandos permitidos del bridge coincidan con la API.
+
+La API guarda el recibo de la tirada, el cambio de saldo y los comandos en
+`web_pending_commands` dentro de una sola transacción. Repetir la misma solicitud
+recupera el recibo sin volver a cobrar ni encolar. La confirmación de MySQL
+acredita que se encoló el premio. El bridge actual no confirma la recepción
+en el inventario del jugador. Antes del despliegue, prueba moneda, objetos y XP
+en una instancia de juego aislada con un jugador conectado.
+
+## Propuesta de entrega persistente con proveedores modificados
+
+Los parches que siguen requieren un consumidor compatible en CrystalCore y un cambio
+coordinado de la API. La versión actual no utiliza `gacha_reward_delivery`.
+Evita activar las dos colas para una misma tirada.
+
+En esta propuesta, la API escribe una fila por premio con el UUID del jugador y un ID de entrega.
 CrystalCore valida la firma con el mismo secreto del bridge y conserva la fila
 hasta que el proveedor confirma el guardado. Un reintento con el mismo ID
 recupera el recibo del proveedor antes de aplicar el efecto.

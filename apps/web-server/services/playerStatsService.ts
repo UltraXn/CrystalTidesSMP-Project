@@ -328,7 +328,7 @@ async function queryTopLuchador(): Promise<{ maxScore: number; topLuchadorUuid: 
   try {
     const [rows] = await db.query<RowDataPacket[]>(
       `
-      SELECT 
+      SELECT
         u.uuid,
         (COALESCE(k.pvp_kills, 0) * 15 + COALESCE(s.total_mobs, 0)) AS combat_points
       FROM plan_users u
