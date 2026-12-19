@@ -22,7 +22,7 @@ catalog:
   '@types/react-dom': ^19.2.3
   typescript: ~5.8.3
   zod: ^4.6.6
-  vite: ^6.4.4
+  vite: ^6.4.6
 
 # Dependencias transitivas con vulnerabilidades altas o críticas (pnpm audit).
 # Rangos ^: corrigen sin saltar de versión mayor. Revisar con `pnpm audit --audit-level=high`
@@ -54,6 +54,7 @@ overrides:
   'undici@>=8.0.0 <8.12.2': ^8.12.2 # jsdom (web-client, solo tests)
   'systeminformation@<5.33.16': ^5.33.16 # cypress (solo tests)
   'zod@>=4.0.0 <4.6.6': ^4.6.6 # @opencode-ai/plugin fija 4.1.8 (solo desarrollo)
+  '@crystaltides/launcher-lite>vite': ~8.3.8 # Submódulo: GHSA-p4f5-76q4-ffq7
 
 auditConfig:
   ignoreGhsas:
