@@ -23,7 +23,11 @@ export const options = {
 };
 
 const WS_URL = __ENV.WS_URL || 'ws://localhost:3001';
-const BRIDGE_WS_TOKEN = __ENV.BRIDGE_WS_TOKEN || 'test-bridge-token-super-secret-key-32chars';
+const BRIDGE_WS_TOKEN = __ENV.BRIDGE_WS_TOKEN;
+
+if (!BRIDGE_WS_TOKEN) {
+  throw new Error('BRIDGE_WS_TOKEN environment variable is required for k6 WebSocket stress tests');
+}
 
 export default function () {
   const params = {
@@ -33,23 +37,28 @@ export default function () {
   };
 
   const res = ws.connect(WS_URL, params, function (socket) {
+    let lastPingSentAt = 0;
+
     socket.on('open', function () {
       // Send regular heartbeats every 2 seconds
       socket.setInterval(function () {
-        const pingTime = Date.now();
+        lastPingSentAt = Date.now();
         socket.send('ping');
-        wsPingPongLatency.add(Date.now() - pingTime);
       }, 2000);
     });
 
     socket.on('message', function (data) {
       wsMessagesReceived.add(1);
-      const isPong = data === 'pong';
-      wsHeartbeatSuccess.add(isPong);
-
-      check(data, {
-        'received valid heartbeat pong': () => isPong || typeof data === 'string',
-      });
+      if (data === 'pong') {
+        if (lastPingSentAt > 0) {
+          wsPingPongLatency.add(Date.now() - lastPingSentAt);
+          lastPingSentAt = 0;
+        }
+        wsHeartbeatSuccess.add(true);
+        check(data, {
+          'received valid heartbeat pong': (msg) => msg === 'pong',
+        });
+      }
     });
 
     socket.on('error', function (e) {

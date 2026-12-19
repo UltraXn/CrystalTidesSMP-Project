@@ -1,185 +1,118 @@
-# Sistema de IA de CrystalTides: Orion como game master
+# Sistema de IA de CrystalTides
 
-- **Estado:** borrador para revisar (2026-10-19). Las secciones marcadas ⏳ esperan decisiones de lore o
-  de Orion.
-- **Decisión de fondo:** **Orion** (el agente OrionXn que corre en la VM de Oracle) pasa a ser el
-  administrador y game master de CrystalTides. El Dungeon Master, el Cronista y el Oráculo son facetas
-  suyas.
-- **Documento hermano:** el diseño completo, con diagramas e ideas futuras, está en el vault de Obsidian:
-  `40 - Projects/CrystalTidesSMP/Management/Plan de Arquitectura - IA Crystal Intelligence Loop.md`.
-  Este documento, junto al código, manda en el estado y en los criterios de aceptación.
+Borrador de arquitectura para revisión. Evaluado el 14 de diciembre de 2026 sobre el árbol local del monorepo (`1279fcf`) y CrystalCore (`12ac4b0` más cambios locales). Los estados de esta revisión se refieren a rutas de código presentes. La disponibilidad en producción requiere corroborar las versiones desplegadas y sus datos.
 
-## 1. Orion y sus facetas
+Documento de origen en el vault de Abyssal Throughts, `40 - Projects/CrystalTidesSMP/Management/Plan de Arquitectura - IA Crystal Intelligence Loop.md`. El diseño de ajustes por volumen está en `Technical/Architecture/Sistema IA de Ajuste Bursatil por Volumen y Generador de Misiones Diarias.md` del mismo proyecto.
 
-| Faceta                     | Produce                                              | Código base                                | Estado                                      |
-| :------------------------- | :--------------------------------------------------- | :----------------------------------------- | :------------------------------------------ |
-| **Dungeon Master**         | 3 misiones diarias                                   | `apps/web-server/services/questService.ts` | Código hecho, **nunca se ejecuta solo**     |
-| **Cronista de las Killus** | Edición diaria del periódico                         | `newspaperService.ts`                      | Código hecho, **nunca se ejecuta solo**     |
-| **Oráculo de Calamidades** | Encuesta de jefes del fin de semana                  | `aiPollService.ts`                         | Código hecho, **nunca se ejecuta solo**     |
-| **Administrador**          | Ayuda al staff: tickets, avisos, estado del servidor | —                                          | Sin código                                  |
-| **Director de NPCs**       | Voz de los NPCs del juego                            | —                                          | Sin código; decisiones tomadas (§6, fase 6) |
+## Objetivo y límites
 
-**Reparto:** Orion propone y dirige; el web-server valida y ejecuta. La generación, la validación, las
-recompensas y la persistencia siguen en `apps/web-server`. Orion las usa a través del **MCP Game
-Director** (sus herramientas), revisa los borradores con el staff en Discord y anuncia lo publicado.
+Orion ayuda al staff a entender el servidor, prepara contenido a partir de hechos verificables y presenta borradores para aprobación. CrystalCore captura eventos del juego. El backend agrega datos, valida operaciones y aplica las reglas que afectan saldos, recompensas y publicaciones. El modo de juego de Orion tendrá una identidad propia, herramientas de alcance limitado, auditoría y acceso solo al contexto de CrystalTides. Orion es el asistente del staff. El futuro MCP Game Director es la interfaz que le permitirá consultar indicadores mediante herramientas acotadas. RAG es la búsqueda sobre el lore, el inventario del modpack y los eventos que puedan respaldar una respuesta.
 
-## 2. Reglas comunes
+El primer alcance cubre un reporte privado de operación, la observación de una parte del mercado y un piloto de replay de un boss. Las misiones económicas, los precios programados y el contenido público se habilitan en fases posteriores. El plan mantiene la separación de memoria, el uso de RAG y manifiestos para hechos del juego, y las plantillas de respaldo para contenido. NPCs, control de ritmo en vivo y lectura de chat para la prensa quedan en fases posteriores.
 
-Un cambio que rompa una de estas reglas es un bug.
+## Inventario del código actual
 
-1. **El LLM nunca decide la economía.** KilluCoins, multiplicadores y drops los calcula el servidor con
-   tablas deterministas. El modelo solo elige de enumeraciones (tipo, dificultad, jefe).
-2. **Solo hechos verificados.** Mobs, ítems, ubicaciones y coordenadas salen del manifiesto o del RAG,
-   con su ID exacto (`cataclysm:ignis`).
-3. **Toda salida se valida.** Esquemas Zod en `@crystaltides/shared`; si no valida, plantilla
-   determinista. Nunca `JSON.parse` sin esquema.
-4. **Una sola fuente de reglas de lore.** ⏳ `services/prompts/loreRules.ts`, importado por todos los
-   prompts; los ejemplos _few-shot_ también las cumplen.
-5. **Lo que escriben los jugadores es dato, no instrucción.** Aislado entre delimitadores; el prompt
-   prohíbe obedecerlo.
-6. **Privacidad primero.** ⏳ Solo jugadores que acepten salir en el periódico; nada de su vida fuera del
-   servidor.
-7. **Lo oficial lo aprueba una persona.** Orion presenta los borradores al staff y solo se publica lo
-   aprobado.
-8. **Una sola cadena de proveedores**, sin modelos retirados. El modelo de NPCs entra como un proveedor
-   más detrás de OmniRoute.
-9. **Dos modos, dos permisos.** Como game master, Orion no usa `!exec` ni su API de sistema: solo las
-   herramientas del MCP, con una credencial propia de alcance limitado y niveles de riesgo.
-10. **Dos modos, dos memorias.** Como game master, Orion solo consulta el lore y el RAG de CrystalTides,
-    nunca el resto del vault.
-11. **Nada sin salvaguardas ante jugadores.** El nivel `llama.cpp` con Hermes _abliterated_ no responde a
-    jugadores ni redacta contenido público.
-12. **Todo queda auditado** en `gm_audit_log`: quién, qué herramienta, cuándo y con qué resultado.
+| Área                   | Presente en el árbol                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | Brecha con el plan                                                                                                                                                                                                                                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Mercado                | CrystalCore registra `MarketplaceModule`. Ajusta precios al comprar o vender, aplica límites por ítem y vuelca precios y contadores acumulados a MySQL (`market_prices`) cada cinco minutos. `/bolsa` llama al módulo y los intercambios modifican el inventario y el saldo en memoria de `CrystalProfile`. [Mercado][market] · [Comando][bolsa]                                                                                                                                                                     | El módulo inicia el catálogo en memoria con valores base. La escritura periódica no reconstruye por sí sola el mercado tras un reinicio. No se localizó un registro de operaciones confirmadas que permita reconstruir las últimas 24 h ni el motor periódico descrito en el vault.                   |
+| Saldos y misiones      | Para cuentas vinculadas, `ProfileModule` carga y guarda `linked_accounts.gacha_balance` y el backend Gacha modifica esa columna por delta. Banco puede cargar además un saldo SQLite al perfil si está habilitado. El reclamo de racha y `/misiones` ya existen como flujos separados. El Dungeon Master genera y persiste misiones; `questService` usa el `reward_kc` devuelto por el modelo. [Perfil][profile] · [Banco][banco] · [Saldo][balance] · [Racha][roadmap] · [Misiones][quests] · [/misiones][misiones] | Un guardado tardío del perfil puede sobrescribir un débito o crédito web. Queda por fijar qué fuente autoriza cada movimiento y qué copia es de lectura. Falta un contrato de misión con recompensas del servidor, progreso comprobable y reclamo idempotente específico de misiones IA.              |
+| Telemetría de bosses   | `BossTelemetryModule` conserva sesiones por entidad, agrega daño de jugadores, avisa al cruzar el 20 % de vida y descarta sesiones inactivas después de 90 s en el siguiente barrido. `AIEventStreamModule` envía muertes de bosses con jugador acreditado a Supabase por separado, junto con otros eventos del juego. [Telemetría][boss] · [Eventos][events]                                                                                                                                                        | El aviso no inicia captura. El resumen de sesión, el aviso y la muerte carecen de un identificador de encuentro compartido. No se localizó un capturador, exportación `.mcpr`, almacenamiento, renderizado ni flujo editorial de clips.                                                               |
+| Reportes al staff      | Backend de tickets con recuentos de abiertos y urgentes, salud/readiness del backend y consulta de disponibilidad y jugadores de Minecraft. CrystalCore tiene un exportador opcional de TPS y MSPT y el repositorio incluye la configuración de recolección en Prometheus. Hay una ruta separada de reportes de crasheo. [Tickets][tickets] · [Salud][health] · [Minecraft][status] · [Métricas][metrics] · [Prometheus][prom] · [Proxy][proxy] · [Crasheos][crashes]                                                | Falta un parte privado consolidado y confirmar la disponibilidad del exportador en el entorno objetivo. Faltan un contrato de reporte, antigüedad por fuente y un flujo de entrega o revisión del staff.                                                                                              |
+| Contenido público      | API pública de misiones/periódico y disparos manuales con rol admin para periódico, misiones y encuesta. El Cronista toma chat y eventos, genera una edición y la persiste. El Oráculo genera y anuncia encuestas. El GET público de misiones también intenta generar y escribir si la consulta queda vacía o falla. [Rutas IA][ai] · [Controlador][ai-controller] · [Cronista][news] · [Oráculo][poll]                                                                                                              | Generación y publicación aún se acoplan en estos servicios. Faltan estados de borrador y aprobación. El chat con nombres queda fuera del primer parte operativo.                                                                                                                                      |
+| Automatización y Orion | Hay servicios de generación, RAG y funciones de cron en memoria. [Cron][cron] · [RAG][rag]                                                                                                                                                                                                                                                                                                                                                                                                                           | La búsqueda local encontró la declaración de `startAICronJobs` sin invocación, y ninguna implementación del MCP Game Director ni de la cola `background_jobs` en el ámbito revisado. La lectura pública de misiones y los disparos manuales son los puntos de entrada que se identificaron en código. |
 
-## 3. Arquitectura
+## Decisiones de diseño
 
-```mermaid
-flowchart TB
-    subgraph OCI["VM de Oracle"]
-        Orion["Orion (modo game master)"] --> Omni["OmniRoute"]
-    end
-    subgraph GCP["Cloud Run"]
-        MCP["MCP Game Director"] --> WS["web-server: generación, validación,<br/>recompensas, RAG, colas, persistencia"]
-    end
-    Sched["Cloud Scheduler"] --> WS
-    Orion -- "herramientas acotadas" --> MCP
-    WS <-- "CrystalBridge" --> CC["CrystalCore"]
-    Orion <--> Staff["Discord #staff (aprobación)"]
-    WS --> Pub["Web · Launcher · /misiones · Discord"]
-```
+- El backend ofrece un reporte interno estructurado y autenticado para staff. Incluye ventana UTC, hora de la observación, definición de cada indicador y estado por fuente (vigente, atrasada o no disponible). El resumen determinista funciona por sí solo. Orion podrá explicar esos datos cuando tenga una identidad de lectura acotada.
+- El piloto cobra precios fijos de 2 KC por trigo y 15 KC por hierro. Calcula una cotización por volumen para el reporte. Las compras, las ventas y la gacha web comparten el saldo de la cuenta vinculada en MariaDB.
+- El evento de combate describe el encuentro y queda disponible aunque falle la captura. El piloto usa un único boss y un adaptador de captura compatible con el entorno real. El umbral del 20 % marca el momento a conservar. La captura necesita estar armada antes de ese momento y mantener un búfer temporal acotado: iniciar la grabación tras el evento pierde un golpe letal. Un piloto debe cubrir tanto el cruce con vida restante como un golpe letal desde encima del umbral.
+- Los clips se mantienen privados para revisión. La publicación posterior requiere aprobación explícita y una política verificable de participantes, cámaras, retención y borrado.
+- Periódico, reporte operativo y reportes de crasheo tienen audiencias distintas. El reporte operativo usa agregados de tickets, estado del servidor, encuentros y mercado. El periódico conserva su flujo editorial hasta migrarlo. Los disparos admin actuales publican directamente y deben pasar a producir borradores antes de que Orion pueda usar ese flujo. Orion queda fuera de sanciones, cambios de rol y consola general.
 
-## 4. Estado real del código
+## Plan de implementación
 
-| Pieza                                                   | Dónde                                                        | Estado                                                                     |
-| :------------------------------------------------------ | :----------------------------------------------------------- | :------------------------------------------------------------------------- |
-| Cadena de LLM (Gemini → Groq → OpenRouter → plantillas) | `apps/web-server/services/llmFallbackPipeline.ts`            | Funciona; la lista de Gemini incluye modelos 1.5 retirados                 |
-| Prompts                                                 | `apps/web-server/services/prompts/`                          | Existen, pero divergen del diseño (§5)                                     |
-| Servicios                                               | `questService.ts`, `newspaperService.ts`, `aiPollService.ts` | Funcionan a mano (`POST /api/ai/generate-*`, admin)                        |
-| Cron                                                    | `aiCronService.ts`                                           | `startAICronJobs()` **no se llama en ningún sitio**                        |
-| RAG                                                     | `ragService.ts` + migraciones 005 y 007                      | Funciona; embeddings Gemini 3072d sin índice vectorial                     |
-| Recolector de Discord                                   | `apps/discord-bot/src/services/discordGossipWatcher.ts`      | Guarda todo lo de los canales sociales; sin opt-in ni filtro de reacciones |
-| Eventos de bosses                                       | `plugins/crystalcore/.../AIEventStreamModule.java`           | Funciona, con whitelist de bosses                                          |
-| Tablas                                                  | `apps/web-server/migrations/006_ai_intelligence_loop.sql`    | Existen; las migraciones están repartidas en dos carpetas                  |
-| Orion                                                   | Repositorio OrionXn (VM de Oracle)                           | Existe como asistente; falta el modo game master                           |
-| MCP Game Director                                       | —                                                            | No existe                                                                  |
-| Reclamo de recompensas                                  | —                                                            | No existe en web-server ni en el plugin                                    |
+Los tres specs documentan el contrato implementado y las pruebas del piloto. El inventario anterior describe el punto de partida. [01. Reporte operativo](specs/01-staff-operations-report.md) · [02. Economía](specs/02-market-economy.md) · [03. Replays de bosses](specs/03-boss-replays.md)
 
-## 5. Contradicciones resueltas
+### 1. Reporte de operaciones bajo demanda
 
-| Tema                             | Vault                                                         | Código                                                           | Decisión                                                                                   |
-| :------------------------------- | :------------------------------------------------------------ | :--------------------------------------------------------------- | :----------------------------------------------------------------------------------------- |
-| Quién dirige                     | Agentes independientes                                        | Agentes independientes                                           | **Orion**, con los agentes como facetas                                                    |
-| Recompensas de misiones          | Las calcula el servidor                                       | El LLM devuelve `reward_kc` y se guarda sin validar              | **Servidor** (regla 1)                                                                     |
-| Multiplicadores de encuestas     | Del LLM                                                       | Texto libre que nada aplica                                      | **Servidor**, de una lista cerrada                                                         |
-| Periodista                       | Dos etapas: curador de memes (catálogo TOON de 29) y redactor | Una etapa; memes de una búsqueda RAG fija (siempre los mismos 3) | **Dos etapas** con el catálogo                                                             |
-| Regla anti-alucinación del juego | En el prompt                                                  | Falta en el periodista                                           | **En todos**                                                                               |
-| Ritmo del Dungeon Master         | Tensión alta/baja por filtro de Kalman                        | `FAST/BALANCED/SLOW` sin datos de entrada                        | **Tensión alta/baja** con un agregado de 24 h; Kalman solo para un director en tiempo real |
-| Número de misiones               | Exactamente 3                                                 | 2 a 4                                                            | **3**                                                                                      |
-| Modificador de mundo             | Enum de gamerules                                             | Texto libre, no se aplica                                        | **No se publica** hasta que exista quien lo aplique                                        |
-| Embeddings                       | Cohere 1024d / pgvector 768d                                  | Gemini `gemini-embedding-001`, 3072d                             | **El código**                                                                              |
-| Nombre del RPC                   | `hybrid_search_wiki_rrf`                                      | `hybrid_search_rrf`                                              | **El código**                                                                              |
-| Tareas programadas               | `setInterval`                                                 | `node-cron` que no se arranca                                    | **Cloud Scheduler + `background_jobs`**                                                    |
-| Migraciones                      | `008_background_jobs_queue.sql`                               | Dos carpetas; el `008` ya está ocupado                           | **Una sola carpeta**: `database/web-server/migrations/`                                    |
-| MCP Game Director                | Idea de backlog                                               | No existe                                                        | **Pieza central**: las herramientas de Orion                                               |
-| Proveedor principal              | Gemini 2.0 Flash                                              | Lista con 2.0 y 1.5                                              | **Lista verificada** al implementar                                                        |
-| Moneda                           | KilluCoins y, a veces, CrystalCoins                           | KilluCoins                                                       | ⏳                                                                                         |
-| Reglas de lore                   | "Nunca reinos, coronas ni tronos"                             | Falta en el periodista; los ejemplos la rompen                   | ⏳ alcance de la regla; después, un solo módulo                                            |
+1. En `aiRoutes.ts`, incorporar `GET /api/ai/ops-report` con `authenticateToken` y `checkRole(STAFF_ROLES)`, igual que las rutas de staff de tickets. Usar JSON en la primera entrega. La consulta cubre las últimas 24 horas UTC en el intervalo `[inicio, fin)`. Tickets y jugadores son observaciones del momento.
+2. Reusar `getTicketStats` y extraer la consulta de Minecraft del manejador público, conservando su respuesta actual mientras el parte distingue un tiempo de espera agotado de cero jugadores. Contar solo eventos `boss_fight_kill` recibidos en la ventana. Actualmente se omiten muertes sin jugador acreditado y un envío fallido puede perderse. Si la consulta de bosses devuelve cero, significa cero registros recibidos y la cobertura sigue siendo desconocida. El exportador ya mide TPS (ticks por segundo) y MSPT (milisegundos por tick). El proxy actual solo admite ingesta y deja fuera la API de lectura de Prometheus. Integrar esas series después de verificar la recolección y definir acceso privado desde el backend. Para esa fase, usar 60 segundos como umbral inicial de dato atrasado.
+3. Devolver `window`, `generatedAt` y resultados por fuente con `status`, `observedAt`, `coverage` y sus valores. Validar el contrato en tiempo de ejecución. Evitar nombres de jugadores, chat y texto de tickets. Probar roles, límites UTC y caídas de fuentes. El endpoint bajo demanda realiza solo lecturas.
+4. La entrega programada es la segunda versión. Reusar la clave tipo + inicio de ventana UTC para que un reintento encuentre el mismo reporte. Persistir el resultado antes de anunciarlo y registrar el estado del envío. Incorporar Orion/MCP de lectura después de definir credenciales, autorización por herramienta y auditoría.
 
-## 6. Hoja de ruta
+**Aceptación.** Un usuario fuera del staff no lee el reporte. Una caída de fuente aparece como dato faltante, mientras una respuesta válida con cero aparece como cero. En la segunda versión, una ejecución repetida para la misma ventana conserva un único reporte. El parte operativo funciona con el proveedor LLM deshabilitado.
 
-Nada se publica de forma automática hasta cerrar la fase 0, y Orion no actúa sobre el juego hasta la
-fase 5.
+### Contrato de la primera entrega
 
-### Fase 0 · Cimientos
+El reporte reutiliza el conector de Supabase, `getTicketStats`, el ping Java, los middlewares de autenticación y roles, y `sendSuccess`. El cliente HTTP recibe `Cache-Control: private, no-store`.
 
-| Tarea                                                                                                                                  | Hecho cuando                                                                                          |
-| :------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| Esquemas Zod de las tres salidas; recompensas y multiplicadores calculados por el servidor; el modificador de mundo deja de publicarse | Un test con salida del LLM inventada (montos absurdos, IDs fuera del RAG) no llega a la base de datos |
-| Cloud Scheduler → endpoint interno autenticado → `background_jobs` con `FOR UPDATE SKIP LOCKED` (función RPC)                          | Dos disparos simultáneos producen una sola edición, una sola tanda de misiones y una sola encuesta    |
-| Consolidar las migraciones en `database/web-server/migrations/`                                                                        | Una carpeta; orden de aplicación documentado                                                          |
-| Lista de proveedores LLM actualizada                                                                                                   | Ningún modelo retirado; test de la cadena de respaldo                                                 |
+| Fuente        | Valor si responde                                                                                   | Cobertura inicial  |
+| ------------- | --------------------------------------------------------------------------------------------------- | ------------------ |
+| `tickets`     | `{ open: number, urgent: number }` a partir de `getTicketStats`                                     | `current_snapshot` |
+| `minecraft`   | `{ players, capacity, latencyMs }` a partir del ping Java                                           | `current_snapshot` |
+| `bosses`      | `{ killsReceived }` con un conteo exacto de eventos `boss_fight_kill` recibidos en el intervalo UTC | `received_only`    |
+| `performance` | `null` con estado `not_configured` hasta integrar Prometheus                                        | `null`             |
+| `market`      | Agregados por recurso y sentido, con la cotización calculada por volumen                            | `confirmed_only`   |
 
-### Fase 1 · Orion observa
+Los resultados van bajo `data.sources` en la respuesta estándar del backend. Cada uno lleva `status`, `coverage`, `observedAt` y `value`. La ausencia de muertes recibidas con una consulta exitosa devuelve `killsReceived: 0`. El endpoint mantiene HTTP 200 cuando una fuente falla, y los middlewares devuelven 401 o 403 para solicitudes sin autorización. El cron, Prometheus y la publicación quedan en fases posteriores.
 
-| Tarea                                                                                                                                                    | Hecho cuando                                                                          |
-| :------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------ |
-| MCP Game Director con las herramientas de solo lectura (`get_server_status`, `analyze_economy_metrics`, `get_active_quests`, `get_recent_events`)        | Orion responde al staff con datos reales del servidor                                 |
-| Modo game master de Orion: credencial propia, sin `!exec` ni API de sistema, memoria limitada al lore y al RAG de CrystalTides, sin Hermes _abliterated_ | Un test demuestra que en ese modo no puede leer notas personales ni ejecutar comandos |
-| `gm_audit_log`                                                                                                                                           | Cada llamada de Orion queda registrada                                                |
+**Pruebas previstas.** Ejecutar en `apps/web-server` `bun run test opsReport serverStatusRoutes`. Cubrir rol de staff, 401/403, una fuente fallida, cero válido, ningún dato personal en la respuesta y compatibilidad con la ruta pública de estado.
 
-### Fase 2 · Orion aprueba y publica
+### 2. Economía medible en paralelo
 
-| Tarea                                                                              | Hecho cuando                                                            |
-| :--------------------------------------------------------------------------------- | :---------------------------------------------------------------------- |
-| Orion presenta los borradores nocturnos en el canal del staff con aprobar/rechazar | Nada se publica sin aprobación                                          |
-| Chats aislados como datos                                                          | Un mensaje de Discord con instrucciones no cambia la salida (test)      |
-| Opt-in ⏳ y filtro de reacciones del diseño                                        | Sin opt-in, el nombre y el mensaje de un jugador no salen del bot       |
-| Cronista en dos etapas con el catálogo de 29 memes                                 | Los memes cambian según el día (test con dos transcripciones distintas) |
+1. Usar `linked_accounts.gacha_balance` como saldo de las cuentas vinculadas y reservar Banco para los perfiles locales. El perfil guarda las estadísticas de juego y conserva una copia de lectura del saldo.
+2. Aplicar deltas del mercado en MariaDB con un ID por operación. Registrar la reserva antes del cambio en el inventario y conservar los casos ambiguos como pendientes hasta conciliarlos.
+3. Empezar con trigo y hierro. Registrar ID único, hora UTC, ítem, compra o venta, cantidad, cotización aplicada, delta efectivo KC y estado. Calcular el precio unitario realizado como valor absoluto del delta efectivo dividido por la cantidad. Comparar precios simulados con las cotizaciones actuales usando agregados de operaciones confirmadas en 24 h. Cambiar precios activos tras aprobar la política y reconciliar las operaciones pendientes.
+4. Antes de activar misiones económicas, separar el GET público de la generación y conservar un estado de respuesta cuando no haya misiones vigentes. Validar objetivos contra el catálogo, fijar las recompensas en el servidor y exigir una clave única por jugador y misión al reclamar.
 
-### Fase 3 · Lore canónico ⏳
+**Aceptación.** El reporte explica el volumen y precio realizado a partir de operaciones confirmadas. Un reintento no duplica movimientos. Un fallo a mitad deja una operación recuperable y visible. Reiniciar no borra el historial ni mezcla las métricas de mercado con saldo Gacha. La simulación devuelve precios propuestos dentro de sus límites y deja intactos los precios efectivos.
 
-Una "biblia de lore" corta y aprobada: qué es CrystalTides, la comunidad, los lugares con nombre propio,
-el tono, las reglas y el papel de Orion. Alimenta a Orion, a sus facetas y al dataset de los NPCs. Hoy no
-existe: el vault tiene el contenido del modpack, pero no historia, facciones ni personajes.
+### Prueba inicial de economía en un entorno de prueba
 
-### Fase 4 · RAG
+La prueba del piloto cubrió compra, venta, saldo insuficiente y un crédito web posterior al intercambio. La prueba con la integración de Banco habilitada y los casos de corte durante el guardado requieren validación antes de habilitar el mercado para jugadores. [Verificación del piloto económico](specs/02-market-economy.md)
 
-| Tarea                                                                                                      | Hecho cuando                                                                |
-| :--------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------- |
-| Caché de embeddings por texto normalizado y de resultados con TTL corto, que se vacía al ingerir contenido | Consulta repetida en una instancia caliente < 15 ms; cabecera `X-RAG-Cache` |
-| Ingerir el lore canónico                                                                                   | Orion y sus facetas citan el lore sin inventarlo                            |
+### 3. Un encuentro de boss de extremo a extremo
 
-### Fase 5 · Orion actúa
+1. Crear un ID de encuentro al primer daño de un jugador y mantenerlo mientras viva esa sesión de `BossTelemetryModule`. Cerrar por muerte o inactividad. Un nuevo combate contra la misma entidad tras expirar recibe un ID nuevo. Adjuntar el ID al registro de clímax y compartirlo con el productor de la muerte. Mantener el formato `boss_fight_kill` para Cronista y Oráculo mientras se incorporan los nuevos eventos.
+2. Hacer primero una prueba de compatibilidad en un servidor con la misma combinación de Minecraft, mods y bridge. Probar un boss y una cámara con un búfer temporal y una exportación de hasta 45 segundos. Armar al comenzar la sesión para conservar vídeo anterior al umbral o al golpe letal. Medir almacenamiento, carga de captura y TPS/MSPT con y sin grabación antes de elegir el capturador y fijar el presupuesto de recursos.
+3. Tras la prueba, hacer que un solo productor cierre cada encuentro y correlacione la derrota con la sesión. Evitar que dos listeners con la misma prioridad dependan de cuál se ejecuta antes. Guardar un único artefacto privado por encuentro y limpiar los temporales. Mantener ubicaciones y metadatos de captura fuera de la ingesta que lee el Cronista. Antes de informar un total de encuentros, registrar y deduplicar intentos de entrega y comparar los cierres de origen con los recibidos. Si falla la captura, conservar el resumen textual y el motivo de cierre. Publicar material solo después de aprobar la política editorial y de privacidad.
 
-Acciones de riesgo medio y alto, siempre con aprobación del staff: anuncios, misiones `.toon`, entidades
-especiales. Pasan por la política de comandos de CrystalBridge. La gestión de permisos queda excluida.
-Incluye la faceta de Administrador.
+**Aceptación.** Dos bosses del mismo tipo tienen IDs distintos; reintentar el evento de clímax deja como máximo un clip por encuentro. Muerte, expiración y error de captura dejan estados distinguibles. La captura se verifica reproduciendo el archivo en el entorno objetivo. El staff puede revisar y eliminar el clip, y un tercero carece de acceso.
 
-### Fase 6 · NPCs con persona
+### Prueba inicial de compatibilidad de replay
 
-Decisiones tomadas: LoRA entrenado en Google Colab (GPUs de 80 GB), servido con llama.cpp en la VM de
-Oracle detrás de OmniRoute; el modelo afina la voz y el RAG pone los hechos.
+En una copia de prueba con la misma versión de Minecraft, el mismo cargador y los mismos mods, usar `cataclysm:ignis` y un punto fijo de cámara. Probar primero si un recorder compatible con la pila puede producir un archivo reproducible con actores y entidades de mods visibles. Repetir un combate con cruce no letal del 20 % y otro que pase de más del 20 % a cero de un golpe. En ambos, revisar que el archivo contenga el instante del evento y al menos los segundos inmediatamente anteriores disponibles dentro del búfer. Tomar una referencia sin grabar y medir TPS, MSPT y tamaño del archivo con grabación. Registrar versión del recorder, duración y formato reproducible. Si no se conserva el evento o no se reproduce la entidad, la primera entrega se queda en telemetría y el reporte de combates. La integración de captura, permisos del archivo, presupuesto de recursos y retención necesita una decisión basada en esa prueba.
 
-| Tarea                                                                                                      | Hecho cuando                                                 |
-| :--------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------- |
-| Medir en la VM 2–3 modelos base de 3–8B con un prompt de NPC realista                                      | Hay un modelo elegido con latencia aceptable                 |
-| Dataset: fichas de NPC ⏳ + lore canónico; Gemini (vía OmniRoute) genera diálogos y una persona los revisa | Dataset validado, con un conjunto de evaluación aparte       |
-| LoRA en Colab, exportado a GGUF                                                                            | El modelo pasa el conjunto de evaluación                     |
-| Servicio como proveedor de OmniRoute, expuesto a web-server con autenticación                              | web-server lo usa desde la cadena de LLM                     |
-| Integración en el plugin ⏳                                                                                | Un jugador habla con un NPC y la respuesta llega en el juego |
+## Fases posteriores
 
-### Más adelante
+Conservar el orden general del plan original para automatizar contenido público. Primero validar las salidas y mover recompensas y multiplicadores a reglas del servidor. Después aislar contexto y credenciales de Orion, verificar aprobación del staff y consentimiento para prensa, y consolidar lore. Quedan como líneas posteriores el Cronista en dos etapas, el mantenimiento de proveedores, caché y evaluación de RAG, las acciones aprobadas vía CrystalBridge y los NPC con persona. Cada línea necesita un alcance revisado antes de implementarse.
 
-Director en tiempo real con filtro de Kalman, replays automáticos (KubeJS y ReplayMod), IA de bosses con
-intercepción y evaluación del RAG con Ragas.
+## Preguntas para decisión
 
-## 7. Preguntas abiertas ⏳
+- ¿Quién puede aprobar una modificación de precios fuera del piloto?
+- ¿Qué grabador se usará en el entorno modificado y qué política de consentimiento y retención tendrá la captura audiovisual?
+- ¿Qué staff recibe cada reporte y dónde aprueba material editorial?
 
-**Lore:** qué son "Killu" y "las Killus"; la moneda (KilluCoins, CrystalCoins o ambas); el alcance de
-"nunca reinos, coronas ni tronos"; si existe una historia del mundo; hasta dónde puede burlarse el
-Cronista; qué NPCs habrá; idiomas.
-
-**Orion:** si los jugadores lo ven como game master o cada faceta es un personaje propio (y si Orion
-existe dentro del lore); si habla dentro del juego o solo en Discord y la web; si sustituye al bot de
-Discord de CrystalTides o conviven; en qué canal y con qué roles se aprueban los borradores; si el
-web-server pasa a usar OmniRoute como pasarela única; qué puede proponer en moderación.
+[market]: ../../plugins/crystalcore/src/main/java/com/crystaltides/core/modules/MarketplaceModule.java
+[balance]: ../../apps/web-server/services/gachaBalanceService.ts
+[roadmap]: ../../apps/web-server/controllers/roadmapController.ts
+[quests]: ../../apps/web-server/services/questService.ts
+[boss]: ../../plugins/crystalcore/src/main/java/com/crystaltides/core/modules/BossTelemetryModule.java
+[events]: ../../plugins/crystalcore/src/main/java/com/crystaltides/core/modules/AIEventStreamModule.java
+[tickets]: ../../apps/web-server/services/ticketService.ts
+[health]: ../../apps/web-server/routes/systemRoutes.ts
+[status]: ../../apps/web-server/routes/serverStatusRoutes.ts
+[crashes]: ../../apps/web-server/controllers/crashReportController.ts
+[ai]: ../../apps/web-server/routes/aiRoutes.ts
+[news]: ../../apps/web-server/services/newspaperService.ts
+[poll]: ../../apps/web-server/services/aiPollService.ts
+[cron]: ../../apps/web-server/services/aiCronService.ts
+[rag]: ../../apps/web-server/services/ragService.ts
+[bolsa]: ../../plugins/crystalcore/src/main/java/com/crystaltides/core/commands/BolsaCommand.java
+[profile]: ../../plugins/crystalcore/src/main/java/com/crystaltides/core/modules/ProfileModule.java
+[banco]: ../../plugins/crystalcore/src/main/java/com/crystaltides/core/modules/BancoModule.java
+[misiones]: ../../plugins/crystalcore/src/main/java/com/crystaltides/core/commands/MisionesCommand.java
+[metrics]: ../../plugins/crystalcore/src/main/java/com/crystaltides/core/modules/MetricsModule.java
+[prom]: ../../deploy/oracle-cloud/observability/prometheus.yml
+[ai-controller]: ../../apps/web-server/controllers/aiController.ts
+[proxy]: ../../deploy/oracle-cloud/Caddyfile

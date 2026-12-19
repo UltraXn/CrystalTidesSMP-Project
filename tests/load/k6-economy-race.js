@@ -26,7 +26,11 @@ export const options = {
 };
 
 const BASE_URL = __ENV.API_URL || 'http://localhost:3001';
-const TEST_TOKEN = __ENV.TEST_AUTH_TOKEN || 'Bearer mock-test-token-load';
+const TEST_TOKEN = __ENV.TEST_AUTH_TOKEN;
+
+if (!TEST_TOKEN) {
+  throw new Error('TEST_AUTH_TOKEN environment variable is required for k6 economy load tests');
+}
 
 export default function () {
   const headers = {

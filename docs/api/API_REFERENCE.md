@@ -247,6 +247,11 @@ Authorization: Bearer <admin-token>
 
 Perform a gacha roll (requires auth + linked Minecraft account).
 
+Send a client-generated UUID as `requestId` in the JSON body. Reuse it with
+the same parameters when retrying a roll. A committed roll returns its stored
+result without a second charge or queue entry. Reusing the UUID for different
+parameters under the same authenticated account returns `409`.
+
 **Headers**:
 
 ```

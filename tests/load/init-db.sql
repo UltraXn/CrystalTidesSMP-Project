@@ -16,7 +16,9 @@ CREATE TABLE IF NOT EXISTS reward_claims (
   FOREIGN KEY (web_user_id) REFERENCES linked_accounts(web_user_id) ON DELETE CASCADE
 );
 
--- Seed a test user for k6 load testing with high balance
+-- Seed test users for k6 load testing with high balance
 INSERT INTO linked_accounts (web_user_id, gacha_balance, minecraft_name)
-VALUES ('mock-user-id', 100000, 'TestPlayer')
-ON DUPLICATE KEY UPDATE gacha_balance = 100000;
+VALUES
+  ('mock-user-id', 100000, 'TestPlayer'),
+  ('bot_system_id', 1000000, 'TestBotPlayer')
+ON DUPLICATE KEY UPDATE gacha_balance = VALUES(gacha_balance);

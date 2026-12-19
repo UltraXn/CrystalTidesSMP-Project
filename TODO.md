@@ -18,6 +18,7 @@ Referencias: [plan de IA](docs/architecture/AI_SYSTEM.md) · [observabilidad](de
 - [ ] **[Infra] Desplegar la observabilidad en la VM**: validar con `promtool` y `caddy validate`, y seguir `deploy/oracle-cloud/observability/README.md`. El código ya está (experimental, apagado por defecto).
 - [ ] **[Bot] Avisos de tickets**: el web-server tiene que llamar a `/ticket/notify` del bot; el endpoint y `/ticket close` ya existen.
 - [ ] **[Infra] Cierre de la migración a bare metal**: primer arranque oficial en el nodo nuevo, `.env` apuntando a la IP de Tailscale y prueba de lectura desde la web.
+- [ ] **[Launcher] Launcher principal en GPUI**: construir el launcher principal de escritorio en GPUI (`apps/launcher`).
 
 ## 🟠 Siguiente
 
