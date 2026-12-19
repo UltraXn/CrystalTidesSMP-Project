@@ -1,11 +1,13 @@
 import { useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
-import { Copy, Check, Coffee } from 'lucide-react';
+import { Copy, Check, Coffee, Gamepad2, MessageSquare } from 'lucide-react';
 import HeroBackgroundCarousel from './Carousel';
 import HeroParticles from './Particles';
+import HowToPlayModal from './HowToPlayModal';
 import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
+import { API_URL } from '../../utils/apiConfig';
 
 interface Slide {
   image: string;
@@ -50,13 +52,13 @@ async function loadServerStatus(apiUrl: string) {
 export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: HeroProps = {}) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const [showHowToPlay, setShowHowToPlay] = useState(false);
   const ip = 'mc.crystaltidessmp.net';
 
   const welcomeRef = useRef<HTMLDivElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const actionGroupRef = useRef<HTMLDivElement>(null);
-  const API_URL = import.meta.env.VITE_API_URL;
 
   const { data: slides = mockSlides || [] } = useQuery<Slide[]>({
     queryKey: ['heroSlides'],
@@ -277,25 +279,51 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
           </div>
 
           {/* Action Buttons */}
-          <div ref={actionGroupRef} className="flex w-full items-center justify-center gap-4">
-            <a
-              href="https://ko-fi.com/ultraxn"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="max-w-50 flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#89d9d1] px-6 py-3 text-xs font-black uppercase tracking-widest text-black no-underline shadow-[0_0_25px_rgba(137,217,209,0.5)] transition-colors duration-200 hover:scale-105 hover:bg-[#72cac2] active:scale-95"
-            >
-              <Coffee size={16} />
-              {t('nav.kofi', 'KO-FI')}
-            </a>
-            <Link
-              to="/donors"
-              className="max-w-50 flex flex-1 items-center justify-center gap-2 rounded-xl border-2 border-[#89d9d1]/70 bg-black/60 px-6 py-3 text-xs font-black uppercase tracking-widest text-[#89d9d1] no-underline shadow-[0_0_20px_rgba(137,217,209,0.25)] transition-colors duration-200 hover:scale-105 hover:border-[#89d9d1] hover:bg-[#89d9d1]/10 active:scale-95"
-            >
-              {t('nav.donators', 'DONADORES')}
-            </Link>
+          <div ref={actionGroupRef} className="flex w-full flex-col items-center gap-3">
+            <div className="flex w-full items-center justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => setShowHowToPlay(true)}
+                className="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#89d9d1] px-5 py-3 text-xs font-black uppercase tracking-widest text-black shadow-[0_0_25px_rgba(137,217,209,0.45)] transition-colors duration-200 hover:scale-105 hover:bg-[#72cac2] active:scale-95"
+              >
+                <Gamepad2 size={16} />
+                {t('hero.how_to_play', 'CÓMO JUGAR')}
+              </button>
+              <a
+                href="https://discord.com/invite/TDmwYNnvyT"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#5865F2] px-5 py-3 text-xs font-black uppercase tracking-widest text-white no-underline shadow-[0_0_20px_rgba(88,101,242,0.4)] transition-colors duration-200 hover:scale-105 hover:bg-[#4752c4] active:scale-95"
+              >
+                <MessageSquare size={16} />
+                {t('hero.discord_cta', 'DISCORD')}
+              </a>
+            </div>
+            <div className="flex w-full items-center justify-center gap-3">
+              <a
+                href="https://ko-fi.com/ultraxn"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#89d9d1]/40 bg-black/60 px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-[#89d9d1] no-underline transition-colors duration-200 hover:border-[#89d9d1] hover:bg-[#89d9d1]/10"
+              >
+                <Coffee size={14} />
+                {t('nav.kofi', 'KO-FI')}
+              </a>
+              <Link
+                to="/donors"
+                className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-black/60 px-4 py-2.5 text-[11px] font-black uppercase tracking-widest text-gray-200 no-underline transition-colors duration-200 hover:border-[#89d9d1]/60 hover:text-white"
+              >
+                {t('nav.donators', 'DONADORES')}
+              </Link>
+            </div>
           </div>
         </div>
       </div>
+      <HowToPlayModal
+        isOpen={showHowToPlay}
+        onClose={() => setShowHowToPlay(false)}
+        serverIp={ip}
+      />
     </div>
   );
 }

@@ -68,10 +68,19 @@ export default function Footer() {
               </li>
               <li>
                 <Link
-                  to="/map"
+                  to="/rankings"
                   className="group relative inline-block text-gray-400 transition-colors hover:translate-x-1 hover:text-white"
                 >
-                  <span className="relative z-10">{t('footer.online_map')}</span>
+                  <span className="relative z-10">{t('footer.rankings', 'Rankings Globales')}</span>
+                  <div className="bg-(--accent)/30 pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-full opacity-0 blur-lg transition-opacity group-hover:opacity-100"></div>
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/vote"
+                  className="group relative inline-block text-gray-400 transition-colors hover:translate-x-1 hover:text-white"
+                >
+                  <span className="relative z-10">{t('footer.vote', 'Votar por el Servidor')}</span>
                   <div className="bg-(--accent)/30 pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-full opacity-0 blur-lg transition-opacity group-hover:opacity-100"></div>
                 </Link>
               </li>
@@ -136,6 +145,17 @@ export default function Footer() {
                   <span className="relative z-10">{t('footer.forum')}</span>
                   <div className="bg-(--accent)/20 pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-full opacity-0 blur-xl transition-opacity group-hover:opacity-100"></div>
                 </Link>
+              </li>
+              <li>
+                <a
+                  href="https://discord.com/invite/TDmwYNnvyT"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative inline-block text-[#8ea1e1] transition-colors hover:translate-x-1 hover:text-white"
+                >
+                  <span className="relative z-10">{t('footer.discord', 'Discord Oficial')}</span>
+                  <div className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-full bg-[#5865F2]/25 opacity-0 blur-xl transition-opacity group-hover:opacity-100"></div>
+                </a>
               </li>
               <li>
                 <Link

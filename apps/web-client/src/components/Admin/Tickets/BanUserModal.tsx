@@ -3,6 +3,7 @@ import { Gavel, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../../services/supabaseClient';
 import { getAuthHeaders } from '../../../services/adminAuth';
+import { API_URL } from '../../../utils/apiConfig';
 import { Ticket, AlertData } from './types';
 import { CustomAlert } from './Shared';
 
@@ -42,7 +43,7 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
         ...getAuthHeaders(session?.access_token ?? null),
       };
 
-      await fetch(`${import.meta.env.VITE_API_URL}/tickets/ban`, {
+      await fetch(`${API_URL}/tickets/ban`, {
         method: 'POST',
         headers,
         body: JSON.stringify({

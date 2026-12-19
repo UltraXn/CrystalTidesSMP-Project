@@ -2,7 +2,7 @@ import type { User } from '@supabase/supabase-js';
 import NotificationCenter from '../../components/UI/NotificationCenter';
 import { Link, useNavigate, useLocation } from 'react-router';
 import { useAuth } from '../../context/AuthContext';
-import { isAdmin as checkAdmin } from '../../utils/roleUtils';
+import { isStaff } from '../../utils/roleUtils';
 import {
   Trophy,
   Edit,
@@ -71,7 +71,7 @@ export default function Navbar() {
   };
 
   const location = useLocation();
-  const isAdmin = checkAdmin(profile);
+  const isStaffUser = isStaff(profile);
 
   // Hide navbar on policy pages if requested
   if (location.pathname.startsWith('/policies')) return null;
@@ -212,11 +212,22 @@ export default function Navbar() {
             {/* User Profile / Login */}
             <div className="flex items-center gap-4">
               {user ? (
-                <div className="flex items-center gap-4">
+                <div className="flex items-center gap-3 md:gap-4">
+                  {isStaffUser && (
+                    <Link
+                      to="/admin"
+                      title={t('account.admin_panel', 'Panel Admin')}
+                      aria-label={t('account.admin_panel', 'Panel Admin')}
+                      className="group relative flex size-9 items-center justify-center rounded-xl border border-teal-500/30 bg-teal-500/10 text-teal-400 shadow-lg shadow-teal-500/10 transition-colors hover:border-teal-400 hover:bg-teal-500/20 hover:text-white active:scale-95"
+                    >
+                      <Shield size={18} />
+                      <span className="sr-only">{t('account.admin_panel', 'Panel Admin')}</span>
+                    </Link>
+                  )}
                   <NotificationCenter />
                   <UserDropdownMenu
                     user={user}
-                    isAdmin={isAdmin}
+                    isAdmin={isStaffUser}
                     dropdownOpen={dropdownOpen}
                     setDropdownOpen={setDropdownOpen}
                     dropdownRef={dropdownRef}

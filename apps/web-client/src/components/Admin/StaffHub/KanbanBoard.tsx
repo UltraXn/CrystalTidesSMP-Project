@@ -14,6 +14,8 @@ interface KanbanBoardProps {
   mockTasks?: KanbanTask[];
   mockGoogleEvents?: GoogleEvent[];
   mockNotionTasks?: Record<string, unknown>[];
+  onToggleNotes?: () => void;
+  isNotesOpen?: boolean;
 }
 
 const onDragStart = (e: React.DragEvent, cardId: number) => {
@@ -24,6 +26,8 @@ export default function KanbanBoard({
   mockTasks,
   mockGoogleEvents,
   mockNotionTasks,
+  onToggleNotes,
+  isNotesOpen,
 }: KanbanBoardProps = {}) {
   const {
     t,
@@ -76,6 +80,8 @@ export default function KanbanBoard({
         onSubscribeToCalendar={subscribeToCalendar}
         onFetchNotionTasks={fetchNotionTasks}
         onOpenNewTaskModal={openNewTaskModal}
+        onToggleNotes={onToggleNotes}
+        isNotesOpen={isNotesOpen}
       />
 
       {viewMode === 'board' ? (

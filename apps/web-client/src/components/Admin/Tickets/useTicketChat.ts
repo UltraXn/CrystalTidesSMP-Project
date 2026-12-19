@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { supabase } from '../../../services/supabaseClient';
 import { getAuthHeaders } from '../../../services/adminAuth';
+import { API_URL } from '../../../utils/apiConfig';
 import { Ticket, Message } from './types';
 
 export function useTicketChat(
@@ -14,8 +15,6 @@ export function useTicketChat(
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sendingRef = useRef(false);
-
-  const API_URL = import.meta.env.VITE_API_URL;
 
   const scheduleScroll = useCallback(() => {
     if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
@@ -36,7 +35,10 @@ export function useTicketChat(
       } = await supabase.auth.getSession();
       const headers: HeadersInit = getAuthHeaders(session?.access_token ?? null);
 
-      const res = await fetch(`${API_URL}/tickets/${ticket.id}/messages`, { headers });
+      const res = await fetch(`${API_URL}/tickets/${ticket.id}/messages`, {
+        credentials: 'include',
+        headers,
+      });
       if (res.ok) {
         const data = await res.json();
         if (data.success && Array.isArray(data.data)) {
@@ -51,7 +53,7 @@ export function useTicketChat(
     } catch (error) {
       console.error('Error fetching messages:', error);
     }
-  }, [ticket.id, mockMessages, API_URL, scheduleScroll]);
+  }, [ticket.id, mockMessages, scheduleScroll]);
 
   const handleNewMessagePayload = useCallback(
     (payload: { new: Message }) => {
@@ -106,6 +108,7 @@ export function useTicketChat(
 
       const res = await fetch(`${API_URL}/tickets/${ticket.id}/messages`, {
         method: 'POST',
+        credentials: 'include',
         headers,
         body: JSON.stringify({
           user_id: user.id,

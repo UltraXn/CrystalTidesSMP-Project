@@ -25,7 +25,7 @@ export default function DonationFormModal({
     currency: 'USD',
     from_name: '',
     message: '',
-    is_public: true,
+    is_public: false,
     buyer_email: '',
     created_at: new Date().toISOString(),
   });
@@ -42,7 +42,7 @@ export default function DonationFormModal({
         currency: 'USD',
         from_name: '',
         message: '',
-        is_public: true,
+        is_public: false,
         buyer_email: '',
         created_at: new Date().toISOString(),
       });

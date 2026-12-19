@@ -265,7 +265,7 @@ export function ServerHistoryCarousel({
                 zIndex: transform.zIndex,
                 pointerEvents: transform.pointerEvents,
               }}
-              className="col-start-1 row-start-1 w-full max-w-5xl will-change-transform"
+              className="col-start-1 row-start-1 w-full max-w-5xl"
             >
               <div className="relative size-full">
                 <StageCardContent

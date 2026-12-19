@@ -5,7 +5,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useSidebar } from '../../hooks/useSidebar';
 import { gsap } from 'gsap';
-import { isAdmin } from '../../utils/roleUtils';
+import { isStaff } from '../../utils/roleUtils';
 
 // We will render the existing Menu component (which is the overlay)
 // but we need to trigger it.
@@ -40,8 +40,8 @@ export default function MobileBottomNav() {
   const location = useLocation();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
-  // Check for admin role
-  const userIsAdmin = isAdmin(profile);
+  // Check for admin/staff role
+  const userIsStaff = isStaff(profile);
 
   const avatarUrl = getUserAvatarUrl(user);
 
@@ -103,7 +103,7 @@ export default function MobileBottomNav() {
             )}
           </div>
 
-          {userIsAdmin ? (
+          {userIsStaff ? (
             <NavLink
               to="/admin"
               icon={<Shield size={20} />}

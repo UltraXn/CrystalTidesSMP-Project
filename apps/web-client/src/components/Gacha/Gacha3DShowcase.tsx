@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { buildArcadeMachine, disposeArcadeMachine } from './buildArcadeMachine';
 import { bindScreenReels, createScreenReels, type ScreenReelsController } from './screenReels';
 import { reelsToImageStrips, type GachaSpinSync } from './gachaSpinSync';
 import type { GachaReward, MappedGachaResult } from '../../pages/Gacha/types';
@@ -31,29 +31,34 @@ const CONSTANTS = {
   FALLBACK_COLOR: '#cd7f32',
   RESIZE_EVENT: 'resize',
   MODELS_PATH: '/models/gacha/',
+  CANONICAL_MODEL: 'killu_cabinet.glb',
 } as const;
 
 const VIVID_PART_REGEX =
-  /marquee|mface|title|screen|led|btn|neon|fascia|accent|coin|rim|joy_t|waves/i;
+  /marquee|mface|title|screen|led|btn|neon|fascia|accent|coin|rim|joy_t|waves|glow|rainbow/i;
 
 const gltfBufferCache = new Map<string, Promise<ArrayBuffer>>();
 
-function getGltfBuffer(tierId: string): Promise<ArrayBuffer> {
-  if (!gltfBufferCache.has(tierId)) {
-    const fileLoader = new THREE.FileLoader();
-    fileLoader.setResponseType('arraybuffer');
-    const promise = fileLoader.loadAsync(
-      resolveAssetUrl(`${CONSTANTS.MODELS_PATH}cabinet_${tierId}.glb`),
-    ) as Promise<ArrayBuffer>;
-    gltfBufferCache.set(tierId, promise);
-  }
-  return gltfBufferCache.get(tierId)!;
+function getGltfBuffer(): Promise<ArrayBuffer> {
+  const cacheKey = 'canonical_cabinet';
+  const existing = gltfBufferCache.get(cacheKey);
+  if (existing) return existing;
+
+  const fileLoader = new THREE.FileLoader();
+  fileLoader.setResponseType('arraybuffer');
+  const promise = fileLoader
+    .loadAsync(resolveAssetUrl(`${CONSTANTS.MODELS_PATH}${CONSTANTS.CANONICAL_MODEL}`))
+    .catch((err) => {
+      gltfBufferCache.delete(cacheKey);
+      throw err;
+    }) as Promise<ArrayBuffer>;
+
+  gltfBufferCache.set(cacheKey, promise);
+  return promise;
 }
 
-// Prefetch all cabinet GLB models in background so machine switches are instant
-['bronze', 'silver', 'gold', 'emerald', 'diamond', 'iridium', 'ultra'].forEach((tier) => {
-  getGltfBuffer(tier).catch(() => {});
-});
+// Prefetch the canonical cabinet GLB model in background
+getGltfBuffer().catch(() => {});
 
 const DEFAULT_REEL_ITEMS_SET: (GachaReward | MappedGachaResult)[][] = [[], [], []];
 
@@ -174,9 +179,15 @@ function fitAndFrame(
 function releaseModel(scene: THREE.Scene, model: THREE.Group | null): void {
   if (!model) return;
   scene.remove(model);
-  if (!model.userData.fromGltf) {
-    disposeArcadeMachine(model);
-  }
+  model.traverse((child) => {
+    if (child instanceof THREE.Mesh) {
+      child.geometry?.dispose();
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      for (const mat of materials) {
+        mat?.dispose();
+      }
+    }
+  });
 }
 
 function cacheEmissive(root: THREE.Object3D): EmissiveMat[] {
@@ -311,7 +322,7 @@ function animateMachineTransform(
     model.position.y = baseY;
   }
 
-  const stick = model.getObjectByName('joystick-stick');
+  const stick = model.getObjectByName('joy_stick') || model.getObjectByName('joystick-stick');
   if (stick) {
     stick.rotation.z = Math.sin(idleAngle * 1.6) * 0.18;
   }
@@ -529,10 +540,10 @@ async function loadGltfModel(
   tierId: string,
   loader: GLTFLoader,
 ): Promise<{ root: THREE.Group; animations: THREE.AnimationClip[] }> {
-  const buffer = await getGltfBuffer(tierId);
+  const buffer = await getGltfBuffer();
   return new Promise((resolve, reject) => {
     loader.parse(
-      buffer,
+      buffer.slice(0),
       CONSTANTS.MODELS_PATH,
       (gltf) => {
         const root = gltf.scene;
@@ -542,7 +553,7 @@ async function loadGltfModel(
           if (c instanceof THREE.Mesh) meshCount += 1;
         });
         if (meshCount === 0) {
-          reject(new Error('GLTF scene has no meshes'));
+          reject(new Error(`GLTF scene for ${tierId} has no meshes`));
           return;
         }
         resolve({ root, animations: gltf.animations || [] });
@@ -560,6 +571,7 @@ const Gacha3DShowcase: React.FC<Readonly<Gacha3DShowcaseProps>> = ({
   spinSync = null,
   reelItemsSet = DEFAULT_REEL_ITEMS_SET,
 }) => {
+  const { t } = useTranslation();
   const mountRef = useRef<HTMLDivElement>(null);
   const modelRef = useRef<THREE.Group | null>(null);
   const accentLightRef = useRef<THREE.PointLight | null>(null);
@@ -651,18 +663,11 @@ const Gacha3DShowcase: React.FC<Readonly<Gacha3DShowcaseProps>> = ({
     let idleAngle = 0;
     lastTimeRef.current = performance.now();
 
-    const mountModel = (
-      model: THREE.Group,
-      animations: THREE.AnimationClip[] = [],
-      fromGltf = false,
-    ) => {
-      if (disposed) {
-        if (!fromGltf) disposeArcadeMachine(model);
-        return;
-      }
+    const mountModel = (model: THREE.Group, animations: THREE.AnimationClip[] = []) => {
+      if (disposed) return;
       releaseModel(scene, modelRef.current);
-      model.userData.fromGltf = fromGltf;
-      if (fromGltf) prepareGltfMaterials(model, tierColor);
+      model.userData.fromGltf = true;
+      prepareGltfMaterials(model, tierColor);
       fitAndFrame(model, camera);
       emissiveMatsRef.current = cacheEmissive(model);
 
@@ -690,7 +695,7 @@ const Gacha3DShowcase: React.FC<Readonly<Gacha3DShowcaseProps>> = ({
       winActionRef.current = action;
 
       modelRef.current = model;
-      fromGltfRef.current = fromGltf;
+      fromGltfRef.current = true;
       scene.add(model);
     };
 
@@ -699,12 +704,11 @@ const Gacha3DShowcase: React.FC<Readonly<Gacha3DShowcaseProps>> = ({
     loadGltfModel(tierId, loader)
       .then(({ root, animations }) => {
         if (disposed) return;
-        mountModel(root, animations, true);
+        mountModel(root, animations);
       })
-      .catch(() => {
+      .catch((err) => {
         if (!disposed) {
-          const procedural = buildArcadeMachine(tierId);
-          mountModel(procedural, [], false);
+          console.warn(`[Gacha3DShowcase] Could not load 3D GLTF model for tier "${tierId}":`, err);
         }
       });
 
@@ -796,7 +800,12 @@ const Gacha3DShowcase: React.FC<Readonly<Gacha3DShowcaseProps>> = ({
         <div className="pedestal-glow" />
       </div>
       <div ref={mountRef} className="three-container" />
-      <span className="showcase-caption">{tierId} cabinet</span>
+      <span className="showcase-caption">
+        {t('gacha.cabinet_caption', {
+          tier: tierId.toUpperCase(),
+          defaultValue: `${tierId.toUpperCase()} CABINET`,
+        })}
+      </span>
     </div>
   );
 };

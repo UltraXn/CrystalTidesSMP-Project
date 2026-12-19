@@ -1,7 +1,7 @@
 import { secureRandom } from '../../../utils/random';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, X } from 'lucide-react';
 import Loader from '../../UI/Loader';
 import ConfirmationModal from '../../UI/ConfirmationModal';
 import { supabase } from '../../../services/supabaseClient';
@@ -23,7 +23,11 @@ interface Note {
   date?: string;
 }
 
-export default function StaffNotes() {
+interface StaffNotesProps {
+  onClose?: () => void;
+}
+
+export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) {
   const { t } = useTranslation();
   const [notes, setNotes] = useState<Note[]>([]);
   const [loading, setLoading] = useState(true);
@@ -139,14 +143,21 @@ export default function StaffNotes() {
         <h3 className="admin-page-title-small">
           {t('admin.staff_hub.notes.title', 'Notas Rápidas')}
         </h3>
-        <button
-          type="button"
-          onClick={() => setShowCreateModal(true)}
-          className="new-task-btn"
-          style={{ padding: '8px 16px', fontSize: '0.75rem' }}
-        >
-          <Plus /> {t('admin.staff_hub.notes.new_note_btn', 'Nueva Nota')}
-        </button>
+        <div className="notes-header-actions">
+          <button type="button" onClick={() => setShowCreateModal(true)} className="new-note-btn">
+            <Plus size={14} /> {t('admin.staff_hub.notes.new_note_btn', 'Nueva Nota')}
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              className="notes-drawer-close-btn"
+              aria-label={t('common.close', 'Cerrar')}
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="staff-notes-grid">

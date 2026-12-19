@@ -20,7 +20,10 @@ export type ScreenReelsController = {
   texture: THREE.CanvasTexture;
   update: (dt: number) => void;
   playSpin: (config: GachaSpinSync) => void;
-  setStrips: (strips: [string[], string[], string[]], options?: { resetPosition?: boolean }) => void;
+  setStrips: (
+    strips: [string[], string[], string[]],
+    options?: { resetPosition?: boolean },
+  ) => void;
   dispose: () => void;
   ready: Promise<void>;
 };
@@ -224,9 +227,12 @@ export function createScreenReels(accent = '#5eead4'): ScreenReelsController {
 export function bindScreenReels(
   root: THREE.Object3D,
   controller: ScreenReelsController,
-  accent = '#5eead4'
+  accent = '#5eead4',
 ) {
-  const screen = root.getObjectByName('screen') || root.getObjectByName('screen_l');
+  const screen =
+    root.getObjectByName('screen_face') ||
+    root.getObjectByName('screen') ||
+    root.getObjectByName('screen_l');
   if (!screen) return false;
 
   controller.texture.flipY = false;

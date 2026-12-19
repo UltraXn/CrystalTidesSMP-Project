@@ -1,4 +1,4 @@
-import { Plus, List, Calendar, Target } from 'lucide-react';
+import { Plus, List, Calendar, Target, StickyNote } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 const GoogleIcon = () => (
@@ -22,6 +22,8 @@ interface KanbanHeaderProps {
   onSubscribeToCalendar: () => void;
   onFetchNotionTasks: () => void;
   onOpenNewTaskModal: () => void;
+  onToggleNotes?: () => void;
+  isNotesOpen?: boolean;
 }
 
 export function KanbanHeader({
@@ -33,12 +35,17 @@ export function KanbanHeader({
   onSubscribeToCalendar,
   onFetchNotionTasks,
   onOpenNewTaskModal,
+  onToggleNotes,
+  isNotesOpen,
 }: Readonly<KanbanHeaderProps>) {
   const { t } = useTranslation();
 
   return (
     <div className="kanban-header">
-      <h3>{t('admin.staff_hub.kanban.title', 'Tablero')}</h3>
+      <div className="flex items-center gap-3">
+        <div className="bg-(--accent) size-2 rounded-full shadow-[0_0_10px_var(--accent)]" />
+        <h3>{t('admin.staff_hub.kanban.title', 'Tablero')}</h3>
+      </div>
       <div className="kanban-controls">
         <div className="view-mode-toggle">
           <button
@@ -46,14 +53,14 @@ export function KanbanHeader({
             onClick={() => setViewMode('board')}
             className={viewMode === 'board' ? 'active' : ''}
           >
-            <List /> {t('admin.staff_hub.kanban.view_board', 'Board')}
+            <List size={14} /> {t('admin.staff_hub.kanban.view_board', 'Board')}
           </button>
           <button
             type="button"
             onClick={() => setViewMode('calendar')}
             className={viewMode === 'calendar' ? 'active' : ''}
           >
-            <Calendar /> {t('admin.staff_hub.kanban.view_calendar', 'Calendar')}
+            <Calendar size={14} /> {t('admin.staff_hub.kanban.view_calendar', 'Calendar')}
           </button>
         </div>
 
@@ -92,8 +99,20 @@ export function KanbanHeader({
           </>
         )}
 
+        {onToggleNotes && (
+          <button
+            type="button"
+            onClick={onToggleNotes}
+            className={`notes-toggle-btn ${isNotesOpen ? 'active' : ''}`}
+            aria-label={t('admin.staff_hub.notes.title', 'Notas Rápidas')}
+          >
+            <StickyNote size={14} />
+            <span>{t('admin.staff_hub.notes.title', 'Notas Rápidas')}</span>
+          </button>
+        )}
+
         <button type="button" onClick={onOpenNewTaskModal} className="new-task-btn">
-          <Plus /> {t('admin.staff_hub.kanban.new_task_btn', 'Nueva Tarea')}
+          <Plus size={15} /> {t('admin.staff_hub.kanban.new_task_btn', 'Nueva Tarea')}
         </button>
       </div>
     </div>
