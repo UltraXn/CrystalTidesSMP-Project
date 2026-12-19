@@ -11,15 +11,6 @@ import { useSEO } from '../hooks/useSEO';
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 const CAROUSEL_OPTIONS = { loop: true };
 
-const SEO_CONFIG = {
-  title: 'Donadores y Rangos Exclusivos',
-  description:
-    'Conoce la lista de donadores de CrystalTides SMP y apoya el mantenimiento del servidor para obtener rangos y beneficios únicos.',
-  keywords:
-    'rangos minecraft, donadores smp, tienda minecraft, apoyo servidor minecraft, kofi minecraft',
-  canonical: 'https://crystaltidessmp.net/donors',
-} as const;
-
 const RANK_BADGE_CONTAINER_STYLE: CSSProperties = {
   display: 'flex',
   gap: '0.5rem',
@@ -195,7 +186,7 @@ function DonorsSectionTitle({ title }: Readonly<{ title: string }>) {
         decoding="async"
         className="h-[1.5em] w-auto animate-pulse"
       />
-      <span className="uppercase tracking-widest text-balance">{title}</span>
+      <span className="text-balance uppercase tracking-widest">{title}</span>
     </div>
   );
 }
@@ -246,7 +237,13 @@ function DonorTierShowcase({ donors, buttonText }: Readonly<DonorTierShowcasePro
 export default function Donors({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
   const { t, i18n } = useTranslation();
 
-  useSEO({ ...SEO_CONFIG, enabled: !embedded });
+  useSEO({
+    title: t('seo.donors.title'),
+    description: t('seo.donors.description'),
+    keywords: t('seo.donors.keywords'),
+    canonical: 'https://crystaltidessmp.net/donors',
+    enabled: !embedded,
+  });
 
   const hardcodedDonors: DonorProfile[] = useMemo(() => {
     return HARDCODED_DONOR_DEFINITIONS.map((def) => ({
@@ -288,7 +285,7 @@ export default function Donors({ embedded = false }: Readonly<{ embedded?: boole
     <div className="min-h-dvh pt-24">
       <Section title={<DonorsSectionTitle title={t('donors.title')} />}>
         <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="text-lg/relaxed text-slate-300 text-pretty">{t('donors.intro')}</p>
+          <p className="text-pretty text-lg/relaxed text-slate-300">{t('donors.intro')}</p>
         </div>
 
         <RecentPerkLedger title={t('donors.latest_title')} />

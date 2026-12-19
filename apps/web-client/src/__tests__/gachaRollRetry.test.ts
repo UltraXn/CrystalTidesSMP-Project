@@ -31,3 +31,29 @@ it('keeps the request ID after an ambiguous response and replaces it after succe
   expect(requestIds.slice(0, 3)).toEqual(Array(3).fill(requestIds[0]));
   expect(requestIds[3]).not.toBe(requestIds[0]);
 });
+
+it.each([
+  ['INSUFFICIENT_BALANCE', 400, false],
+  ['ROLL_IN_PROGRESS', 409, true],
+  ['TIER_LOCKED', 403, false],
+  ['GACHA_REQUEST_CONFLICT', 409, false],
+] as const)(
+  'reads nested error %s and handles the pending request',
+  async (code, status, keepPending) => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(Response.json({ success: false, error: { code } }, { status }));
+    vi.stubGlobal('fetch', fetchMock);
+    await expect(
+      postRollRequest(
+        'player',
+        'bronze',
+        1,
+        { testForceResult: 'random', forceDeduction: false },
+        false,
+      ),
+    ).rejects.toThrow(code);
+    expect(sessionStorage.length).toBe(keepPending ? 1 : 0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  },
+);

@@ -59,13 +59,13 @@ export const GachaHeader: React.FC<Readonly<GachaHeaderProps>> = ({
       {canAccessDev && isDevMode && (
         <div className="dev-test-bar glass-morphism" ref={devBarRef}>
           <div className="dev-section result-mode">
-            <span className="dev-label">
-              {t('gacha.dev.forced_result', 'RESULTADO FORZADO:')}
-            </span>
+            <span className="dev-label">{t('gacha.dev.forced_result', 'RESULTADO FORZADO:')}</span>
             <div className="dev-btn-group">
               {(['random', 'win', 'loss'] as const).map((mode) => (
                 <button
-                  aria-label={t('gacha.dev.mode_aria', 'Modo forzado: {{mode}}', { mode })}
+                  aria-label={t('gacha.dev.mode_aria', 'Modo forzado: {{mode}}', {
+                    mode: t('gacha.dev.' + mode),
+                  })}
                   aria-pressed={testForceResult === mode}
                   type="button"
                   key={mode}
@@ -75,16 +75,14 @@ export const GachaHeader: React.FC<Readonly<GachaHeaderProps>> = ({
                   {mode === 'win' && <CheckCircle size={12} aria-hidden="true" />}
                   {mode === 'loss' && <XCircle size={12} aria-hidden="true" />}
                   {mode === 'random' && <RefreshCcw size={12} aria-hidden="true" />}
-                  <span>{mode.toUpperCase()}</span>
+                  <span>{t('gacha.dev.' + mode)}</span>
                 </button>
               ))}
             </div>
           </div>
           <div className="dev-separator" aria-hidden="true"></div>
           <div className="dev-section consumption-mode">
-            <span className="dev-label">
-              {t('gacha.dev.real_consumption', 'CONSUMO REAL:')}
-            </span>
+            <span className="dev-label">{t('gacha.dev.real_consumption', 'CONSUMO REAL:')}</span>
             <button
               aria-label={t('gacha.dev.toggle_consumption', 'Alternar consumo real de saldo')}
               aria-pressed={forceDeduction}
@@ -95,7 +93,7 @@ export const GachaHeader: React.FC<Readonly<GachaHeaderProps>> = ({
               <div className="toggle-track" aria-hidden="true">
                 <div className="toggle-thumb"></div>
               </div>
-              <span>{forceDeduction ? 'ON' : 'OFF'}</span>
+              <span>{t(forceDeduction ? 'gacha.dev.on' : 'gacha.dev.off')}</span>
             </button>
           </div>
           <div className="dev-separator" aria-hidden="true"></div>
@@ -103,10 +101,10 @@ export const GachaHeader: React.FC<Readonly<GachaHeaderProps>> = ({
             <span className="dev-label">{t('gacha.dev.inject_funds', 'INYECTAR SALDO:')}</span>
             <div className="dev-btn-group">
               <button type="button" className="dev-btn add-btn" onClick={() => addFunds(500000)}>
-                <span className="tabular-nums">+500k KC</span>
+                <span className="tabular-nums">{t('gacha.dev.add_small')}</span>
               </button>
               <button type="button" className="dev-btn add-btn" onClick={() => addFunds(5000000)}>
-                <span className="tabular-nums">+5M KC</span>
+                <span className="tabular-nums">{t('gacha.dev.add_large')}</span>
               </button>
             </div>
           </div>

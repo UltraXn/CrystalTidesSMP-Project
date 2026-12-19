@@ -89,7 +89,7 @@ export default function SuggestionsManager() {
                         </div>
                     ) : (
                         <div style={{ 
-                            background: 'rgba(255,255,255,0.03)', borderRadius: '16px', padding: '4rem', 
+                            background: 'rgba(255,255,255,0.03)', borderRadius: '16px', padding: '4rem',
                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                             border: '2px dashed rgba(255,255,255,0.1)'
                         }}>

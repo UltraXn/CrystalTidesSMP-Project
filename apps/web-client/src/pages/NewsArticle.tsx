@@ -23,7 +23,8 @@ interface NewsDetail {
 
 async function fetchNewsArticle(slug: string): Promise<NewsDetail | null> {
   const res = await fetch(`${API_URL}/news/${encodeURIComponent(slug)}`);
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error('News unavailable');
   const data = (await res.json()) as NewsDetail | { data?: NewsDetail };
   if ('data' in data && data.data) return data.data;
   return data as NewsDetail;
@@ -96,7 +97,12 @@ export default function NewsArticle() {
   const { t, i18n } = useTranslation();
   const isEn = i18n.language.startsWith('en');
 
-  const { data: article, isLoading } = useQuery<NewsDetail | null>({
+  const {
+    data: article,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<NewsDetail | null>({
     queryKey: ['newsArticle', slug],
     queryFn: () => (slug ? fetchNewsArticle(slug) : Promise.resolve(null)),
     enabled: Boolean(slug),
@@ -104,7 +110,11 @@ export default function NewsArticle() {
   });
 
   const notFoundTitle = t('news_article.not_found_title', 'Noticia no encontrada');
-  const localizedTitle = getLocalizedTitle(article, isEn, notFoundTitle);
+  const localizedTitle = getLocalizedTitle(
+    article,
+    isEn,
+    article === null ? notFoundTitle : t('news_article.title'),
+  );
   const localizedContent = getLocalizedContent(article, isEn);
   const canonicalSlug = article?.slug ?? slug ?? '';
   const canonicalUrl = canonicalSlug
@@ -122,7 +132,7 @@ export default function NewsArticle() {
     canonical: canonicalUrl,
     ogType: 'article',
     ogImage: article?.image,
-    noindex: !isLoading && !article,
+    noindex: article === null,
     jsonLd: article ? buildNewsJsonLd(article, localizedTitle, canonicalUrl) : undefined,
   });
 
@@ -134,6 +144,20 @@ export default function NewsArticle() {
     );
   }
 
+  if (isError && !article) {
+    return (
+      <div role="alert" className="mx-auto min-h-[70vh] max-w-3xl px-6 pt-28 text-center">
+        <h1 className="text-2xl font-bold">{t('news_article.error')}</h1>
+        <button
+          type="button"
+          className="mt-4 min-h-11 px-4 underline"
+          onClick={() => void refetch()}
+        >
+          {t('common.retry')}
+        </button>
+      </div>
+    );
+  }
   if (!article) {
     return <NewsArticleNotFound />;
   }
@@ -185,7 +209,7 @@ export default function NewsArticle() {
           <img
             src={article.image}
             alt={localizedTitle}
-            className="max-h-[460px] w-full object-cover"
+            className="aspect-video max-h-[460px] w-full object-cover"
           />
         </div>
       )}

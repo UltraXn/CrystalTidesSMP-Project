@@ -1,3 +1,4 @@
+import { useMotionPreference } from '../../hooks/useMotionPreference';
 import { useEffect, useState, useRef, useMemo } from 'react';
 
 interface AnimatedCounterProps {
@@ -15,6 +16,7 @@ export default function AnimatedCounter({
   prefix = '',
   suffix = '',
 }: Readonly<AnimatedCounterProps>) {
+  const reduced = useMotionPreference();
   const [displayValue, setDisplayValue] = useState(value);
   const startValue = useRef(value);
   const startTime = useRef<number | null>(null);
@@ -23,6 +25,10 @@ export default function AnimatedCounter({
 
   useEffect(() => {
     // Al cambiar el valor objetivo, iniciamos desde donde quedó el valor actual
+    if (reduced) {
+      startValue.current = value;
+      return;
+    }
     finalValue.current = value;
     startTime.current = null;
 
@@ -55,7 +61,7 @@ export default function AnimatedCounter({
     return () => {
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
     };
-  }, [value, duration]); // Dependemos de 'value' para reiniciar
+  }, [value, duration, reduced]); // Dependemos de 'value' para reiniciar
 
   // Formateo del número
   const formatter = useMemo(
@@ -66,7 +72,7 @@ export default function AnimatedCounter({
       }),
     [decimals],
   );
-  const formatted = formatter.format(displayValue);
+  const formatted = formatter.format(reduced ? value : displayValue);
 
   return (
     <span className="tabular-nums" style={{ fontVariantNumeric: 'tabular-nums' }}>

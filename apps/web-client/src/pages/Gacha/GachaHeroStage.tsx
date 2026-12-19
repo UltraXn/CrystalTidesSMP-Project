@@ -1,10 +1,12 @@
 import React from 'react';
 import type { GachaTier, GachaReward, MappedGachaResult } from './types';
 import type { GachaSpinSync } from '../../components/Gacha/gachaSpinSync';
-import Gacha3DShowcase from '../../components/Gacha/Gacha3DShowcase';
+import { useMotionPreference } from '../../hooks/useMotionPreference';
 import { GachaMachine } from './GachaMachine';
 import { GachaControls } from './GachaControls';
 import { formatCost, RARITY_ICONS } from './gachaGameUtils';
+
+const Gacha3DShowcase = React.lazy(() => import('../../components/Gacha/Gacha3DShowcase'));
 
 interface GachaHeroStageProps {
   selectedTier: GachaTier;
@@ -15,7 +17,6 @@ interface GachaHeroStageProps {
   reelRefs: React.RefObject<HTMLDivElement | null>[];
   killuBalance: number;
   hasFreeRollForTier: boolean;
-  handleAddFunds: (amount: number) => void;
   handleOpen: (qty: number) => void;
 }
 
@@ -28,20 +29,24 @@ export const GachaHeroStage: React.FC<Readonly<GachaHeroStageProps>> = ({
   reelRefs,
   killuBalance,
   hasFreeRollForTier,
-  handleAddFunds,
   handleOpen,
 }) => {
+  const reduced = useMotionPreference();
   return (
     <div className="gacha-hero-stage">
       <div className="gacha-showcase-column">
-        <Gacha3DShowcase
-          tierId={selectedTier.id}
-          tierColor={selectedTier.color}
-          isOpening={isOpening}
-          isCelebrating={isCelebrating}
-          spinSync={spinSync}
-          reelItemsSet={reelItemsSet}
-        />
+        {!reduced && (
+          <React.Suspense fallback={null}>
+            <Gacha3DShowcase
+              tierId={selectedTier.id}
+              tierColor={selectedTier.color}
+              isOpening={isOpening}
+              isCelebrating={isCelebrating}
+              spinSync={spinSync}
+              reelItemsSet={reelItemsSet}
+            />
+          </React.Suspense>
+        )}
       </div>
 
       <div id="gacha_machine_area" className="gacha-game-layout">
@@ -60,7 +65,6 @@ export const GachaHeroStage: React.FC<Readonly<GachaHeroStageProps>> = ({
           rollGacha={handleOpen}
           formatCost={formatCost}
           hasFreeRoll={hasFreeRollForTier}
-          onAddFunds={() => handleAddFunds(5_000_000)}
         />
       </div>
     </div>

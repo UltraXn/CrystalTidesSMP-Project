@@ -1,3 +1,4 @@
+import { prefersReducedMotion } from '../../hooks/useMotionPreference';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from '../../services/supabaseClient';
@@ -68,6 +69,13 @@ function executeSpinStep(params: SpinAnimationParams): void {
   );
 }
 
+const rollErrorKeys: Record<string, string> = {
+  ROLL_IN_PROGRESS: 'gacha.roll_busy',
+  INSUFFICIENT_BALANCE: 'gacha.roll_balance',
+  NOT_LINKED: 'gacha.roll_link',
+  TIER_LOCKED: 'gacha.roll_locked',
+};
+
 export function useGachaGame() {
   const { user, profile, loading: authLoading } = useAuth();
   const [mockUser, setMockUser] = useState<User | null>(null);
@@ -77,6 +85,7 @@ export function useGachaGame() {
 
   const [selectedTier, setSelectedTier] = useState<GachaTier>(DISPLAY_GACHA_TIERS[0]);
   const [killuBalance, setKilluBalance] = useState(0);
+  const [rollError, setRollError] = useState<string | null>(null);
   const [isOpening, setIsOpening] = useState(false);
   const [isCelebrating, setIsCelebrating] = useState(false);
   const [isLinked, setIsLinked] = useState(true);
@@ -164,42 +173,16 @@ export function useGachaGame() {
     }
   }, [activeUser]);
 
-  const handleAddFunds = useCallback(
-    async (amount: number) => {
-      if (!activeUser) return;
-
-      if (activeUser.id.startsWith(CONSTANTS.MOCK_PREFIX)) {
-        setKilluBalance((prev) => prev + amount);
-        return;
-      }
-
-      try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        const res = await fetch(`${CONSTANTS.API_GACHA_URL}/add-funds`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': CONSTANTS.CONTENT_TYPE_JSON,
-            Authorization: `Bearer ${session?.access_token}`,
-          },
-          body: JSON.stringify({ amount }),
-        });
-        if (!res.ok) return;
-        const json = await res.json();
-
-        if (json.success && json.data) {
-          const status = json.data as GachaStatusResponse;
-          setKilluBalance(Number(status.balance ?? 0));
-          setTierStatus(status.tiers ?? {});
-          setUnlockedTiers(status.unlockedTiers ?? []);
-        }
-      } catch (e) {
-        console.error('[AddFunds] Error:', e);
-      }
-    },
-    [activeUser],
-  );
+  const handleAddFunds = (amount: number) => {
+    if (
+      import.meta.env.DEV &&
+      activeUser?.id.startsWith(CONSTANTS.MOCK_PREFIX) &&
+      userIsAdmin &&
+      isDevMode
+    ) {
+      setKilluBalance((prev) => prev + amount);
+    }
+  };
 
   useEffect(() => {
     fetchGachaStatus();
@@ -305,7 +288,7 @@ export function useGachaGame() {
         setKilluBalance((prev) => prev - totalCost);
 
         const results = generateMockRollResults(selectedTier, qty);
-        await playSpinSequence(results, animateSpin);
+        if (!prefersReducedMotion()) await playSpinSequence(results, animateSpin);
 
         setBulkRewards(results);
         setShowBulkRewards(true);
@@ -344,12 +327,10 @@ export function useGachaGame() {
           session?.access_token,
         );
 
-        if (!rollRes.success) throw new Error(rollRes.code);
-
         const results: RawGachaResult[] = parseGachaResults(rollRes.data);
 
         const mappedResults = mapRawGachaResults(results, selectedTier.rewards);
-        await playSpinSequence(mappedResults, animateSpin);
+        if (!prefersReducedMotion()) await playSpinSequence(mappedResults, animateSpin);
 
         setBulkRewards(mappedResults);
         setShowBulkRewards(true);
@@ -357,7 +338,8 @@ export function useGachaGame() {
         fetchGachaStatus();
         fetchHistory();
       } catch (e) {
-        console.error(e);
+        const code = e instanceof Error ? e.message : '';
+        setRollError(rollErrorKeys[code] ?? 'gacha.roll_error');
         setIsOpening(false);
       }
     },
@@ -389,6 +371,8 @@ export function useGachaGame() {
 
       if (!isEligible || !activeUser) return;
 
+      setIsOpening(true);
+      setRollError(null);
       const totalCost = calculateRollCost(selectedTier.cost, qty, {
         hasFreeRoll: hasFreeRollForTier,
       });
@@ -416,6 +400,7 @@ export function useGachaGame() {
 
   return {
     authLoading,
+    rollError,
     activeUser,
     mockUser,
     setMockUser,

@@ -84,13 +84,9 @@ export default function Wiki() {
     : 'https://crystaltidessmp.net/wiki';
 
   useSEO({
-    title: slug
-      ? `Wiki - ${slug.replaceAll('-', ' ').toUpperCase()}`
-      : 'Guía de Juego, Bestiario y Comandos (Wiki)',
-    description:
-      'Manual completo del jugador para CrystalTides SMP 1.21+. Tutoriales, Bestiario con Tarjetas 3D Interactivas, protecciones y economía.',
-    keywords:
-      'wiki minecraft, bestiario minecraft, comandos smp, guia minecraft, protecciones minecraft, economia minecraft',
+    title: slug ? `Wiki - ${slug.replaceAll('-', ' ').toUpperCase()}` : t('seo.wiki_title'),
+    description: t('seo.wiki_desc'),
+    keywords: t('seo.wiki_keywords'),
     canonical: canonicalUrl,
   });
 

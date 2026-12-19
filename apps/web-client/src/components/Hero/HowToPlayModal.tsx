@@ -1,4 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useCopyText } from '../../hooks/useCopyText';
+import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { X, Copy, Check, Download, Server, MessageSquare, Sparkles } from 'lucide-react';
@@ -17,34 +18,20 @@ export default function HowToPlayModal({
   serverIp = 'mc.crystaltidessmp.net',
 }: HowToPlayModalProps) {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
+  const { copy, copied, failed } = useCopyText();
   const dialogRef = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (isOpen && !dialog.open) {
-      if (typeof dialog.showModal === 'function') {
-        dialog.showModal();
-      } else {
-        dialog.setAttribute('open', '');
-      }
-    } else if (!isOpen && dialog.open) {
-      if (typeof dialog.close === 'function') {
-        dialog.close();
-      } else {
-        dialog.removeAttribute('open');
-      }
-    }
+    if (!isOpen) return;
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+    return () => {
+      if (typeof dialog.close === 'function') dialog.close();
+      else dialog.removeAttribute('open');
+    };
   }, [isOpen]);
-
-  if (!isOpen) return null;
-
-  const handleCopyIp = () => {
-    navigator.clipboard.writeText(serverIp);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   return (
     <dialog
@@ -54,13 +41,13 @@ export default function HowToPlayModal({
         e.preventDefault();
         onClose();
       }}
-      onClick={(e) => {
-        if (e.target === dialogRef.current) onClose();
+      onPointerDown={(e) => {
+        if (e.target !== e.currentTarget) return;
+        const { left, right, top, bottom } = e.currentTarget.getBoundingClientRect();
+        if (e.clientX < left || e.clientX > right || e.clientY < top || e.clientY > bottom)
+          onClose();
       }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose();
-      }}
-      className="fixed inset-0 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-3xl border border-[#89d9d1]/30 bg-[#0d1117] p-6 text-left text-white shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-md sm:p-8"
+      className="fixed inset-0 m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto overscroll-contain rounded-3xl border border-[#89d9d1]/30 bg-[#0d1117] p-6 text-left text-white shadow-2xl backdrop:bg-black/80 backdrop:backdrop-blur-md sm:p-8"
     >
       <button
         type="button"
@@ -139,12 +126,18 @@ export default function HowToPlayModal({
                 <code className="font-mono text-sm font-bold text-white">{serverIp}</code>
                 <button
                   type="button"
-                  onClick={handleCopyIp}
+                  aria-live="polite"
+                  onClick={() => void copy(serverIp)}
                   className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#89d9d1] px-3 py-1.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-[#72cac2]"
                 >
                   {copied ? <Check size={14} /> : <Copy size={14} />}
                   {copied ? t('hero.copied', '¡COPIADO!') : t('hero.copy_ip', 'COPIAR IP')}
                 </button>
+                {failed && (
+                  <span role="alert" className="text-sm text-rose-200">
+                    {t('hero.copy_failed')}
+                  </span>
+                )}
               </div>
             </div>
           </div>

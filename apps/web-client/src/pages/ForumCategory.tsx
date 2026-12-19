@@ -148,7 +148,7 @@ function CategoryHeader({ isNewsCategory }: Readonly<CategoryHeaderProps>) {
   const { t } = useTranslation();
 
   return (
-    <div className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-black/40 p-4 backdrop-blur-md">
+    <div className="border-white/12 mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-black/40 p-4 backdrop-blur-md">
       <Link
         to="/forum"
         className="hover:text-(--accent) focus-visible:outline-(--accent) inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold uppercase tracking-widest text-gray-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -225,9 +225,9 @@ function ThreadRow({ thread, isNewsCategory }: Readonly<ThreadRowProps>) {
   return (
     <Link
       to={threadUrl}
-      className="group focus-visible:outline-(--accent) block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
+      className="focus-visible:outline-(--accent) group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
     >
-      <div className="hover:border-(--accent)/35 hover:shadow-(--accent)/5 flex items-center gap-6 rounded-2xl border border-white/12 bg-black/40 p-6 backdrop-blur-xl transition-colors duration-300 hover:-translate-y-1 hover:bg-white/5 hover:shadow-xl">
+      <div className="hover:border-(--accent)/35 hover:shadow-(--accent)/5 border-white/12 flex items-center gap-6 rounded-2xl border bg-black/40 p-6 backdrop-blur-xl transition-colors duration-300 hover:-translate-y-1 hover:bg-white/5 hover:shadow-xl">
         <div
           aria-hidden="true"
           className={`flex size-12 shrink-0 items-center justify-center rounded-full text-xl ${iconStyle}`}
@@ -290,8 +290,8 @@ export default function ForumCategory() {
   const isNewsCategory = String(categoryId) === NEWS_CATEGORY_ID;
 
   useSEO({
-    title: `${categoryTitle} | Foro CrystalTides SMP`,
-    description: `Explora los temas y discusiones en ${categoryTitle} dentro del foro oficial de CrystalTides SMP (Minecraft Java 1.21+).`,
+    title: t('seo.forum_title', { title: categoryTitle }),
+    description: t('seo.forum_desc', { title: categoryTitle }),
     canonical: slug
       ? `https://crystaltidessmp.net/forum/category/${encodeURIComponent(slug)}`
       : 'https://crystaltidessmp.net/forum',

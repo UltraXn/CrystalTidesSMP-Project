@@ -220,6 +220,7 @@ const rejectedRollCodes = new Set([
   'TIER_LOCKED',
   'INVALID_TIER',
   'NOT_LINKED',
+  'GACHA_REQUEST_CONFLICT',
 ]);
 
 export async function postRollRequest(
@@ -263,13 +264,13 @@ export async function postRollRequest(
 
   let { res, result } = await submit().catch(() => submit());
   if (res.status >= 500) ({ res, result } = await submit());
-  if (
-    (res.ok && result.success && result.data) ||
-    (result.code && rejectedRollCodes.has(result.code))
-  ) {
+  const code = result.error?.code;
+  // Preserve the receipt on ambiguous outcomes and in-flight retries.
+  if ((res.ok && result.success && result.data) || (code && rejectedRollCodes.has(code))) {
     if (sessionStorage.getItem(pendingKey) === requestId) sessionStorage.removeItem(pendingKey);
   }
-  if (!res.ok) throw new Error(result.code ?? `HTTP Error ${res.status}`);
+  if (!res.ok || !result.success || !result.data)
+    throw new Error(code ?? `HTTP Error ${res.status}`);
   return result;
 }
 

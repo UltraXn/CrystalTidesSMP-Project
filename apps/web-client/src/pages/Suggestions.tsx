@@ -26,10 +26,9 @@ export default function Suggestions({ embedded = false }: Readonly<{ embedded?: 
   const queryClient = useQueryClient();
 
   useSEO({
-    title: 'Sugerencias y Encuestas de la Comunidad | CrystalTides SMP',
-    description:
-      'Comparte tus ideas y vota en las encuestas activas para mejorar CrystalTides SMP (Minecraft Java 1.21+).',
-    keywords: 'sugerencias minecraft, encuestas servidor minecraft, comunidad crystaltides',
+    title: t('seo.suggestions.title'),
+    description: t('seo.suggestions.description'),
+    keywords: t('seo.suggestions.keywords'),
     canonical: 'https://crystaltidessmp.net/suggestions',
     enabled: !embedded,
   });

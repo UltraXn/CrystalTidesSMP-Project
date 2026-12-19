@@ -44,7 +44,7 @@ interface StoryDropcapTextProps {
 function StoryDropcapText({ text }: Readonly<StoryDropcapTextProps>) {
   const { first, rest } = splitStoryText(text);
   return (
-    <p className="whitespace-pre-line text-start font-serif text-lg/relaxed italic text-amber-100/85 text-pretty">
+    <p className="whitespace-pre-line text-pretty text-start font-serif text-lg/relaxed italic text-amber-100/85">
       {first && (
         <span className="float-left mr-3 mt-1.5 border-b-2 border-amber-400/50 pb-1 font-serif text-5xl font-black leading-none text-amber-400 md:text-6xl">
           {first}
@@ -123,7 +123,7 @@ function StoryCard({ place, onSelect, onCopyCoords }: Readonly<StoryCardProps>) 
         type="button"
         aria-label={t('stories.view_story', 'Ver historia: {{title}}', { title: place.title })}
         onClick={() => onSelect(place.id)}
-        className="absolute inset-0 z-10 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+        className="focus-visible:outline-(--accent) absolute inset-0 z-10 cursor-pointer rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-2"
       />
       <div className="relative aspect-video w-full overflow-hidden bg-white/5">
         {place.is_coming_soon ? (
@@ -145,7 +145,7 @@ function StoryCard({ place, onSelect, onCopyCoords }: Readonly<StoryCardProps>) 
               aria-label={t('stories.copy_coords_aria', 'Copiar coordenadas /tp {{coords}}', {
                 coords: place.coords ?? '',
               })}
-              className="hover:bg-(--accent) text-(--accent) group/coords absolute left-4 top-4 z-20 flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-black/85 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest backdrop-blur-md transition-colors hover:text-black active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+              className="hover:bg-(--accent) text-(--accent) group/coords focus-visible:outline-(--accent) absolute left-4 top-4 z-20 flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-black/85 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest backdrop-blur-md transition-colors hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             >
               <Compass
                 aria-hidden="true"
@@ -170,13 +170,13 @@ function StoryCard({ place, onSelect, onCopyCoords }: Readonly<StoryCardProps>) 
       </div>
       <div className="flex flex-col gap-3 p-6 sm:p-8">
         <h3
-          className={`text-2xl font-black text-balance transition-colors ${
+          className={`text-balance text-2xl font-black transition-colors ${
             place.is_coming_soon ? 'text-slate-300' : 'group-hover:text-(--accent) text-white'
           }`}
         >
           {place.title}
         </h3>
-        <p className="line-clamp-2 text-sm/relaxed font-medium italic text-slate-300 text-pretty">
+        <p className="line-clamp-2 text-pretty text-sm/relaxed font-medium italic text-slate-300">
           "{place.description}"
         </p>
       </div>
@@ -225,7 +225,7 @@ function StoryModal({ place, onClose, onCopyCoords }: Readonly<StoryModalProps>)
           aria-label={t('common.close', 'Cerrar')}
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-amber-500/30 bg-black/60 text-xl text-amber-300 transition-colors hover:rotate-90 hover:bg-amber-500 hover:text-black active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:right-6 sm:top-6"
+          className="focus-visible:outline-(--accent) absolute right-4 top-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-amber-500/30 bg-black/60 text-xl text-amber-300 transition-colors hover:rotate-90 hover:bg-amber-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] sm:right-6 sm:top-6"
         >
           <X aria-hidden="true" />
         </button>
@@ -253,7 +253,7 @@ function StoryModal({ place, onClose, onCopyCoords }: Readonly<StoryModalProps>)
               aria-label={t('stories.copy_coords_aria', 'Copiar coordenadas /tp')}
               type="button"
               onClick={() => onCopyCoords(place.coords || '')}
-              className="group/modal-coords flex min-h-10 cursor-pointer items-center gap-2 self-start rounded-xl border border-amber-500/30 bg-amber-500/15 px-4 py-2 font-mono text-xs tracking-widest text-amber-300 tabular-nums transition-colors hover:bg-amber-500 hover:text-black active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+              className="group/modal-coords focus-visible:outline-(--accent) flex min-h-10 cursor-pointer items-center gap-2 self-start rounded-xl border border-amber-500/30 bg-amber-500/15 px-4 py-2 font-mono text-xs tabular-nums tracking-widest text-amber-300 transition-colors hover:bg-amber-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             >
               <Compass
                 aria-hidden="true"
@@ -268,7 +268,7 @@ function StoryModal({ place, onClose, onCopyCoords }: Readonly<StoryModalProps>)
 
             <h2
               id="story-modal-title"
-              className="mb-2 font-serif text-3xl font-black uppercase leading-none tracking-tighter text-amber-100 text-balance sm:text-4xl md:text-5xl"
+              className="mb-2 text-balance font-serif text-3xl font-black uppercase leading-none tracking-tighter text-amber-100 sm:text-4xl md:text-5xl"
             >
               {place.title}
             </h2>
@@ -291,7 +291,7 @@ function EmptyStories() {
   return (
     <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border-2 border-dashed border-white/15 py-20 text-center">
       <HelpCircle size={40} aria-hidden="true" className="text-slate-400" />
-      <p className="text-sm font-bold uppercase tracking-widest text-slate-300 text-pretty">
+      <p className="text-pretty text-sm font-bold uppercase tracking-widest text-slate-300">
         {t('stories.empty', 'Aún no hay historias registradas en el servidor.')}
       </p>
     </div>
@@ -326,10 +326,9 @@ export default function Stories({ embedded = false }: Readonly<{ embedded?: bool
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useSEO({
-    title: 'Historias, Lore y Coordenadas del Mundo | CrystalTides SMP',
-    description:
-      'Descubre las crónicas, biomas abisales, monumentos y coordenadas /tp del mundo de CrystalTides SMP Java 1.21+.',
-    keywords: 'lore minecraft, historias smp, coordenadas minecraft, crystaltides mundo',
+    title: t('seo.stories.title'),
+    description: t('seo.stories.description'),
+    keywords: t('seo.stories.keywords'),
     canonical: 'https://crystaltidessmp.net/stories',
     enabled: !embedded,
   });
@@ -359,7 +358,7 @@ export default function Stories({ embedded = false }: Readonly<{ embedded?: bool
   return (
     <Section title={t('stories.title')}>
       <div className="mx-auto mb-16 max-w-3xl rounded-2xl border border-white/15 bg-white/5 p-6 text-center shadow-xl backdrop-blur-xl sm:p-8">
-        <p className="text-base/relaxed text-slate-200 text-pretty sm:text-lg/relaxed">
+        <p className="text-pretty text-base/relaxed text-slate-200 sm:text-lg/relaxed">
           {t('stories.intro')}
         </p>
       </div>

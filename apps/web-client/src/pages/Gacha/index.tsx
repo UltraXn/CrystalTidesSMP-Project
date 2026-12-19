@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import type { User } from '@supabase/supabase-js';
 import Loader from '../../components/UI/Loader';
 import './GachaStyles.css';
@@ -17,14 +18,15 @@ import { RARITY_COLORS, RARITY_ICONS } from './gachaGameUtils';
 import { useSEO } from '../../hooks/useSEO';
 
 export const Gacha = () => {
+  const { t } = useTranslation();
   useSEO({
-    title: 'Gacha Cosmético y Recompensas | CrystalTides SMP',
-    description:
-      'Canjea tus KilluCoins en el Gacha cosmético Anti-P2W de CrystalTides SMP para desbloquear colecciones y recompensas exclusivas.',
+    title: t('seo.gacha.title'),
+    description: t('seo.gacha.description'),
     canonical: 'https://crystaltidessmp.net/gacha',
   });
   const {
     authLoading,
+    rollError,
     activeUser,
     setMockUser,
     userIsAdmin,
@@ -71,7 +73,7 @@ export const Gacha = () => {
   if (!activeUser) {
     return (
       <GachaUnauthorized
-        userRole="Guest"
+        userRole={t('gacha.unauthorized.guest')}
         onMockLogin={(role) => {
           const appMetadata = { role };
           const userMetadata = { role };
@@ -100,7 +102,7 @@ export const Gacha = () => {
 
       <div className="gacha-container">
         <GachaHeader
-          canAccessDev={userIsAdmin}
+          canAccessDev={import.meta.env.DEV && userIsAdmin && activeUser.id.startsWith('mock-')}
           isDevMode={isDevMode}
           setIsDevMode={setIsDevMode}
           testForceResult={testForceResult}
@@ -118,6 +120,11 @@ export const Gacha = () => {
         <div className="gacha-layout-grid">
           {/* Main Slot Stage */}
           <section className="gacha-stage-section">
+            {rollError && (
+              <p role="alert" className="text-center text-rose-200">
+                {t(rollError)}
+              </p>
+            )}
             <GachaHeroStage
               selectedTier={selectedTier}
               isOpening={isOpening}
@@ -127,7 +134,6 @@ export const Gacha = () => {
               reelRefs={reelRefs}
               killuBalance={killuBalance}
               hasFreeRollForTier={hasFreeRollForTier}
-              handleAddFunds={handleAddFunds}
               handleOpen={handleOpen}
             />
           </section>

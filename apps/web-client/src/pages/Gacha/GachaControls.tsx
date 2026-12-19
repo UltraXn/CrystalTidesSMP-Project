@@ -10,7 +10,6 @@ interface GachaControlsProps {
   rollGacha: (qty: number) => void;
   formatCost: (num: number) => string;
   hasFreeRoll?: boolean;
-  onAddFunds?: () => void;
 }
 
 export const GachaControls: React.FC<Readonly<GachaControlsProps>> = ({
@@ -20,7 +19,6 @@ export const GachaControls: React.FC<Readonly<GachaControlsProps>> = ({
   rollGacha,
   formatCost,
   hasFreeRoll = false,
-  onAddFunds,
 }) => {
   const cost1 = hasFreeRoll ? 0 : selectedTier.cost;
   const cost10 = hasFreeRoll ? selectedTier.cost * 9 : selectedTier.cost * 10;
@@ -30,7 +28,7 @@ export const GachaControls: React.FC<Readonly<GachaControlsProps>> = ({
 
   return (
     <div className={`slot-controls ${TIER_CLASS_MAP[selectedTier.id] ?? ''}`} id="gacha_controls">
-      <GachaBalanceBadge killuBalance={killuBalance} onAddFunds={onAddFunds} />
+      <GachaBalanceBadge killuBalance={killuBalance} />
 
       <div className="flex w-full gap-3">
         <GachaSpinButton

@@ -544,13 +544,10 @@ export default function PublicProfile() {
   const medalDefinitions = profileQueryData?.medalDefinitions ?? [];
   const error = queryError ? queryError.message : null;
 
+  const profileName = profile?.username ?? username ?? t('seo.player');
   useSEO({
-    title: profile?.username
-      ? `${profile.username} | Perfil de Jugador — CrystalTides SMP`
-      : `${username ?? 'Jugador'} | Perfil — CrystalTides SMP`,
-    description:
-      profile?.bio ||
-      `Perfil público, skin 3D, medallas y estadísticas de ${profile?.username ?? username ?? 'jugador'} en CrystalTides SMP (Minecraft Java 1.21+).`,
+    title: t('seo.profile_title', { name: profileName }),
+    description: profile?.bio || t('seo.profile_desc', { name: profileName }),
     canonical: username
       ? `https://crystaltidessmp.net/u/${encodeURIComponent(username)}`
       : undefined,

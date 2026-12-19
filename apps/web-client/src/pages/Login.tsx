@@ -119,12 +119,12 @@ function LoginFooter({ t }: Readonly<{ readonly t: ReturnType<typeof useTranslat
 }
 
 export default function Login() {
+  const { t } = useTranslation();
   useSEO({
-    title: 'Iniciar Sesión | CrystalTides SMP',
-    description: 'Accede a tu cuenta de CrystalTides SMP.',
+    title: t('seo.login.title'),
+    description: t('seo.login.description'),
     noindex: true,
   });
-  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [generalError, setGeneralError] = useState('');

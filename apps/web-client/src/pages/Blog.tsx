@@ -209,18 +209,20 @@ const LikeButton = ({ articleId, initialLikes = 0, initialIsLiked = false }: Lik
   return (
     <div className="relative inline-block">
       <button
-        aria-label={isLiked ? t('blog.liked_aria', 'Ya te gusta') : t('blog.like_aria', 'Dar me gusta')}
+        aria-label={
+          isLiked ? t('blog.liked_aria', 'Ya te gusta') : t('blog.like_aria', 'Dar me gusta')
+        }
         aria-pressed={isLiked}
         data-testid="like-button"
         type="button"
         disabled={loading || isLiked}
         onClick={handleLike}
-        className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-black tabular-nums transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) disabled:cursor-default ${buttonStyleClass} ${loading ? 'opacity-70' : ''}`}
+        className={`focus-visible:outline-(--accent) flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-black tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:cursor-default ${buttonStyleClass} ${loading ? 'opacity-70' : ''}`}
       >
         <Heart
           size={14}
           aria-hidden="true"
-          className={isLiked ? 'fill-current text-(--accent)' : 'text-slate-300'}
+          className={isLiked ? 'text-(--accent) fill-current' : 'text-slate-300'}
         />
         <span>{likes}</span>
       </button>
@@ -280,22 +282,22 @@ const FeaturedNewsCard = ({ article, isLiked }: { article: Article; isLiked?: bo
       </div>
 
       <div className="flex grow flex-col gap-5 p-6 sm:p-8 md:p-10">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-300 tabular-nums">
+        <div className="flex items-center gap-2 text-xs font-bold uppercase tabular-nums tracking-wider text-slate-300">
           <Calendar size={13} aria-hidden="true" /> {formatArticleDate(article.created_at, isEn)}
         </div>
 
-        <h3 className="group-hover:text-(--accent) text-2xl/tight font-black tracking-tight text-white text-balance transition-colors sm:text-3xl md:text-4xl">
+        <h3 className="group-hover:text-(--accent) text-balance text-2xl/tight font-black tracking-tight text-white transition-colors sm:text-3xl md:text-4xl">
           {title}
         </h3>
 
-        <p className="line-clamp-3 grow text-base/relaxed font-medium text-slate-300 text-pretty">
+        <p className="line-clamp-3 grow text-pretty text-base/relaxed font-medium text-slate-300">
           {content}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <Link
             to={getArticleThreadUrl(article)}
-            className="text-(--accent) group/link inline-flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-black uppercase tracking-widest transition-colors hover:translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+            className="text-(--accent) group/link focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-black uppercase tracking-widest transition-colors hover:translate-x-1 focus-visible:outline-2"
           >
             {t('blog.read_more')}
             <ArrowRight
@@ -343,15 +345,16 @@ const CompactNewsCard = ({ article, isLiked }: { article: Article; isLiked?: boo
       <div className="flex min-w-0 grow flex-col justify-between gap-4">
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-300 tabular-nums">
-              <Calendar size={11} aria-hidden="true" /> {formatArticleDate(article.created_at, isEn)}
+            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tabular-nums tracking-wider text-slate-300">
+              <Calendar size={11} aria-hidden="true" />{' '}
+              {formatArticleDate(article.created_at, isEn)}
             </span>
             <span className="text-(--accent) text-[11px] font-black uppercase tracking-wider">
               {article.category}
             </span>
           </div>
 
-          <h3 className="group-hover:text-(--accent) text-lg/snug font-black text-white text-balance transition-colors">
+          <h3 className="group-hover:text-(--accent) text-balance text-lg/snug font-black text-white transition-colors">
             {title}
           </h3>
         </div>
@@ -359,7 +362,7 @@ const CompactNewsCard = ({ article, isLiked }: { article: Article; isLiked?: boo
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to={getArticleThreadUrl(article)}
-            className="text-(--accent) group/link inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-xs font-black uppercase tracking-widest transition-colors hover:translate-x-1 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+            className="text-(--accent) group/link focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-xs font-black uppercase tracking-widest transition-colors hover:translate-x-1 focus-visible:outline-2"
           >
             {t('blog.read_more')}
             <ArrowRight
@@ -412,7 +415,7 @@ const CategoryFilterBar = ({
             key={category}
             aria-pressed={isSelected}
             onClick={() => onSelectCategory(category)}
-            className={`relative min-h-10 cursor-pointer rounded-full border px-6 py-2.5 text-xs font-black uppercase tracking-widest transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent) ${buttonClasses}`}
+            className={`focus-visible:outline-offset-3 focus-visible:outline-(--accent) relative min-h-10 cursor-pointer rounded-full border px-6 py-2.5 text-xs font-black uppercase tracking-widest transition-colors focus-visible:outline-2 active:scale-[0.96] ${buttonClasses}`}
           >
             <span className="relative z-10">{category}</span>
             {isSelected && (
@@ -465,8 +468,8 @@ const BlogEmptyState = () => {
     <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-white/15 py-20 backdrop-blur-xl">
       <Tag size={48} aria-hidden="true" className="text-slate-400" />
       <div className="text-center">
-        <h3 className="mb-2 text-xl font-black text-white text-balance">{t('blog.no_news')}</h3>
-        <p className="font-medium text-slate-300 text-pretty">{t('blog.stay_tuned')}</p>
+        <h3 className="mb-2 text-balance text-xl font-black text-white">{t('blog.no_news')}</h3>
+        <p className="text-pretty font-medium text-slate-300">{t('blog.stay_tuned')}</p>
       </div>
     </div>
   );
@@ -477,11 +480,9 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
   const [selectedCategory, setSelectedCategory] = useState<string>(CONSTANTS.CATEGORY_ALL);
 
   useSEO({
-    title: 'Noticias y Notas de Parche Java 1.21+ | CrystalTides SMP',
-    description:
-      'Entérate de las últimas novedades, parches, eventos y actualizaciones del servidor CrystalTides SMP Java 1.21+.',
-    keywords:
-      'noticias minecraft, parches smp, actualizaciones servidor minecraft, eventos minecraft',
+    title: t('seo.blog.title'),
+    description: t('seo.blog.description'),
+    keywords: t('seo.blog.keywords'),
     canonical: 'https://crystaltidessmp.net/news',
     enabled: !embedded,
   });
@@ -581,7 +582,7 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
       <div className="mt-16 text-center">
         <Link
           to="/forum/announcements"
-          className="hover:bg-(--accent) inline-flex min-h-11 items-center rounded-full bg-white px-10 py-4 text-sm font-black uppercase tracking-widest text-black shadow-xl shadow-black/50 transition-colors hover:scale-105 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+          className="hover:bg-(--accent) focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-full bg-white px-10 py-4 text-sm font-black uppercase tracking-widest text-black shadow-xl shadow-black/50 transition-colors hover:scale-105 focus-visible:outline-2 active:scale-[0.96]"
         >
           {t('blog.view_all')}
         </Link>

@@ -364,7 +364,7 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <LazyMotion features={domAnimation}>
-      <MotionConfig reducedMotion="never">
+      <MotionConfig reducedMotion="user">
         <SidebarProvider>
           <RouterProvider router={router} />
         </SidebarProvider>

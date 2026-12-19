@@ -22,12 +22,15 @@ const POLICY_MARKDOWN_COMPONENTS: Components = {
     </h1>
   ),
   h2: ({ children, ...props }) => (
-    <h2 className="mb-4 mt-10 flex items-center gap-3 text-xl font-bold text-white sm:text-2xl" {...props}>
+    <h2
+      className="mb-4 mt-10 flex items-center gap-3 text-xl font-bold text-white sm:text-2xl"
+      {...props}
+    >
       {children}
     </h2>
   ),
   h3: ({ children, ...props }) => (
-    <h3 className="mb-3 mt-7 text-lg font-bold text-(--accent) sm:text-xl" {...props}>
+    <h3 className="text-(--accent) mb-3 mt-7 text-lg font-bold sm:text-xl" {...props}>
       {children}
     </h3>
   ),
@@ -79,11 +82,11 @@ function PolicyNotFoundState(): ReactElement {
   return (
     <Section>
       <div className="flex min-h-[60dvh] flex-col items-center justify-center px-4 py-16 text-center sm:py-20">
-        <Shield size={64} aria-hidden="true" className="mb-6 text-(--accent) opacity-70" />
-        <h1 className="mb-3 text-2xl font-extrabold text-white text-balance sm:text-3xl">
+        <Shield size={64} aria-hidden="true" className="text-(--accent) mb-6 opacity-70" />
+        <h1 className="mb-3 text-balance text-2xl font-extrabold text-white sm:text-3xl">
           {t('policies.not_found', 'Política no encontrada')}
         </h1>
-        <p className="max-w-[50ch] text-base text-slate-300 text-pretty">
+        <p className="max-w-[50ch] text-pretty text-base text-slate-300">
           {t(
             'policies.not_found_desc',
             'Lo sentimos, la página que buscas no existe o ha sido movida.',
@@ -91,7 +94,7 @@ function PolicyNotFoundState(): ReactElement {
         </p>
         <Link
           to="/"
-          className="bg-(--accent) mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl px-6 py-3 font-bold text-black shadow-lg transition-colors hover:brightness-110 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+          className="bg-(--accent) focus-visible:outline-offset-3 focus-visible:outline-(--accent) mt-8 inline-flex min-h-11 items-center gap-2 rounded-xl px-6 py-3 font-bold text-black shadow-lg transition-colors hover:brightness-110 focus-visible:outline-2 active:scale-[0.96]"
         >
           <ArrowLeft size={18} aria-hidden="true" /> {t('common.back_home', 'Volver al Inicio')}
         </Link>
@@ -115,7 +118,11 @@ function LanguageTabs({
   const { t } = useTranslation();
 
   return (
-    <div className="policy-lang-tabs" role="group" aria-label={t('policies.language_selector', 'Idioma del documento')}>
+    <div
+      className="policy-lang-tabs"
+      role="group"
+      aria-label={t('policies.language_selector', 'Idioma del documento')}
+    >
       {SUPPORTED_LANGUAGES.map((lang) => {
         const isActive = currentLanguage.startsWith(lang);
         const label =
@@ -253,12 +260,12 @@ export default function PolicyPage(): ReactElement {
   useSEO({
     title: policy
       ? `${resolveLocalizedTitle(policy, i18n.language)} | CrystalTides SMP`
-      : 'Políticas y Términos | CrystalTides SMP',
+      : t('seo.policy_title'),
     description: policy
       ? resolveLocalizedContent(policy, i18n.language)
           .replace(/[#*_`>]/g, '')
           .slice(0, 155)
-      : 'Políticas de privacidad, términos de servicio y avisos legales de CrystalTides SMP.',
+      : t('seo.policy_desc'),
     canonical: slug
       ? `https://crystaltidessmp.net/policies/${encodeURIComponent(slug)}`
       : undefined,

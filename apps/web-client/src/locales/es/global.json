@@ -2,7 +2,84 @@
   "seo": {
     "title": "CrystalTides SMP | Servidor de Minecraft Survival Java 1.21+",
     "description": "CrystalTides SMP: Servidor exclusivo de Minecraft Java Edition 1.21+ Survival RPG con jefes 3D, economía KilluCoins, rankings globales, eventos en vivo y launcher oficial 1-Click.",
-    "keywords": "Servidor Minecraft Java 1.21+, Minecraft Survival RPG, CrystalTides SMP, Servidor Minecraft Español, Modded Survival SMP"
+    "keywords": "Servidor Minecraft Java 1.21+, Minecraft Survival RPG, CrystalTides SMP, Servidor Minecraft Español, Modded Survival SMP",
+    "blog": {
+      "title": "Noticias y Notas de Parche Java 1.21+ | CrystalTides SMP",
+      "description": "Entérate de las últimas novedades, parches, eventos y actualizaciones del servidor CrystalTides SMP Java 1.21+.",
+      "keywords": "noticias minecraft, parches smp, actualizaciones servidor minecraft, eventos minecraft"
+    },
+    "contests": {
+      "title": "Concursos y Eventos en Vivo | CrystalTides SMP",
+      "description": "Participa en torneos de construcción, eventos semanales y desafíos comunitarios en CrystalTides SMP Java 1.21+.",
+      "keywords": "eventos minecraft, concursos minecraft, torneos smp, crystaltides eventos"
+    },
+    "donors": {
+      "title": "Donadores y Rangos Exclusivos",
+      "description": "Conoce la lista de donadores de CrystalTides SMP y apoya el mantenimiento del servidor para obtener rangos y beneficios únicos.",
+      "keywords": "rangos minecraft, donadores smp, tienda minecraft, apoyo servidor minecraft, kofi minecraft"
+    },
+    "login": {
+      "title": "Iniciar Sesión | CrystalTides SMP",
+      "description": "Accede a tu cuenta de CrystalTides SMP."
+    },
+    "notfound": {
+      "title": "404 — Página no encontrada | CrystalTides SMP",
+      "description": "La página que buscas no existe en CrystalTides SMP."
+    },
+    "rankings": {
+      "title": "Rankings Globales de Jugadores | CrystalTides SMP",
+      "description": "Consulta los leaderboards oficiales de CrystalTides SMP (Minecraft Java 1.21+): Top tiempo jugado, economía, PvP y caza de monstruos.",
+      "keywords": "rankings minecraft, leaderboard smp, top jugadores crystaltides, estadisticas minecraft java 1.21"
+    },
+    "register": {
+      "title": "Crear Cuenta | CrystalTides SMP",
+      "description": "Regístrate en la comunidad de CrystalTides SMP."
+    },
+    "rules": {
+      "title": "Reglamento Oficial y Normas de Convivencia | CrystalTides SMP",
+      "description": "Consulta el reglamento oficial de CrystalTides SMP Java 1.21+. Normas sobre PvP, construcciones, fair play y convivencia comunitaria.",
+      "keywords": "reglas minecraft, reglamento smp, normas servidor minecraft, fair play minecraft, pvp reglas"
+    },
+    "status": {
+      "title": "Estado del Servidor en Tiempo Real | CrystalTides SMP",
+      "description": "Consulta en tiempo real los jugadores conectados, latencia y estado online de CrystalTides SMP (mc.crystaltidessmp.net — Minecraft Java 1.21+).",
+      "keywords": "estado servidor minecraft, players online crystaltides, ip crystaltides, minecraft java 1.21"
+    },
+    "stories": {
+      "title": "Historias, Lore y Coordenadas del Mundo | CrystalTides SMP",
+      "description": "Descubre las crónicas, biomas abisales, monumentos y coordenadas /tp del mundo de CrystalTides SMP Java 1.21+.",
+      "keywords": "lore minecraft, historias smp, coordenadas minecraft, crystaltides mundo"
+    },
+    "suggestions": {
+      "title": "Sugerencias y Encuestas de la Comunidad | CrystalTides SMP",
+      "description": "Comparte tus ideas y vota en las encuestas activas para mejorar CrystalTides SMP (Minecraft Java 1.21+).",
+      "keywords": "sugerencias minecraft, encuestas servidor minecraft, comunidad crystaltides"
+    },
+    "support": {
+      "title": "Centro de Soporte y Tickets | CrystalTides SMP",
+      "description": "Obtén ayuda del staff de CrystalTides SMP, abre un ticket de soporte técnico o apela una sanción."
+    },
+    "vote": {
+      "title": "Vota por CrystalTides SMP",
+      "description": "Encuentra el servidor en NameMC y apoya a la comunidad de CrystalTides SMP.",
+      "keywords": "votar servidor Minecraft, CrystalTides SMP, NameMC"
+    },
+    "gacha": {
+      "title": "Gacha Cosmético y Recompensas | CrystalTides SMP",
+      "description": "Canjea tus KilluCoins en el Gacha cosmético Anti-P2W de CrystalTides SMP para desbloquear colecciones y recompensas exclusivas."
+    },
+    "policy_title": "Políticas y Términos | CrystalTides SMP",
+    "policy_desc": "Políticas de privacidad, términos de servicio y avisos legales de CrystalTides SMP.",
+    "wiki_title": "Guía de Juego, Bestiario y Comandos (Wiki)",
+    "wiki_desc": "Manual completo del jugador para CrystalTides SMP 1.21+. Tutoriales, Bestiario con Tarjetas 3D Interactivas, protecciones y economía.",
+    "wiki_keywords": "wiki minecraft, bestiario minecraft, comandos smp, guia minecraft, protecciones minecraft, economia minecraft",
+    "thread_title": "Hilo del Foro | CrystalTides SMP",
+    "thread_desc": "Discusión de la comunidad de CrystalTides SMP (Minecraft Java 1.21+).",
+    "forum_title": "{{title}} | Foro CrystalTides SMP",
+    "forum_desc": "Explora los temas de {{title}} en el foro oficial de CrystalTides SMP.",
+    "profile_title": "{{name}} | Perfil de jugador — CrystalTides SMP",
+    "profile_desc": "Perfil público, aspecto 3D, medallas y estadísticas de {{name}} en CrystalTides SMP.",
+    "player": "Jugador"
   },
   "about": {
     "features": {
@@ -595,7 +672,8 @@
     "official_launcher": "Launcher Oficial",
     "kofi_btn": "¡Dona por Ko-Fi!",
     "how_to_play": "CÓMO JUGAR",
-    "discord_cta": "DISCORD"
+    "discord_cta": "DISCORD",
+    "copy_failed": "No se pudo copiar la IP. Selecciona y copia la dirección manualmente."
   },
   "nav": {
     "kofi": "KO-FI",
@@ -2602,7 +2680,14 @@
       "toggle_consumption": "Alternar consumo real de saldo",
       "inject_funds": "INYECTAR SALDO:",
       "test_machine": "PROBAR MÁQUINA:",
-      "select_machine": "Seleccionar máquina {{name}}"
+      "select_machine": "Seleccionar máquina {{name}}",
+      "win": "Victoria",
+      "loss": "Derrota",
+      "random": "Aleatorio",
+      "on": "Sí",
+      "off": "No",
+      "add_small": "+500 mil KC",
+      "add_large": "+5 M KC"
     },
     "history": {
       "just_now": "Ahora mismo",
@@ -2624,7 +2709,12 @@
     },
     "balance_label": "Saldo Disponible",
     "select_tier": "Tiers Disponibles",
-    "cabinet_caption": "Gabinete {{tier}}"
+    "cabinet_caption": "Gabinete {{tier}}",
+    "roll_error": "No se pudo confirmar la tirada. Reintenta con la misma cantidad.",
+    "roll_balance": "Saldo insuficiente para esta tirada.",
+    "roll_busy": "Hay una tirada en curso. Espera un momento.",
+    "roll_link": "Vincula tu cuenta de Minecraft para recibir premios.",
+    "roll_locked": "Esta máquina aún está bloqueada."
   },
   "launcher_page": {
     "seo_title": "Launcher Lite | Descarga el launcher oficial de CrystalTides SMP",
@@ -2786,7 +2876,8 @@
     "success_desc_prefix": "Tu cuenta de Minecraft",
     "success_desc_suffix": "ha sido vinculada correctamente.",
     "go_account": "Ir a mi Cuenta",
-    "error_title": "Error"
+    "error_title": "Error",
+    "auth_required": "Debes iniciar sesión para vincular tu cuenta."
   },
   "how_to_play": {
     "badge": "Minecraft Java Edition 1.21+",
@@ -2807,13 +2898,15 @@
     "default_desc": "Noticias y parches oficiales de CrystalTides SMP Java 1.21+.",
     "back_to_news": "Volver a Noticias",
     "discuss_prompt": "¿Quieres comentar esta actualización con la comunidad?",
-    "open_forum_thread": "Ver hilo en el Foro"
+    "open_forum_thread": "Ver hilo en el Foro",
+    "error": "No se pudo cargar la noticia.",
+    "title": "Noticias"
   },
   "vote": {
     "title": "Vota por CrystalTides SMP",
-    "subtitle": "Apoya el crecimiento del servidor votando cada día en los portales oficiales. Recibe KilluCoins y recompensas cosméticas directamente en tu cuenta Java 1.21+.",
+    "subtitle": "Apoya a CrystalTides SMP desde la ficha del servidor en NameMC.",
     "reward_standard": "+150 KilluCoins + 1 Llave de Voto",
-    "reward_namemc": "Insignia de Comunidad + Bonus Mensual",
+    "reward_namemc": "Marca el servidor como favorito con tu cuenta de NameMC.",
     "perk_coins_title": "KilluCoins Diarios",
     "perk_coins_desc": "Cada voto suma KilluCoins automáticos para usar en el Gacha cosmético y economía del servidor.",
     "perk_streak_title": "Bonus de Racha",
@@ -2821,7 +2914,7 @@
     "perk_eula_title": "100% Anti-P2W",
     "perk_eula_desc": "Todas las recompensas son cosméticas o de progreso justo, respetando las normas de Mojang EULA.",
     "portal_badge": "Portal",
-    "vote_now": "Votar Ahora",
+    "vote_now": "Abrir NameMC",
     "rankings_cta_title": "¿Quieres ver a los jugadores más activos?",
     "rankings_cta_desc": "Explora el ranking global por tiempo jugado, economía y combate.",
     "view_rankings": "Ver Rankings"
@@ -2837,6 +2930,7 @@
     "empty_title": "Aún no hay estadísticas registradas",
     "empty_desc": "Los rankings se sincronizan automáticamente con el servidor Minecraft Java 1.21+ en cuanto los jugadores acumulen actividad.",
     "col_player": "Jugador",
-    "col_score": "Puntuación"
+    "col_score": "Puntuación",
+    "error": "No se pudo cargar la clasificación."
   }
 }

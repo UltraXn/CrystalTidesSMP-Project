@@ -190,7 +190,8 @@ function SupportHero({ onOpenCreateModal }: Readonly<SupportHeroProps>) {
               border: `1px solid ${THEME.ACCENT}`,
             }}
           >
-            <Plus size={18} style={{ color: THEME.ACCENT }} aria-hidden="true" /> {t('support.create_ticket')}
+            <Plus size={18} style={{ color: THEME.ACCENT }} aria-hidden="true" />{' '}
+            {t('support.create_ticket')}
           </button>
           <a
             href={ROUTES.DISCORD}
@@ -344,7 +345,12 @@ function EmptyTicketsState({ onCreateTicket }: Readonly<EmptyTicketsStateProps>)
         type="button"
         className="nav-btn primary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
         onClick={onCreateTicket}
-        style={{ minHeight: '44px', padding: '0.9rem 2.75rem', borderRadius: '12px', fontSize: '1.05rem' }}
+        style={{
+          minHeight: '44px',
+          padding: '0.9rem 2.75rem',
+          borderRadius: '12px',
+          fontSize: '1.05rem',
+        }}
       >
         {t('support.create_first_btn')}
       </button>
@@ -448,7 +454,14 @@ function TicketCard({ ticket, index, onClick }: Readonly<TicketCardProps>) {
               flexWrap: 'wrap',
             }}
           >
-            <span style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', fontVariantNumeric: 'tabular-nums' }}>
+            <span
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: '0.5rem',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
               <Clock size={14} style={{ opacity: 0.75 }} aria-hidden="true" />{' '}
               {new Date(ticket.created_at).toLocaleDateString('es-ES', {
                 timeZone: 'UTC',
@@ -457,10 +470,20 @@ function TicketCard({ ticket, index, onClick }: Readonly<TicketCardProps>) {
                 day: '2-digit',
               })}
             </span>
-            <span style={{ color: 'rgba(255,255,255,0.2)' }} aria-hidden="true">|</span>
+            <span style={{ color: 'rgba(255,255,255,0.2)' }} aria-hidden="true">
+              |
+            </span>
             <span style={{ color: THEME.ACCENT, fontWeight: 600 }}>{formattedCategory}</span>
-            <span style={{ color: 'rgba(255,255,255,0.2)' }} aria-hidden="true">|</span>
-            <span style={{ fontFamily: 'monospace', color: '#d4d4d8', fontVariantNumeric: 'tabular-nums' }}>
+            <span style={{ color: 'rgba(255,255,255,0.2)' }} aria-hidden="true">
+              |
+            </span>
+            <span
+              style={{
+                fontFamily: 'monospace',
+                color: '#d4d4d8',
+                fontVariantNumeric: 'tabular-nums',
+              }}
+            >
               #{String(ticket.id).slice(0, 8).toUpperCase()}
             </span>
           </div>
@@ -633,9 +656,8 @@ export default function Support() {
   const navigate = useNavigate();
 
   useSEO({
-    title: 'Centro de Soporte y Tickets | CrystalTides SMP',
-    description:
-      'Obtén ayuda del staff de CrystalTides SMP, abre un ticket de soporte técnico o apela una sanción.',
+    title: t('seo.support.title'),
+    description: t('seo.support.description'),
     canonical: 'https://crystaltidessmp.net/support',
   });
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -703,7 +725,12 @@ export default function Support() {
   return (
     <div
       className="support-page"
-      style={{ marginBottom: '4rem', minHeight: '100dvh', display: 'flex', flexDirection: 'column' }}
+      style={{
+        marginBottom: '4rem',
+        minHeight: '100dvh',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
     >
       <SupportHero onOpenCreateModal={handleOpenCreateModal} />
       <SectionDivider />

@@ -47,9 +47,10 @@ const PODIUM_STYLES = [
 
 async function fetchLeaderboard(category: LeaderboardCategory): Promise<LeaderboardEntry[]> {
   const res = await fetch(`${API_URL}/player-stats/leaderboard?category=${category}&limit=25`);
-  if (!res.ok) return [];
+  if (!res.ok) throw new Error('Leaderboard unavailable');
   const json = (await res.json()) as LeaderboardResponse;
-  return json.data?.entries ?? [];
+  if (!json.success || !Array.isArray(json.data?.entries)) throw new Error('Invalid leaderboard');
+  return json.data.entries;
 }
 
 export default function Rankings() {
@@ -58,15 +59,18 @@ export default function Rankings() {
   const [search, setSearch] = useState('');
 
   useSEO({
-    title: 'Rankings Globales de Jugadores | CrystalTides SMP',
-    description:
-      'Consulta los leaderboards oficiales de CrystalTides SMP (Minecraft Java 1.21+): Top tiempo jugado, economía, PvP y caza de monstruos.',
-    keywords:
-      'rankings minecraft, leaderboard smp, top jugadores crystaltides, estadisticas minecraft java 1.21',
+    title: t('seo.rankings.title'),
+    description: t('seo.rankings.description'),
+    keywords: t('seo.rankings.keywords'),
     canonical: 'https://crystaltidessmp.net/rankings',
   });
 
-  const { data: entries = [], isLoading } = useQuery<LeaderboardEntry[]>({
+  const {
+    data: entries = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery<LeaderboardEntry[]>({
     queryKey: ['leaderboard', category],
     queryFn: () => fetchLeaderboard(category),
     staleTime: 60_000,
@@ -92,7 +96,7 @@ export default function Rankings() {
 
         {/* Category Tabs + Search */}
         <div className="mb-10 flex flex-col items-center justify-between gap-4 md:flex-row">
-          <div className="flex flex-wrap justify-center gap-2" role="tablist">
+          <div className="flex flex-wrap justify-center gap-2">
             {CATEGORIES.map((cat) => {
               const Icon = cat.icon;
               const isActive = category === cat.id;
@@ -100,8 +104,7 @@ export default function Rankings() {
                 <button
                   key={cat.id}
                   type="button"
-                  role="tab"
-                  aria-selected={isActive}
+                  aria-pressed={isActive}
                   onClick={() => setCategory(cat.id)}
                   className={`inline-flex cursor-pointer items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-black uppercase tracking-wider transition-colors ${
                     isActive
@@ -138,7 +141,19 @@ export default function Rankings() {
           </div>
         )}
 
-        {!isLoading && entries.length === 0 && (
+        {isError && (
+          <div role="alert" className="py-10 text-center">
+            <p>{t('rankings.error')}</p>
+            <button
+              type="button"
+              className="mt-4 min-h-11 px-4 underline"
+              onClick={() => void refetch()}
+            >
+              {t('common.retry')}
+            </button>
+          </div>
+        )}
+        {!isError && !isLoading && entries.length === 0 && (
           <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-white/10 bg-black/30 px-6 py-20 text-center">
             <Trophy size={44} className="mb-4 text-white/20" />
             <h2 className="text-lg font-black text-white">

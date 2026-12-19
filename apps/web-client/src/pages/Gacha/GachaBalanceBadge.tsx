@@ -3,10 +3,9 @@ import { Sparkles } from 'lucide-react';
 
 interface GachaBalanceBadgeProps {
   killuBalance: number;
-  onAddFunds?: () => void;
 }
 
-export function GachaBalanceBadge({ killuBalance, onAddFunds }: Readonly<GachaBalanceBadgeProps>) {
+export function GachaBalanceBadge({ killuBalance }: Readonly<GachaBalanceBadgeProps>) {
   const { t } = useTranslation();
 
   return (
@@ -27,16 +26,6 @@ export function GachaBalanceBadge({ killuBalance, onAddFunds }: Readonly<GachaBa
         <span>{killuBalance.toLocaleString()}</span>
         <span className="text-[10px] font-black text-amber-300">KC</span>
         <Sparkles size={12} aria-hidden="true" className="text-amber-300" />
-        {onAddFunds && (
-          <button
-            type="button"
-            onClick={onAddFunds}
-            className="ml-2 rounded-lg border border-amber-400/30 bg-amber-400/20 px-2 py-0.5 text-[11px] font-bold text-amber-200 transition-colors hover:bg-amber-400/30 active:scale-95"
-            title={t('gacha.add_test_funds', 'Añadir 5,000,000 KC (Modo Prueba)')}
-          >
-            +5M
-          </button>
-        )}
       </div>
     </output>
   );

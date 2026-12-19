@@ -135,7 +135,7 @@ const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
   }, [targetDate]);
 
   return (
-    <div className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 font-mono text-sm text-white tabular-nums">
+    <div className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 font-mono text-sm tabular-nums text-white">
       <div className="flex flex-col items-center">
         <span className="text-sm font-black leading-none">
           {String(timeLeft.days).padStart(2, '0')}
@@ -167,7 +167,7 @@ const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
         <span className="text-sm font-black leading-none">
           {String(timeLeft.seconds).padStart(2, '0')}
         </span>
-        <span className="mt-0.5 text-[10px] font-black uppercase text-(--accent)">s</span>
+        <span className="text-(--accent) mt-0.5 text-[10px] font-black uppercase">s</span>
       </div>
     </div>
   );
@@ -178,8 +178,12 @@ const getStatusBadge = (status: ContestEvent['status'], label: string) => {
     <div
       className={`flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-widest ${STATUS_COLORS[status]}`}
     >
-      {status === 'active' && <CheckCircle size={14} aria-hidden="true" className="animate-pulse" />}
-      {status === 'soon' && <Hourglass size={14} aria-hidden="true" className="animate-spin-slow" />}
+      {status === 'active' && (
+        <CheckCircle size={14} aria-hidden="true" className="animate-pulse" />
+      )}
+      {status === 'soon' && (
+        <Hourglass size={14} aria-hidden="true" className="animate-spin-slow" />
+      )}
       {status === 'finished' && <Flag size={14} aria-hidden="true" />}
       <span>{label}</span>
     </div>
@@ -244,10 +248,10 @@ const ContestCard = ({
         <div className="text-(--accent) flex size-14 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-3xl transition-transform group-hover:rotate-12 group-hover:scale-110">
           {cardIcon}
         </div>
-        <h3 className="group-hover:text-(--accent) text-2xl font-black text-white text-balance transition-colors">
+        <h3 className="group-hover:text-(--accent) text-balance text-2xl font-black text-white transition-colors">
           {displayTitle}
         </h3>
-        <p className="line-clamp-3 text-sm/relaxed font-medium italic text-slate-300 text-pretty">
+        <p className="line-clamp-3 text-pretty text-sm/relaxed font-medium italic text-slate-300">
           "{displayDescription}"
         </p>
 
@@ -266,7 +270,7 @@ const ContestCard = ({
           <button
             type="button"
             onClick={() => onOpenPodium(event)}
-            className="bg-linear-to-r flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-500/35 from-amber-500/15 to-orange-500/15 py-3.5 text-sm font-black uppercase tracking-widest text-amber-200 transition-colors hover:scale-[1.02] hover:border-amber-400/60 hover:from-amber-500/25 hover:to-orange-500/25 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+            className="bg-linear-to-r focus-visible:outline-(--accent) flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-500/35 from-amber-500/15 to-orange-500/15 py-3.5 text-sm font-black uppercase tracking-widest text-amber-200 transition-colors hover:scale-[1.02] hover:border-amber-400/60 hover:from-amber-500/25 hover:to-orange-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
           >
             <Trophy size={16} aria-hidden="true" />
             <span>{t('contests.view_podium_clean', 'Ver Podio')}</span>
@@ -274,7 +278,7 @@ const ContestCard = ({
         ) : (
           <button
             type="button"
-            className={`flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
+            className={`focus-visible:outline-(--accent) flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
               isActionDisabled
                 ? 'cursor-not-allowed border border-white/15 bg-white/10 text-slate-200 opacity-75'
                 : 'hover:bg-(--accent) cursor-pointer bg-white text-black shadow-xl shadow-black/50 hover:scale-105 active:scale-[0.96]'
@@ -311,7 +315,7 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string }) => 
           {winner}
         </span>
         <div className="bg-linear-to-b mt-2 flex h-20 w-full items-center justify-center rounded-t-xl border border-b-0 border-amber-500/45 from-amber-500/20 to-amber-500/5 shadow-lg shadow-amber-500/5 sm:h-24">
-          <span className="text-2xl font-black text-amber-400 tabular-nums sm:text-3xl">1</span>
+          <span className="text-2xl font-black tabular-nums text-amber-400 sm:text-3xl">1</span>
         </div>
       </motion.div>
     );
@@ -336,7 +340,7 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string }) => 
           {winner}
         </span>
         <div className="bg-linear-to-b mt-2 flex h-14 w-full items-center justify-center rounded-t-xl border border-b-0 border-slate-400/45 from-slate-400/20 to-slate-400/5 shadow-lg sm:h-16">
-          <span className="text-xl font-black text-slate-300 tabular-nums sm:text-2xl">2</span>
+          <span className="text-xl font-black tabular-nums text-slate-300 sm:text-2xl">2</span>
         </div>
       </motion.div>
     );
@@ -360,7 +364,7 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string }) => 
         {winner}
       </span>
       <div className="bg-linear-to-b mt-2 flex h-12 w-full items-center justify-center rounded-t-xl border border-b-0 border-orange-500/45 from-orange-600/20 to-orange-600/5 shadow-lg">
-        <span className="text-lg font-black text-orange-400 tabular-nums sm:text-xl">3</span>
+        <span className="text-lg font-black tabular-nums text-orange-400 sm:text-xl">3</span>
       </div>
     </motion.div>
   );
@@ -381,7 +385,8 @@ const PodiumModal = ({ event, onClose }: Readonly<PodiumModalProps>) => {
   if (!event) return null;
 
   const winners = getEventWinners(event);
-  const displayTitle = i18n.language.startsWith('en') && event.title_en ? event.title_en : event.title;
+  const displayTitle =
+    i18n.language.startsWith('en') && event.title_en ? event.title_en : event.title;
 
   return (
     <motion.div
@@ -405,7 +410,7 @@ const PodiumModal = ({ event, onClose }: Readonly<PodiumModalProps>) => {
           aria-label={t('common.close', 'Cerrar')}
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-xl text-white transition-colors hover:rotate-90 hover:bg-white hover:text-black active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:right-6 sm:top-6"
+          className="focus-visible:outline-(--accent) absolute right-4 top-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-xl text-white transition-colors hover:rotate-90 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] sm:right-6 sm:top-6"
         >
           <X aria-hidden="true" />
         </button>
@@ -413,11 +418,11 @@ const PodiumModal = ({ event, onClose }: Readonly<PodiumModalProps>) => {
         <div className="px-6 text-center">
           <h2
             id="podium-modal-title"
-            className="text-2xl font-black uppercase tracking-tighter text-white text-balance sm:text-3xl"
+            className="text-balance text-2xl font-black uppercase tracking-tighter text-white sm:text-3xl"
           >
             {displayTitle}
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-xs italic text-slate-300 text-pretty sm:text-sm">
+          <p className="mx-auto mt-2 max-w-md text-pretty text-xs italic text-slate-300 sm:text-sm">
             {t(
               'contests.podium_congrats',
               '¡Felicitaciones a los campeones que conquistaron este desafío!',
@@ -490,10 +495,9 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
   const navigate = useNavigate();
 
   useSEO({
-    title: 'Concursos y Eventos en Vivo | CrystalTides SMP',
-    description:
-      'Participa en torneos de construcción, eventos semanales y desafíos comunitarios en CrystalTides SMP Java 1.21+.',
-    keywords: 'eventos minecraft, concursos minecraft, torneos smp, crystaltides eventos',
+    title: t('seo.contests.title'),
+    description: t('seo.contests.description'),
+    keywords: t('seo.contests.keywords'),
     canonical: 'https://crystaltidessmp.net/contests',
     enabled: !embedded,
   });
@@ -644,7 +648,7 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
     <div className="min-h-dvh pt-24">
       <Section title={t('contests.title')}>
         <div className="mx-auto mb-12 max-w-3xl rounded-2xl border border-white/15 bg-white/5 p-6 text-center shadow-xl backdrop-blur-xl sm:p-8">
-          <p className="text-base/relaxed text-slate-200 text-pretty sm:text-lg/relaxed">
+          <p className="text-pretty text-base/relaxed text-slate-200 sm:text-lg/relaxed">
             {t('contests.intro')}
           </p>
         </div>
@@ -659,7 +663,7 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
               type="button"
               aria-label={t('common.close', 'Cerrar')}
               onClick={() => setFeedbackError(null)}
-              className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-red-200 hover:bg-red-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+              className="focus-visible:outline-(--accent) flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-red-200 hover:bg-red-500/20 focus-visible:outline-2 focus-visible:outline-offset-2"
             >
               <X size={16} aria-hidden="true" />
             </button>

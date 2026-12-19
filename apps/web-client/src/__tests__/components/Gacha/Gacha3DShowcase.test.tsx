@@ -225,6 +225,7 @@ describe('Gacha3DShowcase', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('renders pedestal, 3d canvas mount container and tier caption', () => {
@@ -254,6 +255,31 @@ describe('Gacha3DShowcase', () => {
 
     const showcase = container.querySelector('.gacha-3d-showcase');
     expect(showcase).toHaveClass('is-celebrating');
+  });
+
+  it('stops drawing offscreen and resumes when visible', () => {
+    let notify: (entries: Array<{ isIntersecting: boolean }>) => void = () => {};
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(cb: typeof notify) {
+          notify = cb;
+        }
+        observe() {}
+        disconnect = disconnect;
+      },
+    );
+    const { unmount } = renderWithProviders(<Gacha3DShowcase tierId="gold" tierColor="#ffd700" />);
+    vi.mocked(window.requestAnimationFrame).mockClear();
+    vi.mocked(window.cancelAnimationFrame).mockClear();
+    notify([{ isIntersecting: false }]);
+    expect(window.cancelAnimationFrame).toHaveBeenCalledWith(1);
+    expect(window.requestAnimationFrame).not.toHaveBeenCalled();
+    notify([{ isIntersecting: true }]);
+    expect(window.requestAnimationFrame).toHaveBeenCalledTimes(1);
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
   });
 
   it('cleans up without error on unmount', () => {

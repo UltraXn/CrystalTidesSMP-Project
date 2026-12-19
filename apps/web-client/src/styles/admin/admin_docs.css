@@ -153,7 +153,7 @@
     }
     .admin-docs-container .docs-sidebar { display: none; }
     .admin-docs-container .mobile-dropdown-container { display: block; }
-    .admin-docs-container .docs-content { 
+    .admin-docs-container .docs-content {
         padding-right: 0; 
         overflow-y: visible;
         min-height: 500px; /* Ensure height on mobile */

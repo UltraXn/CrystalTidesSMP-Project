@@ -49,12 +49,10 @@ export default function ForumThread() {
   } = useForumThread();
 
   useSEO({
-    title: thread?.title
-      ? `${thread.title} | Foro CrystalTides SMP`
-      : 'Hilo del Foro | CrystalTides SMP',
+    title: thread?.title ? t('seo.forum_title', { title: thread.title }) : t('seo.thread_title'),
     description: thread?.content
       ? thread.content.replace(/[#*_`>[\]]/g, '').slice(0, 155)
-      : 'Discusión de la comunidad de CrystalTides SMP (Minecraft Java 1.21+).',
+      : t('seo.thread_desc'),
     ogType: 'article',
     jsonLd: thread
       ? {

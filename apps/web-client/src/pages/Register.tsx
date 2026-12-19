@@ -122,8 +122,8 @@ export default function Register() {
   const navigate = useNavigate();
 
   useSEO({
-    title: 'Crear Cuenta | CrystalTides SMP',
-    description: 'Regístrate en la comunidad de CrystalTides SMP.',
+    title: t('seo.register.title'),
+    description: t('seo.register.description'),
     noindex: true,
   });
 

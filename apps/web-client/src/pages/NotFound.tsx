@@ -8,8 +8,8 @@ export default function NotFound() {
   const { t } = useTranslation();
 
   useSEO({
-    title: '404 — Página no encontrada | CrystalTides SMP',
-    description: 'La página que buscas no existe en CrystalTides SMP.',
+    title: t('seo.notfound.title'),
+    description: t('seo.notfound.description'),
     noindex: true,
   });
   const titleRef = useRef<HTMLDivElement>(null);
@@ -91,7 +91,7 @@ export default function NotFound() {
           onMouseEnter={handleLogoHover}
           onFocus={handleLogoHover}
           aria-label="CrystalTides Logo"
-          className="mb-4 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-2xl border-0 bg-transparent p-1 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--accent)"
+          className="focus-visible:outline-(--accent) mb-4 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-2xl border-0 bg-transparent p-1 focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           <img
             ref={logoRef}
@@ -146,7 +146,7 @@ export default function NotFound() {
       <div ref={buttonRef}>
         <Link
           to="/"
-          className="btn-donate-hero inline-flex min-h-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+          className="btn-donate-hero focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 items-center justify-center focus-visible:outline-2"
         >
           {t('not_found_page.button')}
         </Link>

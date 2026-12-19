@@ -108,11 +108,11 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
                             style={{ 
                                 fontSize: '0.9rem', 
                                 minHeight: '44px',
-                                padding: '0.75rem 1.4rem', 
-                                display: 'inline-flex', 
+                                padding: '0.75rem 1.4rem',
+                                display: 'inline-flex',
                                 gap: '0.5rem', 
                                 alignItems: 'center', 
-                                background: 'rgba(185, 28, 28, 0.24)', 
+                                background: 'rgba(185, 28, 28, 0.24)',
                                 color: '#fca5a5',
                                 border: '1px solid rgba(248, 113, 113, 0.45)',
                                 borderRadius: '12px',
@@ -129,8 +129,8 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
                         style={{ 
                             fontSize: '0.95rem', 
                             minHeight: '44px',
-                            padding: '0.75rem 1.5rem', 
-                            display: 'inline-flex', 
+                            padding: '0.75rem 1.5rem',
+                            display: 'inline-flex',
                             gap: '0.5rem', 
                             alignItems: 'center',
                             borderRadius: '12px'

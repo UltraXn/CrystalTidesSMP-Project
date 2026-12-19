@@ -95,5 +95,5 @@ export interface GachaTier {
 export interface RollResponse {
   success: boolean;
   data?: RawGachaResult | { results: RawGachaResult[] };
-  code?: string;
+  error?: { code: string; message?: string };
 }

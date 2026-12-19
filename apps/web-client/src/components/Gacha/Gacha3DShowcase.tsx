@@ -745,7 +745,24 @@ const Gacha3DShowcase: React.FC<Readonly<Gacha3DShowcaseProps>> = ({
       }
       renderer.render(scene, camera);
     };
-    animate();
+    let visible = true;
+    const syncRendering = () => {
+      cancelAnimationFrame(frameId);
+      if (disposed || !visible || document.hidden) return;
+      lastTimeRef.current = performance.now();
+      animate();
+    };
+    const observer =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            if (!entry || visible === entry.isIntersecting) return;
+            visible = entry.isIntersecting;
+            syncRendering();
+          });
+    observer?.observe(mount);
+    document.addEventListener('visibilitychange', syncRendering);
+    syncRendering();
 
     const onResize = () => {
       if (!mount) return;
@@ -761,6 +778,8 @@ const Gacha3DShowcase: React.FC<Readonly<Gacha3DShowcaseProps>> = ({
 
     return () => {
       disposed = true;
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', syncRendering);
       cancelAnimationFrame(frameId);
       window.removeEventListener(CONSTANTS.RESIZE_EVENT, onResize);
       ro.disconnect();

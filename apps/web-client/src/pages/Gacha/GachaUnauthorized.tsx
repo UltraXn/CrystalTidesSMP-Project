@@ -26,7 +26,6 @@ export const GachaUnauthorized: React.FC<Readonly<GachaUnauthorizedProps>> = ({
       </div>
 
       <div className="unauthorized-card-premium">
-
         <div className="lock-section-premium" aria-hidden="true">
           <div className="lock-halo"></div>
           <div className="lock-glow-premium"></div>
@@ -40,9 +39,7 @@ export const GachaUnauthorized: React.FC<Readonly<GachaUnauthorizedProps>> = ({
         <div className="status-badge-premium">
           <div className="status-dot" aria-hidden="true"></div>
           {t('gacha.unauthorized.current_status', 'ESTADO ACTUAL:')}{' '}
-          <span className="role-text">
-            {userRole || t('gacha.unauthorized.guest', 'Invitado')}
-          </span>
+          <span className="role-text">{userRole || t('gacha.unauthorized.guest', 'Invitado')}</span>
         </div>
 
         <button type="button" className="unauthorized-btn-premium" onClick={() => navigate('/')}>
@@ -50,7 +47,8 @@ export const GachaUnauthorized: React.FC<Readonly<GachaUnauthorizedProps>> = ({
           {t('gacha.unauthorized.back')}
         </button>
 
-        {onMockLogin &&
+        {import.meta.env.DEV &&
+          onMockLogin &&
           (window.location.hostname === 'localhost' ||
             window.location.hostname === '127.0.0.1') && (
             <div className="dev-bypass-box">

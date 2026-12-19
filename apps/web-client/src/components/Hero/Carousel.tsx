@@ -1,3 +1,4 @@
+import { useMotionPreference } from '../../hooks/useMotionPreference';
 import { useState, useEffect, useMemo } from 'react';
 import useEmblaCarousel from 'embla-carousel-react';
 import createAutoplay from 'embla-carousel-autoplay'; // Embla: alias de función de fábrica en minúscula para evitar confusión con componentes React (react/capitalized-calls)
@@ -29,12 +30,17 @@ const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarou
   // React: uso de referencia estable por defecto
   const [loadSecondary, setLoadSecondary] = useState(false);
 
+  const reduced = useMotionPreference();
   const plugins = useMemo(
-    () => [createAutoplay({ delay: 6000, stopOnInteraction: false }), createFade()],
-    [],
+    () =>
+      reduced ? [] : [createAutoplay({ delay: 6000, stopOnInteraction: false }), createFade()],
+    [reduced],
   );
 
-  const [emblaRef] = useEmblaCarousel({ loop: true, watchDrag: false, duration: 40 }, plugins);
+  const [emblaRef] = useEmblaCarousel(
+    { loop: !reduced, watchDrag: reduced, duration: reduced ? 0 : 40 },
+    plugins,
+  );
 
   useEffect(() => {
     const timer = setTimeout(() => setLoadSecondary(true), 2500);
@@ -61,7 +67,7 @@ const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarou
                 src={slide.image}
                 alt=""
                 aria-hidden="true"
-                className="animate-slow-zoom absolute inset-0 size-full object-cover"
+                className="animate-slow-zoom absolute inset-0 size-full object-cover motion-reduce:animate-none"
                 fetchPriority={index === 0 ? 'high' : 'low'}
                 loading={index === 0 ? 'eager' : 'lazy'}
                 decoding="async"

@@ -2,7 +2,84 @@
   "seo": {
     "title": "CrystalTides SMP | Minecraft Survival RPG Java 1.21+ Server",
     "description": "CrystalTides SMP: Exclusive Minecraft Java Edition 1.21+ Survival RPG server featuring 3D bosses, KilluCoins economy, global leaderboards, live events and 1-Click official launcher.",
-    "keywords": "Minecraft Java 1.21+ Server, Minecraft Survival RPG, CrystalTides SMP, Modded Survival SMP, Best Minecraft 1.21 Server"
+    "keywords": "Minecraft Java 1.21+ Server, Minecraft Survival RPG, CrystalTides SMP, Modded Survival SMP, Best Minecraft 1.21 Server",
+    "blog": {
+      "title": "News and patch notes | CrystalTides SMP",
+      "description": "Read the latest news, patches and events for CrystalTides SMP Java 1.21+.",
+      "keywords": "Minecraft news, SMP updates, server events"
+    },
+    "contests": {
+      "title": "Contests and live events | CrystalTides SMP",
+      "description": "Join building tournaments, weekly events and community challenges.",
+      "keywords": "Minecraft events, contests, SMP tournaments"
+    },
+    "donors": {
+      "title": "Supporters and exclusive ranks | CrystalTides SMP",
+      "description": "Meet our supporters and help maintain CrystalTides SMP to earn unique perks.",
+      "keywords": "Minecraft ranks, SMP supporters, donations, Ko-fi"
+    },
+    "login": {
+      "title": "Sign in | CrystalTides SMP",
+      "description": "Sign in to your CrystalTides SMP account."
+    },
+    "notfound": {
+      "title": "404 — Page not found | CrystalTides SMP",
+      "description": "This page does not exist on CrystalTides SMP."
+    },
+    "rankings": {
+      "title": "Global player rankings | CrystalTides SMP",
+      "description": "See who leads CrystalTides SMP in playtime, wealth, PvP and mob kills.",
+      "keywords": "Minecraft rankings, SMP leaderboards, player stats"
+    },
+    "register": {
+      "title": "Create an account | CrystalTides SMP",
+      "description": "Join the CrystalTides SMP community."
+    },
+    "rules": {
+      "title": "Official server rules | CrystalTides SMP",
+      "description": "Read the rules for PvP, building, fair play and community conduct.",
+      "keywords": "Minecraft rules, SMP rules, fair play, PvP rules"
+    },
+    "status": {
+      "title": "Live server status | CrystalTides SMP",
+      "description": "Check player count, latency and availability for mc.crystaltidessmp.net on Minecraft Java 1.21+.",
+      "keywords": "Minecraft server status, players online, CrystalTides IP"
+    },
+    "stories": {
+      "title": "Stories, lore and world coordinates | CrystalTides SMP",
+      "description": "Explore the stories, biomes, landmarks and teleport coordinates of CrystalTides SMP.",
+      "keywords": "Minecraft lore, SMP stories, world coordinates"
+    },
+    "suggestions": {
+      "title": "Community feedback and polls | CrystalTides SMP",
+      "description": "Share ideas and vote in polls to improve CrystalTides SMP.",
+      "keywords": "Minecraft suggestions, server polls, CrystalTides community"
+    },
+    "support": {
+      "title": "Support center and tickets | CrystalTides SMP",
+      "description": "Contact our team, open a support ticket or appeal a penalty."
+    },
+    "vote": {
+      "title": "Vote for CrystalTides SMP",
+      "description": "Find our server on NameMC and support the CrystalTides SMP community.",
+      "keywords": "Minecraft voting, CrystalTides SMP, NameMC"
+    },
+    "gacha": {
+      "title": "Cosmetic Gacha and rewards | CrystalTides SMP",
+      "description": "Spend KilluCoins to unlock collections and cosmetic rewards on CrystalTides SMP."
+    },
+    "policy_title": "Policies and terms | CrystalTides SMP",
+    "policy_desc": "Privacy policies, terms of service and legal notices for CrystalTides SMP.",
+    "wiki_title": "Game guide, bestiary and commands (Wiki)",
+    "wiki_desc": "CrystalTides SMP player guide with tutorials, an interactive 3D bestiary, land protection and the economy.",
+    "wiki_keywords": "Minecraft wiki, bestiary, SMP commands, player guide, economy",
+    "thread_title": "Forum thread | CrystalTides SMP",
+    "thread_desc": "Community discussion on CrystalTides SMP (Minecraft Java 1.21+).",
+    "forum_title": "{{title}} | CrystalTides SMP forum",
+    "forum_desc": "Browse discussions in {{title}} on the official CrystalTides SMP forum.",
+    "profile_title": "{{name}} | Player profile — CrystalTides SMP",
+    "profile_desc": "Public profile, 3D skin, medals and stats for {{name}} on CrystalTides SMP.",
+    "player": "Player"
   },
   "about": {
     "features": {
@@ -318,7 +395,7 @@
     "upload_image_webp": "Upload image in WebP format",
     "change_image_label": "Change Image",
     "upload_image_label": "Upload Image (WebP)",
-    "retry": "Retry",
+    "retry": "Try again",
     "assign": "Assign",
     "delete": "Delete",
     "edit": "Edit",
@@ -345,7 +422,8 @@
     "official_launcher": "Official Launcher",
     "kofi_btn": "Donate via Ko-Fi!",
     "how_to_play": "HOW TO PLAY",
-    "discord_cta": "DISCORD"
+    "discord_cta": "DISCORD",
+    "copy_failed": "Could not copy the IP. Select and copy the address manually."
   },
   "nav": {
     "kofi": "KO-FI",
@@ -2602,7 +2680,14 @@
       "toggle_consumption": "Toggle real balance deduction",
       "inject_funds": "INJECT BALANCE:",
       "test_machine": "TEST MACHINE:",
-      "select_machine": "Select {{name}} machine"
+      "select_machine": "Select {{name}} machine",
+      "win": "Win",
+      "loss": "Loss",
+      "random": "Random",
+      "on": "On",
+      "off": "Off",
+      "add_small": "+500K KC",
+      "add_large": "+5M KC"
     },
     "history": {
       "just_now": "Just now",
@@ -2624,7 +2709,12 @@
     },
     "balance_label": "Available Balance",
     "select_tier": "Available Tiers",
-    "cabinet_caption": "{{tier}} Cabinet"
+    "cabinet_caption": "{{tier}} Cabinet",
+    "roll_error": "Could not confirm the roll. Retry with the same quantity.",
+    "roll_balance": "Insufficient balance for this roll.",
+    "roll_busy": "A roll is in progress. Please wait.",
+    "roll_link": "Link your Minecraft account to receive rewards.",
+    "roll_locked": "This machine is still locked."
   },
   "launcher_page": {
     "seo_title": "Launcher Lite | Download the official CrystalTides SMP launcher",
@@ -2786,7 +2876,8 @@
     "success_desc_prefix": "Your Minecraft account",
     "success_desc_suffix": "has been linked successfully.",
     "go_account": "Go to my Account",
-    "error_title": "Error"
+    "error_title": "Error",
+    "auth_required": "Sign in to link your account."
   },
   "how_to_play": {
     "badge": "Minecraft Java Edition 1.21+",
@@ -2807,13 +2898,15 @@
     "default_desc": "Official news and patch notes for CrystalTides SMP Java 1.21+.",
     "back_to_news": "Back to News",
     "discuss_prompt": "Want to discuss this update with the community?",
-    "open_forum_thread": "View Forum Thread"
+    "open_forum_thread": "View Forum Thread",
+    "error": "Could not load the article.",
+    "title": "News"
   },
   "vote": {
     "title": "Vote for CrystalTides SMP",
-    "subtitle": "Support the server by voting daily on official server lists. Earn KilluCoins and cosmetic rewards directly on your Java 1.21+ account.",
+    "subtitle": "Support CrystalTides SMP on the server’s NameMC page.",
     "reward_standard": "+150 KilluCoins + 1 Vote Key",
-    "reward_namemc": "Community Badge + Monthly Bonus",
+    "reward_namemc": "Like the server with your NameMC account.",
     "perk_coins_title": "Daily KilluCoins",
     "perk_coins_desc": "Every vote grants automatic KilluCoins to spend on the cosmetic Gacha and server economy.",
     "perk_streak_title": "Streak Bonus",
@@ -2821,7 +2914,7 @@
     "perk_eula_title": "100% Anti-P2W",
     "perk_eula_desc": "All rewards are strictly cosmetic or fair progression, fully compliant with Mojang EULA.",
     "portal_badge": "Portal",
-    "vote_now": "Vote Now",
+    "vote_now": "Open NameMC",
     "rankings_cta_title": "Want to see the most active players?",
     "rankings_cta_desc": "Explore the global leaderboard by playtime, economy, and combat.",
     "view_rankings": "View Rankings"
@@ -2837,6 +2930,7 @@
     "empty_title": "No statistics recorded yet",
     "empty_desc": "Leaderboards sync automatically with the Minecraft Java 1.21+ server as players build activity.",
     "col_player": "Player",
-    "col_score": "Score"
+    "col_score": "Score",
+    "error": "Could not load the leaderboard."
   }
 }

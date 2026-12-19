@@ -29,9 +29,9 @@ vi.mock('@/pages/Home', () => ({
 }));
 
 describe('App', () => {
-  it('configures MotionConfig with reducedMotion="never" so animations remain always active', () => {
+  it('respects the system motion preference', () => {
     render(<App />);
     const motionConfig = screen.getByTestId('motion-config');
-    expect(motionConfig).toHaveAttribute('data-reduced-motion', 'never');
+    expect(motionConfig).toHaveAttribute('data-reduced-motion', 'user');
   });
 });

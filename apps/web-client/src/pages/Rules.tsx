@@ -21,11 +21,9 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
   const { user, profile } = useAuth();
 
   useSEO({
-    title: 'Reglamento Oficial y Normas de Convivencia | CrystalTides SMP',
-    description:
-      'Consulta el reglamento oficial de CrystalTides SMP Java 1.21+. Normas sobre PvP, construcciones, fair play y convivencia comunitaria.',
-    keywords:
-      'reglas minecraft, reglamento smp, normas servidor minecraft, fair play minecraft, pvp reglas',
+    title: t('seo.rules.title'),
+    description: t('seo.rules.description'),
+    keywords: t('seo.rules.keywords'),
     canonical: 'https://crystaltidessmp.net/rules',
     enabled: !embedded,
   });

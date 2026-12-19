@@ -1,13 +1,16 @@
-import { useState, useEffect, useRef } from 'react';
+import { useMotionPreference } from '../../hooks/useMotionPreference';
+import { useCopyText } from '../../hooks/useCopyText';
+import { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { Copy, Check, Coffee, Gamepad2, MessageSquare } from 'lucide-react';
 import HeroBackgroundCarousel from './Carousel';
 import HeroParticles from './Particles';
-import HowToPlayModal from './HowToPlayModal';
 import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
 import { API_URL } from '../../utils/apiConfig';
+
+const HowToPlayModal = lazy(() => import('./HowToPlayModal'));
 
 interface Slide {
   image: string;
@@ -53,7 +56,8 @@ async function loadServerStatus(apiUrl: string) {
 
 export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: HeroProps = {}) {
   const { t } = useTranslation();
-  const [copied, setCopied] = useState(false);
+  const { copy, copied, failed } = useCopyText();
+  const reduced = useMotionPreference();
   const [showHowToPlay, setShowHowToPlay] = useState(false);
   const ip = 'mc.crystaltidessmp.net';
 
@@ -93,6 +97,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
   const playerCount = mockPlayerCount ?? serverStatus?.players?.online ?? 0;
 
   useEffect(() => {
+    if (reduced) return;
     const ctx = gsap.context(() => {
       // Set initial hidden states to prevent FOUC / stiff jumps
       gsap.set(welcomeRef.current, { y: -15, opacity: 0 });
@@ -126,13 +131,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
     return () => {
       ctx.revert();
     };
-  }, []);
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(ip);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
+  }, [reduced]);
 
   return (
     <div
@@ -149,7 +148,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
     >
       {/* Background Carousel & Particles */}
       <HeroBackgroundCarousel slides={slides} />
-      <HeroParticles />
+      {!reduced && <HeroParticles />}
 
       {/* Gradient Overlays */}
       <div
@@ -278,7 +277,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
             </div>
             <button
               type="button"
-              onClick={handleCopy}
+              onClick={() => void copy(ip)}
               aria-label={copied ? t('hero.copied', '¡COPIADO!') : t('hero.copy_ip', 'COPIAR IP')}
               className="flex min-h-11 w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#89d9d1]/50 bg-white/10 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-[0_0_15px_rgba(137,217,209,0.2)] transition-[background-color,border-color,color,transform] duration-200 hover:border-[#89d9d1] hover:bg-[#89d9d1]/20 active:scale-[0.96] sm:w-auto md:min-h-10"
             >
@@ -289,8 +288,13 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
               )}
               {copied ? t('hero.copied', '¡COPIADO!') : t('hero.copy_ip', 'COPIAR IP')}
             </button>
+            {failed && (
+              <span role="alert" className="text-sm text-rose-200">
+                {t('hero.copy_failed')}
+              </span>
+            )}
             <output className="sr-only" aria-live="polite">
-              {copied ? t('hero.copied', '¡COPIADO!') : ''}
+              {copied ? t('hero.copied') : ''}
             </output>
           </div>
 
@@ -335,11 +339,11 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
           </div>
         </div>
       </div>
-      <HowToPlayModal
-        isOpen={showHowToPlay}
-        onClose={() => setShowHowToPlay(false)}
-        serverIp={ip}
-      />
+      {showHowToPlay && (
+        <Suspense fallback={null}>
+          <HowToPlayModal isOpen onClose={() => setShowHowToPlay(false)} serverIp={ip} />
+        </Suspense>
+      )}
     </div>
   );
 }

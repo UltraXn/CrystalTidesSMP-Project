@@ -112,11 +112,9 @@ export default function Status() {
   const { t } = useTranslation();
 
   useSEO({
-    title: 'Estado del Servidor en Tiempo Real | CrystalTides SMP',
-    description:
-      'Consulta en tiempo real los jugadores conectados, latencia y estado online de CrystalTides SMP (mc.crystaltidessmp.net — Minecraft Java 1.21+).',
-    keywords:
-      'estado servidor minecraft, players online crystaltides, ip crystaltides, minecraft java 1.21',
+    title: t('seo.status.title'),
+    description: t('seo.status.description'),
+    keywords: t('seo.status.keywords'),
     canonical: 'https://crystaltidessmp.net/status',
   });
 
