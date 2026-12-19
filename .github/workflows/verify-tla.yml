@@ -1,0 +1,80 @@
+name: Verify TLA
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tla-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      base: ${{ steps.base.outcome }}
+      head: ${{ steps.head.outcome }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.29.3
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+      - name: Check base if the model exists
+        id: base
+        if: hashFiles('base/verification/universal-links.tla.ts') != ''
+        continue-on-error: true
+        working-directory: base
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm verify:tla
+      - name: Check head
+        id: head
+        working-directory: head
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm verify:tla
+      - name: Summarize
+        if: always()
+        run: echo "TLA-ts — base ${{ steps.base.outcome }}, head ${{ steps.head.outcome }}" >> "$GITHUB_STEP_SUMMARY"
+
+  comment:
+    needs: verify
+    if: always() && !cancelled() && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update verification comment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: ${{ needs.verify.outputs.base }}
+          HEAD_RESULT: ${{ needs.verify.outputs.head }}
+        run: |
+          marker='<!-- crystaltides-tla -->'
+          endpoint="repos/$GITHUB_REPOSITORY/issues/$PR/comments"
+          id=$(gh api "$endpoint" --paginate --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- crystaltides-tla -->"))) | .id' | head -n 1)
+          body="$marker
+          **TLA-ts** · base \`${BASE:-unavailable}\` → head \`${HEAD_RESULT:-unavailable}\`
+          [Verification log]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          if [[ -n "$id" ]]; then
+            gh api --method PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -f body="$body" >/dev/null
+          else
+            gh api --method POST "$endpoint" -f body="$body" >/dev/null
+          fi
