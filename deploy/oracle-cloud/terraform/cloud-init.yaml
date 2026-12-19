@@ -42,6 +42,7 @@ write_files:
       -A INPUT -p tcp -m state --state NEW -m tcp --dport 2022 -j ACCEPT
       -A INPUT -p tcp -m state --state NEW -m tcp --dport 25565 -j ACCEPT
       -A INPUT -p udp -m state --state NEW -m udp --dport 25565 -j ACCEPT
+      -A INPUT -j DROP
       COMMIT
 
   # 2. Kernel & Network Performance Tuning (Minecraft, FRP, Caddy)

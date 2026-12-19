@@ -6,16 +6,49 @@ on:
     paths:
       - apps/web-client/**
       - apps/web-server/**
+      - packages/shared/**
+      - deploy/nginx/**
+      - .github/workflows/ci-web.yml
   pull_request:
     branches: [main, develop]
     paths:
       - apps/web-client/**
       - apps/web-server/**
+      - packages/shared/**
+      - deploy/nginx/**
+      - .github/workflows/ci-web.yml
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
+  docker-check:
+    name: Validate Production Dockerfiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Check Web Client Dockerfile
+        run: docker build --check -f apps/web-client/Dockerfile .
+
+      - name: Check Web Server Dockerfile (Distroless)
+        run: docker build --check -f apps/web-server/Dockerfile .
+
   web-qa:
     name: Lint, Typecheck & Unit Tests (Web)
     runs-on: ubuntu-latest
+    timeout-minutes: 12
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       CI: true
@@ -24,7 +57,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -39,21 +72,33 @@ jobs:
       - name: Build shared package
         run: pnpm --filter @crystaltides/shared build
 
+      - name: Fast Lint (Oxlint)
+        run: pnpm --filter @crystaltides/client run lint:fast
+
+      - name: Validate i18n Locales (ES / EN)
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const lang of ["es", "en"]) {
+              JSON.parse(fs.readFileSync(`apps/web-client/src/locales/${lang}/global.json`, "utf8"));
+            }
+            console.log("ES & EN locale JSON valid");
+          '
+
       - name: Lint (Web)
         run: pnpm turbo run lint --filter=@crystaltides/client --filter=@crystaltides/server
 
       - name: Typecheck (Web Client)
-        run: |
-          cd apps/web-client
-          pnpm tsc --noEmit
+        run: pnpm --filter @crystaltides/client exec tsc --noEmit
 
       - name: Typecheck (Web Server)
         run: pnpm --filter @crystaltides/server exec tsc --noEmit
 
-      - name: Unit & Component Tests (Web)
-        run: |
-          cd apps/web-client
-          pnpm vitest run --maxWorkers=4
+      - name: Unit & Component Tests (Web Client)
+        run: pnpm --filter @crystaltides/client exec vitest run --maxWorkers=4
+
+      - name: Unit Tests (Web Server)
+        run: pnpm --filter @crystaltides/server run test
 
       - name: Build (Web)
         run: pnpm turbo run build --filter=@crystaltides/client --filter=@crystaltides/server
@@ -62,6 +107,7 @@ jobs:
     name: Playwright E2E Golden Paths
     needs: web-qa
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       CI: true
@@ -72,19 +118,22 @@ jobs:
       VITE_API_URL: http://localhost:3001/api
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: pnpm
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @crystaltides/shared build
 
       - name: Cache Playwright Browsers
         uses: actions/cache@v4
@@ -105,7 +154,7 @@ jobs:
           pnpm playwright test
 
       - name: Upload Playwright Report on Failure
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         if: failure()
         with:
           name: playwright-report

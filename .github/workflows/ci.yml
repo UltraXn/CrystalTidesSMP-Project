@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   quality:
-    name: Lint, Test & Build
+    name: Integration & Monorepo Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -30,7 +30,7 @@ jobs:
           submodules: true
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -41,15 +41,12 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Lint Codebase
-        run: pnpm turbo run lint
-
-      - name: Run Unit Tests
-        run: pnpm turbo run test
+      - name: Build Shared Package
+        run: pnpm --filter @crystaltides/shared build
 
       - name: Run MySQL Testcontainers Integration Tests
         run: pnpm --filter @crystaltides/server test:integration:db
 
-      - name: Dry Run Build
+      - name: Dry Run Build (Changed Workspaces)
         run: pnpm turbo run build --filter=...[HEAD^1]
-        # Validates that changes build correctly without needing to deploy
+        # Validates that changed workspaces build cleanly without duplicating ci-web.yml unit/lint jobs

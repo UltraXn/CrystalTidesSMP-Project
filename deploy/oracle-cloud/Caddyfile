@@ -22,6 +22,24 @@
     respond @blocked_paths 404
 }
 
+# 🌐 CrystalTides Public Website (Apex + www redirect)
+www.crystaltidessmp.net {
+    redir https://crystaltidessmp.net{uri} permanent
+}
+
+crystaltidessmp.net {
+    import security_headers
+    import anti_fuzzing
+    reverse_proxy frontend:8080
+}
+
+# ⚙️ CrystalTides Backend API & WebSockets
+api.crystaltidessmp.net {
+    import security_headers
+    import anti_fuzzing
+    reverse_proxy backend:3001
+}
+
 # 🦅 Pelican Panel Web & API
 panel.crystaltidessmp.net {
     import security_headers
@@ -83,11 +101,4 @@ metrics.crystaltidessmp.net {
         reverse_proxy prometheus:9090
     }
     respond 404
-}
-
-# 🌐 Fallback HTTP IP Direct Access
-http://150.136.151.234 {
-    import security_headers
-    import anti_fuzzing
-    reverse_proxy panel:80
 }

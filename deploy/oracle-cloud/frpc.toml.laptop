@@ -1,4 +1,4 @@
-serverAddr = "150.136.151.234"
+serverAddr = "{{ .Envs.FRP_SERVER_ADDR }}"
 serverPort = 7000
 auth.token = "{{ .Envs.FRP_AUTH_TOKEN }}"
 

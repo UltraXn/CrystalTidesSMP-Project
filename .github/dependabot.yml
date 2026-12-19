@@ -35,3 +35,25 @@ updates:
     commit-message:
       prefix: 'chore(rust-deps)'
       include: 'scope'
+
+  - package-ecosystem: 'docker'
+    directory: '/apps/web-client'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '04:30'
+      timezone: 'UTC'
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(docker-web-client)'
+
+  - package-ecosystem: 'docker'
+    directory: '/apps/web-server'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '04:45'
+      timezone: 'UTC'
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(docker-web-server)'

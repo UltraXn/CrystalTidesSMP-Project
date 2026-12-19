@@ -13,6 +13,7 @@ token = "{{ .Envs.FRP_AUTH_TOKEN }}"
 
 # Rango estricto de puertos permitidos para tunelización (Evita secuestro de puertos reservados)
 allowPorts = [
+    { start = 2022, end = 2022 },
     { start = 8000, end = 9000 },
     { start = 25565, end = 25565 }
 ]

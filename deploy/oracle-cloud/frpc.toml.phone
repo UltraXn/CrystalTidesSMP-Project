@@ -1,4 +1,4 @@
-serverAddr = "<YOUR_ORACLE_VM_PUBLIC_IP>"
+serverAddr = "{{ .Envs.FRP_SERVER_ADDR }}"
 serverPort = 7000
 auth.token = "{{ .Envs.FRP_AUTH_TOKEN }}"
 

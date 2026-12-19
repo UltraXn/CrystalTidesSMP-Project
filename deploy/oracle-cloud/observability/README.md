@@ -22,13 +22,12 @@ Grafana ◀── Caddy grafana.crystaltidessmp.net
    En el servidor de Minecraft: `metrics.enabled: true` y ese token en `metrics.token` del
    `config.yml` de CrystalCore (o en la variable `METRICS_BEARER_TOKEN`).
 3. **Túnel:** el proxy `crystalcore-metrics` ya está en `frpc.toml.laptop`; reinicia frpc.
-4. **Credenciales del OTLP** en el `.env` de la VM:
+4. **Credenciales del OTLP** en el `.env` de la VM (hash bcrypt sin `base64`; Compose no interpola `$` dentro de archivos `.env`):
    ```bash
-   docker run --rm caddy:2-alpine caddy hash-password --plaintext '<contraseña>' | base64 -w0
+   docker run --rm caddy:2-alpine caddy hash-password --plaintext '<contraseña>'
    ```
-   `OTLP_INGEST_USER=<usuario>`, `OTLP_INGEST_PASSWORD_HASH=<salida anterior>` y
-   `GRAFANA_ADMIN_PASSWORD=<otra contraseña>`. El hash va en base64 porque compose interpreta
-   el `$` del hash bcrypt.
+   `OTLP_INGEST_USER=<usuario>`, `OTLP_INGEST_PASSWORD_HASH='<hash bcrypt>'` y
+   `GRAFANA_ADMIN_PASSWORD=<otra contraseña>`.
 5. **web-server:** las dos claves `OTEL_*` en Vault (ver `docs/operations/WEB_SERVER_SECRETS.md`).
 6. `docker compose up -d prometheus grafana caddy`
 

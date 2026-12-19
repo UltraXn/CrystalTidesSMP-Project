@@ -48,6 +48,8 @@ jobs:
       SUPABASE_SERVICE_ROLE_KEY: 'mock-service-role-key-for-load-tests'
       ADMIN_JWT_SECRET: 'load-test-admin-jwt-secret-at-least-32-chars-long'
       COOKIE_SECRET: 'load-test-cookie-secret-at-least-32-chars-long-unique'
+      BOT_API_KEY: 'load-test-bot-api-key-32-chars-minimum'
+      TEST_AUTH_TOKEN: 'Bearer load-test-bot-api-key-32-chars-minimum'
       BRIDGE_WS_TOKEN: 'test-bridge-token-super-secret-key-32chars'
       WS_MAX_CLIENTS: '100'
 
@@ -59,7 +61,7 @@ jobs:
           submodules: true
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -121,7 +123,7 @@ jobs:
 
       - name: Upload Load Testing Artifacts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: k6-load-test-reports
           path: reports/load/

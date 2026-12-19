@@ -53,7 +53,7 @@ resource "google_cloud_run_v2_service" "backend" {
     }
 
     containers {
-      image = "${var.region}-docker.pkg.dev/${var.project_id}/${var.artifact_repo_name}/backend:latest"
+      image = "${var.region}-docker.pkg.dev/${var.project_id}/${var.artifact_repo_name}/backend:${var.backend_image_tag}"
       
       ports {
         container_port = var.backend_port
@@ -73,6 +73,19 @@ resource "google_cloud_run_v2_service" "backend" {
       env {
         name  = "PORT"
         value = tostring(var.backend_port)
+      }
+      env {
+        name  = "VAULT_ADDR"
+        value = var.vault_addr
+      }
+      env {
+        name = "VAULT_TOKEN"
+        value_source {
+          secret_key_ref {
+            secret  = var.vault_token_secret_name
+            version = "latest"
+          }
+        }
       }
     }
   }
@@ -101,7 +114,7 @@ resource "google_cloud_run_v2_service" "frontend" {
     }
 
     containers {
-      image = "${var.region}-docker.pkg.dev/${var.project_id}/${var.artifact_repo_name}/frontend:latest"
+      image = "${var.region}-docker.pkg.dev/${var.project_id}/${var.artifact_repo_name}/frontend:${var.frontend_image_tag}"
 
       ports {
         container_port = var.frontend_port

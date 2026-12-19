@@ -28,6 +28,7 @@ catalog:
 # Rangos ^: corrigen sin saltar de versión mayor. Revisar con `pnpm audit --audit-level=high`
 # y quitar cada entrada cuando la dependencia que la arrastra ya traiga la versión buena.
 overrides:
+  'follow-redirects@<1.16.2': ^1.16.2
   'axios@<1.20.0': ^1.20.0 # node-vault (web-server)
   'proxy-addr@<2.0.8': ^2.0.8 # express: falsificación de IP
   'ip-address@<10.3.1': ^10.3.1 # express-rate-limit

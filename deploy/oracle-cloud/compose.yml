@@ -208,14 +208,79 @@ services:
     networks:
       - pelican-network
 
+  # ⚙️ CrystalTides Backend API (Google Distroless ARM64)
+  backend:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER must be set}/crystaltides-backend:${BACKEND_IMAGE_TAG:-latest}
+    container_name: crystaltides-backend
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=64m
+    environment:
+      NODE_ENV: production
+      PORT: '3001'
+      TRUST_PROXY_HOPS: '2'
+      VAULT_ADDR: http://crystaltides-vault:8200
+      VAULT_TOKEN: ${VAULT_TOKEN:?VAULT_TOKEN must be set}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://prometheus:9090/api/v1/otlp/v1/metrics
+    env_file:
+      - path: .env.backend
+        required: false
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    depends_on:
+      vault:
+        condition: service_healthy
+    networks:
+      - pelican-network
+
+  # 🌐 CrystalTides Web Frontend (Nginx Unprivileged ARM64)
+  frontend:
+    image: ghcr.io/${GHCR_OWNER:?GHCR_OWNER must be set}/crystaltides-web:${FRONTEND_IMAGE_TAG:-latest}
+    container_name: crystaltides-web
+    restart: unless-stopped
+    stop_grace_period: 15s
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    tmpfs:
+      - /tmp:size=32m
+      - /var/cache/nginx:size=32m
+    mem_limit: 512m
+    cpus: 0.50
+    pids_limit: 128
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - pelican-network
+
   # 🔒 Caddy (Automated SSL Reverse Proxy)
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
     stop_grace_period: 30s
     environment:
-      # basic_auth for the OTLP ingest at metrics.crystaltidessmp.net. The hash is base64-encoded
-      # (caddy hash-password | base64 -w0) so compose does not interpolate the "$" of the bcrypt hash.
+      # basic_auth for the OTLP ingest at metrics.crystaltidessmp.net. Pass the raw bcrypt hash from
+      # `caddy hash-password` in .env (Compose does not expand "$" inside .env values).
       OTLP_INGEST_USER: ${OTLP_INGEST_USER:?OTLP_INGEST_USER must be set}
       OTLP_INGEST_PASSWORD_HASH: ${OTLP_INGEST_PASSWORD_HASH:?OTLP_INGEST_PASSWORD_HASH must be set}
     extra_hosts:
