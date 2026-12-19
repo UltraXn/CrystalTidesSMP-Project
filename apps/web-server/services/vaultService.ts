@@ -3,7 +3,7 @@ import vault from 'node-vault';
 type VaultClient = ReturnType<typeof vault>;
 
 /**
- * The server runs with a periodic token (docs/operations/web-server-secrets.md):
+ * The server runs with a periodic token (docs/operations/WEB_SERVER_SECRETS.md):
  * it expires unless renewed, so every successful start extends it. A failed
  * renewal must not block the start-up: the token is still valid right now.
  */

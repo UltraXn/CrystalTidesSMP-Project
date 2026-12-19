@@ -1,6 +1,5 @@
-import { useState, useEffect, Suspense, lazy } from 'react';
+import { useEffect, Suspense, lazy } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router';
-import { AnimatePresence, m } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 
@@ -13,25 +12,11 @@ import BroadcastAlert from '../UI/BroadcastAlert';
 import Footer from '../Layout/Footer';
 import CommandPalette from '../UI/CommandPalette';
 import Tutorial from '../UI/Tutorial';
-import Loader from '../UI/Loader';
 import { useSiteSettings } from '../../hooks/useAdminData';
 import Snowfall from '../Effects/Snowfall';
 import HalloweenPop from '../Effects/HalloweenPop';
 
 const MobileBottomNav = lazy(() => import('../Layout/MobileBottomNav'));
-
-function useInitialLoader(durationMs = 1300) {
-  const [isInitialLoading, setIsInitialLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsInitialLoading(false);
-    }, durationMs);
-    return () => clearTimeout(timer);
-  }, [durationMs]);
-
-  return isInitialLoading;
-}
 
 function useLayoutTheme(theme?: string) {
   useEffect(() => {
@@ -66,29 +51,6 @@ function useLayoutVisibility(pathname: string, theme?: string) {
     showSocialSidebar,
     isAdminPage,
   };
-}
-
-function InitialAppLoader({ isVisible }: Readonly<{ isVisible: boolean }>) {
-  return (
-    <AnimatePresence>
-      {isVisible && (
-        <m.div
-          key="initial-app-loader"
-          initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.05, filter: 'blur(10px)' }}
-          transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 99999,
-            pointerEvents: 'none',
-          }}
-        >
-          <Loader fullScreen />
-        </m.div>
-      )}
-    </AnimatePresence>
-  );
 }
 
 function LayoutEffects({
@@ -143,7 +105,6 @@ export default function RootLayout() {
   const { t } = useTranslation();
   const location = useLocation();
   const { data: settings } = useSiteSettings();
-  const isInitialLoading = useInitialLoader(1300);
   useLayoutTheme(settings?.theme);
 
   const { showHeader, showFooter, showBubbles, showSocialSidebar, isAdminPage } =
@@ -153,7 +114,6 @@ export default function RootLayout() {
 
   return (
     <>
-      <InitialAppLoader isVisible={isInitialLoading} />
       <StatusHandler maintenanceActive={maintenanceMode} />
       <ScrollToHash />
 

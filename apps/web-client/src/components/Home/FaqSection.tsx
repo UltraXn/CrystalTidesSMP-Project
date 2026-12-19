@@ -32,7 +32,7 @@ const FAQ_LIST: readonly FaqEntry[] = [
     defaultQuestion: '¿Cómo me uno a jugar en CrystalTides SMP?',
     answerKey: 'home.faq.join_a',
     defaultAnswer:
-      'Puedes ingresar directamente desde tu cliente de Minecraft Java conectándote a la IP play.crystaltidessmp.net (versión 1.21+). También puedes descargar nuestro Launcher Oficial para contar con optimizaciones gráficas, mods de sonido y texturas exclusivas instaladas de forma automática en 1-click.',
+      'Puedes ingresar directamente desde tu cliente de Minecraft Java 1.21+ conectándote a la IP mc.crystaltidessmp.net. También puedes descargar nuestro Launcher Oficial para contar con optimizaciones gráficas, mods de sonido y texturas exclusivas instaladas de forma automática en 1-click.',
     category: 'general',
     categoryLabel: 'Conexión',
   },
@@ -40,12 +40,12 @@ const FAQ_LIST: readonly FaqEntry[] = [
     id: 'bedrock-support',
     icon: Cpu,
     questionKey: 'home.faq.bedrock_q',
-    defaultQuestion: '¿Puedo jugar desde Minecraft Bedrock (celular, consolas o Windows 10)?',
+    defaultQuestion: '¿Qué versión y edición de Minecraft necesito para jugar?',
     answerKey: 'home.faq.bedrock_a',
     defaultAnswer:
-      '¡Sí! Contamos con compatibilidad multiplataforma completa gracias a GeyserMC y Floodgate. Puedes ingresar desde cualquier dispositivo Bedrock utilizando la misma dirección play.crystaltidessmp.net y el puerto estándar 19132.',
+      'CrystalTides SMP es exclusivo para Minecraft Java Edition 1.21+ (PC: Windows, macOS y Linux). No contamos con soporte para Bedrock Edition para garantizar compatibilidad total con nuestros modelos 3D, jefes y mecánicas personalizadas.',
     category: 'general',
-    categoryLabel: 'Multiplataforma',
+    categoryLabel: 'Java 1.21+',
   },
   {
     id: 'launcher-required',

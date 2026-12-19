@@ -24,8 +24,22 @@
 *.crt
 *.p12
 *.secret
+id_*
+**/id_*
 secrets/
 **/secrets/
+credentials/
+**/credentials/
+service-account.json
+**/service-account.json
+crystaltides-prod-*.json
+**/crystaltides-prod-*.json
+*.sql
+*.db
+*.sqlite*
+*.bak
+*.tar.gz
+*.zip
 
 # Root heavy directories
 .git
@@ -46,6 +60,25 @@ out/
 windows/
 native/
 apps/launcher
+apps/launcher-lite
+apps/discord-bot
+docs/
+mcp-servers/
+tests/
+scripts/
+
+# Tests, Storybook & lint/audit reports (not needed for production builds)
+**/__tests__/**
+**/*.test.*
+**/*.spec.*
+**/*.stories.*
+**/.storybook/**
+**/cypress/**
+**/e2e/**
+**/playwright-report/**
+**/test-results/**
+**/reports/**
+**/eslint-report*.json
 
 # OS specific and misc
 *.log

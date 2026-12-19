@@ -3,7 +3,6 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Minecraft3DAltarCanvas } from '../Minecraft3DAltarCanvas';
-import { Stage2HolographicBeams } from './Stage2HolographicBeams';
 import { Stage2StaffBios } from './Stage2StaffBios';
 import { Stage2StaffGrid } from './Stage2StaffGrid';
 import { FloatingItem, StageHeader } from './StageSharedComponents';
@@ -19,7 +18,7 @@ const memberConfig: MemberConfigItem[] = [
   {
     name: 'Neroferno ultranix',
     xEnd: '37.5%',
-    color: '#ff00b7',
+    color: '#7c3aed',
     role: 'Dev Lead & Infra',
   },
   {
@@ -43,45 +42,71 @@ export function Stage2Card({
 
   const cardRef = useRef<HTMLDivElement>(null);
   const dropZoneRef = useRef<HTMLDivElement>(null);
+  const dragPendingRef = useRef<{ memberName: string; startX: number; startY: number } | null>(
+    null,
+  );
+  const isDraggingRef = useRef<boolean>(false);
+  const justDraggedRef = useRef<boolean>(false);
 
   const allLinked = linkedMembers.size === 4;
 
-  // Global Window Pointer Move & Pointer Up Handlers for Silky Smooth Dragging
+  // Global Window Pointer Move & Pointer Up Handlers with 8px Drag Threshold
   useEffect(() => {
-    if (!dragActiveMember) return;
-
     const handleWindowPointerMove = (e: PointerEvent) => {
-      if (cardRef.current) {
+      const pending = dragPendingRef.current;
+      if (!pending) return;
+
+      const dist = Math.hypot(e.clientX - pending.startX, e.clientY - pending.startY);
+      // Require actual intentional drag movement (> 8px) before entering drag mode
+      if (!isDraggingRef.current && dist > 8) {
+        isDraggingRef.current = true;
+        setDragActiveMember(pending.memberName);
+      }
+
+      if (isDraggingRef.current && cardRef.current) {
         const rect = cardRef.current.getBoundingClientRect();
         setCursorPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
       }
     };
 
-    const handleWindowPointerUp = () => {
-      if (cardRef.current && dropZoneRef.current) {
-        const cardRect = cardRef.current.getBoundingClientRect();
-        const dropRect = dropZoneRef.current.getBoundingClientRect();
+    const handleWindowPointerUp = (e: PointerEvent) => {
+      const pending = dragPendingRef.current;
+      const wasDragging = isDraggingRef.current;
 
-        const dropCenterX = dropRect.left + dropRect.width / 2 - cardRect.left;
-        const dropCenterY = dropRect.top + dropRect.height / 2 - cardRect.top;
+      dragPendingRef.current = null;
+      isDraggingRef.current = false;
 
-        if (cursorPos) {
-          const dx = cursorPos.x - dropCenterX;
-          const dy = cursorPos.y - dropCenterY;
-          const dist = Math.hypot(dx, dy);
+      if (!pending) return;
+
+      if (wasDragging) {
+        justDraggedRef.current = true;
+        setTimeout(() => {
+          justDraggedRef.current = false;
+        }, 100);
+
+        if (cardRef.current && dropZoneRef.current) {
+          const cardRect = cardRef.current.getBoundingClientRect();
+          const dropRect = dropZoneRef.current.getBoundingClientRect();
+
+          const dropCenterX = dropRect.left + dropRect.width / 2 - cardRect.left;
+          const dropCenterY = dropRect.top + dropRect.height / 2 - cardRect.top;
+
+          const currentX = e.clientX - cardRect.left;
+          const currentY = e.clientY - cardRect.top;
+          const dist = Math.hypot(currentX - dropCenterX, currentY - dropCenterY);
 
           if (dist < 160) {
             setLinkedMembers((prev) => {
               const next = new Set(prev);
-              next.add(dragActiveMember);
+              next.add(pending.memberName);
               return next;
             });
           }
         }
-      }
 
-      setDragActiveMember(null);
-      setCursorPos(null);
+        setDragActiveMember(null);
+        setCursorPos(null);
+      }
     };
 
     window.addEventListener('pointermove', handleWindowPointerMove);
@@ -91,19 +116,20 @@ export function Stage2Card({
       window.removeEventListener('pointermove', handleWindowPointerMove);
       window.removeEventListener('pointerup', handleWindowPointerUp);
     };
-  }, [dragActiveMember, cursorPos]);
+  }, []);
 
   const handleNodePointerDown = (memberName: string, e: React.PointerEvent) => {
-    e.preventDefault();
     if (linkedMembers.has(memberName)) return;
-    setDragActiveMember(memberName);
-    if (cardRef.current) {
-      const rect = cardRef.current.getBoundingClientRect();
-      setCursorPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-    }
+    dragPendingRef.current = {
+      memberName,
+      startX: e.clientX,
+      startY: e.clientY,
+    };
+    isDraggingRef.current = false;
   };
 
   const toggleMemberLink = (name: string) => {
+    if (justDraggedRef.current) return;
     if (linkedMembers.has(name)) return;
     setLinkedMembers((prev) => {
       const next = new Set(prev);
@@ -126,7 +152,7 @@ export function Stage2Card({
   return (
     <div
       ref={cardRef}
-      className="bg-linear-to-b relative select-none space-y-8 overflow-hidden rounded-3xl border border-white/10 from-[#101726]/90 via-[#090d16]/95 to-[#0b1320]/95 p-8 shadow-[0_0_50px_rgba(137,217,209,0.15)] md:p-10"
+      className="relative flex size-full select-none flex-col justify-between overflow-hidden"
     >
       {/* 3D CANVAS BACKGROUND INTEGRATION FOR STAGE 02 */}
       <div className="pointer-events-none absolute inset-0 z-0 flex size-full items-center justify-center opacity-100">
@@ -139,14 +165,6 @@ export function Stage2Card({
           cursorPos={cursorPos}
         />
       </div>
-
-      {/* HOLOGRAPHIC ENERGY BEAMS LAYER CONNECTING BEACON TO STAFF CARDS */}
-      <Stage2HolographicBeams
-        memberConfig={memberConfig}
-        linkedMembers={linkedMembers}
-        hoveredMember={hoveredMember}
-        dragActiveMember={dragActiveMember}
-      />
 
       {floatingItems.map((item, idx) => (
         <FloatingItem key={item.pos} item={item} idx={idx} />

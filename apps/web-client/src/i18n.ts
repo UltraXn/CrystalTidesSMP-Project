@@ -9,7 +9,8 @@ const lazyLocales: BackendModule = {
   init: () => {},
   read: (lng, ns, cb) => {
     const fileName = ns === 'translation' ? 'global' : ns;
-    import(`./locales/${lng}/${fileName}.json`)
+    const normalizedLng = lng.split('-')[0];
+    import(`./locales/${normalizedLng}/${fileName}.json`)
       .then((m) => cb(null, m.default))
       .catch((err: unknown) => {
         const error = err instanceof Error ? err : new Error(String(err));
@@ -28,8 +29,14 @@ i18n
       es: { translation: global_es },
     },
     partialBundledLanguages: true,
-    lng: 'es', // Idioma por defecto forzado
+    supportedLngs: ['es', 'en'],
+    load: 'languageOnly',
     fallbackLng: 'es',
+    detection: {
+      order: ['querystring', 'localStorage'],
+      lookupQuerystring: 'lang',
+      caches: ['localStorage'],
+    },
     interpolation: {
       escapeValue: false,
     },

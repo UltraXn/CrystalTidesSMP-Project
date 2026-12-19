@@ -11,6 +11,15 @@ localIP = "127.0.0.1"
 localPort = 8082 # Port mapped on the Laptop host
 remotePort = 8082
 
+# Experimental: CrystalCore's Prometheus exporter (metrics.enabled in config.yml). Port 8095 is
+# NOT published in compose.yml, so only Prometheus on the Docker network reaches it (frps:8095).
+[[proxies]]
+name = "crystalcore-metrics"
+type = "tcp"
+localIP = "127.0.0.1"
+localPort = 9225
+remotePort = 8095
+
 [[proxies]]
 name = "minecraft"
 type = "tcp"

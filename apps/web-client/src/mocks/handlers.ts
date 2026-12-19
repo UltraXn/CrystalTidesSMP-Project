@@ -1,9 +1,19 @@
-import { http, HttpResponse } from 'msw';
+import { http } from 'msw';
+import {
+  serverResourcesResponseSchema,
+  serverStatusResponseSchema,
+  staffListResponseSchema,
+  taskListResponseSchema,
+  newsListResponseSchema,
+  locationListResponseSchema,
+  launcherVersionsResponseSchema,
+} from '@crystaltides/shared';
+import { contractJson } from './contractHelper.js';
 
 export const handlers = [
   // Server resources & telemetry
   http.get('*/api/server/resources', () => {
-    return HttpResponse.json({
+    return contractJson(serverResourcesResponseSchema, {
       cpu: 24.5,
       memory: { used: 4096, total: 16384 },
       disk: { used: 120, total: 500 },
@@ -14,7 +24,7 @@ export const handlers = [
 
   // Server status (Minecraft Ping)
   http.get('*/api/server/status', () => {
-    return HttpResponse.json({
+    return contractJson(serverStatusResponseSchema, {
       online: true,
       players: { online: 42, max: 100 },
       version: '1.20.1 Fabric',
@@ -25,25 +35,40 @@ export const handlers = [
 
   // Staff listing
   http.get('*/api/staff', () => {
-    return HttpResponse.json({
+    return contractJson(staffListResponseSchema, {
       data: [
-        { id: '1', name: 'NachoDev', role: 'Administrador', avatar: 'https://mc-heads.net/avatar/NachoDev' },
-        { id: '2', name: 'AuraKeeper', role: 'Moderador', avatar: 'https://mc-heads.net/avatar/AuraKeeper' },
+        {
+          id: '1',
+          name: 'NachoDev',
+          role: 'Administrador',
+          avatar: 'https://mc-heads.net/avatar/NachoDev',
+        },
+        {
+          id: '2',
+          name: 'AuraKeeper',
+          role: 'Moderador',
+          avatar: 'https://mc-heads.net/avatar/AuraKeeper',
+        },
       ],
     });
   }),
 
   // Admin Tasks
   http.get('*/api/tasks', () => {
-    return HttpResponse.json([
+    return contractJson(taskListResponseSchema, [
       { id: 'task-1', title: 'Actualizar modpack v1.4', status: 'done', priority: 'high' },
-      { id: 'task-2', title: 'Configurar evento de Halloween', status: 'in_progress', priority: 'medium' },
+      {
+        id: 'task-2',
+        title: 'Configurar evento de Halloween',
+        status: 'in_progress',
+        priority: 'medium',
+      },
     ]);
   }),
 
   // News & Announcements
   http.get('*/api/news', () => {
-    return HttpResponse.json({
+    return contractJson(newsListResponseSchema, {
       data: [
         {
           id: 'news-1',
@@ -59,7 +84,7 @@ export const handlers = [
 
   // World Locations
   http.get('*/api/locations', () => {
-    return HttpResponse.json([
+    return contractJson(locationListResponseSchema, [
       {
         id: 1,
         title: 'Gran Biblioteca de Cristal',
@@ -76,7 +101,7 @@ export const handlers = [
 
   // Launcher versions
   http.get('*/api/launcher/versions', () => {
-    return HttpResponse.json([
+    return contractJson(launcherVersionsResponseSchema, [
       {
         id: '1.20.1-fabric',
         name: 'Crystal Client 1.20.1 Fabric',

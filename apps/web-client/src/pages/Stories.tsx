@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { getLocations, type WorldLocation } from '../services/locationService';
 import Loader from '../components/UI/Loader';
+import { useSEO } from '../hooks/useSEO';
 
 const DEFAULT_TP_Y_COORDINATE = '70';
 const TOAST_DURATION_MS = 2500;
@@ -319,10 +320,19 @@ function ToastNotification({ message }: Readonly<ToastNotificationProps>) {
   );
 }
 
-export default function Stories() {
+export default function Stories({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
   const { t } = useTranslation();
   const [selectedPlaceId, setSelectedPlaceId] = useState<number | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useSEO({
+    title: 'Historias, Lore y Coordenadas del Mundo | CrystalTides SMP',
+    description:
+      'Descubre las crónicas, biomas abisales, monumentos y coordenadas /tp del mundo de CrystalTides SMP Java 1.21+.',
+    keywords: 'lore minecraft, historias smp, coordenadas minecraft, crystaltides mundo',
+    canonical: 'https://crystaltidessmp.net/stories',
+    enabled: !embedded,
+  });
 
   const { data: locations = [], isLoading: loading } = useQuery<WorldLocation[]>({
     queryKey: ['worldLocations'],

@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle } from 'lucide-react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAuth } from '../context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { Provider } from '@supabase/supabase-js';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, LoginFormValues } from '../schemas/user';
+import { loginFormSchema, type LoginFormValues } from '@crystaltides/shared';
+import { isSafeRedirectUrl } from '../utils/urlUtils';
+import { useSEO } from '../hooks/useSEO';
 
 const STYLES = {
   input:
@@ -117,19 +119,30 @@ function LoginFooter({ t }: Readonly<{ readonly t: ReturnType<typeof useTranslat
 }
 
 export default function Login() {
+  useSEO({
+    title: 'Iniciar Sesión | CrystalTides SMP',
+    description: 'Accede a tu cuenta de CrystalTides SMP.',
+    noindex: true,
+  });
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [showPassword, setShowPassword] = useState(false);
   const [generalError, setGeneralError] = useState('');
 
   const { login, loginWithProvider } = useAuth();
   const navigate = useNavigate();
+  const rawRedirect = searchParams.get('redirect');
+  const safeRedirectTarget =
+    rawRedirect && rawRedirect.startsWith('/') && isSafeRedirectUrl(rawRedirect)
+      ? rawRedirect
+      : '/';
 
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginSchema),
+    resolver: zodResolver(loginFormSchema),
   });
 
   const handleProviderLogin = async (provider: Provider) => {
@@ -152,7 +165,7 @@ export default function Login() {
 
     try {
       await login(data.email, data.password);
-      navigate('/');
+      navigate(safeRedirectTarget);
     } catch (err) {
       console.error(err);
       setGeneralError(resolveLoginError(err, t));

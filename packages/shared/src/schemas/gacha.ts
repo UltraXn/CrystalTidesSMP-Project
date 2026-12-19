@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
 export const rollGachaPayloadSchema = z.object({
+  requestId: z
+    .string()
+    .uuid()
+    .transform((id) => id.toLowerCase()),
   userId: z.string().uuid('ID de usuario inválido').optional(),
   tierId: z.string().optional(),
   quantity: z.number().int().min(1).max(10).optional(),

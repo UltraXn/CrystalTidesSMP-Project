@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../services/supabaseClient';
+import { API_URL } from '../utils/apiConfig';
 import { Check, AlertCircle, Loader2 } from 'lucide-react';
 import '../styles/pages/account.css';
 
@@ -18,7 +20,7 @@ export default function Verify() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
-  const [status, setStatus] = useState<string>(() => (token ? 'loading' : 'error')); // loading, processing, success, error
+  const [status, setStatus] = useState<string>(() => (token ? 'loading' : 'error'));
   const [message, setMessage] = useState<string>(() =>
     token
       ? t('verify.verifying', 'Verificando...')
@@ -30,7 +32,8 @@ export default function Verify() {
     if (loading) return;
 
     if (!user) {
-      navigate('/login?redirect=/verify?token=' + token);
+      const target = token ? `/verify?token=${encodeURIComponent(token)}` : '/verify';
+      navigate(`/login?redirect=${encodeURIComponent(target)}`);
       return;
     }
 
@@ -41,10 +44,23 @@ export default function Verify() {
     const verifyToken = async () => {
       setStatus('processing');
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/minecraft/link`, {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!session?.access_token) {
+          if (!ignore) {
+            setStatus('error');
+            setMessage(t('verify.auth_required', 'Debes iniciar sesión para vincular tu cuenta.'));
+          }
+          return;
+        }
+
+        const response = await fetch(`${API_URL}/minecraft/link`, {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({
             code: token,
@@ -53,7 +69,7 @@ export default function Verify() {
         });
 
         if (!response.ok) {
-          const errorData = await response.json();
+          const errorData = await response.json().catch(() => ({}));
           if (!ignore) {
             setStatus('error');
             setMessage(errorData.error || t('verify.error_link', 'Error al vincular la cuenta.'));

@@ -4,7 +4,12 @@
 .env.local
 **/.env
 **/.env.*
+*.pem
+*.key
+*.crt
+*.secret
 node_modules
 dist
 coverage
+reports
 *.log

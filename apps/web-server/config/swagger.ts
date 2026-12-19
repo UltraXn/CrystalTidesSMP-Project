@@ -6,7 +6,8 @@ const options: swaggerJsdoc.Options = {
     info: {
       title: 'CrystalTides SMP API',
       version: '1.0.0',
-      description: 'API oficial para la gestión del sitio web, panel de administración y servicios de juego de CrystalTides SMP.',
+      description:
+        'API oficial para la gestión del sitio web, panel de administración y servicios de juego de CrystalTides SMP.',
       contact: {
         name: 'Soporte CrystalTides',
         url: 'https://crystaltidessmp.net/support',
@@ -38,7 +39,19 @@ const options: swaggerJsdoc.Options = {
     ],
   },
   // Archivos donde buscar anotaciones @swagger
-  apis: ['./routes/*.ts', './routes/*.js'], 
+  apis: ['./routes/*.ts', './routes/*.js'],
 };
 
-export const swaggerSpec = swaggerJsdoc(options);
+let cachedSpec: object | null = null;
+export function getSwaggerSpec(): object {
+  if (!cachedSpec) {
+    cachedSpec = swaggerJsdoc(options);
+  }
+  return cachedSpec;
+}
+
+export const swaggerSpec = new Proxy({} as object, {
+  get(_target, prop) {
+    return (getSwaggerSpec() as Record<string, unknown>)[prop as string];
+  },
+});

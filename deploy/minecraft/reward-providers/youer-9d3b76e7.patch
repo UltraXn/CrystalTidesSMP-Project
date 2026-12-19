@@ -1,0 +1,74 @@
+diff --git a/patches/net/minecraft/world/entity/Entity.java.patch b/patches/net/minecraft/world/entity/Entity.java.patch
+index 388e78b..e77a8f4 100644
+--- a/patches/net/minecraft/world/entity/Entity.java.patch
++++ b/patches/net/minecraft/world/entity/Entity.java.patch
+@@ -999,7 +999,7 @@
+              Component component = this.getCustomName();
+              if (component != null) {
+                  p_20241_.putString("CustomName", Component.Serializer.toJson(component, this.registryAccess()));
+-@@ -1704,6 +_,10 @@
++@@ -1704,6 +_,13 @@
+                  p_20241_.put("Tags", listtag);
+              }
+  
+@@ -1008,6 +1008,9 @@
+ +            if (persistentData != null) p_20241_.put("NeoForgeData", persistentData.copy());
+ +
+              this.addAdditionalSaveData(p_20241_);
+++            if (this instanceof net.minecraft.server.level.ServerPlayer) {
+++                this.getBukkitEntity().storeBukkitValues(p_20241_);
+++            }
+              if (this.isVehicle()) {
+                  ListTag listtag1 = new ListTag();
+ @@ -1720,6 +_,35 @@
+diff --git a/patches/net/minecraft/world/level/storage/PlayerDataStorage.java.patch b/patches/net/minecraft/world/level/storage/PlayerDataStorage.java.patch
+index d78f5be..e045769 100644
+--- a/patches/net/minecraft/world/level/storage/PlayerDataStorage.java.patch
++++ b/patches/net/minecraft/world/level/storage/PlayerDataStorage.java.patch
+@@ -11,9 +11,27 @@
+  import org.slf4j.Logger;
+  
+  public class PlayerDataStorage {
+-@@ -31,6 +_,7 @@
++@@ -31,6 +_,25 @@
+      }
+  
+++    public synchronized void crystalSaveGachaReward(Player player) throws java.io.IOException {
+++        if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) {
+++            throw new java.io.IOException("Player data saving is disabled");
+++        }
+++        Path directory = this.playerDir.toPath();
+++        Path target = directory.resolve(player.getStringUUID() + ".dat");
+++        Path temp = Files.createTempFile(directory, ".gacha-", ".dat");
+++        try {
+++            NbtIo.writeCompressed(player.saveWithoutId(new CompoundTag()), temp);
+++            try (var channel = java.nio.channels.FileChannel.open(temp, java.nio.file.StandardOpenOption.WRITE)) {
+++                channel.force(true);
+++            }
+++            Files.move(temp, target, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
+++        } finally {
+++            Files.deleteIfExists(temp);
+++        }
+++    }
+++
+      public void save(Player p_78434_) {
+ +        if (org.spigotmc.SpigotConfig.disablePlayerDataSaving) return; // Spigot
+          try {
+diff --git a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
+index 7fe1dfe..673ff43 100644
+--- a/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
++++ b/src/main/java/org/bukkit/craftbukkit/entity/CraftPlayer.java
+@@ -1537,6 +1537,13 @@ public class CraftPlayer extends CraftHumanEntity implements Player {
+         this.server.getHandle().playerIo.load(this.getHandle());
+     }
+ 
++    public void crystalSaveGachaReward() throws java.io.IOException {
++        if (!org.bukkit.Bukkit.isPrimaryThread()) {
++            throw new java.io.IOException("Gacha save must run on the main thread");
++        }
++        this.server.getHandle().playerIo.crystalSaveGachaReward(this.getHandle());
++    }
++
+     @Override
+     public void saveData() {
+         this.server.getHandle().playerIo.save(this.getHandle());

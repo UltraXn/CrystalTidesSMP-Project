@@ -78,7 +78,9 @@ sweep.timestamp
 apps/web-client/public/models/**
 !apps/web-client/public/models/manifest.json
 models/
-docs/CoinMachines/
+# Versioned design sources: without this, "models/" hides them from git add
+!assets/arcade_furniture_v1/models/
+assets/CoinMachines/
 *.bbmodel
 
 # Database & Local Stores
@@ -213,3 +215,8 @@ $RECYCLE.BIN/
 
 # tgrep index
 .tgrep/
+
+# AI E2E Testing (tester-army/e2e & Google Artemis)
+.e2e-cache/
+**/.e2e-cache/
+.tools/artemis/

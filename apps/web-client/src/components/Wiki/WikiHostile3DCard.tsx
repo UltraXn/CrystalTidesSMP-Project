@@ -1,18 +1,7 @@
 import React from 'react';
 import ReactMarkdown from 'react-markdown';
-import {
-  Skull,
-  AlertTriangle,
-  Shield,
-  Zap,
-  Compass,
-  MapPin,
-  Award,
-  Coins,
-  Maximize2,
-  RotateCcw,
-} from 'lucide-react';
-import { useEntityCard3D } from './useEntityCard3D';
+import { Skull, AlertTriangle, Shield, Zap, Compass, MapPin, Award, Coins } from 'lucide-react';
+import { EntityCard3DViewport, type EntityCard3DAccent } from './EntityCard3DViewport';
 
 export interface WikiHostile3DCardProps {
   minimal3dOnly?: boolean;
@@ -31,6 +20,12 @@ export interface WikiHostile3DCardProps {
 
 const DEFAULT_DROPS = ['Piel Mítica', 'Diente Infectado'];
 
+const HOSTILE_ACCENT: EntityCard3DAccent = {
+  spinner: 'border-red-500/30 border-t-red-500',
+  label: 'text-red-400',
+  button: 'border-red-400/40 text-red-300 hover:bg-red-500/20 focus-visible:outline-red-400',
+};
+
 export const WikiHostile3DCard: React.FC<Readonly<WikiHostile3DCardProps>> = ({
   minimal3dOnly = false,
   modelPath = '/models/mythology/chupacabra.gltf',
@@ -45,7 +40,7 @@ export const WikiHostile3DCard: React.FC<Readonly<WikiHostile3DCardProps>> = ({
   drops = DEFAULT_DROPS,
   kcReward = 150,
 }) => {
-  const { containerRef, isLoading, resetView, toggleFullscreen } = useEntityCard3D({
+  const viewportConfig = {
     modelPath,
     dirLightColor: 0xef4444,
     dirLightIntensity: 2.2,
@@ -53,20 +48,12 @@ export const WikiHostile3DCard: React.FC<Readonly<WikiHostile3DCardProps>> = ({
     pointLightIntensity: 1.5,
     fallbackColor: 0xef4444,
     fallbackEmissive: 0xd97706,
-  });
+  };
 
   if (minimal3dOnly) {
     return (
       <div className="bg-radial relative flex size-full min-h-80 cursor-grab items-center justify-center overflow-hidden rounded-2xl border border-red-500/20 from-red-950/30 via-black to-black active:cursor-grabbing">
-        {isLoading && (
-          <div className="backdrop-blur-xs absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80">
-            <div className="mb-2 size-6 animate-spin rounded-full border-2 border-red-500/30 border-t-red-500" />
-            <span className="font-mono text-[9px] uppercase tracking-widest text-red-400">
-              Cargando 3D...
-            </span>
-          </div>
-        )}
-        <div ref={containerRef} className="absolute inset-0 z-10 size-full" />
+        <EntityCard3DViewport config={viewportConfig} accent={HOSTILE_ACCENT} />
       </div>
     );
   }
@@ -80,38 +67,7 @@ export const WikiHostile3DCard: React.FC<Readonly<WikiHostile3DCardProps>> = ({
             aria-label="Visualizador 3D Hostil"
             className="min-h-95 bg-radial relative flex size-full cursor-grab items-center justify-center overflow-hidden border-b border-red-500/20 from-red-950/40 via-black to-black outline-none focus:outline-none active:cursor-grabbing lg:col-span-5 lg:border-b-0 lg:border-r"
           >
-            {isLoading && (
-              <div className="backdrop-blur-xs absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80">
-                <div className="mb-2 size-6 animate-spin rounded-full border-2 border-red-500/30 border-t-red-500" />
-                <span className="font-mono text-[9px] uppercase tracking-widest text-red-400">
-                  Cargando 3D...
-                </span>
-              </div>
-            )}
-
-            <div ref={containerRef} className="absolute inset-0 z-10 size-full" />
-
-            {/* Controls */}
-            <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={resetView}
-                aria-label="Reiniciar cámara"
-                className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-red-400/40 bg-black/70 text-red-300 transition-colors hover:bg-red-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
-                title="Reiniciar Cámara"
-              >
-                <RotateCcw aria-hidden="true" className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={toggleFullscreen}
-                aria-label="Pantalla completa"
-                className="flex size-11 cursor-pointer items-center justify-center rounded-lg border border-red-400/40 bg-black/70 text-red-300 transition-colors hover:bg-red-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
-                title="Pantalla Completa"
-              >
-                <Maximize2 aria-hidden="true" className="size-4" />
-              </button>
-            </div>
+            <EntityCard3DViewport config={viewportConfig} accent={HOSTILE_ACCENT} showControls />
           </section>
 
           {/* Stats & Description Column */}
@@ -121,12 +77,12 @@ export const WikiHostile3DCard: React.FC<Readonly<WikiHostile3DCardProps>> = ({
                 <Skull className="size-3" aria-hidden="true" /> Mobs of Mythology • {subtitle}
               </div>
 
-              <h1 className="mb-1 text-xl font-black uppercase tracking-tight text-balance text-white">
+              <h1 className="mb-1 text-balance text-xl font-black uppercase tracking-tight text-white">
                 {bossName}
               </h1>
 
               {description && (
-                <div className="mb-3 space-y-1.5 text-[11px] text-pretty font-medium leading-relaxed text-gray-200 [&_p]:mb-1">
+                <div className="mb-3 space-y-1.5 text-pretty text-[11px] font-medium leading-relaxed text-gray-200 [&_p]:mb-1">
                   <ReactMarkdown>{description.replaceAll('\\n', '\n')}</ReactMarkdown>
                 </div>
               )}
@@ -134,7 +90,10 @@ export const WikiHostile3DCard: React.FC<Readonly<WikiHostile3DCardProps>> = ({
               {/* Attributes Grid */}
               <div className="mb-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-orange-500/15 p-1.5 text-orange-300" aria-hidden="true">
+                  <div
+                    className="rounded-lg bg-orange-500/15 p-1.5 text-orange-300"
+                    aria-hidden="true"
+                  >
                     <AlertTriangle className="size-3.5" />
                   </div>
                   <div>
@@ -158,7 +117,10 @@ export const WikiHostile3DCard: React.FC<Readonly<WikiHostile3DCardProps>> = ({
                 </div>
 
                 <div className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5">
-                  <div className="rounded-lg bg-amber-500/15 p-1.5 text-amber-300" aria-hidden="true">
+                  <div
+                    className="rounded-lg bg-amber-500/15 p-1.5 text-amber-300"
+                    aria-hidden="true"
+                  >
                     <Zap className="size-3.5" />
                   </div>
                   <div>

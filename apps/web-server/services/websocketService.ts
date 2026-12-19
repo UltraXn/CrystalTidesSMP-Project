@@ -3,7 +3,7 @@ import type { Duplex } from 'node:stream';
 import type { IncomingMessage, Server } from 'http';
 import { WebSocketServer, WebSocket } from 'ws';
 
-const MAX_CLIENTS = 10;
+const MAX_CLIENTS = Number(process.env.WS_MAX_CLIENTS ?? 10);
 const MAX_PAYLOAD_BYTES = 4 * 1024;
 const HEARTBEAT_INTERVAL_MS = 30_000;
 

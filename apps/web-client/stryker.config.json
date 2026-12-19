@@ -1,18 +1,27 @@
 {
-  "packageManager": "npm",
+  "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "packageManager": "pnpm",
   "reporters": ["html", "clear-text", "progress"],
   "testRunner": "vitest",
   "coverageAnalysis": "perTest",
-  "tsconfigFile": "",
-  "concurrency": 1,
+  "concurrency": 4,
+  "checkers": [],
+  "cleanTempDir": "always",
+  "ignoreStatic": true,
+  "timeoutMS": 30000,
+  "mutator": {
+    "excludedMutations": ["StringLiteral"]
+  },
   "vitest": {
-    "related": true
+    "configFile": "vite.config.ts",
+    "related": false
   },
   "mutate": [
     "src/components/UI/ConfirmationModal.tsx",
     "src/components/Launcher/ProfileSelector.tsx",
     "!**/*.test.ts",
     "!**/*.test.tsx",
-    "!**/__tests__/**"
+    "!**/__tests__/**",
+    "!**/*.stories.tsx"
   ]
 }

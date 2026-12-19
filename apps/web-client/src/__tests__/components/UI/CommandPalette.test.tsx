@@ -3,6 +3,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import CommandPalette from '@/components/UI/CommandPalette';
+import { axe } from 'vitest-axe';
 
 const mockNavigate = vi.fn();
 vi.mock('react-router', () => ({
@@ -94,5 +95,11 @@ describe('CommandPalette', () => {
     const homeItem = screen.getByText('Inicio');
     await user.click(homeItem);
     expect(mockNavigate).toHaveBeenCalledWith('/');
+  });
+
+  it('should have no WCAG accessibility violations when open', async () => {
+    const { container } = render(<CommandPalette forceOpen={true} />);
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
   });
 });

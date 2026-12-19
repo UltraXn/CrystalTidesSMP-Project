@@ -7,6 +7,7 @@ import ForumThreadArticle from '../components/Forum/ForumThreadArticle';
 import ForumCommentItem from '../components/Forum/ForumCommentItem';
 import ForumReplySection from '../components/Forum/ForumReplySection';
 import ForumDeleteConfirmModal from '../components/Forum/ForumDeleteConfirmModal';
+import { useSEO } from '../hooks/useSEO';
 
 export default function ForumThread() {
   const {
@@ -46,6 +47,33 @@ export default function ForumThread() {
     t,
     language,
   } = useForumThread();
+
+  useSEO({
+    title: thread?.title
+      ? `${thread.title} | Foro CrystalTides SMP`
+      : 'Hilo del Foro | CrystalTides SMP',
+    description: thread?.content
+      ? thread.content.replace(/[#*_`>[\]]/g, '').slice(0, 155)
+      : 'Discusión de la comunidad de CrystalTides SMP (Minecraft Java 1.21+).',
+    ogType: 'article',
+    jsonLd: thread
+      ? {
+          '@context': 'https://schema.org',
+          '@type': 'DiscussionForumPosting',
+          headline: thread.title,
+          datePublished: thread.date,
+          author: {
+            '@type': 'Person',
+            name: thread.author || 'Jugador de CrystalTides',
+          },
+          interactionStatistic: {
+            '@type': 'InteractionCounter',
+            interactionType: 'https://schema.org/CommentAction',
+            userInteractionCount: comments.length,
+          },
+        }
+      : undefined,
+  });
 
   if (loading) {
     return (

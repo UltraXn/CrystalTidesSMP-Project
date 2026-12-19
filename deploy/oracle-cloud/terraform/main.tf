@@ -87,14 +87,17 @@ resource "oci_core_security_list" "crystaltides_sl" {
     description = "Allow all outbound internet traffic"
   }
 
-  # 1. SSH (Puerto 22)
-  ingress_security_rules {
-    protocol    = "6" # TCP
-    source      = "0.0.0.0/0"
-    description = "SSH Remote Administration"
-    tcp_options {
-      min = 22
-      max = 22
+  # 1. SSH (Puerto 22) - Restringido a CIDRs administrativos
+  dynamic "ingress_security_rules" {
+    for_each = var.admin_cidrs
+    content {
+      protocol    = "6" # TCP
+      source      = ingress_security_rules.value
+      description = "SSH Remote Administration"
+      tcp_options {
+        min = 22
+        max = 22
+      }
     }
   }
 
@@ -119,47 +122,59 @@ resource "oci_core_security_list" "crystaltides_sl" {
     }
   }
 
-  # 3. FRP Server Control (Puerto 7000)
-  ingress_security_rules {
-    protocol    = "6"
-    source      = "0.0.0.0/0"
-    description = "FRP Control Tunnel Port"
-    tcp_options {
-      min = 7000
-      max = 7000
+  # 3. FRP Server Control (Puerto 7000) - Restringido a CIDRs autorizados
+  dynamic "ingress_security_rules" {
+    for_each = var.admin_cidrs
+    content {
+      protocol    = "6"
+      source      = ingress_security_rules.value
+      description = "FRP Control Tunnel Port"
+      tcp_options {
+        min = 7000
+        max = 7000
+      }
     }
   }
 
-  # 4. Local Spy Proxy (Puerto 8023)
-  ingress_security_rules {
-    protocol    = "6"
-    source      = "0.0.0.0/0"
-    description = "Local Spy Proxy for Wake-On-LAN"
-    tcp_options {
-      min = 8023
-      max = 8023
+  # 4. Local Spy Proxy (Puerto 8023) - Restringido a CIDRs administrativos
+  dynamic "ingress_security_rules" {
+    for_each = var.admin_cidrs
+    content {
+      protocol    = "6"
+      source      = ingress_security_rules.value
+      description = "Local Spy Proxy for Wake-On-LAN"
+      tcp_options {
+        min = 8023
+        max = 8023
+      }
     }
   }
 
-  # 5. Laptop SSH Tunnel (Puerto 8022)
-  ingress_security_rules {
-    protocol    = "6"
-    source      = "0.0.0.0/0"
-    description = "Laptop Development SSH Proxy"
-    tcp_options {
-      min = 8022
-      max = 8022
+  # 5. Laptop SSH Tunnel (Puerto 8022) - Restringido a CIDRs administrativos
+  dynamic "ingress_security_rules" {
+    for_each = var.admin_cidrs
+    content {
+      protocol    = "6"
+      source      = ingress_security_rules.value
+      description = "Laptop Development SSH Proxy"
+      tcp_options {
+        min = 8022
+        max = 8022
+      }
     }
   }
 
-  # 6. Wings SFTP Proxy (Puerto 2022)
-  ingress_security_rules {
-    protocol    = "6"
-    source      = "0.0.0.0/0"
-    description = "Wings SFTP File Management"
-    tcp_options {
-      min = 2022
-      max = 2022
+  # 6. Wings SFTP Proxy (Puerto 2022) - Restringido a CIDRs administrativos
+  dynamic "ingress_security_rules" {
+    for_each = var.admin_cidrs
+    content {
+      protocol    = "6"
+      source      = ingress_security_rules.value
+      description = "Wings SFTP File Management"
+      tcp_options {
+        min = 2022
+        max = 2022
+      }
     }
   }
 

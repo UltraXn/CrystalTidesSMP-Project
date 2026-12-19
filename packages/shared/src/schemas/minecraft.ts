@@ -3,8 +3,9 @@ import { z } from 'zod';
 export const verifyLinkCodePayloadSchema = z.object({
   code: z
     .string()
-    .length(6, 'Pin must be exactly 6 characters')
-    .regex(/^\d+$/, 'Pin must be numeric'),
+    .trim()
+    .regex(/^[a-z0-9]{6}$/i, 'Link code must contain six letters or digits')
+    .toUpperCase(),
   userId: z.string().uuid().optional(),
 });
 

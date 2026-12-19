@@ -11,7 +11,7 @@ interface Stage2StaffBiosProps {
 
 export function Stage2StaffBios({ linkedMembers, dropZoneRef, t }: Readonly<Stage2StaffBiosProps>) {
   return (
-    <div className="min-h-95 sm:min-h-110 pointer-events-auto relative z-10 my-2 flex items-center justify-between px-2 sm:px-4">
+    <div className="pointer-events-auto relative z-10 my-1 flex min-h-56 items-center justify-between px-1 sm:min-h-64 sm:px-3">
       {/* LEFT COLUMN FLOATING BIO CARDS (Killu - Top, Nero - Bottom) */}
       <div className="sm:w-68 z-10 hidden w-60 flex-col gap-4 md:flex">
         {/* 1. KillubysmaliVT Floating Bio Card */}
@@ -69,10 +69,10 @@ export function Stage2StaffBios({ linkedMembers, dropZoneRef, t }: Readonly<Stag
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={{ opacity: 0, x: -30, scale: 0.9 }}
               transition={{ duration: 0.4, ease: 'easeOut' }}
-              className="space-y-2 rounded-2xl border border-[#ff00b7]/60 bg-black/85 p-3.5 text-left shadow-[0_0_25px_rgba(255,0,183,0.3)] backdrop-blur-xl"
+              className="space-y-2 rounded-2xl border border-[#7c3aed]/60 bg-black/85 p-3.5 text-left shadow-[0_0_25px_rgba(124,58,237,0.3)] backdrop-blur-xl"
             >
-              <div className="flex items-center gap-2.5 border-b border-[#ff00b7]/30 pb-2">
-                <div className="size-8 shrink-0 overflow-hidden rounded-full border border-[#ff00b7] bg-slate-900">
+              <div className="flex items-center gap-2.5 border-b border-[#7c3aed]/30 pb-2">
+                <div className="size-8 shrink-0 overflow-hidden rounded-full border border-[#7c3aed] bg-slate-900">
                   <MinecraftAvatar
                     src="https://minotar.net/skin/344af588-8a7e-4053-9f03-92d68d96b86c"
                     alt="Neroferno"
@@ -81,7 +81,7 @@ export function Stage2StaffBios({ linkedMembers, dropZoneRef, t }: Readonly<Stag
                   />
                 </div>
                 <div className="overflow-hidden">
-                  <span className="block truncate font-mono text-[9px] font-black uppercase tracking-wider text-[#e879f9]">
+                  <span className="block truncate font-mono text-[9px] font-black uppercase tracking-wider text-[#c084fc]">
                     ✦ {t('history_section.members.nero.role', 'Dev Lead & Infra')}
                   </span>
                   <h6 className="truncate text-xs font-black text-white">Neroferno ultranix</h6>
@@ -94,13 +94,13 @@ export function Stage2StaffBios({ linkedMembers, dropZoneRef, t }: Readonly<Stag
                 )}
               </p>
               <div className="flex flex-wrap gap-1 pt-0.5">
-                <span className="rounded-md border border-[#ff00b7]/40 bg-[#ff00b7]/30 px-2 py-0.5 text-[8.5px] font-semibold text-[#e879f9]">
+                <span className="rounded-md border border-[#7c3aed]/40 bg-[#7c3aed]/30 px-2 py-0.5 text-[8.5px] font-semibold text-[#c084fc]">
                   {t('history_section.members.nero.tag1', 'Euforia Técnica')}
                 </span>
-                <span className="rounded-md border border-[#ff00b7]/40 bg-[#ff00b7]/30 px-2 py-0.5 text-[8.5px] font-semibold text-[#e879f9]">
+                <span className="rounded-md border border-[#7c3aed]/40 bg-[#7c3aed]/30 px-2 py-0.5 text-[8.5px] font-semibold text-[#c084fc]">
                   {t('history_section.members.nero.tag2', 'Infra Fullstack')}
                 </span>
-                <span className="rounded-md border border-[#ff00b7]/40 bg-[#ff00b7]/30 px-2 py-0.5 text-[8.5px] font-semibold text-[#e879f9]">
+                <span className="rounded-md border border-[#7c3aed]/40 bg-[#7c3aed]/30 px-2 py-0.5 text-[8.5px] font-semibold text-[#c084fc]">
                   {t('history_section.members.nero.tag3', 'Cero Bugs')}
                 </span>
               </div>

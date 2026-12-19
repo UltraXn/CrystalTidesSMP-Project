@@ -48,8 +48,10 @@
   overflow-x: auto;
   scrollbar-gutter: stable;
   overscroll-behavior-x: contain;
-  border-radius: var(--radius);
-  border: 1px solid #333;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(12, 14, 20, 0.7);
+  backdrop-filter: blur(12px);
 }
 
 .admin-table {
@@ -60,21 +62,21 @@
 }
 
 .admin-table th {
-  background: #252525;
+  background: rgba(255, 255, 255, 0.03);
   color: #e2e8f0;
   padding: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   letter-spacing: 1px;
   text-wrap: balance;
-  border-bottom: 2px solid #333;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .admin-table td {
-  padding: 1em;
-  border-bottom: 1px solid #333;
-  color: #eee;
+  padding: 1rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  color: #f1f5f9;
   vertical-align: middle;
   font-variant-numeric: tabular-nums;
 }
@@ -89,12 +91,13 @@
 
 /* Admin Card */
 .admin-card {
-  background: #1a1a1a;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 2px;
+  background: rgba(15, 18, 26, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
   padding: 1.5rem;
   margin-bottom: 2rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(16px);
 }
 
 /* =========================================
@@ -115,13 +118,16 @@
 }
 
 .modal-content {
-  background: #1a1a1a;
+  background: rgba(15, 20, 28, 0.96);
+  backdrop-filter: blur(24px);
   width: 100%;
   max-width: 800px;
   max-height: 90vh;
-  border-radius: var(--radius);
-  border: 1px solid #444;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 25px 60px rgba(0, 0, 0, 0.6),
+    0 0 40px rgba(var(--accent-rgb), 0.08);
   display: flex;
   flex-direction: column;
 }
@@ -173,7 +179,11 @@
   color: #fff;
   font-weight: bold;
   font-size: 0.9rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease, opacity 0.2s ease;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    opacity 0.2s ease;
 }
 
 .btn-action:hover:not(:disabled) {
@@ -185,10 +195,18 @@
   transform: scale(0.97);
 }
 
-.btn-action.ban { background: #b91c1c; }
-.btn-action.resolve { background: #047857; }
-.btn-action.close { background: #4b5563; }
-.btn-action.delete { background: #991b1b; }
+.btn-action.ban {
+  background: #b91c1c;
+}
+.btn-action.resolve {
+  background: #047857;
+}
+.btn-action.close {
+  background: #4b5563;
+}
+.btn-action.delete {
+  background: #991b1b;
+}
 
 /* Form Elements */
 .admin-label {
@@ -203,37 +221,42 @@
 .admin-input {
   width: 100%;
   padding: 0.8rem 1rem;
-  background-color: #252525;
+  background-color: rgba(255, 255, 255, 0.04);
   border: 1px solid #6b7280;
-  border-radius: 6px;
+  border-radius: 12px;
   color: #fff;
   font-family: inherit;
   font-size: 0.95rem;
-  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
 .admin-input:hover:not(:disabled) {
   border-color: #9ca3af;
-  background-color: #2a2a2a;
+  background-color: rgba(255, 255, 255, 0.06);
 }
 
 .admin-input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
   border-color: var(--accent);
-  background-color: #2a2a2a;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
-.admin-input:not([type="range"]):user-invalid {
+.admin-input:not([type='range']):user-invalid {
   border-color: #f87171;
   box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
 }
 
-.admin-input:not([type="range"]):user-valid {
+.admin-input:not([type='range']):user-valid {
   border-color: #34d399;
 }
 
-.admin-input::placeholder { color: #9ca3af; }
+.admin-input::placeholder {
+  color: #9ca3af;
+}
 
 select.admin-input {
   cursor: pointer;
@@ -246,10 +269,12 @@ select.admin-input {
   -webkit-appearance: none;
 }
 
-textarea.admin-input { resize: vertical; }
+textarea.admin-input {
+  resize: vertical;
+}
 
 /* Custom Checkboxes */
-input[type="checkbox"] {
+input[type='checkbox'] {
   appearance: none;
   -webkit-appearance: none;
   accent-color: var(--accent);
@@ -263,22 +288,25 @@ input[type="checkbox"] {
   justify-content: center;
   cursor: pointer;
   position: relative;
-  transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   margin: 0;
 }
 
-input[type="checkbox"]:focus-visible {
+input[type='checkbox']:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-input[type="checkbox"]:checked {
+input[type='checkbox']:checked {
   background-color: var(--accent);
   border-color: var(--accent);
   box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 28%, transparent);
 }
 
-input[type="checkbox"]::after {
+input[type='checkbox']::after {
   content: '';
   width: 5px;
   height: 9px;
@@ -287,87 +315,18 @@ input[type="checkbox"]::after {
   transform: rotate(45deg) scale(0);
   opacity: 0;
   position: absolute;
-  top: 45%; 
+  top: 45%;
   left: 50%;
   transform-origin: center;
   translate: -50% -60%;
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transition:
+    transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-input[type="checkbox"]:checked::after {
+input[type='checkbox']:checked::after {
   transform: rotate(45deg) scale(1);
   opacity: 1;
-}
-
-
-/* Staff Hub Styles */
-.staff-workspace-container {
-  display: flex;
-  gap: 1.5rem;
-  height: calc(100dvh - 120px);
-  overflow: hidden;
-}
-
-.staff-workspace-section {
-  background: rgba(10, 10, 15, 0.4);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 16px;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.staff-workspace-section:first-child {
-  flex: 3;
-}
-
-.staff-workspace-section:last-child {
-  flex: 1;
-  min-width: 300px;
-}
-
-.kanban-header {
-  padding: 0 0 1rem 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-}
-
-.kanban-controls {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-@media (max-width: 1024px) {
-  .staff-workspace-container {
-    flex-direction: column;
-    height: auto;
-    overflow: visible;
-  }
-  
-  .staff-workspace-section {
-    width: 100%;
-    min-height: 500px;
-  }
-
-  .staff-workspace-section:last-child {
-    min-width: auto;
-    flex: none;
-  }
-
-  .kanban-header {
-    flex-direction: column;
-    align-items: stretch;
-  }
-  
-  .kanban-controls {
-    justify-content: space-between;
-    width: 100%;
-  }
 }
 
 /* Utilities */
@@ -386,7 +345,7 @@ input[type="checkbox"]:checked::after {
   flex-direction: column;
   gap: 2rem;
   padding-bottom: 4rem;
-  height: auto; 
+  height: auto;
 }
 
 .donors-grid {
@@ -408,7 +367,8 @@ input[type="checkbox"]:checked::after {
   }
 
   /* Fullscreen Modals on Mobile */
-  .modal-content, .sync-modal-content {
+  .modal-content,
+  .sync-modal-content {
     width: 100% !important;
     height: auto !important;
     min-height: 100dvh !important;
@@ -420,7 +380,8 @@ input[type="checkbox"]:checked::after {
     flex-direction: column !important;
   }
 
-  .modal-overlay, .sync-modal-overlay {
+  .modal-overlay,
+  .sync-modal-overlay {
     padding: 0 !important;
     align-items: flex-start !important;
     background: #000 !important;
@@ -457,7 +418,7 @@ input[type="checkbox"]:checked::after {
 
   .user-cell-main {
     display: block !important;
-    border: 1px solid rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
     border-radius: 16px 16px 0 0 !important;
     padding: 1rem !important;
   }
@@ -467,14 +428,14 @@ input[type="checkbox"]:checked::after {
     justify-content: center !important;
     align-items: center !important;
     padding: 1rem !important;
-    border: 1px solid rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
     border-top: none !important;
     border-radius: 0 !important;
   }
 
   .user-cell-actions {
     display: block !important;
-    border: 1px solid rgba(255,255,255,0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
     border-top: none !important;
     border-radius: 0 0 16px 16px !important;
     padding: 1rem !important;
@@ -503,42 +464,45 @@ input[type="checkbox"]:checked::after {
 
 /* Global Admin Primary Button */
 .btn-primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    min-height: 44px;
-    padding: 0.8rem 1.6rem;
-    background: var(--accent);
-    color: #000;
-    border: none;
-    border-radius: 14px;
-    font-weight: 700;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.2s ease, opacity 0.2s ease;
-    box-shadow: 0 4px 15px color-mix(in oklab, var(--accent) 22%, transparent);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-height: 44px;
+  padding: 0.8rem 1.6rem;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.2s ease,
+    opacity 0.2s ease;
+  box-shadow: 0 4px 15px color-mix(in oklab, var(--accent) 22%, transparent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .btn-primary:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 25px color-mix(in oklab, var(--accent) 40%, transparent);
-    filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px color-mix(in oklab, var(--accent) 40%, transparent);
+  filter: brightness(1.08);
 }
 
 .btn-primary:active:not(:disabled) {
-    transform: scale(0.97);
+  transform: scale(0.97);
 }
 
 .btn-primary:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
-    transform: none;
-    box-shadow: none;
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
-
 
 /* =========================================
    WIKI MANAGER STYLES
@@ -576,7 +540,9 @@ input[type="checkbox"]:checked::after {
   border: 1px solid rgba(255, 255, 255, 0.16);
   width: 300px;
   max-width: 100%;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
 .search-box:focus-within {
@@ -641,128 +607,154 @@ input[type="checkbox"]:checked::after {
    PREMIUM MODAL BUTTONS
    ========================================= */
 .modal-btn-primary {
-    min-height: 52px;
-    padding: 0 2.5rem;
-    border-radius: 18px;
-    background: var(--accent);
-    color: #000;
-    border: none;
-    font-size: 0.95rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.75rem;
-    cursor: pointer;
-    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1), filter 0.2s ease;
-    box-shadow: 0 10px 20px color-mix(in oklab, var(--accent) 22%, transparent);
-    flex-shrink: 0;
+  min-height: 52px;
+  padding: 0 2.5rem;
+  border-radius: 18px;
+  background: var(--accent);
+  color: #000;
+  border: none;
+  font-size: 0.95rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  cursor: pointer;
+  transition:
+    transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    filter 0.2s ease;
+  box-shadow: 0 10px 20px color-mix(in oklab, var(--accent) 22%, transparent);
+  flex-shrink: 0;
 }
 
 .modal-btn-primary:hover:not(:disabled) {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 28px color-mix(in oklab, var(--accent) 38%, transparent);
-    filter: brightness(1.08);
+  transform: translateY(-2px);
+  box-shadow: 0 14px 28px color-mix(in oklab, var(--accent) 38%, transparent);
+  filter: brightness(1.08);
 }
 
 .modal-btn-primary:active:not(:disabled) {
-    transform: scale(0.97);
+  transform: scale(0.97);
 }
 
 .modal-btn-primary:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-    transform: none !important;
-    box-shadow: none !important;
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
 }
 
 .modal-btn-secondary {
-    min-height: 52px;
-    padding: 0 2rem;
-    border-radius: 18px;
-    background: rgba(255, 255, 255, 0.06);
-    color: #fff;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    font-size: 0.9rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+  min-height: 52px;
+  padding: 0 2rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 0.9rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
 }
 
 .modal-btn-secondary:hover:not(:disabled) {
-    background: rgba(255, 255, 255, 0.12);
-    border-color: rgba(255, 255, 255, 0.28);
-    transform: translateY(-2px);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
 }
 
 .modal-btn-secondary:active:not(:disabled) {
-    transform: scale(0.97);
+  transform: scale(0.97);
 }
 
 /* --- Mini Premium Buttons (Translation, etc) --- */
 .btn-premium-mini {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 12px;
-    min-height: 40px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 10px;
-    color: rgba(255, 255, 255, 0.8);
-    font-size: 0.75rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  min-height: 40px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .btn-premium-mini:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--accent) 12%, transparent);
-    border-color: color-mix(in oklab, var(--accent) 40%, transparent);
-    color: var(--accent);
-    transform: translateY(-2px);
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 40%, transparent);
+  color: var(--accent);
+  transform: translateY(-2px);
 }
 
 .btn-premium-mini:active:not(:disabled) {
-    transform: scale(0.97);
+  transform: scale(0.97);
 }
 
 .btn-premium-mini:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .btn-premium-mini svg {
-    width: 14px;
-    height: 14px;
+  width: 14px;
+  height: 14px;
 }
 
 .admin-2fa-input::placeholder {
-    color: rgba(255, 255, 255, 0.58);
+  color: rgba(255, 255, 255, 0.58);
 }
 
 /* Global Admin Keyboard Focus & User Validation */
-:where(.admin-layout-container, .modal-overlay, .sync-modal-overlay, .premium-modal-overlay, .admin-modal-overlay) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+:where(
+    .admin-layout-container,
+    .modal-overlay,
+    .sync-modal-overlay,
+    .premium-modal-overlay,
+    .admin-modal-overlay
+  )
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
-:where(.admin-layout-container, .modal-overlay, .sync-modal-overlay, .premium-modal-overlay, .admin-modal-overlay) :is(input, select, textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):user-invalid {
-    border-color: #f87171;
-    box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
+:where(
+    .admin-layout-container,
+    .modal-overlay,
+    .sync-modal-overlay,
+    .premium-modal-overlay,
+    .admin-modal-overlay
+  )
+  :is(input, select, textarea):not([type='checkbox']):not([type='radio']):not(
+    [type='range']
+  ):user-invalid {
+  border-color: #f87171;
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
 }
 
 @media (max-width: 768px) {
-    .btn-premium-mini {
-        min-height: 44px;
-    }
+  .btn-premium-mini {
+    min-height: 44px;
+  }
 }

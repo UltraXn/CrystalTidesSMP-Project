@@ -215,6 +215,13 @@ export interface DevRollOptions {
   forceDeduction: boolean;
 }
 
+const rejectedRollCodes = new Set([
+  'INSUFFICIENT_BALANCE',
+  'TIER_LOCKED',
+  'INVALID_TIER',
+  'NOT_LINKED',
+]);
+
 export async function postRollRequest(
   userId: string,
   tierId: string,
@@ -242,14 +249,28 @@ export async function postRollRequest(
     headers.Authorization = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${CONSTANTS.API_GACHA_URL}/roll`, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  });
+  const pendingKey = `gacha-roll:${JSON.stringify(body)}`;
+  const requestId = sessionStorage.getItem(pendingKey) ?? crypto.randomUUID();
+  sessionStorage.setItem(pendingKey, requestId);
+  const submit = async () => {
+    const res = await fetch(`${CONSTANTS.API_GACHA_URL}/roll`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ ...body, requestId }),
+    });
+    return { res, result: (await res.json()) as RollResponse };
+  };
 
-  if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
-  return res.json();
+  let { res, result } = await submit().catch(() => submit());
+  if (res.status >= 500) ({ res, result } = await submit());
+  if (
+    (res.ok && result.success && result.data) ||
+    (result.code && rejectedRollCodes.has(result.code))
+  ) {
+    if (sessionStorage.getItem(pendingKey) === requestId) sessionStorage.removeItem(pendingKey);
+  }
+  if (!res.ok) throw new Error(result.code ?? `HTTP Error ${res.status}`);
+  return result;
 }
 
 export function triggerCelebration(

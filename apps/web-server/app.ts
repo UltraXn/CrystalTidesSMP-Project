@@ -32,6 +32,8 @@ import locationRoutes from './routes/locationRoutes.js';
 import ragRoutes from './routes/ragRoutes.js';
 import aiRoutes from './routes/aiRoutes.js';
 import honeypotRoutes from './routes/honeypotRoutes.js';
+import launcherRoutes from './routes/launcherRoutes.js';
+import sitemapRoutes from './routes/sitemapRoutes.js';
 import { checkCanaryToken } from './middleware/honeypotMiddleware.js';
 import { initCleanupJob } from './services/cleanupService.js';
 
@@ -42,12 +44,16 @@ import authRoutes from './routes/authRoutes.js';
 import cookieParser from 'cookie-parser';
 import { getEnv } from './config/env.js';
 import { ALLOWED_ORIGINS, rejectCrossSiteWrites } from './middleware/csrfGuard.js';
+import { httpMetrics } from './middleware/httpMetrics.js';
 
 const app = express();
 
 // Trust Proxy: Cloud Run's front end is one hop. Cloudflare's client IP is
 // resolved separately (utils/clientIp.ts). Add one hop per extra load balancer.
 app.set('trust proxy', getEnv().TRUST_PROXY_HOPS);
+
+// First, so responses cut short by helmet, CORS or the rate limiters are measured too
+app.use(httpMetrics());
 
 // Security Middleware
 // Strict CSP by default: this server serves JSON, so 'unsafe-inline' is never
@@ -101,11 +107,14 @@ app.use(checkCanaryToken);
 // just on the Ko-Fi webhook route.
 app.use(express.json());
 
-// Iniciar Jobs
-initCleanupJob();
+// Iniciar Jobs solo en tiempo de ejecución de servidor real (nunca en tests)
+if (process.env.NODE_ENV !== 'test') {
+  initCleanupJob();
+}
 app.use(hpp()); // Protect against HTTP Parameter Pollution attacks
 
 // Routes
+app.use('/', sitemapRoutes); // Dynamic XML sitemap for search engines
 app.use('/', honeypotRoutes); // Stealth honeypot & scanner decoys
 app.use('/api/system', systemRoutes);
 app.use('/api/admin', uploadLimiter, adminRoutes); // Admin Mod Uploads
@@ -138,6 +147,7 @@ app.use('/api/settings', settingsRoutes);
 app.use('/api/player-stats', playerStatsRoutes);
 app.use('/api/server', serverRoutes);
 app.use('/api/server/status', serverStatusRoutes);
+app.use('/api/launcher', launcherRoutes);
 app.use('/api/bridge', bridgeRoutes); // Secure CrystalBridge
 app.use('/api/gacha', gachaRoutes);
 
@@ -156,7 +166,9 @@ app.use('/api/uploads', uploadRoutes); // Secure image uploads (magic-byte valid
 import swaggerUi from 'swagger-ui-express';
 import { swaggerSpec } from './config/swagger.js';
 
-const docsEnabled = process.env.ENABLE_API_DOCS === 'true' || process.env.NODE_ENV !== 'production';
+const docsEnabled =
+  process.env.ENABLE_API_DOCS === 'true' ||
+  (process.env.NODE_ENV !== 'production' && process.env.NODE_ENV !== 'test');
 if (docsEnabled) {
   // Scoped relaxed CSP for Swagger UI only (it needs inline scripts/styles).
   // Overrides the strict global CSP for this path exclusively.
@@ -190,4 +202,5 @@ app.use(notFoundHandler);
 // Global centralized error handler
 app.use(errorHandler);
 
+export const createApp = () => app;
 export default app;

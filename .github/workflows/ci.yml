@@ -15,9 +15,9 @@ permissions:
 
 jobs:
   quality:
-    name: Lint, Test & Build
+    name: Integration & Monorepo Build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
 
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -30,7 +30,7 @@ jobs:
           # Sin submódulos: launcher-lite (el único en el workspace) tiene CI propio y aquí no existe.
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
         uses: actions/setup-node@v5
@@ -40,6 +40,9 @@ jobs:
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Build Shared Package
+        run: pnpm --filter @crystaltides/shared build
 
       # Caché local de turbo entre runs: las tareas sin cambios se reproducen desde caché.
       - name: Cache turbo
@@ -59,6 +62,9 @@ jobs:
       - name: Run Unit Tests
         run: pnpm turbo run test --filter=!@crystaltides/client
 
-      - name: Dry Run Build
+      - name: Run MySQL Testcontainers Integration Tests
+        run: pnpm --filter @crystaltides/server test:integration:db
+
+      - name: Dry Run Build (Changed Workspaces)
         run: pnpm turbo run build --filter=...[HEAD^1]
-        # Validates that changes build correctly without needing to deploy
+        # Validates that changed workspaces build cleanly without duplicating ci-web.yml unit/lint jobs

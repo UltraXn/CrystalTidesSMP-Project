@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import KanbanCard from './KanbanCard';
 import { KanbanTask } from '@crystaltides/shared';
-import { ChevronDown, ChevronRight, Layers } from 'lucide-react';
+import { Layers } from 'lucide-react';
 
 interface KanbanColumnData {
   id: string;
@@ -28,13 +28,9 @@ export default function KanbanColumn({
   onEdit,
 }: Readonly<KanbanColumnProps>) {
   const { t } = useTranslation();
-  // Collapsed by default as requested
-  const [isExpanded, setIsExpanded] = useState(false);
 
   const handleDragOver = (e: React.DragEvent) => {
-    e.preventDefault(); // Necessary to allow dropping
-    // Auto-expand on drag over if collapsed? Optional UX improvement
-    if (!isExpanded) setIsExpanded(true);
+    e.preventDefault();
   };
 
   const handleDrop = (e: React.DragEvent) => {
@@ -45,63 +41,39 @@ export default function KanbanColumn({
   return (
     <section
       aria-label={column.title}
-      className={`kanban-column ${!isExpanded ? 'collapsed' : ''}`}
+      className="kanban-column"
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
-      <button
-        type="button"
-        className="column-header-premium"
-        onClick={() => setIsExpanded(!isExpanded)}
-        aria-expanded={isExpanded}
-        style={{
-          width: '100%',
-          background: 'none',
-          border: 'none',
-          borderBottom: isExpanded ? '1px solid rgba(255, 255, 255, 0.05)' : 'none',
-          color: 'inherit',
-          font: 'inherit',
-          textAlign: 'inherit',
-        }}
-      >
-        <span className="column-count-premium tabular-nums">{cards.length}</span>
-
-        <div className="column-header-center">
+      <div className="column-header-premium">
+        <div className="column-header-left">
           <div
+            aria-hidden="true"
             className="column-dot"
-            style={{ background: column.color, boxShadow: `0 0 15px ${column.color}` }}
-          ></div>
+            style={{ background: column.color, boxShadow: `0 0 12px ${column.color}` }}
+          />
           <h4 className="column-title">{column.title}</h4>
         </div>
+        <span className="column-count-premium tabular-nums">{cards.length}</span>
+      </div>
 
-        <div className="toggle-icon-premium">
-          {isExpanded ? (
-            <ChevronDown size={14} aria-hidden="true" />
-          ) : (
-            <ChevronRight size={14} aria-hidden="true" />
-          )}
-        </div>
-      </button>
-
-      {isExpanded && (
-        <div className="kanban-cards-container">
-          {cards.map((card) => (
-            <KanbanCard
-              key={card.id}
-              card={card}
-              onDragStart={onDragStart}
-              onDelete={onDelete}
-              onEdit={onEdit}
-            />
-          ))}
-          {cards.length === 0 && (
-            <div className="empty-column-placeholder">
-              <Layers aria-hidden="true" />
-              <span>{t('admin.staff_hub.kanban.empty', 'Vacío')}</span>
-            </div>
-          )}
-        </div>
-      )}
+      <div className="kanban-cards-container">
+        {cards.map((card) => (
+          <KanbanCard
+            key={card.id}
+            card={card}
+            onDragStart={onDragStart}
+            onDelete={onDelete}
+            onEdit={onEdit}
+          />
+        ))}
+        {cards.length === 0 && (
+          <div className="empty-column-placeholder">
+            <Layers aria-hidden="true" />
+            <span>{t('admin.staff_hub.kanban.empty', 'Vacío')}</span>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

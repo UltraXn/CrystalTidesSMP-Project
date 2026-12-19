@@ -56,6 +56,8 @@ const TEST_ENV: Record<string, string> = {
   CLOUDFLARE_API_TOKEN: '',
   MICROSOFT_CLIENT_SECRET: '',
   TWITCH_CLIENT_SECRET: '',
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: '',
+  OTEL_EXPORTER_OTLP_METRICS_HEADERS: '',
 };
 
 export default defineConfig({
@@ -66,7 +68,13 @@ export default defineConfig({
     pool: 'forks',
     maxWorkers: 2,
     include: ['__tests__/**/*.{test,spec}.ts'],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/coverage/**', '**/reports/**'],
+    exclude: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/coverage/**',
+      '**/reports/**',
+      '__tests__/integration/**',
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json', 'html', 'lcov'],

@@ -21,12 +21,13 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
   const { user, profile } = useAuth();
 
   useSEO({
-    title: 'Reglamento Oficial y Normas de Convivencia',
+    title: 'Reglamento Oficial y Normas de Convivencia | CrystalTides SMP',
     description:
-      'Consulta el reglamento oficial de CrystalTides SMP 1.21+. Normas sobre PvP, construcciones, fair play y convivencia comunitaria.',
+      'Consulta el reglamento oficial de CrystalTides SMP Java 1.21+. Normas sobre PvP, construcciones, fair play y convivencia comunitaria.',
     keywords:
       'reglas minecraft, reglamento smp, normas servidor minecraft, fair play minecraft, pvp reglas',
     canonical: 'https://crystaltidessmp.net/rules',
+    enabled: !embedded,
   });
 
   const {
@@ -58,10 +59,13 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
 
   return (
     <div className="relative w-full">
-      <Section title={t('rules.title') || 'Normas del Servidor'} headingLevel={embedded ? 'h2' : 'h1'}>
+      <Section
+        title={t('rules.title') || 'Normas del Servidor'}
+        headingLevel={embedded ? 'h2' : 'h1'}
+      >
         <div className="relative z-10 flex w-full flex-col items-center pb-20">
           <div className="mx-auto mb-12 w-full max-w-5xl space-y-6 text-center">
-            <p className="mx-auto max-w-3xl text-base/relaxed text-slate-300 text-pretty md:text-lg">
+            <p className="mx-auto max-w-3xl text-pretty text-base/relaxed text-slate-300 md:text-lg">
               {t('rules.intro') ||
                 'Para mantener una comunidad sana y divertida, es fundamental respetar estas normas de convivencia. El incumplimiento puede llevar a sanciones severas.'}
             </p>
@@ -99,7 +103,7 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
                     setEditRuleId(null);
                     setFormData(INITIAL_FORM_DATA);
                   }}
-                  className="hover:bg-(--accent) inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white px-8 py-3.5 text-xs font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:scale-105 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+                  className="hover:bg-(--accent) focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 cursor-pointer items-center rounded-full bg-white px-8 py-3.5 text-xs font-black uppercase tracking-widest text-black shadow-xl transition-colors hover:scale-105 focus-visible:outline-2 active:scale-[0.96]"
                 >
                   <Plus className="mr-2 inline" size={16} aria-hidden="true" />{' '}
                   {t('rules.new_rule', 'Nueva Normativa')}

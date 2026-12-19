@@ -162,7 +162,7 @@ export default defineConfig(async () => {
       dedupe: ['three'],
     },
     server: {
-      allowedHosts: ['crystaltidessmp.net', 'crystaltides.net'],
+      allowedHosts: true,
       watch: {
         ignored: ['**/storybook-static/**', '**/.stryker-tmp/**', '**/dist/**', '**/cypress/**'],
       },

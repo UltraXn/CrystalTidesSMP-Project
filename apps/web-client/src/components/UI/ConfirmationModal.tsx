@@ -136,7 +136,11 @@ export default function ConfirmationModal({
                 }}
               />
             ) : (
-              <AlertTriangle size={30} color={isDanger ? '#f87171' : '#facc15'} aria-hidden="true" />
+              <AlertTriangle
+                size={30}
+                color={isDanger ? '#f87171' : '#facc15'}
+                aria-hidden="true"
+              />
             )}
           </div>
 

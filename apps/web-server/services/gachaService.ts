@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { RowDataPacket } from 'mysql2';
+import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
 import pool from '../config/database.js';
 import supabase from '../config/supabaseClient.js';
 import * as commandService from './commandService.js';
@@ -15,11 +15,10 @@ import {
 } from '@crystaltides/shared';
 import {
   getGachaBalance,
-  changeBalance,
   getUnlockedTiers,
-  consumeUnlockedTier,
-  restoreUnlockedTier,
-  getLinkedMinecraftNick,
+  parseUnlockedTiersValue,
+  syncSupabaseBalance,
+  type LinkedAccountRow,
 } from './gachaBalanceService.js';
 
 validateGachaTierWeights();
@@ -44,17 +43,17 @@ const GACHA_ERRORS = {
   ROLL_LOCK_FAILED: 'ROLL_LOCK_FAILED',
 } as const;
 
-// Each roll in flight keeps one pooled connection for its lock while its own
-// queries need another: capped under half the pool (connectionLimit 10 in
+// Each roll in flight keeps one pooled connection for its lock while its
+// transaction needs another: capped under half the pool (connectionLimit 10 in
 // config/database.ts) so they never starve.
 export const MAX_ROLLS_IN_FLIGHT = 4;
 let rollsInFlight = 0;
 
 /**
  * Runs `fn` while holding a MySQL named lock for `userId`, so one user's rolls
- * never overlap: the free-roll check and the history row that consumes it are
- * otherwise separate steps, and parallel requests would all roll for free.
- * The lock lives in MySQL, so it also holds across server instances.
+ * never overlap: the receipt lookup, the free-roll claim and the history row
+ * that consumes it are otherwise separate steps, and parallel requests would
+ * race for them. The lock lives in MySQL, so it also holds across instances.
  */
 async function withRollLock<T>(userId: string, fn: () => Promise<T>): Promise<T> {
   if (rollsInFlight >= MAX_ROLLS_IN_FLIGHT) throw new Error(GACHA_ERRORS.ROLL_IN_PROGRESS);
@@ -102,16 +101,9 @@ interface GachaHistoryInsertRow {
   created_at: string;
 }
 
-interface TierValidationResult {
-  tierKey: string;
-  tier: (typeof GACHA_TIERS_MAP)[string];
-  minecraftNick: string;
-}
-
 interface RollExecutionPlan {
   allResults: GachaRewardConfig[];
   historyRows: GachaHistoryInsertRow[];
-  commands: string[];
 }
 
 export type GachaTestResult = 'win' | 'loss' | 'random';
@@ -270,28 +262,6 @@ const claimFreeRoll = async (userId: string, tierKey: string): Promise<FreeRollC
   };
 };
 
-const validateTierAndAccess = async (
-  userId: string,
-  tierId: string,
-  isAdmin: boolean,
-): Promise<TierValidationResult> => {
-  const tierKey = tierId.toLowerCase();
-  const tier = GACHA_TIERS_MAP[tierKey];
-  if (!tier) throw new Error(GACHA_ERRORS.INVALID_TIER);
-
-  if (EVENT_ONLY_TIERS.has(tierKey) && !isAdmin) {
-    const unlockedTiers = await getUnlockedTiers(userId);
-    if (!unlockedTiers.includes(tierKey)) {
-      throw new Error(GACHA_ERRORS.TIER_LOCKED);
-    }
-  }
-
-  const minecraftNick = await getLinkedMinecraftNick(userId);
-  if (!minecraftNick) throw new Error(GACHA_ERRORS.ACCOUNT_NOT_LINKED);
-
-  return { tierKey, tier, minecraftNick };
-};
-
 const resolveLossReward = (
   tier: (typeof GACHA_TIERS_MAP)[string],
   tierKey: string,
@@ -345,13 +315,11 @@ const executeRolls = (
   tierKey: string,
   quantity: number,
   userId: string,
-  minecraftNick: string,
   isAdmin: boolean,
   testResult?: 'win' | 'loss' | 'random',
 ): RollExecutionPlan => {
   const allResults: GachaRewardConfig[] = [];
   const historyRows: GachaHistoryInsertRow[] = [];
-  const commands: string[] = [];
   const now = new Date().toISOString();
 
   for (let i = 0; i < quantity; i++) {
@@ -367,16 +335,32 @@ const executeRolls = (
         created_at: now,
       });
     }
-
-    const cmd = getCommandForReward(selectedReward, minecraftNick);
-    if (cmd) commands.push(cmd);
-    else if (!selectedReward.id.endsWith('_loss') && Number(selectedReward.value) !== 0) {
-      throw new Error('INVALID_REWARD_COMMAND');
-    }
   }
 
-  return { allResults, historyRows, commands };
+  return { allResults, historyRows };
 };
+
+async function enqueueRewards(
+  conn: PoolConnection,
+  playerId: string,
+  rewards: GachaRewardConfig[],
+) {
+  const rows = rewards.flatMap((reward) => {
+    if (reward.id.endsWith('_loss') || Number(reward.value) === 0) return [];
+    const id = crypto.randomUUID();
+    const { itemSpec, count } =
+      reward.type === 'item'
+        ? parseItemGiveValue(String(reward.value))
+        : { itemSpec: '', count: Number(reward.value) };
+    if (!Number.isSafeInteger(count) || count <= 0) throw new Error('INVALID_REWARD_QUANTITY');
+    const payload = ['gacha_reward', id, playerId, reward.type, count, itemSpec]
+      .filter(Boolean)
+      .join(' ');
+    return [[id, commandService.encodeQueueCommand(payload)]];
+  });
+  if (rows.length)
+    await conn.query('INSERT INTO gacha_reward_delivery (id, payload) VALUES ?', [rows]);
+}
 
 const recordHistory = async (rows: GachaHistoryInsertRow[]) => {
   if (!rows.length) return;
@@ -409,75 +393,114 @@ export const getGachaStatus = async (userId: string) => {
   return { balance, unlockedTiers, tiers: tierStatus };
 };
 
-const rollGachaLocked = async (
-  userId: string,
-  tierId: string,
-  quantity: number,
-  isAdmin: boolean,
-  testResult: 'win' | 'loss' | 'random' | undefined,
-  forceDeduction: boolean,
-) => {
-  const { tierKey, tier, minecraftNick } = await validateTierAndAccess(userId, tierId, isAdmin);
+type RollResult = GachaRewardConfig & { results: GachaRewardConfig[]; newBalance: number };
 
-  const isEventTier = EVENT_ONLY_TIERS.has(tierKey);
-  if (isEventTier && !isAdmin && quantity !== 1) {
-    throw new Error(GACHA_ERRORS.TIER_LOCKED);
-  }
+interface RollReceiptRow extends RowDataPacket {
+  request_params: string;
+  response: string | null;
+}
 
-  const skipAllConsumption = isAdmin && !forceDeduction;
-  let consumedEventTier = false;
-  let freeRollHandle: FreeRollClaimHandle = NOOP_CLAIM;
-
-  if (!skipAllConsumption && isEventTier) {
-    const consumed = await consumeUnlockedTier(userId, tierKey);
-    if (!consumed) {
-      throw new Error(GACHA_ERRORS.TIER_LOCKED);
-    }
-    consumedEventTier = true;
-  } else if (!skipAllConsumption) {
-    freeRollHandle = await claimFreeRoll(userId, tierKey);
-  }
-
-  const effectiveRollsToCharge = freeRollHandle.claimed ? Math.max(0, quantity - 1) : quantity;
-  const totalCost = tier.cost * effectiveRollsToCharge;
-
-  try {
-    const { allResults, historyRows, commands } = executeRolls(
-      tier,
-      tierKey,
-      quantity,
-      userId,
-      minecraftNick,
-      isAdmin,
-      testResult,
-    );
-
-    const newBalance = await changeBalance(userId, skipAllConsumption ? 0 : -totalCost, (conn) =>
-      commandService.enqueueBatch(conn, commands),
-    );
-    if (commands.length) commandService.notifyCommandQueue();
-    await recordHistory(historyRows);
-    return { ...allResults[0], results: allResults, newBalance };
-  } catch (error) {
-    await freeRollHandle.rollback().catch(() => {});
-    if (consumedEventTier) {
-      await restoreUnlockedTier(userId, tierKey).catch(() => {});
-    }
-    throw error;
-  }
-};
-
-export const rollGacha = (
+export const rollGacha = async (
+  { actorId, requestId }: { actorId: string; requestId: string },
   userId: string,
   tierId: string = 'bronze',
   quantity: number = 1,
   isAdmin: boolean = false,
   testResult?: 'win' | 'loss' | 'random',
   forceDeduction: boolean = false,
-) =>
-  withRollLock(userId, () =>
-    rollGachaLocked(userId, tierId, quantity, isAdmin, testResult, forceDeduction),
-  );
+): Promise<RollResult> => {
+  const tierKey = tierId.toLowerCase();
+  if (!Object.hasOwn(GACHA_TIERS_MAP, tierKey)) throw new Error(GACHA_ERRORS.INVALID_TIER);
+  const tier = GACHA_TIERS_MAP[tierKey];
+  const requestParams = JSON.stringify([
+    userId,
+    tierKey,
+    quantity,
+    isAdmin,
+    testResult,
+    forceDeduction,
+  ]);
+  const receiptKey = [actorId, requestId];
+  const isEventTier = EVENT_ONLY_TIERS.has(tierKey);
+  const skipAllConsumption = isAdmin && !forceDeduction;
+
+  return withRollLock(userId, async () => {
+    const conn = await pool.getConnection();
+    let freeRollHandle = NOOP_CLAIM;
+    let commitStarted = false;
+    let result: RollResult;
+    let plan: RollExecutionPlan;
+    let charge: number;
+    try {
+      await conn.beginTransaction();
+      await conn.execute(
+        'INSERT INTO gacha_roll_receipts (actor_id, request_id, request_params) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE request_id = request_id',
+        [...receiptKey, requestParams],
+      );
+      const [[receipt]] = await conn.execute<RollReceiptRow[]>(
+        'SELECT CAST(request_params AS CHAR) AS request_params, CAST(response AS CHAR) AS response FROM gacha_roll_receipts WHERE actor_id = ? AND request_id = ? FOR UPDATE',
+        receiptKey,
+      );
+      if (JSON.stringify(JSON.parse(receipt.request_params)) !== requestParams) {
+        throw new Error('GACHA_REQUEST_CONFLICT');
+      }
+      if (receipt.response !== null) {
+        await conn.rollback();
+        return JSON.parse(receipt.response) as RollResult;
+      }
+
+      const [accounts] = await conn.execute<LinkedAccountRow[]>(
+        'SELECT minecraft_uuid, gacha_balance, unlocked_tiers FROM linked_accounts WHERE web_user_id = ? FOR UPDATE',
+        [userId],
+      );
+      if (accounts.length > 1) throw new Error('AMBIGUOUS_ACCOUNT');
+      const account = accounts[0];
+      if (!account?.minecraft_uuid) throw new Error(GACHA_ERRORS.ACCOUNT_NOT_LINKED);
+      const tiers = parseUnlockedTiersValue(account.unlocked_tiers);
+      const consumeEventTier = isEventTier && !skipAllConsumption;
+      if (isEventTier && !isAdmin && quantity !== 1) throw new Error(GACHA_ERRORS.TIER_LOCKED);
+      if (consumeEventTier && !tiers.includes(tierKey)) throw new Error(GACHA_ERRORS.TIER_LOCKED);
+      if (!isEventTier && !skipAllConsumption)
+        freeRollHandle = await claimFreeRoll(userId, tierKey);
+
+      charge = skipAllConsumption ? 0 : tier.cost * (quantity - Number(freeRollHandle.claimed));
+      const newBalance = Number(account.gacha_balance ?? 0) - charge;
+      if (newBalance < 0) throw new Error(GACHA_ERRORS.INSUFFICIENT_BALANCE);
+      if (consumeEventTier) {
+        await conn.execute('UPDATE linked_accounts SET unlocked_tiers = ? WHERE web_user_id = ?', [
+          JSON.stringify(tiers.filter((tier) => tier !== tierKey)),
+          userId,
+        ]);
+      }
+      if (charge) {
+        await conn.execute('UPDATE linked_accounts SET gacha_balance = ? WHERE web_user_id = ?', [
+          newBalance,
+          userId,
+        ]);
+      }
+      plan = executeRolls(tier, tierKey, quantity, userId, isAdmin, testResult);
+
+      result = { ...plan.allResults[0], results: plan.allResults, newBalance };
+      await enqueueRewards(conn, account.minecraft_uuid, plan.allResults);
+      await conn.execute(
+        'UPDATE gacha_roll_receipts SET response = ? WHERE actor_id = ? AND request_id = ?',
+        [JSON.stringify(result), ...receiptKey],
+      );
+      commitStarted = true;
+      await conn.commit();
+    } catch (error) {
+      await conn.rollback().catch(() => {});
+      // A lost COMMIT reply can still mean the roll was persisted.
+      if (!commitStarted) await freeRollHandle.rollback().catch(() => {});
+      throw error;
+    } finally {
+      conn.release();
+    }
+    if (charge) await syncSupabaseBalance(userId, result.newBalance);
+    await recordHistory(plan.historyRows);
+    return result;
+  });
+};
 
 export const getCommandForReward = (
   reward: GachaRewardConfig,

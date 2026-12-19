@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach, type Mock } from 'vite
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import ConfirmationModal from '@/components/UI/ConfirmationModal';
+import { axe } from 'vitest-axe';
 
 vi.mock('framer-motion', () => ({
   motion: {
@@ -81,6 +82,20 @@ describe('ConfirmationModal', () => {
     );
     expect(screen.getByTestId('confirmation-modal-title')).toHaveTextContent('Test Title');
     expect(screen.getByTestId('confirmation-modal-message')).toHaveTextContent('Test Message');
+  });
+
+  it('should have no WCAG accessibility violations when open', async () => {
+    const { container } = render(
+      <ConfirmationModal
+        isOpen={true}
+        onClose={onClose}
+        onConfirm={onConfirm}
+        title="Test Title"
+        message="Test Message"
+      />,
+    );
+    const results = await axe(container);
+    expect(results).toHaveNoViolations();
   });
 
   it('should render correct button texts', () => {

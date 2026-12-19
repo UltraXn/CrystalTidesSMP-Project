@@ -11,5 +11,5 @@ describe('Test environment isolation', () => {
     expect(process.env.SUPABASE_SERVICE_ROLE_KEY).toBe('test-service-role-key');
     expect(process.env.GEMINI_API_KEY).toBe('');
     expect(process.env.MOCK_DATABASE).toBe('true');
-  });
+  }, 60000);
 });

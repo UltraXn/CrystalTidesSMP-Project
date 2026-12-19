@@ -1,8 +1,8 @@
 {
   "version": "1.0.0",
-  "generatedAt": "2026-09-05T07:50:30.825Z",
-  "totalAssets": 774,
-  "totalSizeBytes": 14972849,
+  "generatedAt": "2026-11-01T10:02:29.662Z",
+  "totalAssets": 596,
+  "totalSizeBytes": 12643093,
   "assets": {
     "artifacts/mimic.geo.json": {
       "id": "artifacts_mimic_geo",
@@ -2511,8 +2511,8 @@
     "crittersandcompanions/baby_ferret.geo.json": {
       "id": "crittersandcompanions_baby_ferret_geo",
       "relativePath": "crittersandcompanions/baby_ferret.geo.json",
-      "sizeBytes": 8067,
-      "sha256": "d7f1e53d987abaaa204f989517e190c08a729c11eaf8a8c626440f746dc012af",
+      "sizeBytes": 7660,
+      "sha256": "19a2c6a28ccbdcf984d7fd0775976ce9f223f30af0a93f03fe6e66b5a6702244",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2543,8 +2543,8 @@
     "crittersandcompanions/baby_otter.geo.json": {
       "id": "crittersandcompanions_baby_otter_geo",
       "relativePath": "crittersandcompanions/baby_otter.geo.json",
-      "sizeBytes": 5457,
-      "sha256": "ec4b3f6ff2c794c004881d73e62cb426182683bfb8837c66328a032c005a0c59",
+      "sizeBytes": 5178,
+      "sha256": "1808fecc50356c8318e60338c2d98e9a3c384c7cb40b7833e0043df6426e3bf0",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2559,8 +2559,8 @@
     "crittersandcompanions/baby_red_panda.geo.json": {
       "id": "crittersandcompanions_baby_red_panda_geo",
       "relativePath": "crittersandcompanions/baby_red_panda.geo.json",
-      "sizeBytes": 6229,
-      "sha256": "dc6f97ca42d41aee941b796ba5f78ea2e43675523a7f1c9000c49d1fffbec18f",
+      "sizeBytes": 5910,
+      "sha256": "4f9e5d4426d47dcbedf418f966097895d271ee3af51fc48e9dadde4824c6d3ab",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2639,8 +2639,8 @@
     "crittersandcompanions/dragonfly.geo.json": {
       "id": "crittersandcompanions_dragonfly_geo",
       "relativePath": "crittersandcompanions/dragonfly.geo.json",
-      "sizeBytes": 7906,
-      "sha256": "148078b0e53d924a28d84737b171b7148c7c4099f8b07898d889f9322b21445e",
+      "sizeBytes": 7503,
+      "sha256": "2892d1348398cff5d019e43d736b30e30030b236649f6d57cb7681ce45318b43",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2655,8 +2655,8 @@
     "crittersandcompanions/dumbo_octopus.geo.json": {
       "id": "crittersandcompanions_dumbo_octopus_geo",
       "relativePath": "crittersandcompanions/dumbo_octopus.geo.json",
-      "sizeBytes": 7741,
-      "sha256": "2184a1396abd3d007012437a8ae786c89a3d8c3fe4b4a64a5eea724dc5623a35",
+      "sizeBytes": 7344,
+      "sha256": "cd9605f132b1df0425b67188baa0edc67aa168684e3c0a99fb9fe75f03731806",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2671,8 +2671,8 @@
     "crittersandcompanions/ferret.geo.json": {
       "id": "crittersandcompanions_ferret_geo",
       "relativePath": "crittersandcompanions/ferret.geo.json",
-      "sizeBytes": 8174,
-      "sha256": "62ff81286f57a07d810df532c134786f912d99d67fb3c451047ddd34ee1dbd02",
+      "sizeBytes": 7760,
+      "sha256": "4904a6c7da455929db322494d73565be4839f378221f534a6cc167b24ae0f679",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2687,8 +2687,8 @@
     "crittersandcompanions/jumping_spider.geo.json": {
       "id": "crittersandcompanions_jumping_spider_geo",
       "relativePath": "crittersandcompanions/jumping_spider.geo.json",
-      "sizeBytes": 8369,
-      "sha256": "51a267d965a7528c4e4dd52ccaef2bab38a1ca429ab90fa182577a1066e24821",
+      "sizeBytes": 7942,
+      "sha256": "96f46b72e004d8be17a3f3fd18d13d59349574aa34d5e86b1e997ff0dedc0402",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2703,8 +2703,8 @@
     "crittersandcompanions/koi_fish.geo.json": {
       "id": "crittersandcompanions_koi_fish_geo",
       "relativePath": "crittersandcompanions/koi_fish.geo.json",
-      "sizeBytes": 3950,
-      "sha256": "530f1b7350f589c14633dd55e92868a7cc5488fa6a2bf15645c2ae8f5cf1eddd",
+      "sizeBytes": 3748,
+      "sha256": "bf0f0c8a06bc293bbd5a393015b7815d6c1268a99d6ba5399f1624c475778a31",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2735,8 +2735,8 @@
     "crittersandcompanions/leaf_insect.geo.json": {
       "id": "crittersandcompanions_leaf_insect_geo",
       "relativePath": "crittersandcompanions/leaf_insect.geo.json",
-      "sizeBytes": 6547,
-      "sha256": "ea3bc914732bd7879d115592b84d12fd07c6ebf7f837a49f202676dde4f357e8",
+      "sizeBytes": 6210,
+      "sha256": "e6158a7536da3ed518bd5cac16576a48a8499538c360d1cf6d07654713604e69",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2767,16 +2767,16 @@
     "crittersandcompanions/otter.geo.json": {
       "id": "crittersandcompanions_otter_geo",
       "relativePath": "crittersandcompanions/otter.geo.json",
-      "sizeBytes": 7107,
-      "sha256": "b709d4a095f961c7407d8f8549a26473dc5edc5380993f70a6b01629a0a671cb",
+      "sizeBytes": 6741,
+      "sha256": "07ba342672784120da7784d746111f055135a2477fa61b79afe6cf663dffb748",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
     "crittersandcompanions/red_panda.geo.json": {
       "id": "crittersandcompanions_red_panda_geo",
       "relativePath": "crittersandcompanions/red_panda.geo.json",
-      "sizeBytes": 6115,
-      "sha256": "e4c9ac18428be1bbac5630a7c51491f5d80896f3f61b6b79d2e335dfcff26eca",
+      "sizeBytes": 5799,
+      "sha256": "618be7ad43bfb057efcc0e3010ac96c24cba9cd07c940993ce67831ba4b29188",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2823,8 +2823,8 @@
     "crittersandcompanions/sea_bunny.geo.json": {
       "id": "crittersandcompanions_sea_bunny_geo",
       "relativePath": "crittersandcompanions/sea_bunny.geo.json",
-      "sizeBytes": 3329,
-      "sha256": "66507d46decdd4f6c73bf3d9787b4b54e41ae6df090b00f2f1555c7a8d96f9aa",
+      "sizeBytes": 3159,
+      "sha256": "12514ee842bb510a36ce74e9fbd02a39f2d1bc6f4229f48a8294f07d134fd77e",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2839,8 +2839,8 @@
     "crittersandcompanions/shima_enaga.geo.json": {
       "id": "crittersandcompanions_shima_enaga_geo",
       "relativePath": "crittersandcompanions/shima_enaga.geo.json",
-      "sizeBytes": 6953,
-      "sha256": "fa6ca689335fb81d8c9c573209ba4c7995254a17cb332bb05d47d9622f790924",
+      "sizeBytes": 6602,
+      "sha256": "95f60eb67c4b8f179a7b791d89889ea5b25784680aae2ab06a013fcfeff2f7e4",
       "extension": ".json",
       "category": "crittersandcompanions"
     },
@@ -2919,8 +2919,8 @@
     "custom/jumping_spider.geo.json": {
       "id": "custom_jumping_spider_geo",
       "relativePath": "custom/jumping_spider.geo.json",
-      "sizeBytes": 7759,
-      "sha256": "a9805b82ac633913c0c5ea33bef6057bfb10b5c7a7ec5139dc77b60666e7bf56",
+      "sizeBytes": 7364,
+      "sha256": "163b9bc3ed664f8a814bb288fbc9d40847a5a4b4d2074c0ed20c526ae2011d9f",
       "extension": ".json",
       "category": "custom"
     },
@@ -2991,8 +2991,8 @@
     "dustydecorations/nautilusgolem.geo.json": {
       "id": "dustydecorations_nautilusgolem_geo",
       "relativePath": "dustydecorations/nautilusgolem.geo.json",
-      "sizeBytes": 3608,
-      "sha256": "fb3a634f40072c02541f1a326c10fbb95664ff720f03f56769b082e026291f04",
+      "sizeBytes": 3486,
+      "sha256": "41f3cc73009082ce606f93ea7e02aa6e8e20eb80e934eab70b3c8b6d0f829605",
       "extension": ".json",
       "category": "dustydecorations"
     },
@@ -3023,16 +3023,16 @@
     "fdbosses/chesed.geo.json": {
       "id": "fdbosses_chesed_geo",
       "relativePath": "fdbosses/chesed.geo.json",
-      "sizeBytes": 7733,
-      "sha256": "0803209ee7c9adb47f9473632ed66de0732ed54da797d9ceb74463c84879d333",
+      "sizeBytes": 7504,
+      "sha256": "901a0eec0bff74b8ed2073f5cdb4f6f8fcd22e98bc634e195863950107ea9df9",
       "extension": ".json",
       "category": "fdbosses"
     },
     "fdbosses/chesed_crystal.geo.json": {
       "id": "fdbosses_chesed_crystal_geo",
       "relativePath": "fdbosses/chesed_crystal.geo.json",
-      "sizeBytes": 1273,
-      "sha256": "eb018a7ebf86fd94b710f60a79e2aa87e62f1149e7e0a1e9fa162bb36c10045f",
+      "sizeBytes": 1221,
+      "sha256": "84c9db72fb189ee7eb81ec34d483e546e871cada8eb0583ffffd1213094b46c7",
       "extension": ".json",
       "category": "fdbosses"
     },
@@ -3063,16 +3063,16 @@
     "fdbosses/chesed_kinetic_field.geo.json": {
       "id": "fdbosses_chesed_kinetic_field_geo",
       "relativePath": "fdbosses/chesed_kinetic_field.geo.json",
-      "sizeBytes": 4960,
-      "sha256": "c7af8a8d71c3751b5cde740325fd14565be940bc8aeea2f1757f3647fea6e475",
+      "sizeBytes": 4796,
+      "sha256": "1ca2b5c4199393bd1d2743ab1dfa067b689af72345da4a4a76504411aaf66fd0",
       "extension": ".json",
       "category": "fdbosses"
     },
     "fdbosses/chesed_monolith.geo.json": {
       "id": "fdbosses_chesed_monolith_geo",
       "relativePath": "fdbosses/chesed_monolith.geo.json",
-      "sizeBytes": 1823,
-      "sha256": "c453a038c82fa0d69b9b06771b5fb500d0f9c95ac3105522081913218daf55eb",
+      "sizeBytes": 1737,
+      "sha256": "d93244c85de8854d135519abfda5f9c2bb5e31ed9cc19c3e446a78cf3dfa46b9",
       "extension": ".json",
       "category": "fdbosses"
     },
@@ -3183,8 +3183,8 @@
     "fdbosses/geburah.geo.json": {
       "id": "fdbosses_geburah_geo",
       "relativePath": "fdbosses/geburah.geo.json",
-      "sizeBytes": 1433,
-      "sha256": "8a74a9f456b38738dcbcaa5a338544e3bc8b43029e41aaa52e7833e0139320d3",
+      "sizeBytes": 1403,
+      "sha256": "ac523183d11691c2fc47a467ef06df3a079da4e2db50e4a0a231103c289afacd",
       "extension": ".json",
       "category": "fdbosses"
     },
@@ -3279,8 +3279,8 @@
     "fdbosses/malkuth.geo.json": {
       "id": "fdbosses_malkuth_geo",
       "relativePath": "fdbosses/malkuth.geo.json",
-      "sizeBytes": 8395,
-      "sha256": "265939424cf1aace09e602c23c7e468b9803035b195e366ce6327e6d92ca2705",
+      "sizeBytes": 8166,
+      "sha256": "337067eb94f84086eda7ddc9edfcb2a429c7c252543ea7b3b49a9f7674faf307",
       "extension": ".json",
       "category": "fdbosses"
     },
@@ -3447,8 +3447,8 @@
     "fdbosses/malkuth_warrior.geo.json": {
       "id": "fdbosses_malkuth_warrior_geo",
       "relativePath": "fdbosses/malkuth_warrior.geo.json",
-      "sizeBytes": 3509,
-      "sha256": "ff8b4e31aa50305fe2f04bc0051625e1d4c1df3ed09a460214c6a9cab95d91a3",
+      "sizeBytes": 3388,
+      "sha256": "d3e82e0749384a3c3606878880ad2e6295dfb013e51bc70a49c2b37d0406b266",
       "extension": ".json",
       "category": "fdbosses"
     },
@@ -3487,8 +3487,8 @@
     "fdbosses/uldera_crystal.geo.json": {
       "id": "fdbosses_uldera_crystal_geo",
       "relativePath": "fdbosses/uldera_crystal.geo.json",
-      "sizeBytes": 16354,
-      "sha256": "e66766584f54322b929e78b5bc5d328098a1c97baf4398a558fc37b946ab1c22",
+      "sizeBytes": 15777,
+      "sha256": "4019d3aa8c64f0ffafbc375734c73a7617ae73cc384850ba3a772b3b3f28de8f",
       "extension": ".json",
       "category": "fdbosses"
     },
@@ -3511,16 +3511,16 @@
     "forgotten_skull.json": {
       "id": "forgotten_skull",
       "relativePath": "forgotten_skull.json",
-      "sizeBytes": 19658,
-      "sha256": "d6168bd21cda6c96c3bc7f20f57fe18d2e5160cc3eb9f85eba1af698503955a6",
+      "sizeBytes": 18565,
+      "sha256": "fd3e22849bccd13611062fcdaa44679301124b1a290a41445815b02a2c53d45c",
       "extension": ".json",
       "category": "root"
     },
     "forgotten_wither.json": {
       "id": "forgotten_wither",
       "relativePath": "forgotten_wither.json",
-      "sizeBytes": 219604,
-      "sha256": "7abd104246e55176adad64b3cde5e4eedc4e0e3e60fe5a0f1d78708bfdeb961f",
+      "sizeBytes": 207387,
+      "sha256": "883384f4d44ff8df5365b9b8093ef6e1835938c6016b81892d892fca031667ab",
       "extension": ".json",
       "category": "root"
     },
@@ -3876,134 +3876,6 @@
       "extension": ".png",
       "category": "friendsandfoes"
     },
-    "gacha/cabinet_bronze.bbmodel": {
-      "id": "gacha_cabinet_bronze",
-      "relativePath": "gacha/cabinet_bronze.bbmodel",
-      "sizeBytes": 125993,
-      "sha256": "5f17818bb78e37742ad4a8887520efc7f5f7a7886861644e929707b93be754ce",
-      "extension": ".bbmodel",
-      "category": "gacha"
-    },
-    "gacha/cabinet_bronze.glb": {
-      "id": "gacha_cabinet_bronze",
-      "relativePath": "gacha/cabinet_bronze.glb",
-      "sizeBytes": 154660,
-      "sha256": "708f8d11e8e8db4ddb557a1f80afad90fe5478d9f80d1aa8549119185fb3aaa0",
-      "extension": ".glb",
-      "category": "gacha"
-    },
-    "gacha/cabinet_bronze.mtl": {
-      "id": "gacha_cabinet_bronze",
-      "relativePath": "gacha/cabinet_bronze.mtl",
-      "sizeBytes": 760,
-      "sha256": "1909923a8bd80cee0a86116c7b1e354d8a7a6ddb278e9abe96abefd6fe85ec77",
-      "extension": ".mtl",
-      "category": "gacha"
-    },
-    "gacha/cabinet_bronze.obj": {
-      "id": "gacha_cabinet_bronze",
-      "relativePath": "gacha/cabinet_bronze.obj",
-      "sizeBytes": 20212,
-      "sha256": "0e11cfb2751d498a85110a1c4c37abc9213e69eba10dbeecabfe28449e2bd568",
-      "extension": ".obj",
-      "category": "gacha"
-    },
-    "gacha/cabinet_diamond.bbmodel": {
-      "id": "gacha_cabinet_diamond",
-      "relativePath": "gacha/cabinet_diamond.bbmodel",
-      "sizeBytes": 120865,
-      "sha256": "c0d458ed88de3d947808750cd7fcfd72670446e7a25127a2ce48380922459e59",
-      "extension": ".bbmodel",
-      "category": "gacha"
-    },
-    "gacha/cabinet_diamond.glb": {
-      "id": "gacha_cabinet_diamond",
-      "relativePath": "gacha/cabinet_diamond.glb",
-      "sizeBytes": 132572,
-      "sha256": "1f512fe757dad35123ffa33d86103b7e869cc2cf1103c5dbbfa46b5e91c71cf3",
-      "extension": ".glb",
-      "category": "gacha"
-    },
-    "gacha/cabinet_emerald.bbmodel": {
-      "id": "gacha_cabinet_emerald",
-      "relativePath": "gacha/cabinet_emerald.bbmodel",
-      "sizeBytes": 120952,
-      "sha256": "eb4b968196b416b51c7727875ad9b4597170fc04e315ea5c1d091f92ffe002ba",
-      "extension": ".bbmodel",
-      "category": "gacha"
-    },
-    "gacha/cabinet_emerald.glb": {
-      "id": "gacha_cabinet_emerald",
-      "relativePath": "gacha/cabinet_emerald.glb",
-      "sizeBytes": 137548,
-      "sha256": "989aab26ffcb7e6e6dc279338b72eb2bcc1cad99ecbe4b231077193b3cd9add6",
-      "extension": ".glb",
-      "category": "gacha"
-    },
-    "gacha/cabinet_gold.bbmodel": {
-      "id": "gacha_cabinet_gold",
-      "relativePath": "gacha/cabinet_gold.bbmodel",
-      "sizeBytes": 123082,
-      "sha256": "c6f3e00584689c1b89f812a7380084c1182f53130745a80868f2ee080b61ff55",
-      "extension": ".bbmodel",
-      "category": "gacha"
-    },
-    "gacha/cabinet_gold.glb": {
-      "id": "gacha_cabinet_gold",
-      "relativePath": "gacha/cabinet_gold.glb",
-      "sizeBytes": 144572,
-      "sha256": "53ba5032f1c46cac2149c8b1f420659ab9c74b91792ecde196069d99d5376a4b",
-      "extension": ".glb",
-      "category": "gacha"
-    },
-    "gacha/cabinet_iridium.bbmodel": {
-      "id": "gacha_cabinet_iridium",
-      "relativePath": "gacha/cabinet_iridium.bbmodel",
-      "sizeBytes": 123789,
-      "sha256": "f069de57a9152bdb47ab5287fabc94e5df56b9fae6852ea26f9a0e7b6ecb0483",
-      "extension": ".bbmodel",
-      "category": "gacha"
-    },
-    "gacha/cabinet_iridium.glb": {
-      "id": "gacha_cabinet_iridium",
-      "relativePath": "gacha/cabinet_iridium.glb",
-      "sizeBytes": 144704,
-      "sha256": "0519624ecdd0bf1174353c47ab42775964f67c88e6af95778932a6ede6825245",
-      "extension": ".glb",
-      "category": "gacha"
-    },
-    "gacha/cabinet_silver.bbmodel": {
-      "id": "gacha_cabinet_silver",
-      "relativePath": "gacha/cabinet_silver.bbmodel",
-      "sizeBytes": 119810,
-      "sha256": "5751d55beb3d5fbe4febeeb7097fcccba577f1633bb1dc876d3d38c4b17ac5f4",
-      "extension": ".bbmodel",
-      "category": "gacha"
-    },
-    "gacha/cabinet_silver.glb": {
-      "id": "gacha_cabinet_silver",
-      "relativePath": "gacha/cabinet_silver.glb",
-      "sizeBytes": 134308,
-      "sha256": "eacfbdf14b08d21603bfe2149c693d66886c3b40d3c97b252cd7e845276078b3",
-      "extension": ".glb",
-      "category": "gacha"
-    },
-    "gacha/cabinet_ultra.bbmodel": {
-      "id": "gacha_cabinet_ultra",
-      "relativePath": "gacha/cabinet_ultra.bbmodel",
-      "sizeBytes": 131695,
-      "sha256": "5290cadd17d5525bb6c4cfa4c38e5bae1d51aeb8e826d27c414947f019f01991",
-      "extension": ".bbmodel",
-      "category": "gacha"
-    },
-    "gacha/cabinet_ultra.glb": {
-      "id": "gacha_cabinet_ultra",
-      "relativePath": "gacha/cabinet_ultra.glb",
-      "sizeBytes": 159664,
-      "sha256": "087c35fed00682b7a1e2bea80c67864551d621484260634d1746c9d59bb043df",
-      "extension": ".glb",
-      "category": "gacha"
-    },
     "gacha/gacha_astral_shrine.geo.json": {
       "id": "gacha_gacha_astral_shrine_geo",
       "relativePath": "gacha/gacha_astral_shrine.geo.json",
@@ -4047,17 +3919,9 @@
     "gacha/materials.mtl": {
       "id": "gacha_materials",
       "relativePath": "gacha/materials.mtl",
-      "sizeBytes": 833,
-      "sha256": "5aa769c87694c2e53e6a9d7ee84be12dfe79b0ba5194008a18dace0ae6ae61cf",
+      "sizeBytes": 832,
+      "sha256": "7b36b4c8a545b83ab2fe0a77a0f07bc721d3c6f0777d116c4aee24b9e4a12370",
       "extension": ".mtl",
-      "category": "gacha"
-    },
-    "gacha/pulpito_64.png": {
-      "id": "gacha_pulpito_64",
-      "relativePath": "gacha/pulpito_64.png",
-      "sizeBytes": 4963,
-      "sha256": "16c2c94a1ca7453fbd1c99dd634d7df5ac83b74e5419b9bc81fe8749907b0b7e",
-      "extension": ".png",
       "category": "gacha"
     },
     "gacha/screen_reels_preview.png": {
@@ -4132,1299 +3996,11 @@
       "extension": ".png",
       "category": "gacha"
     },
-    "gacha/textures_bronze/accent.png": {
-      "id": "gacha_textures_bronze_accent",
-      "relativePath": "gacha/textures_bronze/accent.png",
-      "sizeBytes": 434,
-      "sha256": "922f24e3a18611d36feeab7c52ef2bc539d4927a5096148fee88b013650be805",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/body.png": {
-      "id": "gacha_textures_bronze_body",
-      "relativePath": "gacha/textures_bronze/body.png",
-      "sizeBytes": 1146,
-      "sha256": "0a199e55629b8f9fd5733f101a58110cff0302035a6916e7f97f5a9e9ef1635b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/btn_c.png": {
-      "id": "gacha_textures_bronze_btn_c",
-      "relativePath": "gacha/textures_bronze/btn_c.png",
-      "sizeBytes": 369,
-      "sha256": "a3ba858ef477698c11f9384d67406038a4efab54a1913e5a894222259e537b78",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/btn_g.png": {
-      "id": "gacha_textures_bronze_btn_g",
-      "relativePath": "gacha/textures_bronze/btn_g.png",
-      "sizeBytes": 372,
-      "sha256": "59c7fdc6d96987e9dcde1698f7b2ca15feadd297d7ae80188e66e86c66104f88",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/btn_r.png": {
-      "id": "gacha_textures_bronze_btn_r",
-      "relativePath": "gacha/textures_bronze/btn_r.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/btn_y.png": {
-      "id": "gacha_textures_bronze_btn_y",
-      "relativePath": "gacha/textures_bronze/btn_y.png",
-      "sizeBytes": 370,
-      "sha256": "362676e0f2c7af02abeb67be7d8e2b5b08f503a767cee300404bb3ea7f69f311",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/coin.png": {
-      "id": "gacha_textures_bronze_coin",
-      "relativePath": "gacha/textures_bronze/coin.png",
-      "sizeBytes": 990,
-      "sha256": "cbc831d25509a0058a16f5de6980a0548de34b5d37a7551e99c59a0852400fd5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/coin_slot.png": {
-      "id": "gacha_textures_bronze_coin_slot",
-      "relativePath": "gacha/textures_bronze/coin_slot.png",
-      "sizeBytes": 668,
-      "sha256": "f4caeb34f3264e7393d13d43d0688c3b716f8bf057de1c66aeaa960b7ab0b563",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/coin_slot_side.png": {
-      "id": "gacha_textures_bronze_coin_slot_side",
-      "relativePath": "gacha/textures_bronze/coin_slot_side.png",
-      "sizeBytes": 364,
-      "sha256": "fa56f156bc22e9d790bf813061f71c22c75a4f3555425c1d8900a9a94baa91bc",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/cursor.png": {
-      "id": "gacha_textures_bronze_cursor",
-      "relativePath": "gacha/textures_bronze/cursor.png",
-      "sizeBytes": 3206,
-      "sha256": "acc2a733822bc2781d8452d1fc0e770c840e3923b7a006f36e2785212366baab",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/door.png": {
-      "id": "gacha_textures_bronze_door",
-      "relativePath": "gacha/textures_bronze/door.png",
-      "sizeBytes": 913,
-      "sha256": "5d80b9860a60dbcb37b8dc2cfdb2570471a31b1cbff8fa732b078ebd53bef40c",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/door_side.png": {
-      "id": "gacha_textures_bronze_door_side",
-      "relativePath": "gacha/textures_bronze/door_side.png",
-      "sizeBytes": 434,
-      "sha256": "0859bac07734fcc8cba5f6ceaafbbf25586fa574f5a6f69a2a48d27397a02e3e",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/metal.png": {
-      "id": "gacha_textures_bronze_metal",
-      "relativePath": "gacha/textures_bronze/metal.png",
-      "sizeBytes": 335,
-      "sha256": "db95aca11e3695b7563ca4444ef3ddde7712adade1ddbd3d26f67cbfc798aeea",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/neon.png": {
-      "id": "gacha_textures_bronze_neon",
-      "relativePath": "gacha/textures_bronze/neon.png",
-      "sizeBytes": 220,
-      "sha256": "6510bdc6614a62d51644131da3dfd379e9c5d0addc10cd06da05efb4532782c6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/panel.png": {
-      "id": "gacha_textures_bronze_panel",
-      "relativePath": "gacha/textures_bronze/panel.png",
-      "sizeBytes": 600,
-      "sha256": "1039342b5362634efc31797439b6bcaaf2c761af021b773ee2ca48d3cfa95171",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/profile.png": {
-      "id": "gacha_textures_bronze_profile",
-      "relativePath": "gacha/textures_bronze/profile.png",
-      "sizeBytes": 327,
-      "sha256": "a9ed5380c6c85fadb142bfdb1c35c05227feadce9865eedfe2e8429dd40b81d8",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/pulpito.png": {
-      "id": "gacha_textures_bronze_pulpito",
-      "relativePath": "gacha/textures_bronze/pulpito.png",
-      "sizeBytes": 4944,
-      "sha256": "e1a611feb2002664cdbdb82f4db421150c71da02a4e400d57e7d69ec42448ce5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/red.png": {
-      "id": "gacha_textures_bronze_red",
-      "relativePath": "gacha/textures_bronze/red.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/screen.png": {
-      "id": "gacha_textures_bronze_screen",
-      "relativePath": "gacha/textures_bronze/screen.png",
-      "sizeBytes": 1151,
-      "sha256": "9cbfd3ab99b043332bfa6fbfec54ffebbc6e56eb4c56649774e0ab6f0325e62b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/title.png": {
-      "id": "gacha_textures_bronze_title",
-      "relativePath": "gacha/textures_bronze/title.png",
-      "sizeBytes": 11196,
-      "sha256": "c1d37bf23bab64a187e713849561c32bd999ef285f1a8d66495ff10af6ea6ad4",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_bronze/waves.png": {
-      "id": "gacha_textures_bronze_waves",
-      "relativePath": "gacha/textures_bronze/waves.png",
-      "sizeBytes": 17102,
-      "sha256": "804036b448a6a16717c2ff81fbf008a4c52a80a1958440b24ab18372823952d6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_cabinet_bronze/accent.png": {
-      "id": "gacha_textures_cabinet_bronze_accent",
-      "relativePath": "gacha/textures_cabinet_bronze/accent.png",
-      "sizeBytes": 1985,
-      "sha256": "6aa4abadb05669895e2a15e2fbfd1abdc162aac1b0119c3b2a6af1d07f9053f7",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_cabinet_bronze/body.png": {
-      "id": "gacha_textures_cabinet_bronze_body",
-      "relativePath": "gacha/textures_cabinet_bronze/body.png",
-      "sizeBytes": 2501,
-      "sha256": "55cd11f52b9c5d24f511cafdc20b573fc927ae5dd9a8015427b9f340b12b0c04",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_cabinet_bronze/coin.png": {
-      "id": "gacha_textures_cabinet_bronze_coin",
-      "relativePath": "gacha/textures_cabinet_bronze/coin.png",
-      "sizeBytes": 1017,
-      "sha256": "e8bd33526c5c232972f11912f005b7e92ae59e3f26f684242fdb2665284753ce",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_cabinet_bronze/panel.png": {
-      "id": "gacha_textures_cabinet_bronze_panel",
-      "relativePath": "gacha/textures_cabinet_bronze/panel.png",
-      "sizeBytes": 1333,
-      "sha256": "205fc60909549f5053d6dc17ec97c8fe2be57606a482814324e7169e400697b6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_cabinet_bronze/screen.png": {
-      "id": "gacha_textures_cabinet_bronze_screen",
-      "relativePath": "gacha/textures_cabinet_bronze/screen.png",
-      "sizeBytes": 18230,
-      "sha256": "0c5bde98e7c69dd40e9ccaad255938fcbff5bf02e32afa60d442bb2c4af91bb3",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_cabinet_bronze/trim.png": {
-      "id": "gacha_textures_cabinet_bronze_trim",
-      "relativePath": "gacha/textures_cabinet_bronze/trim.png",
-      "sizeBytes": 21259,
-      "sha256": "488784b64f37562b3b58dec81c4d0fd5fd43b61ce25581fb030763cf869ec8af",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/accent.png": {
-      "id": "gacha_textures_diamond_accent",
-      "relativePath": "gacha/textures_diamond/accent.png",
-      "sizeBytes": 434,
-      "sha256": "922f24e3a18611d36feeab7c52ef2bc539d4927a5096148fee88b013650be805",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/body.png": {
-      "id": "gacha_textures_diamond_body",
-      "relativePath": "gacha/textures_diamond/body.png",
-      "sizeBytes": 1146,
-      "sha256": "0a199e55629b8f9fd5733f101a58110cff0302035a6916e7f97f5a9e9ef1635b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/btn_c.png": {
-      "id": "gacha_textures_diamond_btn_c",
-      "relativePath": "gacha/textures_diamond/btn_c.png",
-      "sizeBytes": 369,
-      "sha256": "a3ba858ef477698c11f9384d67406038a4efab54a1913e5a894222259e537b78",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/btn_g.png": {
-      "id": "gacha_textures_diamond_btn_g",
-      "relativePath": "gacha/textures_diamond/btn_g.png",
-      "sizeBytes": 372,
-      "sha256": "59c7fdc6d96987e9dcde1698f7b2ca15feadd297d7ae80188e66e86c66104f88",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/btn_r.png": {
-      "id": "gacha_textures_diamond_btn_r",
-      "relativePath": "gacha/textures_diamond/btn_r.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/btn_y.png": {
-      "id": "gacha_textures_diamond_btn_y",
-      "relativePath": "gacha/textures_diamond/btn_y.png",
-      "sizeBytes": 370,
-      "sha256": "362676e0f2c7af02abeb67be7d8e2b5b08f503a767cee300404bb3ea7f69f311",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/coin.png": {
-      "id": "gacha_textures_diamond_coin",
-      "relativePath": "gacha/textures_diamond/coin.png",
-      "sizeBytes": 998,
-      "sha256": "2d6bddf97aa1b0692333895c7a4844837a8963b8e689e6c298467a8f5fdf451a",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/coin_slot.png": {
-      "id": "gacha_textures_diamond_coin_slot",
-      "relativePath": "gacha/textures_diamond/coin_slot.png",
-      "sizeBytes": 668,
-      "sha256": "f4caeb34f3264e7393d13d43d0688c3b716f8bf057de1c66aeaa960b7ab0b563",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/coin_slot_side.png": {
-      "id": "gacha_textures_diamond_coin_slot_side",
-      "relativePath": "gacha/textures_diamond/coin_slot_side.png",
-      "sizeBytes": 364,
-      "sha256": "fa56f156bc22e9d790bf813061f71c22c75a4f3555425c1d8900a9a94baa91bc",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/cursor.png": {
-      "id": "gacha_textures_diamond_cursor",
-      "relativePath": "gacha/textures_diamond/cursor.png",
-      "sizeBytes": 3206,
-      "sha256": "acc2a733822bc2781d8452d1fc0e770c840e3923b7a006f36e2785212366baab",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/door.png": {
-      "id": "gacha_textures_diamond_door",
-      "relativePath": "gacha/textures_diamond/door.png",
-      "sizeBytes": 913,
-      "sha256": "5d80b9860a60dbcb37b8dc2cfdb2570471a31b1cbff8fa732b078ebd53bef40c",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/door_side.png": {
-      "id": "gacha_textures_diamond_door_side",
-      "relativePath": "gacha/textures_diamond/door_side.png",
-      "sizeBytes": 434,
-      "sha256": "0859bac07734fcc8cba5f6ceaafbbf25586fa574f5a6f69a2a48d27397a02e3e",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/metal.png": {
-      "id": "gacha_textures_diamond_metal",
-      "relativePath": "gacha/textures_diamond/metal.png",
-      "sizeBytes": 335,
-      "sha256": "db95aca11e3695b7563ca4444ef3ddde7712adade1ddbd3d26f67cbfc798aeea",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/neon.png": {
-      "id": "gacha_textures_diamond_neon",
-      "relativePath": "gacha/textures_diamond/neon.png",
-      "sizeBytes": 220,
-      "sha256": "6510bdc6614a62d51644131da3dfd379e9c5d0addc10cd06da05efb4532782c6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/panel.png": {
-      "id": "gacha_textures_diamond_panel",
-      "relativePath": "gacha/textures_diamond/panel.png",
-      "sizeBytes": 600,
-      "sha256": "1039342b5362634efc31797439b6bcaaf2c761af021b773ee2ca48d3cfa95171",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/profile.png": {
-      "id": "gacha_textures_diamond_profile",
-      "relativePath": "gacha/textures_diamond/profile.png",
-      "sizeBytes": 327,
-      "sha256": "a9ed5380c6c85fadb142bfdb1c35c05227feadce9865eedfe2e8429dd40b81d8",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/pulpito.png": {
-      "id": "gacha_textures_diamond_pulpito",
-      "relativePath": "gacha/textures_diamond/pulpito.png",
-      "sizeBytes": 4944,
-      "sha256": "e1a611feb2002664cdbdb82f4db421150c71da02a4e400d57e7d69ec42448ce5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/red.png": {
-      "id": "gacha_textures_diamond_red",
-      "relativePath": "gacha/textures_diamond/red.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/screen.png": {
-      "id": "gacha_textures_diamond_screen",
-      "relativePath": "gacha/textures_diamond/screen.png",
-      "sizeBytes": 1151,
-      "sha256": "9cbfd3ab99b043332bfa6fbfec54ffebbc6e56eb4c56649774e0ab6f0325e62b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/title.png": {
-      "id": "gacha_textures_diamond_title",
-      "relativePath": "gacha/textures_diamond/title.png",
-      "sizeBytes": 11194,
-      "sha256": "533541556e490db3de00530b11db037d318b07c8e9f9f915c21acc5b33635408",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_diamond/waves.png": {
-      "id": "gacha_textures_diamond_waves",
-      "relativePath": "gacha/textures_diamond/waves.png",
-      "sizeBytes": 17102,
-      "sha256": "804036b448a6a16717c2ff81fbf008a4c52a80a1958440b24ab18372823952d6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/accent.png": {
-      "id": "gacha_textures_emerald_accent",
-      "relativePath": "gacha/textures_emerald/accent.png",
-      "sizeBytes": 434,
-      "sha256": "922f24e3a18611d36feeab7c52ef2bc539d4927a5096148fee88b013650be805",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/body.png": {
-      "id": "gacha_textures_emerald_body",
-      "relativePath": "gacha/textures_emerald/body.png",
-      "sizeBytes": 1146,
-      "sha256": "0a199e55629b8f9fd5733f101a58110cff0302035a6916e7f97f5a9e9ef1635b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/btn_c.png": {
-      "id": "gacha_textures_emerald_btn_c",
-      "relativePath": "gacha/textures_emerald/btn_c.png",
-      "sizeBytes": 369,
-      "sha256": "a3ba858ef477698c11f9384d67406038a4efab54a1913e5a894222259e537b78",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/btn_g.png": {
-      "id": "gacha_textures_emerald_btn_g",
-      "relativePath": "gacha/textures_emerald/btn_g.png",
-      "sizeBytes": 372,
-      "sha256": "59c7fdc6d96987e9dcde1698f7b2ca15feadd297d7ae80188e66e86c66104f88",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/btn_r.png": {
-      "id": "gacha_textures_emerald_btn_r",
-      "relativePath": "gacha/textures_emerald/btn_r.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/btn_y.png": {
-      "id": "gacha_textures_emerald_btn_y",
-      "relativePath": "gacha/textures_emerald/btn_y.png",
-      "sizeBytes": 370,
-      "sha256": "362676e0f2c7af02abeb67be7d8e2b5b08f503a767cee300404bb3ea7f69f311",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/coin.png": {
-      "id": "gacha_textures_emerald_coin",
-      "relativePath": "gacha/textures_emerald/coin.png",
-      "sizeBytes": 1057,
-      "sha256": "f8c8d86114186a333bd4b033b884bbb9c6012caa8402a11737d50fe8d7e507d3",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/coin_slot.png": {
-      "id": "gacha_textures_emerald_coin_slot",
-      "relativePath": "gacha/textures_emerald/coin_slot.png",
-      "sizeBytes": 668,
-      "sha256": "f4caeb34f3264e7393d13d43d0688c3b716f8bf057de1c66aeaa960b7ab0b563",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/coin_slot_side.png": {
-      "id": "gacha_textures_emerald_coin_slot_side",
-      "relativePath": "gacha/textures_emerald/coin_slot_side.png",
-      "sizeBytes": 364,
-      "sha256": "fa56f156bc22e9d790bf813061f71c22c75a4f3555425c1d8900a9a94baa91bc",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/cursor.png": {
-      "id": "gacha_textures_emerald_cursor",
-      "relativePath": "gacha/textures_emerald/cursor.png",
-      "sizeBytes": 3206,
-      "sha256": "acc2a733822bc2781d8452d1fc0e770c840e3923b7a006f36e2785212366baab",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/door.png": {
-      "id": "gacha_textures_emerald_door",
-      "relativePath": "gacha/textures_emerald/door.png",
-      "sizeBytes": 913,
-      "sha256": "5d80b9860a60dbcb37b8dc2cfdb2570471a31b1cbff8fa732b078ebd53bef40c",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/door_side.png": {
-      "id": "gacha_textures_emerald_door_side",
-      "relativePath": "gacha/textures_emerald/door_side.png",
-      "sizeBytes": 434,
-      "sha256": "0859bac07734fcc8cba5f6ceaafbbf25586fa574f5a6f69a2a48d27397a02e3e",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/metal.png": {
-      "id": "gacha_textures_emerald_metal",
-      "relativePath": "gacha/textures_emerald/metal.png",
-      "sizeBytes": 335,
-      "sha256": "db95aca11e3695b7563ca4444ef3ddde7712adade1ddbd3d26f67cbfc798aeea",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/neon.png": {
-      "id": "gacha_textures_emerald_neon",
-      "relativePath": "gacha/textures_emerald/neon.png",
-      "sizeBytes": 220,
-      "sha256": "6510bdc6614a62d51644131da3dfd379e9c5d0addc10cd06da05efb4532782c6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/panel.png": {
-      "id": "gacha_textures_emerald_panel",
-      "relativePath": "gacha/textures_emerald/panel.png",
-      "sizeBytes": 600,
-      "sha256": "1039342b5362634efc31797439b6bcaaf2c761af021b773ee2ca48d3cfa95171",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/profile.png": {
-      "id": "gacha_textures_emerald_profile",
-      "relativePath": "gacha/textures_emerald/profile.png",
-      "sizeBytes": 327,
-      "sha256": "a9ed5380c6c85fadb142bfdb1c35c05227feadce9865eedfe2e8429dd40b81d8",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/pulpito.png": {
-      "id": "gacha_textures_emerald_pulpito",
-      "relativePath": "gacha/textures_emerald/pulpito.png",
-      "sizeBytes": 4944,
-      "sha256": "e1a611feb2002664cdbdb82f4db421150c71da02a4e400d57e7d69ec42448ce5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/red.png": {
-      "id": "gacha_textures_emerald_red",
-      "relativePath": "gacha/textures_emerald/red.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/screen.png": {
-      "id": "gacha_textures_emerald_screen",
-      "relativePath": "gacha/textures_emerald/screen.png",
-      "sizeBytes": 1151,
-      "sha256": "9cbfd3ab99b043332bfa6fbfec54ffebbc6e56eb4c56649774e0ab6f0325e62b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/title.png": {
-      "id": "gacha_textures_emerald_title",
-      "relativePath": "gacha/textures_emerald/title.png",
-      "sizeBytes": 11223,
-      "sha256": "dea9af3532e8c261d91d5886bb1752d964eaeb939f4cbcb0c2f336d8ee0bc0aa",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_emerald/waves.png": {
-      "id": "gacha_textures_emerald_waves",
-      "relativePath": "gacha/textures_emerald/waves.png",
-      "sizeBytes": 17102,
-      "sha256": "804036b448a6a16717c2ff81fbf008a4c52a80a1958440b24ab18372823952d6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/accent.png": {
-      "id": "gacha_textures_gold_accent",
-      "relativePath": "gacha/textures_gold/accent.png",
-      "sizeBytes": 434,
-      "sha256": "922f24e3a18611d36feeab7c52ef2bc539d4927a5096148fee88b013650be805",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/body.png": {
-      "id": "gacha_textures_gold_body",
-      "relativePath": "gacha/textures_gold/body.png",
-      "sizeBytes": 1146,
-      "sha256": "0a199e55629b8f9fd5733f101a58110cff0302035a6916e7f97f5a9e9ef1635b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/btn_c.png": {
-      "id": "gacha_textures_gold_btn_c",
-      "relativePath": "gacha/textures_gold/btn_c.png",
-      "sizeBytes": 369,
-      "sha256": "a3ba858ef477698c11f9384d67406038a4efab54a1913e5a894222259e537b78",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/btn_g.png": {
-      "id": "gacha_textures_gold_btn_g",
-      "relativePath": "gacha/textures_gold/btn_g.png",
-      "sizeBytes": 372,
-      "sha256": "59c7fdc6d96987e9dcde1698f7b2ca15feadd297d7ae80188e66e86c66104f88",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/btn_r.png": {
-      "id": "gacha_textures_gold_btn_r",
-      "relativePath": "gacha/textures_gold/btn_r.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/btn_y.png": {
-      "id": "gacha_textures_gold_btn_y",
-      "relativePath": "gacha/textures_gold/btn_y.png",
-      "sizeBytes": 370,
-      "sha256": "362676e0f2c7af02abeb67be7d8e2b5b08f503a767cee300404bb3ea7f69f311",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/coin.png": {
-      "id": "gacha_textures_gold_coin",
-      "relativePath": "gacha/textures_gold/coin.png",
-      "sizeBytes": 984,
-      "sha256": "92ab077a19e2cfc3a7691c0c524d24670eb693d89c5793af8335650f9c5fdc30",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/coin_slot.png": {
-      "id": "gacha_textures_gold_coin_slot",
-      "relativePath": "gacha/textures_gold/coin_slot.png",
-      "sizeBytes": 668,
-      "sha256": "f4caeb34f3264e7393d13d43d0688c3b716f8bf057de1c66aeaa960b7ab0b563",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/coin_slot_side.png": {
-      "id": "gacha_textures_gold_coin_slot_side",
-      "relativePath": "gacha/textures_gold/coin_slot_side.png",
-      "sizeBytes": 364,
-      "sha256": "fa56f156bc22e9d790bf813061f71c22c75a4f3555425c1d8900a9a94baa91bc",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/cursor.png": {
-      "id": "gacha_textures_gold_cursor",
-      "relativePath": "gacha/textures_gold/cursor.png",
-      "sizeBytes": 3206,
-      "sha256": "acc2a733822bc2781d8452d1fc0e770c840e3923b7a006f36e2785212366baab",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/door.png": {
-      "id": "gacha_textures_gold_door",
-      "relativePath": "gacha/textures_gold/door.png",
-      "sizeBytes": 913,
-      "sha256": "5d80b9860a60dbcb37b8dc2cfdb2570471a31b1cbff8fa732b078ebd53bef40c",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/door_side.png": {
-      "id": "gacha_textures_gold_door_side",
-      "relativePath": "gacha/textures_gold/door_side.png",
-      "sizeBytes": 434,
-      "sha256": "0859bac07734fcc8cba5f6ceaafbbf25586fa574f5a6f69a2a48d27397a02e3e",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/metal.png": {
-      "id": "gacha_textures_gold_metal",
-      "relativePath": "gacha/textures_gold/metal.png",
-      "sizeBytes": 335,
-      "sha256": "db95aca11e3695b7563ca4444ef3ddde7712adade1ddbd3d26f67cbfc798aeea",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/neon.png": {
-      "id": "gacha_textures_gold_neon",
-      "relativePath": "gacha/textures_gold/neon.png",
-      "sizeBytes": 220,
-      "sha256": "6510bdc6614a62d51644131da3dfd379e9c5d0addc10cd06da05efb4532782c6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/panel.png": {
-      "id": "gacha_textures_gold_panel",
-      "relativePath": "gacha/textures_gold/panel.png",
-      "sizeBytes": 600,
-      "sha256": "1039342b5362634efc31797439b6bcaaf2c761af021b773ee2ca48d3cfa95171",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/profile.png": {
-      "id": "gacha_textures_gold_profile",
-      "relativePath": "gacha/textures_gold/profile.png",
-      "sizeBytes": 327,
-      "sha256": "a9ed5380c6c85fadb142bfdb1c35c05227feadce9865eedfe2e8429dd40b81d8",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/pulpito.png": {
-      "id": "gacha_textures_gold_pulpito",
-      "relativePath": "gacha/textures_gold/pulpito.png",
-      "sizeBytes": 4944,
-      "sha256": "e1a611feb2002664cdbdb82f4db421150c71da02a4e400d57e7d69ec42448ce5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/red.png": {
-      "id": "gacha_textures_gold_red",
-      "relativePath": "gacha/textures_gold/red.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/screen.png": {
-      "id": "gacha_textures_gold_screen",
-      "relativePath": "gacha/textures_gold/screen.png",
-      "sizeBytes": 1151,
-      "sha256": "9cbfd3ab99b043332bfa6fbfec54ffebbc6e56eb4c56649774e0ab6f0325e62b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/title.png": {
-      "id": "gacha_textures_gold_title",
-      "relativePath": "gacha/textures_gold/title.png",
-      "sizeBytes": 11198,
-      "sha256": "45516001f2adac44d6ad2b1981cd76337c5d4a8c116ba7e6282b92da98616c93",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_gold/waves.png": {
-      "id": "gacha_textures_gold_waves",
-      "relativePath": "gacha/textures_gold/waves.png",
-      "sizeBytes": 17102,
-      "sha256": "804036b448a6a16717c2ff81fbf008a4c52a80a1958440b24ab18372823952d6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/accent.png": {
-      "id": "gacha_textures_iridium_accent",
-      "relativePath": "gacha/textures_iridium/accent.png",
-      "sizeBytes": 434,
-      "sha256": "922f24e3a18611d36feeab7c52ef2bc539d4927a5096148fee88b013650be805",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/body.png": {
-      "id": "gacha_textures_iridium_body",
-      "relativePath": "gacha/textures_iridium/body.png",
-      "sizeBytes": 1146,
-      "sha256": "0a199e55629b8f9fd5733f101a58110cff0302035a6916e7f97f5a9e9ef1635b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/btn_c.png": {
-      "id": "gacha_textures_iridium_btn_c",
-      "relativePath": "gacha/textures_iridium/btn_c.png",
-      "sizeBytes": 369,
-      "sha256": "a3ba858ef477698c11f9384d67406038a4efab54a1913e5a894222259e537b78",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/btn_g.png": {
-      "id": "gacha_textures_iridium_btn_g",
-      "relativePath": "gacha/textures_iridium/btn_g.png",
-      "sizeBytes": 372,
-      "sha256": "59c7fdc6d96987e9dcde1698f7b2ca15feadd297d7ae80188e66e86c66104f88",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/btn_r.png": {
-      "id": "gacha_textures_iridium_btn_r",
-      "relativePath": "gacha/textures_iridium/btn_r.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/btn_y.png": {
-      "id": "gacha_textures_iridium_btn_y",
-      "relativePath": "gacha/textures_iridium/btn_y.png",
-      "sizeBytes": 370,
-      "sha256": "362676e0f2c7af02abeb67be7d8e2b5b08f503a767cee300404bb3ea7f69f311",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/coin.png": {
-      "id": "gacha_textures_iridium_coin",
-      "relativePath": "gacha/textures_iridium/coin.png",
-      "sizeBytes": 1363,
-      "sha256": "a1343b336a97f842126d23eb95a0c9d0b8aecb2be79f96fa71f386bf9a30ca7f",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/coin_slot.png": {
-      "id": "gacha_textures_iridium_coin_slot",
-      "relativePath": "gacha/textures_iridium/coin_slot.png",
-      "sizeBytes": 668,
-      "sha256": "f4caeb34f3264e7393d13d43d0688c3b716f8bf057de1c66aeaa960b7ab0b563",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/coin_slot_side.png": {
-      "id": "gacha_textures_iridium_coin_slot_side",
-      "relativePath": "gacha/textures_iridium/coin_slot_side.png",
-      "sizeBytes": 364,
-      "sha256": "fa56f156bc22e9d790bf813061f71c22c75a4f3555425c1d8900a9a94baa91bc",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/cursor.png": {
-      "id": "gacha_textures_iridium_cursor",
-      "relativePath": "gacha/textures_iridium/cursor.png",
-      "sizeBytes": 3206,
-      "sha256": "acc2a733822bc2781d8452d1fc0e770c840e3923b7a006f36e2785212366baab",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/door.png": {
-      "id": "gacha_textures_iridium_door",
-      "relativePath": "gacha/textures_iridium/door.png",
-      "sizeBytes": 913,
-      "sha256": "5d80b9860a60dbcb37b8dc2cfdb2570471a31b1cbff8fa732b078ebd53bef40c",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/door_side.png": {
-      "id": "gacha_textures_iridium_door_side",
-      "relativePath": "gacha/textures_iridium/door_side.png",
-      "sizeBytes": 434,
-      "sha256": "0859bac07734fcc8cba5f6ceaafbbf25586fa574f5a6f69a2a48d27397a02e3e",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/metal.png": {
-      "id": "gacha_textures_iridium_metal",
-      "relativePath": "gacha/textures_iridium/metal.png",
-      "sizeBytes": 335,
-      "sha256": "db95aca11e3695b7563ca4444ef3ddde7712adade1ddbd3d26f67cbfc798aeea",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/neon.png": {
-      "id": "gacha_textures_iridium_neon",
-      "relativePath": "gacha/textures_iridium/neon.png",
-      "sizeBytes": 220,
-      "sha256": "6510bdc6614a62d51644131da3dfd379e9c5d0addc10cd06da05efb4532782c6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/panel.png": {
-      "id": "gacha_textures_iridium_panel",
-      "relativePath": "gacha/textures_iridium/panel.png",
-      "sizeBytes": 600,
-      "sha256": "1039342b5362634efc31797439b6bcaaf2c761af021b773ee2ca48d3cfa95171",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/profile.png": {
-      "id": "gacha_textures_iridium_profile",
-      "relativePath": "gacha/textures_iridium/profile.png",
-      "sizeBytes": 327,
-      "sha256": "a9ed5380c6c85fadb142bfdb1c35c05227feadce9865eedfe2e8429dd40b81d8",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/pulpito.png": {
-      "id": "gacha_textures_iridium_pulpito",
-      "relativePath": "gacha/textures_iridium/pulpito.png",
-      "sizeBytes": 4944,
-      "sha256": "e1a611feb2002664cdbdb82f4db421150c71da02a4e400d57e7d69ec42448ce5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/red.png": {
-      "id": "gacha_textures_iridium_red",
-      "relativePath": "gacha/textures_iridium/red.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/screen.png": {
-      "id": "gacha_textures_iridium_screen",
-      "relativePath": "gacha/textures_iridium/screen.png",
-      "sizeBytes": 1151,
-      "sha256": "9cbfd3ab99b043332bfa6fbfec54ffebbc6e56eb4c56649774e0ab6f0325e62b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/title.png": {
-      "id": "gacha_textures_iridium_title",
-      "relativePath": "gacha/textures_iridium/title.png",
-      "sizeBytes": 11318,
-      "sha256": "2dcdabdbf3977f9922495604ac27dc711457a16a82eb82223189f4d7cdaa9ca5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_iridium/waves.png": {
-      "id": "gacha_textures_iridium_waves",
-      "relativePath": "gacha/textures_iridium/waves.png",
-      "sizeBytes": 17102,
-      "sha256": "804036b448a6a16717c2ff81fbf008a4c52a80a1958440b24ab18372823952d6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/accent.png": {
-      "id": "gacha_textures_silver_accent",
-      "relativePath": "gacha/textures_silver/accent.png",
-      "sizeBytes": 434,
-      "sha256": "922f24e3a18611d36feeab7c52ef2bc539d4927a5096148fee88b013650be805",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/body.png": {
-      "id": "gacha_textures_silver_body",
-      "relativePath": "gacha/textures_silver/body.png",
-      "sizeBytes": 1146,
-      "sha256": "0a199e55629b8f9fd5733f101a58110cff0302035a6916e7f97f5a9e9ef1635b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/btn_c.png": {
-      "id": "gacha_textures_silver_btn_c",
-      "relativePath": "gacha/textures_silver/btn_c.png",
-      "sizeBytes": 369,
-      "sha256": "a3ba858ef477698c11f9384d67406038a4efab54a1913e5a894222259e537b78",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/btn_g.png": {
-      "id": "gacha_textures_silver_btn_g",
-      "relativePath": "gacha/textures_silver/btn_g.png",
-      "sizeBytes": 372,
-      "sha256": "59c7fdc6d96987e9dcde1698f7b2ca15feadd297d7ae80188e66e86c66104f88",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/btn_r.png": {
-      "id": "gacha_textures_silver_btn_r",
-      "relativePath": "gacha/textures_silver/btn_r.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/btn_y.png": {
-      "id": "gacha_textures_silver_btn_y",
-      "relativePath": "gacha/textures_silver/btn_y.png",
-      "sizeBytes": 370,
-      "sha256": "362676e0f2c7af02abeb67be7d8e2b5b08f503a767cee300404bb3ea7f69f311",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/coin.png": {
-      "id": "gacha_textures_silver_coin",
-      "relativePath": "gacha/textures_silver/coin.png",
-      "sizeBytes": 998,
-      "sha256": "1e114140f937c4e798237d8850c0376f05352ea235921045c2e28e8cb0d45110",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/coin_slot.png": {
-      "id": "gacha_textures_silver_coin_slot",
-      "relativePath": "gacha/textures_silver/coin_slot.png",
-      "sizeBytes": 668,
-      "sha256": "f4caeb34f3264e7393d13d43d0688c3b716f8bf057de1c66aeaa960b7ab0b563",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/coin_slot_side.png": {
-      "id": "gacha_textures_silver_coin_slot_side",
-      "relativePath": "gacha/textures_silver/coin_slot_side.png",
-      "sizeBytes": 364,
-      "sha256": "fa56f156bc22e9d790bf813061f71c22c75a4f3555425c1d8900a9a94baa91bc",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/cursor.png": {
-      "id": "gacha_textures_silver_cursor",
-      "relativePath": "gacha/textures_silver/cursor.png",
-      "sizeBytes": 3206,
-      "sha256": "acc2a733822bc2781d8452d1fc0e770c840e3923b7a006f36e2785212366baab",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/door.png": {
-      "id": "gacha_textures_silver_door",
-      "relativePath": "gacha/textures_silver/door.png",
-      "sizeBytes": 913,
-      "sha256": "5d80b9860a60dbcb37b8dc2cfdb2570471a31b1cbff8fa732b078ebd53bef40c",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/door_side.png": {
-      "id": "gacha_textures_silver_door_side",
-      "relativePath": "gacha/textures_silver/door_side.png",
-      "sizeBytes": 434,
-      "sha256": "0859bac07734fcc8cba5f6ceaafbbf25586fa574f5a6f69a2a48d27397a02e3e",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/metal.png": {
-      "id": "gacha_textures_silver_metal",
-      "relativePath": "gacha/textures_silver/metal.png",
-      "sizeBytes": 335,
-      "sha256": "db95aca11e3695b7563ca4444ef3ddde7712adade1ddbd3d26f67cbfc798aeea",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/neon.png": {
-      "id": "gacha_textures_silver_neon",
-      "relativePath": "gacha/textures_silver/neon.png",
-      "sizeBytes": 220,
-      "sha256": "6510bdc6614a62d51644131da3dfd379e9c5d0addc10cd06da05efb4532782c6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/panel.png": {
-      "id": "gacha_textures_silver_panel",
-      "relativePath": "gacha/textures_silver/panel.png",
-      "sizeBytes": 600,
-      "sha256": "1039342b5362634efc31797439b6bcaaf2c761af021b773ee2ca48d3cfa95171",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/profile.png": {
-      "id": "gacha_textures_silver_profile",
-      "relativePath": "gacha/textures_silver/profile.png",
-      "sizeBytes": 327,
-      "sha256": "a9ed5380c6c85fadb142bfdb1c35c05227feadce9865eedfe2e8429dd40b81d8",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/pulpito.png": {
-      "id": "gacha_textures_silver_pulpito",
-      "relativePath": "gacha/textures_silver/pulpito.png",
-      "sizeBytes": 4944,
-      "sha256": "e1a611feb2002664cdbdb82f4db421150c71da02a4e400d57e7d69ec42448ce5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/red.png": {
-      "id": "gacha_textures_silver_red",
-      "relativePath": "gacha/textures_silver/red.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/screen.png": {
-      "id": "gacha_textures_silver_screen",
-      "relativePath": "gacha/textures_silver/screen.png",
-      "sizeBytes": 1151,
-      "sha256": "9cbfd3ab99b043332bfa6fbfec54ffebbc6e56eb4c56649774e0ab6f0325e62b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/title.png": {
-      "id": "gacha_textures_silver_title",
-      "relativePath": "gacha/textures_silver/title.png",
-      "sizeBytes": 11201,
-      "sha256": "d0bbc0e02afa053a86109df024584c103c39a9d949d35c55277a958ee7bdb4ac",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_silver/waves.png": {
-      "id": "gacha_textures_silver_waves",
-      "relativePath": "gacha/textures_silver/waves.png",
-      "sizeBytes": 17102,
-      "sha256": "804036b448a6a16717c2ff81fbf008a4c52a80a1958440b24ab18372823952d6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/accent.png": {
-      "id": "gacha_textures_ultra_accent",
-      "relativePath": "gacha/textures_ultra/accent.png",
-      "sizeBytes": 434,
-      "sha256": "922f24e3a18611d36feeab7c52ef2bc539d4927a5096148fee88b013650be805",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/body.png": {
-      "id": "gacha_textures_ultra_body",
-      "relativePath": "gacha/textures_ultra/body.png",
-      "sizeBytes": 1146,
-      "sha256": "0a199e55629b8f9fd5733f101a58110cff0302035a6916e7f97f5a9e9ef1635b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/btn_c.png": {
-      "id": "gacha_textures_ultra_btn_c",
-      "relativePath": "gacha/textures_ultra/btn_c.png",
-      "sizeBytes": 369,
-      "sha256": "a3ba858ef477698c11f9384d67406038a4efab54a1913e5a894222259e537b78",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/btn_g.png": {
-      "id": "gacha_textures_ultra_btn_g",
-      "relativePath": "gacha/textures_ultra/btn_g.png",
-      "sizeBytes": 372,
-      "sha256": "59c7fdc6d96987e9dcde1698f7b2ca15feadd297d7ae80188e66e86c66104f88",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/btn_r.png": {
-      "id": "gacha_textures_ultra_btn_r",
-      "relativePath": "gacha/textures_ultra/btn_r.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/btn_y.png": {
-      "id": "gacha_textures_ultra_btn_y",
-      "relativePath": "gacha/textures_ultra/btn_y.png",
-      "sizeBytes": 370,
-      "sha256": "362676e0f2c7af02abeb67be7d8e2b5b08f503a767cee300404bb3ea7f69f311",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/coin.png": {
-      "id": "gacha_textures_ultra_coin",
-      "relativePath": "gacha/textures_ultra/coin.png",
-      "sizeBytes": 3056,
-      "sha256": "1f2295864f066dee5e90a383737256521fc5b9ff4bcc6aabee86ac58ee166b8c",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/coin_slot.png": {
-      "id": "gacha_textures_ultra_coin_slot",
-      "relativePath": "gacha/textures_ultra/coin_slot.png",
-      "sizeBytes": 668,
-      "sha256": "f4caeb34f3264e7393d13d43d0688c3b716f8bf057de1c66aeaa960b7ab0b563",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/coin_slot_side.png": {
-      "id": "gacha_textures_ultra_coin_slot_side",
-      "relativePath": "gacha/textures_ultra/coin_slot_side.png",
-      "sizeBytes": 364,
-      "sha256": "fa56f156bc22e9d790bf813061f71c22c75a4f3555425c1d8900a9a94baa91bc",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/cursor.png": {
-      "id": "gacha_textures_ultra_cursor",
-      "relativePath": "gacha/textures_ultra/cursor.png",
-      "sizeBytes": 3206,
-      "sha256": "acc2a733822bc2781d8452d1fc0e770c840e3923b7a006f36e2785212366baab",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/door.png": {
-      "id": "gacha_textures_ultra_door",
-      "relativePath": "gacha/textures_ultra/door.png",
-      "sizeBytes": 913,
-      "sha256": "5d80b9860a60dbcb37b8dc2cfdb2570471a31b1cbff8fa732b078ebd53bef40c",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/door_side.png": {
-      "id": "gacha_textures_ultra_door_side",
-      "relativePath": "gacha/textures_ultra/door_side.png",
-      "sizeBytes": 434,
-      "sha256": "0859bac07734fcc8cba5f6ceaafbbf25586fa574f5a6f69a2a48d27397a02e3e",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/metal.png": {
-      "id": "gacha_textures_ultra_metal",
-      "relativePath": "gacha/textures_ultra/metal.png",
-      "sizeBytes": 335,
-      "sha256": "db95aca11e3695b7563ca4444ef3ddde7712adade1ddbd3d26f67cbfc798aeea",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/neon.png": {
-      "id": "gacha_textures_ultra_neon",
-      "relativePath": "gacha/textures_ultra/neon.png",
-      "sizeBytes": 220,
-      "sha256": "6510bdc6614a62d51644131da3dfd379e9c5d0addc10cd06da05efb4532782c6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/panel.png": {
-      "id": "gacha_textures_ultra_panel",
-      "relativePath": "gacha/textures_ultra/panel.png",
-      "sizeBytes": 600,
-      "sha256": "1039342b5362634efc31797439b6bcaaf2c761af021b773ee2ca48d3cfa95171",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/profile.png": {
-      "id": "gacha_textures_ultra_profile",
-      "relativePath": "gacha/textures_ultra/profile.png",
-      "sizeBytes": 327,
-      "sha256": "a9ed5380c6c85fadb142bfdb1c35c05227feadce9865eedfe2e8429dd40b81d8",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/pulpito.png": {
-      "id": "gacha_textures_ultra_pulpito",
-      "relativePath": "gacha/textures_ultra/pulpito.png",
-      "sizeBytes": 4944,
-      "sha256": "e1a611feb2002664cdbdb82f4db421150c71da02a4e400d57e7d69ec42448ce5",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/red.png": {
-      "id": "gacha_textures_ultra_red",
-      "relativePath": "gacha/textures_ultra/red.png",
-      "sizeBytes": 369,
-      "sha256": "eceee87a9f35f75c2003bfab77f4cfacf44cd67e55d8edb86685f93e541b0364",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/screen.png": {
-      "id": "gacha_textures_ultra_screen",
-      "relativePath": "gacha/textures_ultra/screen.png",
-      "sizeBytes": 1151,
-      "sha256": "9cbfd3ab99b043332bfa6fbfec54ffebbc6e56eb4c56649774e0ab6f0325e62b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/title.png": {
-      "id": "gacha_textures_ultra_title",
-      "relativePath": "gacha/textures_ultra/title.png",
-      "sizeBytes": 12115,
-      "sha256": "ea4dd99ffdbf1eb2a8c5545f877d4c3cc219d35716418075268e02fbc53f2208",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/textures_ultra/waves.png": {
-      "id": "gacha_textures_ultra_waves",
-      "relativePath": "gacha/textures_ultra/waves.png",
-      "sizeBytes": 17102,
-      "sha256": "804036b448a6a16717c2ff81fbf008a4c52a80a1958440b24ab18372823952d6",
-      "extension": ".png",
-      "category": "gacha"
-    },
     "gacha/title_crystaltides.png": {
       "id": "gacha_title_crystaltides",
       "relativePath": "gacha/title_crystaltides.png",
       "sizeBytes": 6774,
       "sha256": "ee701dd6eef60dfcfd64f51391935851a5dfe956adcc3ad5d8970b93ba6e964d",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/_body_debug.png": {
-      "id": "gacha__body_debug",
-      "relativePath": "gacha/_body_debug.png",
-      "sizeBytes": 3001,
-      "sha256": "20fef8bf44375bd8e1185a314dfc7917345cb50ddac68e4d6b9077309c0938ad",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/_coin_debug.png": {
-      "id": "gacha__coin_debug",
-      "relativePath": "gacha/_coin_debug.png",
-      "sizeBytes": 3911,
-      "sha256": "6ee0509a8a7cd1bfd3213346f50758ca9e4d7fac048ff6ab375e006e77eaf2a4",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/_coin_slot_debug.png": {
-      "id": "gacha__coin_slot_debug",
-      "relativePath": "gacha/_coin_slot_debug.png",
-      "sizeBytes": 667,
-      "sha256": "a60e4084fd9a13da19cbde174857b078576de3b4842feaa0242d34cfb3a6fb5b",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/_cursor_debug.png": {
-      "id": "gacha__cursor_debug",
-      "relativePath": "gacha/_cursor_debug.png",
-      "sizeBytes": 2121,
-      "sha256": "83d3f4aec093315c6207997f98056327f74f013bfc5d056400d5cd77234f2f4f",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/_cursor_side.png": {
-      "id": "gacha__cursor_side",
-      "relativePath": "gacha/_cursor_side.png",
-      "sizeBytes": 3109,
-      "sha256": "7992baa4a2d9d1807acc9015f714a2c208809a1e025f89ac1c200d2b5c4a545d",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/_door_debug.png": {
-      "id": "gacha__door_debug",
-      "relativePath": "gacha/_door_debug.png",
-      "sizeBytes": 943,
-      "sha256": "4f877b72e155e57f8f260c4962274800250290a8964556ef4052788f50f493f6",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/_door_side_debug.png": {
-      "id": "gacha__door_side_debug",
-      "relativePath": "gacha/_door_side_debug.png",
-      "sizeBytes": 461,
-      "sha256": "b143095bf6b341eb34129e8431503102039f86409e292a3e0708f0ecf8939332",
-      "extension": ".png",
-      "category": "gacha"
-    },
-    "gacha/_title_debug.png": {
-      "id": "gacha__title_debug",
-      "relativePath": "gacha/_title_debug.png",
-      "sizeBytes": 7166,
-      "sha256": "ff981b9eac836480c9dd009f67efcb43b35f6f8db4fb9fa2b6387afaeb65d947",
       "extension": ".png",
       "category": "gacha"
     },
@@ -5447,8 +4023,8 @@
     "mobs_of_mythology/automaton.geo.json": {
       "id": "mobs_of_mythology_automaton_geo",
       "relativePath": "mobs_of_mythology/automaton.geo.json",
-      "sizeBytes": 17881,
-      "sha256": "28d4b7aaf1e05a8dce76594e2141d0177f916c4bef9b4691eedd1838f7128f26",
+      "sizeBytes": 16986,
+      "sha256": "900566e5cf5ebd59f92615dcc76e1cfd75b345da319cdd7c70adafa57f98c888",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
@@ -5463,8 +4039,8 @@
     "mobs_of_mythology/basilisk.geo.json": {
       "id": "mobs_of_mythology_basilisk_geo",
       "relativePath": "mobs_of_mythology/basilisk.geo.json",
-      "sizeBytes": 17563,
-      "sha256": "fee79e2bc28fccb0ebf9a8404ff21e1849951dcdeabd9131b2f1200e4416c283",
+      "sizeBytes": 16686,
+      "sha256": "4e8cb22179e449a34e38a20dd63e9e5d33b13974c6ad551acd8ec3053263293e",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
@@ -5479,8 +4055,8 @@
     "mobs_of_mythology/chupacabra.geo.json": {
       "id": "mobs_of_mythology_chupacabra_geo",
       "relativePath": "mobs_of_mythology/chupacabra.geo.json",
-      "sizeBytes": 10218,
-      "sha256": "0c62f81df528741d0aa2af301219b0ec28a2284a2c3e5dff1d1a6d4420a0143b",
+      "sizeBytes": 9701,
+      "sha256": "ad12d03e1aa81d89b6652017e4016238bf80f4ab3dbf7ac825d1c7ef3f1bdc51",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
@@ -5495,32 +4071,32 @@
     "mobs_of_mythology/drake.geo.json": {
       "id": "mobs_of_mythology_drake_geo",
       "relativePath": "mobs_of_mythology/drake.geo.json",
-      "sizeBytes": 17169,
-      "sha256": "2b2b1ed5e67f0cf0ea66715ea6c8b793255259c28534265100c6efafe70f8066",
+      "sizeBytes": 16318,
+      "sha256": "0ec974d45d28136559463a1e22a9e2940215d4f7e69d6bc10ecbe5da36b6ab23",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
     "mobs_of_mythology/kobold.geo.json": {
       "id": "mobs_of_mythology_kobold_geo",
       "relativePath": "mobs_of_mythology/kobold.geo.json",
-      "sizeBytes": 11070,
-      "sha256": "8810fea2b4870633b97186d1c93ddb66ac641535ea9994589a9d5d4788a7e398",
+      "sizeBytes": 10513,
+      "sha256": "601b14963a823717ee6e64ec6187af4dc500ab3f0897cef0c85b5612bb736333",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
     "mobs_of_mythology/kobold_warrior.geo.json": {
       "id": "mobs_of_mythology_kobold_warrior_geo",
       "relativePath": "mobs_of_mythology/kobold_warrior.geo.json",
-      "sizeBytes": 17405,
-      "sha256": "8a32413bd8e0d452c8b718659691aed9bf29fa702d63c9351ae9ca84da8e8e89",
+      "sizeBytes": 16529,
+      "sha256": "9eb1cfbf90c3009fc4ded4f8f5ddcd13fa49faeda8f0e9193dc7476b2a1862b9",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
     "mobs_of_mythology/pegasus.geo.json": {
       "id": "mobs_of_mythology_pegasus_geo",
       "relativePath": "mobs_of_mythology/pegasus.geo.json",
-      "sizeBytes": 61712,
-      "sha256": "1b14933d95a227a780743c45aeb8c3fdf51715650cb613d2e3510a6406774f6a",
+      "sizeBytes": 59045,
+      "sha256": "45835625dd946df58fdf968d6ac1764d5fcc786442005a007c592526a538ed8a",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
@@ -5535,16 +4111,16 @@
     "mobs_of_mythology/sporeling.geo.json": {
       "id": "mobs_of_mythology_sporeling_geo",
       "relativePath": "mobs_of_mythology/sporeling.geo.json",
-      "sizeBytes": 3753,
-      "sha256": "ccb8b0637df127fef3327d6d0b6d4a11769f7a73b7b868a69e5c589da4490560",
+      "sizeBytes": 3561,
+      "sha256": "f15a09f43347095b32a2cd53fdfcaaa31e7f82504ce1b4cbc1512765b8229dcc",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
     "mobs_of_mythology/wendigo.geo.json": {
       "id": "mobs_of_mythology_wendigo_geo",
       "relativePath": "mobs_of_mythology/wendigo.geo.json",
-      "sizeBytes": 21816,
-      "sha256": "e5726ca335a5a32eedecb537ecf7ee4f040858a264250ac5cd31fb92d994bc5d",
+      "sizeBytes": 20727,
+      "sha256": "b1c652706974a7b174375b1a5894d0bce1c39b71f566a68471da86b135e74573",
       "extension": ".json",
       "category": "mobs_of_mythology"
     },
@@ -5559,8 +4135,8 @@
     "mowziesmobs/bluff.geo.json": {
       "id": "mowziesmobs_bluff_geo",
       "relativePath": "mowziesmobs/bluff.geo.json",
-      "sizeBytes": 2211,
-      "sha256": "ceda25b7b22e88bc4e5353ab715fdb18f25b8bde9503b54ef843e18aae9d77bd",
+      "sizeBytes": 2121,
+      "sha256": "f6a0cd71cdd96f6e1c59860e9d1d110b31627f719567385ad13c6e74eaed01af",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5575,32 +4151,32 @@
     "mowziesmobs/boulder_1.geo.json": {
       "id": "mowziesmobs_boulder_1_geo",
       "relativePath": "mowziesmobs/boulder_1.geo.json",
-      "sizeBytes": 6091,
-      "sha256": "e2bb366fa326bf2f47f49389cff9cc6afb45971fec4951998f6b17674dec0489",
+      "sizeBytes": 5912,
+      "sha256": "e887b796729f36397488d6a01a75af77e1cf7853d808e699d01e39007048686d",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/boulder_2.geo.json": {
       "id": "mowziesmobs_boulder_2_geo",
       "relativePath": "mowziesmobs/boulder_2.geo.json",
-      "sizeBytes": 16657,
-      "sha256": "6257ac24db8057638ff16503fedf265d5c9cef462baddeb6cd32fd0e828a8db3",
+      "sizeBytes": 16179,
+      "sha256": "f6720b17acc061693236b1a4f755930dfada3db8e49afff09ec4f6054ce3342a",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/boulder_3.geo.json": {
       "id": "mowziesmobs_boulder_3_geo",
       "relativePath": "mowziesmobs/boulder_3.geo.json",
-      "sizeBytes": 21303,
-      "sha256": "1d8e50432ee269ddbaad662600544691b05e09fbe2dce81c162aac523073dab2",
+      "sizeBytes": 20692,
+      "sha256": "390c65539a38b2e1f6e5dd935b06d0ef3ef2c7c472c503245f2da8ea2f694a50",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/earthrend_gauntlet.geo.json": {
       "id": "mowziesmobs_earthrend_gauntlet_geo",
       "relativePath": "mowziesmobs/earthrend_gauntlet.geo.json",
-      "sizeBytes": 6843,
-      "sha256": "531b2904bc3d4195e836c2cfaa35f8ecc43592624830a28c05b9bc68685af71d",
+      "sizeBytes": 6591,
+      "sha256": "470daefa8dfd9212cde9c1330bb52b08686638e4a9cd70336af5228e44794817",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5615,8 +4191,8 @@
     "mowziesmobs/earth_spike.geo.json": {
       "id": "mowziesmobs_earth_spike_geo",
       "relativePath": "mowziesmobs/earth_spike.geo.json",
-      "sizeBytes": 1817,
-      "sha256": "c9671f431378a0bdccc1d121f2b5ac5be6f99fd2d7fcde80e480af124f48b04d",
+      "sizeBytes": 1740,
+      "sha256": "c7337b914d96d13f49e60eac1c0d8b894dc2eab4f817bae2c3c3de1939e22950",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5639,8 +4215,8 @@
     "mowziesmobs/geomancer_armor.geo.json": {
       "id": "mowziesmobs_geomancer_armor_geo",
       "relativePath": "mowziesmobs/geomancer_armor.geo.json",
-      "sizeBytes": 7398,
-      "sha256": "3059c56fa2778b2d710c2a528bb88ee23386d69c3eae7f4033fadd0c0205b76f",
+      "sizeBytes": 7156,
+      "sha256": "d2e6b6e995ecd357b839f35899271576eeec7f913b21a7a3eeeeea423bc89b6a",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5655,16 +4231,16 @@
     "mowziesmobs/geomancy_pillar.geo.json": {
       "id": "mowziesmobs_geomancy_pillar_geo",
       "relativePath": "mowziesmobs/geomancy_pillar.geo.json",
-      "sizeBytes": 10969,
-      "sha256": "c183c71936543aac73fd656375cffbd054e1c608ac6c845a74306617d8fbeb0f",
+      "sizeBytes": 10493,
+      "sha256": "b0d999e1ebfb596c2b850613b4908824d75c44fff1d51b6a4d795e1ad5a26af8",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/gong.geo.json": {
       "id": "mowziesmobs_gong_geo",
       "relativePath": "mowziesmobs/gong.geo.json",
-      "sizeBytes": 1516,
-      "sha256": "c753aecfe075a20d71e76ecdc1a59d674e89482b613f4fecd19b04388f0008a0",
+      "sizeBytes": 1468,
+      "sha256": "1191d960bb79deca5062f91862b99ec18723ca43b48d8106466fc43561325322",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5679,64 +4255,64 @@
     "mowziesmobs/mask_bliss.geo.json": {
       "id": "mowziesmobs_mask_bliss_geo",
       "relativePath": "mowziesmobs/mask_bliss.geo.json",
-      "sizeBytes": 2461,
-      "sha256": "9f92d45164b620a414f84aa796547c4e76dca7e5bbcfbd27e175f249aa47e564",
+      "sizeBytes": 2391,
+      "sha256": "ff3d3603900435cb88f4a69fcfd89e3057568dff278decf229e70ad9531bf249",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/mask_faith.geo.json": {
       "id": "mowziesmobs_mask_faith_geo",
       "relativePath": "mowziesmobs/mask_faith.geo.json",
-      "sizeBytes": 2797,
-      "sha256": "64d06738924cadd2a8683fc36f15f9fd202c5ea771428f2a0da32fc9ab8c2f5d",
+      "sizeBytes": 2724,
+      "sha256": "fb061a8ce852ea246ef853d25a1a9313439a863e4452a0112647246ff2427c7f",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/mask_fear.geo.json": {
       "id": "mowziesmobs_mask_fear_geo",
       "relativePath": "mowziesmobs/mask_fear.geo.json",
-      "sizeBytes": 3250,
-      "sha256": "5876303836cd2d9696224858a77cd5dbc0cff4a10515cf620d83b67f0079ed93",
+      "sizeBytes": 3166,
+      "sha256": "b89d470b5277f6ab81382631e8700d7099954b2639f5abb14b13ff40a2f84d1f",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/mask_fury.geo.json": {
       "id": "mowziesmobs_mask_fury_geo",
       "relativePath": "mowziesmobs/mask_fury.geo.json",
-      "sizeBytes": 2923,
-      "sha256": "3423e9b194b52590765134877f1816b3949754866d868491dd2839ffcf2b732a",
+      "sizeBytes": 2841,
+      "sha256": "b6695b37363e4357c92b4d3f8d9328ebd983fd09c2816785c1a90e755d2017cc",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/mask_misery.geo.json": {
       "id": "mowziesmobs_mask_misery_geo",
       "relativePath": "mowziesmobs/mask_misery.geo.json",
-      "sizeBytes": 3125,
-      "sha256": "a7c38b60db631eb33089b0bc52aa451eb492f29a204de4b4a4a501cd57ffd0f4",
+      "sizeBytes": 3051,
+      "sha256": "5e676d50ec3495a0a7f552400ddfd39c72c75b1e93ae7a352e2e4741d2877e7f",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/mask_rage.geo.json": {
       "id": "mowziesmobs_mask_rage_geo",
       "relativePath": "mowziesmobs/mask_rage.geo.json",
-      "sizeBytes": 2874,
-      "sha256": "0100eedf641f4a5f0a54e766109ccf54cbc3decf09357375a3d4ece1385aa35d",
+      "sizeBytes": 2801,
+      "sha256": "fbeaf14f5f856c1c4da1f19549b13127c62fdbd1053f628c4a0a5c6828816595",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/rock_sling.geo.json": {
       "id": "mowziesmobs_rock_sling_geo",
       "relativePath": "mowziesmobs/rock_sling.geo.json",
-      "sizeBytes": 808,
-      "sha256": "b05920de4d311fe5483a34df032b8c0207c02f3fb55f51e555db9fa145b36b4d",
+      "sizeBytes": 780,
+      "sha256": "f977b5d4868b3703b1c7addae9313f6e090f4a2e6fe7ec738df7b53ec99465c3",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/sculptor.geo.json": {
       "id": "mowziesmobs_sculptor_geo",
       "relativePath": "mowziesmobs/sculptor.geo.json",
-      "sizeBytes": 30294,
-      "sha256": "2f9371774c70400df52abd80fd240c68bc23a1a36b9a2fd82cf570ede7290302",
+      "sizeBytes": 29253,
+      "sha256": "a13e326ae513b2c63ca28fc60b9deaa2c3e950e9135bb35dad156dc3f6dc32f5",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5751,8 +4327,8 @@
     "mowziesmobs/sculptor_staff.geo.json": {
       "id": "mowziesmobs_sculptor_staff_geo",
       "relativePath": "mowziesmobs/sculptor_staff.geo.json",
-      "sizeBytes": 1385,
-      "sha256": "44e307ac7b3b2a6928339422446839b600037342cebe660184939bb2185b0a11",
+      "sizeBytes": 1339,
+      "sha256": "fad9c7cbdf6cfdb6e2a4680050409345b470cd066d29248fab56ad6260042aab",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5767,16 +4343,16 @@
     "mowziesmobs/sol_visage.geo.json": {
       "id": "mowziesmobs_sol_visage_geo",
       "relativePath": "mowziesmobs/sol_visage.geo.json",
-      "sizeBytes": 5032,
-      "sha256": "ce3148936f5a4c1922f56f4bac934622a6b702f0f17220e696f6967f97535383",
+      "sizeBytes": 4868,
+      "sha256": "0a2bc5f6f5bfc101463fa5b325d2aa2ba37125a46cafc34460654b49fb29056a",
       "extension": ".json",
       "category": "mowziesmobs"
     },
     "mowziesmobs/umvuthana.geo.json": {
       "id": "mowziesmobs_umvuthana_geo",
       "relativePath": "mowziesmobs/umvuthana.geo.json",
-      "sizeBytes": 15258,
-      "sha256": "46b128aebdae536a4c02aba2c996c09df02aa5f42c0162103a5023af8ee97263",
+      "sizeBytes": 14694,
+      "sha256": "0e8140a2304fbbfaf7ac73642f4f3b3d92ad99b00ae557d1f5c2d775e5d0980a",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5791,8 +4367,8 @@
     "mowziesmobs/umvuthi.geo.json": {
       "id": "mowziesmobs_umvuthi_geo",
       "relativePath": "mowziesmobs/umvuthi.geo.json",
-      "sizeBytes": 30160,
-      "sha256": "35ee50328c82786d6d56e14a85778c4fa85bfc756027c84a6e3ba18bccacfa53",
+      "sizeBytes": 29181,
+      "sha256": "a30d0eb86430190d89c06b6518c23a123875eb45071946b6624e498f8720271e",
       "extension": ".json",
       "category": "mowziesmobs"
     },
@@ -5871,16 +4447,16 @@
     "punchy/player.geo.json": {
       "id": "punchy_player_geo",
       "relativePath": "punchy/player.geo.json",
-      "sizeBytes": 3563,
-      "sha256": "7fb3db9fa16a67d0764e8e57349862dede08ec1c22437351f1927a11eb5a31cd",
+      "sizeBytes": 3423,
+      "sha256": "fe669dc07b6b46aea61ac8b4d0d8d9ec93b4fe166975596600bb24d7c63d746f",
       "extension": ".json",
       "category": "punchy"
     },
     "punchy/player_3_per.geo.json": {
       "id": "punchy_player_3_per_geo",
       "relativePath": "punchy/player_3_per.geo.json",
-      "sizeBytes": 2875,
-      "sha256": "580f23418b4a1de1fd2cddea487ea8d98eb6b77b717b4b95b3b4ec18150e0d0f",
+      "sizeBytes": 2752,
+      "sha256": "4e111de1a695466863821f167070e7ce63782d013ecb759001ad42d6fa78aed8",
       "extension": ".json",
       "category": "punchy"
     },
@@ -5935,104 +4511,104 @@
     "ribbits/bass_ribbit.geo.json": {
       "id": "ribbits_bass_ribbit_geo",
       "relativePath": "ribbits/bass_ribbit.geo.json",
-      "sizeBytes": 2053,
-      "sha256": "ef88fffcf4feb7b962266470bc4761b164e47e7dc731762bba8f2789fe488379",
+      "sizeBytes": 1976,
+      "sha256": "7a8f107d14df0bfecdacbc0ad528eec706749e4a9d0e74a5db876a556b896e36",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/bongo_ribbit.geo.json": {
       "id": "ribbits_bongo_ribbit_geo",
       "relativePath": "ribbits/bongo_ribbit.geo.json",
-      "sizeBytes": 1882,
-      "sha256": "dc73db6e6686f6196ef0668585d973875679e9bf066789d3594011d751327853",
+      "sizeBytes": 1808,
+      "sha256": "024c9c3437bfc608dc5f0e615030a503a014d57b4d8fc5dd24a328a626b48773",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/fisherman_ribbit.geo.json": {
       "id": "ribbits_fisherman_ribbit_geo",
       "relativePath": "ribbits/fisherman_ribbit.geo.json",
-      "sizeBytes": 2584,
-      "sha256": "3d358bb332560d216f04033265e187c22e34e034d7ab60fda00a2f510e57db79",
+      "sizeBytes": 2486,
+      "sha256": "5fe429026c2a73621426542d7d466369c27af4ce369431ae5b9840421e1834ee",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/flute_ribbit.geo.json": {
       "id": "ribbits_flute_ribbit_geo",
       "relativePath": "ribbits/flute_ribbit.geo.json",
-      "sizeBytes": 1921,
-      "sha256": "95144bc47c4f53c95b667370829ad7d834a55d168853426b70a222e3555fb30d",
+      "sizeBytes": 1846,
+      "sha256": "52fe3393ae0df0a53bfe5b9b093f836a34848739ebda052db475e0a812337bc1",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/gardener_ribbit.geo.json": {
       "id": "ribbits_gardener_ribbit_geo",
       "relativePath": "ribbits/gardener_ribbit.geo.json",
-      "sizeBytes": 2781,
-      "sha256": "c1036533110d8aa1c336e7f14d5668508655b57b50dbaecbcaf68ef79d498848",
+      "sizeBytes": 2692,
+      "sha256": "38d815205b45c380bd8495db9104d54e7f45f993bf99517903c13bd949981d47",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/guitar_ribbit.geo.json": {
       "id": "ribbits_guitar_ribbit_geo",
       "relativePath": "ribbits/guitar_ribbit.geo.json",
-      "sizeBytes": 2063,
-      "sha256": "e9c31c217b692296a15dc4da0eedee4303dea8b8b26766c103c24fa6d1dc5ba0",
+      "sizeBytes": 1986,
+      "sha256": "ff57beb715ce71777141914dda5a3c3bb27ae4ef6de6b84b44ee3c646b121739",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/merchant_ribbit.geo.json": {
       "id": "ribbits_merchant_ribbit_geo",
       "relativePath": "ribbits/merchant_ribbit.geo.json",
-      "sizeBytes": 2408,
-      "sha256": "f28c6e364782854d8d1adcd8b046339969a85324cbe0bf98e8528e1783936ef0",
+      "sizeBytes": 2326,
+      "sha256": "5cf0fb0285b2694bb1558d8625ca830b94c2c72fe3aba26dc18284acfdbaab24",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/nitwit_ribbit.geo.json": {
       "id": "ribbits_nitwit_ribbit_geo",
       "relativePath": "ribbits/nitwit_ribbit.geo.json",
-      "sizeBytes": 1704,
-      "sha256": "357e9d55e7bfa72936928c5ab5196b7e3f3adfca03d178380b117e4dc18fca5c",
+      "sizeBytes": 1638,
+      "sha256": "5e208092ee092093ca1b2eb79557b660efff24aa0ea9593e546832b09d1c854b",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/pride_ribbit.geo.json": {
       "id": "ribbits_pride_ribbit_geo",
       "relativePath": "ribbits/pride_ribbit.geo.json",
-      "sizeBytes": 2003,
-      "sha256": "35b310265e551976b88cf1a8b7bd004c2aadfa4edfc730ba1730209ca118ee86",
+      "sizeBytes": 1927,
+      "sha256": "34d48d9dd0c1abe9b67896c6ade1172941ccd89ea9e7e5ba3d1116d4afe13c82",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/sorcerer_ribbit.geo.json": {
       "id": "ribbits_sorcerer_ribbit_geo",
       "relativePath": "ribbits/sorcerer_ribbit.geo.json",
-      "sizeBytes": 2085,
-      "sha256": "0694e1a1a64cfba752b8a562617cecf5817d9c4527a45cc8f9ee036601089cd5",
+      "sizeBytes": 2008,
+      "sha256": "0bb6b10b8672dd7784d4f2a9a9a630b39408e75b6c10afe8d9eba4bd488f4f93",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/umbrella_1.geo.json": {
       "id": "ribbits_umbrella_1_geo",
       "relativePath": "ribbits/umbrella_1.geo.json",
-      "sizeBytes": 2892,
-      "sha256": "1bdc91e85cd42b606a391575804b732d4ce9c6a22ec883c5185c673d4bb36cf8",
+      "sizeBytes": 2784,
+      "sha256": "5b13a0f581743d22445a479b22b84ee5b8b0024bf8eb5a4bf2fc39388f757348",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/umbrella_2.geo.json": {
       "id": "ribbits_umbrella_2_geo",
       "relativePath": "ribbits/umbrella_2.geo.json",
-      "sizeBytes": 2967,
-      "sha256": "d6d6a8ad0e1762140faa464dd0b6b9679e8827fe178770fe928e29a98f0f05d8",
+      "sizeBytes": 2858,
+      "sha256": "4e7eb2dcc5a1bb9e98e5e96adc4c48dc5e14ff0e2dc8bdaa82e35dae0de58c54",
       "extension": ".json",
       "category": "ribbits"
     },
     "ribbits/umbrella_3.geo.json": {
       "id": "ribbits_umbrella_3_geo",
       "relativePath": "ribbits/umbrella_3.geo.json",
-      "sizeBytes": 2896,
-      "sha256": "6e16b26cfe106d0743c1e965f9fce741744549c863e52a4a175f9f43c3944aed",
+      "sizeBytes": 2788,
+      "sha256": "542998603e7dba6d51f0818ddb95d7241c69df955ad1a933e040416a99cc636e",
       "extension": ".json",
       "category": "ribbits"
     },
@@ -6071,16 +4647,16 @@
     "server_rack_data.json": {
       "id": "server_rack_data",
       "relativePath": "server_rack_data.json",
-      "sizeBytes": 12207,
-      "sha256": "43ba850435accc18fc915132612fc61d81325b1c5e00017e2fac3c21a34c7732",
+      "sizeBytes": 11558,
+      "sha256": "7896d3b0941f3d20ba585b71ef0e40de84a29d9e7db7ef4414a2b990e449be86",
       "extension": ".json",
       "category": "root"
     },
     "server_rack_precise.json": {
       "id": "server_rack_precise",
       "relativePath": "server_rack_precise.json",
-      "sizeBytes": 20301,
-      "sha256": "ae7a211f0ce76f07cb42ee5552181f74906f08173d16e0e003c09924ff4bcfaa",
+      "sizeBytes": 19254,
+      "sha256": "2a245a4a51b9d5b3b3647a418b3f90fa209cc060232e69791a8a90bfc1f52b31",
       "extension": ".json",
       "category": "root"
     },
@@ -6119,8 +4695,8 @@
     "toro_wither_skull.gltf": {
       "id": "toro_wither_skull",
       "relativePath": "toro_wither_skull.gltf",
-      "sizeBytes": 16867,
-      "sha256": "3d597908fdcc53006d5309c6b677fcf6e8caad02729791f158d8081084b70f45",
+      "sizeBytes": 16737,
+      "sha256": "f7df47961d1fd3a26b03d5af1e19644dfc4fb529ae2e01d63e4f1c24e202b927",
       "extension": ".gltf",
       "category": "root"
     },

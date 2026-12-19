@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
+import { newsListResponseSchema } from '@crystaltides/shared';
 import app from '../../app.js';
 import supabase from '../../config/supabaseClient.js';
 import type { UserResponse } from '@supabase/supabase-js';
@@ -38,6 +39,7 @@ describe('News Routes (/api/news)', () => {
 
       // Assert
       expect(res.status).toBe(200);
+      expect(() => newsListResponseSchema.parse(res.body)).not.toThrow();
       expect(Array.isArray(res.body)).toBe(true);
       expect(res.body).toHaveLength(1);
       expect(res.body[0].title).toBe('Apertura de la Temporada Abisal');

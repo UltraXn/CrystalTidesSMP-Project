@@ -26,7 +26,7 @@
     },
     "typeRoots": ["./node_modules/@types", "../../node_modules/@types"]
   },
-  "include": ["src", "e2e"],
+  "include": ["src"],
   "exclude": [
     "node_modules",
     "dist",
@@ -36,7 +36,10 @@
     ".turbo",
     "src/**/__tests__/*",
     "src/**/*.test.*",
-    "src/**/*.spec.*"
+    "src/**/*.spec.*",
+    "src/test/**/*",
+    "src/mocks/**/*",
+    "src/utils/test-utils.tsx"
   ],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

@@ -1,2 +1,4 @@
 # Lo genera pnpm: reformatearlo convierte cada cambio de dependencias en un diff de miles de líneas.
 pnpm-lock.yaml
+# Design sources (Blockbench and Minecraft block models): keep them byte for byte
+assets/

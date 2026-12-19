@@ -192,6 +192,7 @@ turbo dev
 ```
 
 This starts:
+
 - **Web Client**: http://localhost:5173
 - **Web Server**: http://localhost:3001
 - **Discord Bot**: Running in background
@@ -199,18 +200,21 @@ This starts:
 ### Start Individual Services
 
 **Web Client Only**:
+
 ```bash
 cd apps/web-client
 npm run dev
 ```
 
 **Web Server Only**:
+
 ```bash
 cd apps/web-server
 npm run dev
 ```
 
 **Discord Bot Only**:
+
 ```bash
 cd apps/discord-bot
 bun run src/index.ts
@@ -287,6 +291,7 @@ taskkill /PID <PID> /F  # Windows
 ### Build Errors
 
 **Rust**:
+
 ```bash
 # Update Rust
 rustup update
@@ -297,6 +302,7 @@ cargo build --release
 ```
 
 **Node.js**:
+
 ```bash
 # Clear cache
 npm cache clean --force
@@ -311,7 +317,6 @@ npm install
 ## 📚 Next Steps
 
 - **[Architecture Overview](../architecture/OVERVIEW.md)** - Understand the system
-- **[Contributing Guidelines](./CONTRIBUTING.md)** - How to contribute
 - **[API Documentation](../api/API_REFERENCE.md)** - Explore the API
 
 ---

@@ -1,23 +1,35 @@
 # 📝 Descripción del Cambio
-<!-- Resume brevemente qué hace este PR y por qué es necesario -->
+
+<!-- Qué hace este PR y por qué es necesario. Si cierra un issue: "Closes #123". -->
 
 ## 🛠️ Tipo de Cambio
-- [ ] 🚀 Nueva funcionalidad (feat)
-- [ ] 🐞 Corrección de errores (fix)
-- [ ] 🛡️ Mejora de Seguridad (security)
-- [ ] 🧹 Refactorización / Limpieza (refactor)
-- [ ] 📚 Documentación (docs)
+
+<!-- Los mismos tipos que exige commitlint -->
+
+- [ ] 🚀 Nueva funcionalidad (`feat`)
+- [ ] 🐞 Corrección de errores (`fix`)
+- [ ] ⚡ Rendimiento (`perf`)
+- [ ] 🧹 Refactorización (`refactor`)
+- [ ] 🧪 Tests (`test`)
+- [ ] 📚 Documentación (`docs`)
+- [ ] ⚙️ CI, build o mantenimiento (`ci` / `build` / `chore`)
 
 ## 🛡️ Checklist de Seguridad
-- [ ] No he incluido **Secretos** (API Keys, Contraseñas) en el código.
-- [ ] He revisado que el código no exponga rutas sensibles sin autorización.
-- [ ] He verificado el impacto en el rendimiento (especialmente en el Plugin/Rust Core).
+
+- [ ] No incluye secretos (API keys, tokens, contraseñas) en código, logs ni tests; los del backend viven en Vault.
+- [ ] Las entradas nuevas se validan en el backend (esquemas Zod de `@crystaltides/shared`).
+- [ ] Ninguna ruta nueva queda expuesta sin autenticación ni rate limit.
+- [ ] Los errores 500 no devuelven `error.message` ni stack traces.
 
 ## ✅ Checklist de Calidad
-- [ ] He ejecutado `npm run lint` y no hay errores.
-- [ ] El build local de Java (`mvn clean package`) funciona correctamente.
-- [ ] He borrado mis ramas locales obsoletas para mantener el orden.
-- [ ] Mis cambios siguen las [Guías de Seguridad y DevOps](docs/SECURITY.md).
+
+- [ ] `pnpm --filter <paquete> lint` y `pnpm --filter <paquete> test` pasan en los paquetes tocados.
+- [ ] Hay tests para el comportamiento nuevo o corregido.
+- [ ] Ninguna función supera la complejidad cognitiva 15.
+- [ ] Los textos de UI nuevos van por i18n con versión `es` y `en` simétrica.
+- [ ] Si toca un submódulo (launcher, plugin, mods, bot, game-bridge), su PR está en el repo del submódulo y aquí solo cambia el puntero.
+- [ ] Sigue las [guías de seguridad](https://github.com/UltraXn/CrystalTidesSMP-Project/blob/main/docs/operations/SECURITY.md).
 
 ## 📸 Capturas de Pantalla (si aplica)
-<!-- Agrega imágenes o GIFs si hay cambios visuales -->
+
+<!-- Imágenes o GIFs si hay cambios visuales -->

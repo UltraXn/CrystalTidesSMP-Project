@@ -11,7 +11,7 @@ export function Stage4Card({
 }: Readonly<{ stage: Stage; floatingItems: StageFloatingItem[] }>) {
   const { t } = useTranslation();
   return (
-    <div className="bg-linear-to-b relative space-y-8 overflow-hidden rounded-3xl border border-white/10 from-[#101726]/90 via-[#090d16]/95 to-[#0b1320]/95 p-8 shadow-[0_0_50px_rgba(233,84,32,0.15)] md:p-10">
+    <div className="relative flex size-full flex-col justify-between overflow-hidden">
       <div className="pointer-events-none absolute inset-0 z-0 flex size-full items-center justify-center opacity-100">
         <Minecraft3DServerRackCanvas accentColor={stage.accentColor} />
       </div>
@@ -19,7 +19,7 @@ export function Stage4Card({
         <FloatingItem key={item.pos} item={item} idx={idx} />
       ))}
       <StageHeader stage={stage} />
-      <div className="sm:min-h-70 pointer-events-auto relative z-10 my-2 flex min-h-60 items-center justify-between px-2 sm:px-4">
+      <div className="pointer-events-auto relative z-10 my-1 flex min-h-40 items-center justify-between px-2 sm:min-h-48 sm:px-4">
         <div className="max-w-85 z-10 hidden w-fit shrink-0 flex-col gap-3.5 md:flex">
           <motion.div
             whileHover={{ scale: 1.05 }}
@@ -112,7 +112,7 @@ export function Stage4Card({
           </motion.div>
         </div>
       </div>
-      <p className="relative z-10 mx-auto max-w-4xl rounded-2xl border border-white/15 bg-black/65 p-5 text-sm/relaxed font-medium text-slate-200 shadow-2xl backdrop-blur-md text-pretty sm:p-6 md:text-base">
+      <p className="relative z-10 mx-auto max-w-3xl text-pretty rounded-2xl border border-white/15 bg-black/65 p-3.5 text-xs/relaxed font-medium text-slate-200 shadow-xl backdrop-blur-md sm:p-4 sm:text-sm/relaxed">
         {stage.narrativeSummary}
       </p>
       {stage.features && <StageFeatures features={stage.features} />}

@@ -1,6 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useState, useContext, useEffect, useMemo, useCallback } from 'react';
 import { supabase } from '../services/supabaseClient';
+import { clearAdminToken } from '../services/adminAuth';
+import { API_URL } from '../utils/apiConfig';
 import { User, Provider, AuthResponse, OAuthResponse } from '@supabase/supabase-js';
 
 export interface TrustedProfile {
@@ -42,7 +44,10 @@ async function fetchTrustedProfile(userId: string): Promise<TrustedProfile | nul
       .eq('id', userId)
       .maybeSingle();
 
-    if (error || !data) return null;
+    if (error || !data) {
+      if (error) console.error('fetchTrustedProfile error:', error);
+      return null;
+    }
     return {
       id: data.id,
       role: data.role || 'user',
@@ -51,7 +56,8 @@ async function fetchTrustedProfile(userId: string): Promise<TrustedProfile | nul
       medals: Array.isArray(data.medals) ? data.medals : [],
       reputation: typeof data.reputation === 'number' ? data.reputation : 0,
     };
-  } catch {
+  } catch (err) {
+    console.error('fetchTrustedProfile exception:', err);
     return null;
   }
 }
@@ -164,7 +170,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       if (error) {
         // Report Security Alert (Fire and forget)
-        fetch(`${import.meta.env.VITE_API_URL}/logs/security/report`, {
+        fetch(`${API_URL}/logs/security/report`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -188,6 +194,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch (error) {
       console.error('Error signing out:', error);
     } finally {
+      clearAdminToken();
       setUser(null);
       setProfile(null);
     }
@@ -206,7 +213,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         ? window.location.origin + '/login'
         : productionUrl;
 
-      console.log('Registering with Email Redirect:', redirectUrl);
+      if (import.meta.env.DEV) {
+        console.log('Registering with Email Redirect:', redirectUrl);
+      }
 
       const { data, error } = await supabase.auth.signUp({
         email,

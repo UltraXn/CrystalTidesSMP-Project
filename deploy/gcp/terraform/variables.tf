@@ -126,3 +126,27 @@ variable "artifact_keep_count" {
   type        = number
   default     = 5
 }
+
+variable "backend_image_tag" {
+  description = "Tag/SHA inmutable de la imagen inicial del backend (evita :latest)"
+  type        = string
+  default     = "initial"
+}
+
+variable "frontend_image_tag" {
+  description = "Tag/SHA inmutable de la imagen inicial del frontend (evita :latest)"
+  type        = string
+  default     = "initial"
+}
+
+variable "vault_addr" {
+  description = "Dirección HTTPS de HashiCorp Vault para el backend en Cloud Run"
+  type        = string
+  default     = "https://vault.crystaltidessmp.net"
+}
+
+variable "vault_token_secret_name" {
+  description = "Nombre del secreto en GCP Secret Manager que contiene VAULT_TOKEN"
+  type        = string
+  default     = "vault-token"
+}

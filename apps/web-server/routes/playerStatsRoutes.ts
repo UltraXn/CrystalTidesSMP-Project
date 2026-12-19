@@ -47,6 +47,7 @@ const router = express.Router();
  *       404:
  *         description: Jugador no encontrado
  */
+router.get('/leaderboard', playerStatsController.getLeaderboard);
 router.get('/:username', playerStatsController.getPlayerStats);
 
 export default router;

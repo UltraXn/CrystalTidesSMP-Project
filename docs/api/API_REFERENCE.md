@@ -38,6 +38,7 @@ http://localhost:3001/api/docs
 ```
 
 The Swagger UI provides:
+
 - ✅ Complete endpoint reference
 - ✅ Request/response schemas
 - ✅ Try-it-out functionality
@@ -60,6 +61,7 @@ http://localhost:3001/api/docs/swagger.json
 Register a new user account.
 
 **Request Body**:
+
 ```json
 {
   "email": "user@example.com",
@@ -69,6 +71,7 @@ Register a new user account.
 ```
 
 **Response** (201 Created):
+
 ```json
 {
   "user": {
@@ -85,6 +88,7 @@ Register a new user account.
 Authenticate and receive JWT token.
 
 **Request Body**:
+
 ```json
 {
   "email": "user@example.com",
@@ -93,6 +97,7 @@ Authenticate and receive JWT token.
 ```
 
 **Response** (200 OK):
+
 ```json
 {
   "user": {
@@ -110,6 +115,7 @@ Authenticate and receive JWT token.
 Authenticate via Discord OAuth.
 
 **Request Body**:
+
 ```json
 {
   "code": "discord-oauth-code"
@@ -125,6 +131,7 @@ Authenticate via Discord OAuth.
 Get public user profile.
 
 **Response** (200 OK):
+
 ```json
 {
   "id": "uuid",
@@ -141,11 +148,13 @@ Get public user profile.
 Get authenticated user's profile (requires auth).
 
 **Headers**:
+
 ```
 Authorization: Bearer <token>
 ```
 
 **Response** (200 OK):
+
 ```json
 {
   "id": "uuid",
@@ -162,6 +171,7 @@ Authorization: Bearer <token>
 Update authenticated user's profile.
 
 **Request Body**:
+
 ```json
 {
   "username": "NewUsername",
@@ -178,11 +188,13 @@ Update authenticated user's profile.
 Get published news articles.
 
 **Query Parameters**:
+
 - `category` (optional): Filter by category
 - `limit` (optional): Number of results (default: 10)
 - `offset` (optional): Pagination offset
 
 **Response** (200 OK):
+
 ```json
 {
   "news": [
@@ -211,11 +223,13 @@ Get single news article.
 Create news article (admin only).
 
 **Headers**:
+
 ```
 Authorization: Bearer <admin-token>
 ```
 
 **Request Body**:
+
 ```json
 {
   "title": "New Event Announced",
@@ -233,12 +247,19 @@ Authorization: Bearer <admin-token>
 
 Perform a gacha roll (requires auth + linked Minecraft account).
 
+Send a client-generated UUID as `requestId` in the JSON body. Reuse it with
+the same parameters when retrying a roll. A committed roll returns its stored
+result without a second charge or queue entry. Reusing the UUID for different
+parameters under the same authenticated account returns `409`.
+
 **Headers**:
+
 ```
 Authorization: Bearer <token>
 ```
 
 **Response** (200 OK):
+
 ```json
 {
   "result": {
@@ -251,6 +272,7 @@ Authorization: Bearer <token>
 ```
 
 **Error** (400 Bad Request):
+
 ```json
 {
   "error": "Insufficient balance"
@@ -262,6 +284,7 @@ Authorization: Bearer <token>
 Get user's gacha roll history.
 
 **Response** (200 OK):
+
 ```json
 {
   "history": [
@@ -284,6 +307,7 @@ Get user's gacha roll history.
 Get Minecraft player statistics.
 
 **Response** (200 OK):
+
 ```json
 {
   "username": "PlayerName",
@@ -309,6 +333,7 @@ Get user's support tickets (requires auth).
 Create a new support ticket.
 
 **Request Body**:
+
 ```json
 {
   "title": "Bug Report",
@@ -334,6 +359,7 @@ Update ticket (staff only).
 Request a link code to connect Minecraft account.
 
 **Response** (200 OK):
+
 ```json
 {
   "code": "ABC123",
@@ -346,6 +372,7 @@ Request a link code to connect Minecraft account.
 Verify and complete account linking.
 
 **Request Body**:
+
 ```json
 {
   "code": "ABC123"
@@ -365,6 +392,7 @@ List all users (admin only).
 Update user role.
 
 **Request Body**:
+
 ```json
 {
   "role": "moderator"
@@ -376,6 +404,7 @@ Update user role.
 Queue a Minecraft command for execution.
 
 **Request Body**:
+
 ```json
 {
   "command": "give PlayerName diamond 64"
@@ -389,11 +418,11 @@ Queue a Minecraft command for execution.
 ### Connection
 
 ```javascript
-const ws = new WebSocket('ws://localhost:3001')
+const ws = new WebSocket('ws://localhost:3001');
 
 ws.onopen = () => {
-  console.log('Connected to CrystalTides WebSocket')
-}
+  console.log('Connected to CrystalTides WebSocket');
+};
 ```
 
 ### Events
@@ -429,7 +458,7 @@ ws.onopen = () => {
 
 ```javascript
 // Heartbeat
-ws.send('ping')
+ws.send('ping');
 // Response: 'pong'
 ```
 
@@ -449,25 +478,27 @@ ws.send('ping')
 
 ### Common Error Codes
 
-| Code | Status | Description |
-|------|--------|-------------|
-| `UNAUTHORIZED` | 401 | Missing or invalid authentication |
-| `FORBIDDEN` | 403 | Insufficient permissions |
-| `NOT_FOUND` | 404 | Resource not found |
-| `VALIDATION_ERROR` | 400 | Invalid request data |
-| `RATE_LIMIT` | 429 | Too many requests |
-| `SERVER_ERROR` | 500 | Internal server error |
+| Code               | Status | Description                       |
+| ------------------ | ------ | --------------------------------- |
+| `UNAUTHORIZED`     | 401    | Missing or invalid authentication |
+| `FORBIDDEN`        | 403    | Insufficient permissions          |
+| `NOT_FOUND`        | 404    | Resource not found                |
+| `VALIDATION_ERROR` | 400    | Invalid request data              |
+| `RATE_LIMIT`       | 429    | Too many requests                 |
+| `SERVER_ERROR`     | 500    | Internal server error             |
 
 ---
 
 ## 🔒 Rate Limiting
 
 **Default Limits**:
+
 - **Authentication**: 5 requests/minute per IP
 - **API Endpoints**: 100 requests/minute per user
 - **Gacha Rolls**: 10 requests/minute per user
 
 **Headers**:
+
 ```
 X-RateLimit-Limit: 100
 X-RateLimit-Remaining: 95
@@ -481,11 +512,13 @@ X-RateLimit-Reset: 1704931200
 For endpoints that return lists:
 
 **Query Parameters**:
+
 ```
 ?limit=20&offset=0
 ```
 
 **Response**:
+
 ```json
 {
   "data": [...],
@@ -531,9 +564,7 @@ curl http://localhost:3001/api/users/me \
 ## 📚 Related Documentation
 
 - [[Supabase Integration](../architecture/SUPABASE_INTEGRATION.md)] - Database and auth
-- [[Web Server](../components/WEB_SERVER.md)] - Backend implementation
-- [[WebSocket Events](./WEBSOCKET_EVENTS.md)] - Real-time communication
-- [[Authentication](./AUTHENTICATION.md)] - Auth flows
+- [[Web Server](../../apps/web-server/README.md)] - Backend implementation
 
 ---
 

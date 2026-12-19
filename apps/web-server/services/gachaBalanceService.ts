@@ -2,13 +2,14 @@ import pool from '../config/database.js';
 import supabase from '../config/supabaseClient.js';
 import type { RowDataPacket, ResultSetHeader, PoolConnection } from 'mysql2/promise';
 
-interface LinkedAccountRow extends RowDataPacket {
+export interface LinkedAccountRow extends RowDataPacket {
   gacha_balance: number | string | null;
   unlocked_tiers: string | null;
   minecraft_name: string | null;
+  minecraft_uuid: string | null;
 }
 
-async function syncSupabaseBalance(userId: string, balance: number): Promise<void> {
+export async function syncSupabaseBalance(userId: string, balance: number): Promise<void> {
   try {
     const { error } = await supabase
       .from('profiles')
@@ -132,7 +133,7 @@ async function changeProfileBalance(userId: string, delta: number): Promise<numb
   throw new Error('BALANCE_CREDIT_FAILED');
 }
 
-const parseUnlockedTiersValue = (raw: string | null | undefined): string[] => {
+export const parseUnlockedTiersValue = (raw: string | null | undefined): string[] => {
   if (!raw) return [];
   return raw
     .replace(/[[\]"]/g, '')
@@ -237,6 +238,10 @@ export async function getLinkedMinecraftNick(userId: string): Promise<string | n
     console.error('[GachaBalance] MySQL nick lookup failed:', error);
   }
 
+  return getProfileMinecraftNick(userId);
+}
+
+export async function getProfileMinecraftNick(userId: string): Promise<string | null> {
   const { data: profile } = await supabase
     .from('profiles')
     .select('minecraft_nick')

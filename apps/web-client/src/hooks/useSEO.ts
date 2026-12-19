@@ -1,17 +1,23 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-interface SEOProps {
+export interface SEOProps {
   title: string;
   description?: string;
   keywords?: string;
   canonical?: string;
   ogImage?: string;
+  ogType?: 'website' | 'article' | 'profile';
+  robots?: string;
+  noindex?: boolean;
+  enabled?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const TAGS = {
   META: 'meta',
   LINK: 'link',
+  SCRIPT: 'script',
 } as const;
 
 const ATTRS = {
@@ -24,12 +30,14 @@ const ATTRS = {
 } as const;
 
 const SEO_CONSTANTS = {
-  DEFAULT_TITLE: 'CrystalTides SMP | Servidor de Minecraft Survival 1.21+',
+  DEFAULT_TITLE: 'CrystalTides SMP | Servidor de Minecraft Survival Java 1.21+',
   DEFAULT_LANG: 'es',
   DEFAULT_URL: 'https://crystaltidessmp.net/',
+  DEFAULT_OG_IMAGE: 'https://crystaltidessmp.net/images/og-default.jpg',
   CANONICAL: 'canonical',
   ALTERNATE: 'alternate',
   X_DEFAULT: 'x-default',
+  JSON_LD_SELECTOR: 'script[type="application/ld+json"][data-seo-jsonld="dynamic"]',
 } as const;
 
 const getOrCreateElement = <T extends HTMLElement>(
@@ -89,25 +97,56 @@ function setHreflang(hreflang: string, href: string): void {
 }
 
 function updateHreflangTags(baseUrl: string): void {
-  setHreflang('es', `${baseUrl}?lang=es`);
-  setHreflang('en', `${baseUrl}?lang=en`);
-  setHreflang(SEO_CONSTANTS.X_DEFAULT, baseUrl);
+  const cleanBase = baseUrl.split('?')[0];
+  setHreflang('es', `${cleanBase}?lang=es`);
+  setHreflang('en', `${cleanBase}?lang=en`);
+  setHreflang(SEO_CONSTANTS.X_DEFAULT, cleanBase);
 }
 
-function updateOpenGraphTags(title: string, description?: string, ogImage?: string): void {
+function updateOpenGraphTags(
+  title: string,
+  description: string | undefined,
+  ogImage: string,
+  ogUrl: string,
+  ogType: string,
+  locale: string,
+): void {
   updateOgTag('og:title', title);
   updateOgTag('og:description', description);
-  if (ogImage) {
-    updateOgTag('og:image', ogImage);
-  }
+  updateOgTag('og:image', ogImage);
+  updateOgTag('og:url', ogUrl);
+  updateOgTag('og:type', ogType);
+  updateOgTag('og:locale', locale);
 }
 
-function updateTwitterTags(title: string, description?: string, ogImage?: string): void {
+function updateTwitterTags(title: string, description: string | undefined, ogImage: string): void {
   updateMetaTag('twitter:title', title);
   updateMetaTag('twitter:description', description);
-  if (ogImage) {
-    updateMetaTag('twitter:image', ogImage);
+  updateMetaTag('twitter:image', ogImage);
+}
+
+function updateJsonLd(jsonLd?: Record<string, unknown> | Record<string, unknown>[]): () => void {
+  const existing = document.querySelector<HTMLScriptElement>(SEO_CONSTANTS.JSON_LD_SELECTOR);
+  if (!jsonLd) {
+    existing?.remove();
+    return () => {};
   }
+
+  const script =
+    existing ??
+    (() => {
+      const el = document.createElement(TAGS.SCRIPT);
+      el.type = 'application/ld+json';
+      el.dataset.seoJsonld = 'dynamic';
+      document.head.appendChild(el);
+      return el;
+    })();
+
+  script.textContent = JSON.stringify(jsonLd);
+
+  return () => {
+    script.remove();
+  };
 }
 
 export function useSEO({
@@ -116,25 +155,74 @@ export function useSEO({
   keywords,
   canonical,
   ogImage,
+  ogType = 'website',
+  robots,
+  noindex = false,
+  enabled = true,
+  jsonLd,
 }: Readonly<SEOProps>): void {
   const { i18n } = useTranslation();
+  const currentLang = i18n?.language || SEO_CONSTANTS.DEFAULT_LANG;
+  const serializedJsonLd = jsonLd ? JSON.stringify(jsonLd) : '';
 
   useEffect(() => {
-    const lang = i18n.language || SEO_CONSTANTS.DEFAULT_LANG;
-    document.documentElement.lang = lang;
-    document.title = title || SEO_CONSTANTS.DEFAULT_TITLE;
+    if (!enabled) return;
 
+    const lang = currentLang.startsWith('en') ? 'en' : 'es';
+    const locale = lang === 'en' ? 'en_US' : 'es_ES';
+
+    document.documentElement.lang = lang;
+    const resolvedTitle = title || SEO_CONSTANTS.DEFAULT_TITLE;
+    document.title = resolvedTitle;
+
+    const resolvedRobots = noindex ? 'noindex, nofollow' : (robots ?? 'index, follow');
+    updateMetaTag('robots', resolvedRobots);
     updateMetaTag('description', description);
     updateMetaTag('keywords', keywords);
-    updateCanonical(canonical);
 
-    const baseUrl = canonical ?? SEO_CONSTANTS.DEFAULT_URL;
-    updateHreflangTags(baseUrl);
+    const resolvedCanonical =
+      canonical ??
+      (typeof window !== 'undefined'
+        ? `https://crystaltidessmp.net${window.location.pathname}`
+        : SEO_CONSTANTS.DEFAULT_URL);
 
-    // Dynamic Open Graph (Discord, Reddit, WhatsApp, Facebook, LinkedIn)
-    updateOpenGraphTags(title, description, ogImage);
+    if (!noindex) {
+      updateCanonical(resolvedCanonical);
+      updateHreflangTags(resolvedCanonical);
+    }
 
-    // Dynamic Twitter / X Cards
-    updateTwitterTags(title, description, ogImage);
-  }, [title, description, keywords, canonical, ogImage, i18n.language]);
+    const resolvedOgImage = ogImage || SEO_CONSTANTS.DEFAULT_OG_IMAGE;
+
+    updateOpenGraphTags(
+      resolvedTitle,
+      description,
+      resolvedOgImage,
+      resolvedCanonical,
+      ogType,
+      locale,
+    );
+
+    updateTwitterTags(resolvedTitle, description, resolvedOgImage);
+
+    const parsedJsonLd = serializedJsonLd
+      ? (JSON.parse(serializedJsonLd) as Record<string, unknown> | Record<string, unknown>[])
+      : undefined;
+    const cleanupJsonLd = updateJsonLd(parsedJsonLd);
+
+    return () => {
+      cleanupJsonLd();
+    };
+  }, [
+    enabled,
+    title,
+    description,
+    keywords,
+    canonical,
+    ogImage,
+    ogType,
+    robots,
+    noindex,
+    serializedJsonLd,
+    currentLang,
+  ]);
 }

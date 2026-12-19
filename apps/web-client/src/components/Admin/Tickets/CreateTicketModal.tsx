@@ -5,6 +5,7 @@ import { Ticket as TicketIcon, X, Send } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../../services/supabaseClient';
 import { getAuthHeaders } from '../../../services/adminAuth';
+import { API_URL } from '../../../utils/apiConfig';
 import Loader from '../../UI/Loader';
 import { AlertData } from './types';
 import { CustomAlert } from './Shared';
@@ -30,8 +31,6 @@ export default function CreateTicketModal({
   }>({ subject: '', description: '', priority: 'medium' });
   const [alert, setAlert] = useState<AlertData | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const API_URL = import.meta.env.VITE_API_URL;
 
   const handleCreateTicket = async (e: React.SyntheticEvent) => {
     e.preventDefault();

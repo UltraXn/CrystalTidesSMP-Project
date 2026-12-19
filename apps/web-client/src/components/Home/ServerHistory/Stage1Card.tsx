@@ -51,14 +51,14 @@ function getFeatureBadgeIcon(f: FeatureItem, brandColor: string) {
 
 export function StageFeatures({ features }: Readonly<{ features: FeatureItem[] }>) {
   return (
-    <div className="relative z-10 flex flex-wrap justify-center gap-5 border-t border-white/10 pt-4">
+    <div className="relative z-10 flex flex-wrap justify-center gap-3 border-t border-white/10 pt-3">
       {features.map((f) => {
         const brandColor = f.brandColor ?? '#00e5ff';
 
         return (
           <div
             key={`feature-${f.title}`}
-            className="max-w-85 group relative flex min-w-60 flex-1 flex-col justify-between gap-4 overflow-hidden rounded-2xl border border-white/10 bg-[#0d0f14] p-5 shadow-xl transition-colors duration-300 hover:scale-[1.02]"
+            className="group relative flex min-w-48 max-w-72 flex-1 flex-col justify-between gap-2.5 overflow-hidden rounded-2xl border border-white/10 bg-[#0d0f14]/90 p-3.5 shadow-xl transition-all duration-300 hover:scale-[1.02]"
             style={
               {
                 '--brand-color': brandColor,
@@ -69,7 +69,7 @@ export function StageFeatures({ features }: Readonly<{ features: FeatureItem[] }
               {getFeatureBgIcon(f)}
             </div>
             <div className="relative z-10 flex items-center justify-between">
-              <div className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-black/60 p-1.5 shadow-md">
+              <div className="flex size-9 items-center justify-center rounded-xl border border-white/10 bg-black/60 p-1 shadow-md">
                 {getFeatureBadgeIcon(f, brandColor)}
               </div>
               <span
@@ -83,11 +83,11 @@ export function StageFeatures({ features }: Readonly<{ features: FeatureItem[] }
                 {f.badgeText}
               </span>
             </div>
-            <div className="relative z-10 space-y-1.5 text-left">
-              <h5 className="text-sm font-black uppercase tracking-wide text-white transition-colors group-hover:opacity-90">
+            <div className="relative z-10 space-y-1 text-left">
+              <h5 className="text-xs font-black uppercase tracking-wide text-white transition-colors group-hover:opacity-90">
                 {f.title}
               </h5>
-              <p className="text-xs/snug text-gray-400">{f.desc}</p>
+              <p className="text-[11px]/snug text-gray-400">{f.desc}</p>
             </div>
             <div
               className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-[0.001] transition-transform duration-300 group-hover:scale-x-100"
@@ -108,25 +108,25 @@ export function Stage1Card({
   floatingItems,
 }: Readonly<{ stage: Stage; floatingItems: StageFloatingItem[] }>) {
   return (
-    <div className="bg-linear-to-b relative space-y-8 overflow-hidden rounded-3xl border border-white/10 from-[#101726]/90 via-[#090d16]/95 to-[#0b1320]/95 p-8 shadow-[0_0_50px_rgba(137,217,209,0.15)] md:p-10">
-      <div className="pointer-events-none relative z-10 flex items-center justify-center pb-4 pt-2">
-        <div className="group relative flex size-24 items-center justify-center overflow-hidden rounded-3xl border border-[#9146ff]/40 bg-black/60 p-5 shadow-[0_0_40px_rgba(145,70,255,0.3)] backdrop-blur-xl sm:size-32">
+    <div className="relative flex size-full flex-col justify-between overflow-hidden">
+      {floatingItems.map((item, idx) => (
+        <FloatingItem key={item.pos} item={item} idx={idx} />
+      ))}
+      <StageHeader stage={stage} />
+      <div className="relative z-10 my-auto flex flex-col items-center justify-center py-2 text-center">
+        <div className="group relative mb-4 flex size-20 items-center justify-center overflow-hidden rounded-2xl border border-[#9146ff]/40 bg-black/60 p-3.5 shadow-[0_0_30px_rgba(145,70,255,0.3)] backdrop-blur-xl sm:size-24">
           <div
             className="absolute inset-0 opacity-25 transition-opacity"
             style={{
               background: `radial-gradient(circle, #9146ff 0%, transparent 70%)`,
             }}
           />
-          <TwitchIcon className="relative z-10 size-14 animate-pulse text-[#9146ff] drop-shadow-[0_0_15px_rgba(145,70,255,0.8)]" />
+          <TwitchIcon className="relative z-10 size-11 animate-pulse text-[#9146ff] drop-shadow-[0_0_15px_rgba(145,70,255,0.8)]" />
         </div>
+        <p className="mx-auto max-w-2xl rounded-2xl border border-white/10 bg-black/60 p-4 text-xs/relaxed font-medium text-gray-200 shadow-xl backdrop-blur-md sm:p-5 sm:text-sm/relaxed">
+          {stage.narrativeSummary}
+        </p>
       </div>
-      {floatingItems.map((item, idx) => (
-        <FloatingItem key={item.pos} item={item} idx={idx} />
-      ))}
-      <StageHeader stage={stage} />
-      <p className="relative z-10 mx-auto max-w-4xl rounded-2xl border border-white/10 bg-black/60 p-5 text-sm/relaxed font-medium text-gray-200 shadow-2xl backdrop-blur-md sm:p-6 md:text-base">
-        {stage.narrativeSummary}
-      </p>
       {stage.features && <StageFeatures features={stage.features} />}
     </div>
   );

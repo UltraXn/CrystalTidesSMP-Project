@@ -14,6 +14,14 @@
     }
 }
 
+(anti_fuzzing) {
+    @blocked_paths {
+        path_regexp dotfiles /\.(?!well-known/)
+        path *.env* *.bak *.sql *.db *.sqlite* *.key *.pem *.log
+    }
+    respond @blocked_paths 404
+}
+
 # Solo Cloudflare (y la propia VM, para probar antes del cutover) llega a los hosts
 # del web. Sin esto se podría saltar el WAF de Cloudflare yendo directo a la IP, y
 # falsificar CF-Connecting-IP. Rangos de https://www.cloudflare.com/ips/, los mismos
@@ -36,6 +44,7 @@
 crystaltidessmp.net, www.crystaltidessmp.net {
     import cloudflare_origin_tls
     import cloudflare_only
+    import anti_fuzzing
     reverse_proxy crystaltides-web:8080
 }
 
@@ -44,12 +53,14 @@ crystaltidessmp.net, www.crystaltidessmp.net {
 api.crystaltidessmp.net {
     import cloudflare_origin_tls
     import cloudflare_only
+    import anti_fuzzing
     reverse_proxy crystaltides-api:3001
 }
 
 # 🦅 Pelican Panel Web & API
 panel.crystaltidessmp.net {
     import security_headers
+    import anti_fuzzing
     reverse_proxy panel:80
 }
 
@@ -76,23 +87,48 @@ vault.crystaltidessmp.net {
 # 🤖 Discord Bot Webhook & Health
 bot.crystaltidessmp.net {
     import security_headers
+    import anti_fuzzing
     reverse_proxy crystaltides-bot:3002
 }
 
 # 🗺️ Pelican Daemon Remote Node via FRP
 node.crystaltidessmp.net {
     import security_headers
+    import anti_fuzzing
     reverse_proxy frps:8082
 }
 
 # 🗺️ Pelican Daemon Local VPS Node
 node-vps.crystaltidessmp.net {
     import security_headers
-    reverse_proxy 127.0.0.1:8080
+    import anti_fuzzing
+    reverse_proxy host.docker.internal:8080
 }
 
-# 🌐 Fallback HTTP IP Direct Access
-http://150.136.151.234 {
+# 📊 Grafana (experimental): its own login, no anonymous access
+grafana.crystaltidessmp.net {
     import security_headers
-    reverse_proxy panel:80
+    import anti_fuzzing
+    reverse_proxy grafana:3000
+}
+
+# 📈 OTLP metrics ingest (experimental): web-server instances on Cloud Run push here.
+# Only POST to Prometheus' OTLP receiver passes, behind basic auth; everything else is 404, so the
+# Prometheus UI and API are never exposed.
+metrics.crystaltidessmp.net {
+    import security_headers
+    @otlp {
+        method POST
+        path /api/v1/otlp/v1/metrics
+    }
+    handle @otlp {
+        basic_auth {
+            {$OTLP_INGEST_USER} {$OTLP_INGEST_PASSWORD_HASH}
+        }
+        request_body {
+            max_size 4MB
+        }
+        reverse_proxy prometheus:9090
+    }
+    respond 404
 }

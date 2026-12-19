@@ -169,7 +169,14 @@ export default function TicketTable({
             <tr
               key={ticketItem.id}
               onClick={() => onViewTicket(ticketItem)}
-              className="hover-bg-glass"
+              onKeyDown={(e) => {
+                if ((e.key === 'Enter' || e.key === ' ') && e.target === e.currentTarget) {
+                  e.preventDefault();
+                  onViewTicket(ticketItem);
+                }
+              }}
+              tabIndex={0}
+              className="hover-bg-glass focus:outline-hidden focus:ring-1 focus:ring-cyan-400"
               style={{
                 cursor: 'pointer',
                 borderBottom: '1px solid rgba(255,255,255,0.04)',

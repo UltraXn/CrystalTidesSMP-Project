@@ -36,7 +36,6 @@ COPY --from=pruner /app/.npmrc ./.npmrc
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
     pnpm install --frozen-lockfile
 
-# Copy full pruned source and build
 COPY --from=pruner /app/out/full/ .
 ENV NODE_OPTIONS=--max-old-space-size=8192
 RUN pnpm turbo run build --filter=@crystaltides/server...
@@ -55,6 +54,10 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 ENV PORT=3001
+
+LABEL org.opencontainers.image.title="CrystalTides Web Server" \
+      org.opencontainers.image.description="Express + TypeScript backend API on Google Distroless Node 24" \
+      org.opencontainers.image.source="https://github.com/crystaltidessmp/crystaltides"
 
 COPY --from=builder /prod ./
 

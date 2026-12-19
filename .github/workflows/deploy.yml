@@ -7,6 +7,7 @@ on:
     paths:
       - 'apps/**'
       - 'packages/**'
+      - 'deploy/nginx/**'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -30,6 +31,13 @@ env:
   PROJECT_ID: crystaltides-prod
   REGION: us-central1
   ARTIFACT_REPO: crystaltides-repo
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
   test:
@@ -59,6 +67,7 @@ jobs:
               - '.npmrc'
             frontend:
               - 'apps/web-client/**'
+              - 'deploy/nginx/**'
               - 'packages/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -66,16 +75,19 @@ jobs:
               - '.npmrc'
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@v6
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: pnpm
 
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Build Shared Package
+        run: pnpm --filter @crystaltides/shared build
 
       # launcher-lite es un submódulo con CI propio: aquí no se clona, así que no entra en turbo.
       - name: Run Unit Tests
@@ -160,6 +172,7 @@ jobs:
           fi
 
       - name: Deploy to Cloud Run
+        id: deploy
         uses: google-github-actions/deploy-cloudrun@v2
         with:
           service: crystaltides-backend
@@ -168,12 +181,18 @@ jobs:
           # Medido: ~190 MiB en reposo. max-instances limita el gasto ante picos o abuso.
           flags: '--memory=768Mi --cpu=1 --max-instances=3 --port=3001 --env-vars-file=runtime.env'
           # The only secret Cloud Run holds: the Vault token, read from Secret Manager when
-          # an instance starts. The rest is loaded from Vault (docs/operations/web-server-secrets.md).
+          # an instance starts. The rest is loaded from Vault (docs/operations/WEB_SERVER_SECRETS.md).
           secrets: |
             VAULT_TOKEN=vault-token:latest
 
       - name: Mark image as serving (protected from registry cleanup)
         run: gcloud artifacts docker tags add ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }} ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:prod-serving
+
+      - name: Post-Deploy Health Smoke Check
+        if: ${{ steps.deploy.outputs.url != '' }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 4 "${{ steps.deploy.outputs.url }}/api/system/health" >/dev/null
+          echo "Backend health check passed: ${{ steps.deploy.outputs.url }}/api/system/health"
 
   deploy-frontend:
     name: Deploy Frontend
@@ -231,6 +250,7 @@ jobs:
             VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}
             VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}
             VITE_API_URL=https://api.crystaltidessmp.net/api
+            VITE_CDN_URL=${{ vars.VITE_CDN_URL }}
           tags: |
             ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:latest
             ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }}
@@ -243,6 +263,7 @@ jobs:
       # -f apps/web-client/Dockerfile
 
       - name: Deploy to Cloud Run
+        id: deploy
         uses: google-github-actions/deploy-cloudrun@v2
         with:
           service: crystaltides-web
@@ -253,3 +274,9 @@ jobs:
 
       - name: Mark image as serving (protected from registry cleanup)
         run: gcloud artifacts docker tags add ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }} ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:prod-serving
+
+      - name: Post-Deploy Health Smoke Check
+        if: ${{ steps.deploy.outputs.url != '' }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 4 "${{ steps.deploy.outputs.url }}/healthz" >/dev/null
+          echo "Frontend health check passed: ${{ steps.deploy.outputs.url }}/healthz"

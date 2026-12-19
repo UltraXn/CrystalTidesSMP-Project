@@ -16,6 +16,7 @@ import { supabase } from '../services/supabaseClient';
 import Toast, { ToastType } from '../components/UI/Toast';
 import ProfileHeader from '../components/User/ProfileHeader';
 import PlayerStatsGrid from '../components/User/PlayerStatsGrid';
+import { useSEO } from '../hooks/useSEO';
 import '../styles/pages/public_profile.css';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
@@ -542,6 +543,20 @@ export default function PublicProfile() {
   const profile = profileQueryData?.profile ?? overrideProfile;
   const medalDefinitions = profileQueryData?.medalDefinitions ?? [];
   const error = queryError ? queryError.message : null;
+
+  useSEO({
+    title: profile?.username
+      ? `${profile.username} | Perfil de Jugador — CrystalTides SMP`
+      : `${username ?? 'Jugador'} | Perfil — CrystalTides SMP`,
+    description:
+      profile?.bio ||
+      `Perfil público, skin 3D, medallas y estadísticas de ${profile?.username ?? username ?? 'jugador'} en CrystalTides SMP (Minecraft Java 1.21+).`,
+    canonical: username
+      ? `https://crystaltidessmp.net/u/${encodeURIComponent(username)}`
+      : undefined,
+    ogType: 'profile',
+    noindex: Boolean(error),
+  });
 
   const statsIdentifier = getStatsIdentifier(profile, username);
 

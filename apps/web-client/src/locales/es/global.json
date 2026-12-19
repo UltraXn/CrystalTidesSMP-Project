@@ -1,8 +1,8 @@
 {
   "seo": {
-    "title": "CrystalTides SMP | El Mejor Servidor Minecraft Survival Modded 1.21.1 en Español",
-    "description": "CrystalTides SMP: El mejor servidor de Minecraft Survival Modded 1.21.1 en español con comunidad activa, economía custom, eventos y mecánicas únicas.",
-    "keywords": "Servidor Minecraft Survival Modded 1.21.1, Servidor Minecraft Español, Survival Modded 1.21.1, CrystalTides SMP, Servidor Minecraft"
+    "title": "CrystalTides SMP | Servidor de Minecraft Survival Java 1.21+",
+    "description": "CrystalTides SMP: Servidor exclusivo de Minecraft Java Edition 1.21+ Survival RPG con jefes 3D, economía KilluCoins, rankings globales, eventos en vivo y launcher oficial 1-Click.",
+    "keywords": "Servidor Minecraft Java 1.21+, Minecraft Survival RPG, CrystalTides SMP, Servidor Minecraft Español, Modded Survival SMP"
   },
   "about": {
     "features": {
@@ -342,7 +342,13 @@
     "search_placeholder": "Buscar en la guía...",
     "loading_article": "Abriendo tomo...",
     "welcome_title": "Biblioteca de CrystalTides",
-    "welcome_desc": "Selecciona un artículo de la izquierda para comenzar a explorar los secretos de estas tierras."
+    "welcome_desc": "Selecciona un artículo de la izquierda para comenzar a explorar los secretos de estas tierras.",
+    "viewer3d": {
+      "loading": "Cargando visualizador 3D...",
+      "loading_model": "Cargando 3D...",
+      "reset_camera": "Reiniciar cámara",
+      "fullscreen": "Pantalla completa"
+    }
   },
   "forum_thread": {
     "back_link": "Volver",
@@ -455,6 +461,11 @@
       "discord_btn": "¡Entra a la pecerita de killu!",
       "twitch_btn": "¡Sigue los directos de Killubysmali!",
       "twitter_btn": "¡Sigue los tweets de Killubysmali!"
+    },
+    "faq": {
+      "join_a": "Puedes ingresar directamente desde tu cliente de Minecraft Java 1.21+ conectándote a la IP mc.crystaltidessmp.net. También puedes descargar nuestro Launcher Oficial para contar con optimizaciones gráficas, mods de sonido y texturas exclusivas instaladas de forma automática en 1-click.",
+      "bedrock_q": "¿Qué versión y edición de Minecraft necesito para jugar?",
+      "bedrock_a": "CrystalTides SMP es exclusivo para Minecraft Java Edition 1.21+ (PC: Windows, macOS y Linux). No contamos con soporte para Bedrock Edition para garantizar compatibilidad total con nuestros modelos 3D, jefes y mecánicas personalizadas."
     }
   },
   "footer": {
@@ -472,7 +483,10 @@
     "forum": "Foro",
     "support": "Soporte",
     "privacy": "Política de Privacidad",
-    "tos": "Términos de Servicio"
+    "tos": "Términos de Servicio",
+    "rankings": "Rankings Globales",
+    "vote": "Votar por el Servidor",
+    "discord": "Discord Oficial"
   },
   "policies": {
     "contact_support_msg": "¿Tienes dudas sobre nuestras políticas?",
@@ -569,7 +583,7 @@
     "title": "CRYSTALTIDES SMP",
     "subtitle": "Sumérgete en un mundo de aventuras, comunidad y creatividad sin límites. ¡Únete a nosotros! Te esperamos ✨",
     "description": "Sumérgete en un mundo de aventuras, comunidad y creatividad sin límites. ¡Únete a nosotros! Te esperamos ✨",
-    "edition": "EDICIÓN .JAVA",
+    "edition": "JAVA EDITION 1.21+",
     "copy_ip": "COPIAR IP",
     "copied": "¡COPIADO!",
     "players_online": "Jugadores Online",
@@ -579,7 +593,9 @@
       "online": "ONLINE"
     },
     "official_launcher": "Launcher Oficial",
-    "kofi_btn": "¡Dona por Ko-Fi!"
+    "kofi_btn": "¡Dona por Ko-Fi!",
+    "how_to_play": "CÓMO JUGAR",
+    "discord_cta": "DISCORD"
   },
   "nav": {
     "kofi": "KO-FI",
@@ -703,7 +719,19 @@
     },
     "combat_log_badge": "REGISTRO DE COMBATE EN VIVO",
     "memory_preview": "Vista previa de recuerdo",
-    "reset_altar": "Reiniciar Altar"
+    "reset_altar": "Reiniciar Altar",
+    "prev_stage": "Etapa anterior",
+    "next_stage": "Siguiente etapa",
+    "active_view": "EN FOCO",
+    "drag_cylinder": "ARRASTRA EL CILINDRO",
+    "drag_hint": "Arrastra para rotar el cilindro 3D • Clic en cualquier tarjeta para enfocar",
+    "explore_stage_btn": "Explorar Estación",
+    "explore_stage_1": "Explorar Orígenes",
+    "explore_stage_2": "Abrir Altar & Staff",
+    "explore_stage_3": "Ver Combate & Fotos",
+    "explore_stage_4": "Ver Infraestructura",
+    "close_stage_modal": "Cerrar",
+    "modal_interactive_hint": "Experiencia interactiva completa"
   },
   "rules": {
     "title": "Reglas del Servidor",
@@ -2483,7 +2511,7 @@
     "offline_desc": "El servidor parece estar apagado o en mantenimiento. Por favor revisa nuestro Discord para más información.",
     "refresh_btn": "Actualizar Estado",
     "copy_ip_btn": "Copiar IP",
-    "platform_val": "Edición Java",
+    "platform_val": "Java Edition 1.21+",
     "mode_val": "Survival / SMP",
     "fetch_error": "No se pudo consultar el estado en tiempo real."
   },
@@ -2565,7 +2593,7 @@
       "mock_admin_aria": "Simular vista de administrador",
       "mock_admin": "Vista Administrador (Dev Bar)"
     },
-    "add_test_funds": "Saldo: {{amount}} KC. Clic para añadir +5,000,000 KC de prueba",
+    "add_test_funds": "Añadir 5,000,000 KC (Modo Prueba)",
     "add_test_funds_title": "Clic para añadir +5,000,000 KC (Modo Prueba)",
     "dev": {
       "forced_result": "RESULTADO FORZADO:",
@@ -2593,7 +2621,10 @@
       "accept_single_aria": "Aceptar y reclamar recompensa",
       "accept_aria": "Aceptar y reclamar recompensas",
       "accept": "ACEPTAR"
-    }
+    },
+    "balance_label": "Saldo Disponible",
+    "select_tier": "Tiers Disponibles",
+    "cabinet_caption": "Gabinete {{tier}}"
   },
   "launcher_page": {
     "seo_title": "Launcher Lite | Descarga el launcher oficial de CrystalTides SMP",
@@ -2756,5 +2787,56 @@
     "success_desc_suffix": "ha sido vinculada correctamente.",
     "go_account": "Ir a mi Cuenta",
     "error_title": "Error"
+  },
+  "how_to_play": {
+    "badge": "Minecraft Java Edition 1.21+",
+    "title": "Cómo unirte a CrystalTides SMP",
+    "subtitle": "Exclusivo para Minecraft Java Edition 1.21+ en PC (Windows, macOS y Linux). Sigue estos 3 pasos:",
+    "step1_title": "Abre Minecraft Java 1.21+ o usa el Launcher",
+    "step1_desc": "Puedes entrar con tu cliente Java 1.21+ oficial, o usar nuestro Launcher Oficial en 1-Click para tener Sodium, Iris, Simple Voice Chat y texturas 3D preconfigurados.",
+    "download_launcher": "Ir al Launcher Oficial 1-Click",
+    "step2_title": "Agrega la IP del servidor en Multijugador",
+    "step2_desc": "Ve a Multijugador → Añadir Servidor y pega la dirección oficial:",
+    "step3_title": "Únete a nuestra comunidad de Discord",
+    "step3_desc": "Entérate de eventos en vivo, parches, sorteos de KilluCoins y recibe soporte directo del Staff.",
+    "join_discord": "Unirse al Discord Oficial"
+  },
+  "news_article": {
+    "not_found_title": "Noticia no encontrada",
+    "not_found_desc": "El artículo que buscas no existe o fue retirado.",
+    "default_desc": "Noticias y parches oficiales de CrystalTides SMP Java 1.21+.",
+    "back_to_news": "Volver a Noticias",
+    "discuss_prompt": "¿Quieres comentar esta actualización con la comunidad?",
+    "open_forum_thread": "Ver hilo en el Foro"
+  },
+  "vote": {
+    "title": "Vota por CrystalTides SMP",
+    "subtitle": "Apoya el crecimiento del servidor votando cada día en los portales oficiales. Recibe KilluCoins y recompensas cosméticas directamente en tu cuenta Java 1.21+.",
+    "reward_standard": "+150 KilluCoins + 1 Llave de Voto",
+    "reward_namemc": "Insignia de Comunidad + Bonus Mensual",
+    "perk_coins_title": "KilluCoins Diarios",
+    "perk_coins_desc": "Cada voto suma KilluCoins automáticos para usar en el Gacha cosmético y economía del servidor.",
+    "perk_streak_title": "Bonus de Racha",
+    "perk_streak_desc": "Vota 7 días consecutivos para desbloquear tiradas Gacha extra y títulos cosméticos exclusivos.",
+    "perk_eula_title": "100% Anti-P2W",
+    "perk_eula_desc": "Todas las recompensas son cosméticas o de progreso justo, respetando las normas de Mojang EULA.",
+    "portal_badge": "Portal",
+    "vote_now": "Votar Ahora",
+    "rankings_cta_title": "¿Quieres ver a los jugadores más activos?",
+    "rankings_cta_desc": "Explora el ranking global por tiempo jugado, economía y combate.",
+    "view_rankings": "Ver Rankings"
+  },
+  "rankings": {
+    "title": "Rankings Globales",
+    "subtitle": "Clasificación en vivo de los mejores aventureros de CrystalTides SMP (Minecraft Java 1.21+). Haz clic en cualquier jugador para ver su perfil 3D.",
+    "cat_playtime": "Tiempo Jugado",
+    "cat_money": "Economía",
+    "cat_kills": "PvP Kills",
+    "cat_mobs": "Caza de Mobs",
+    "search_placeholder": "Buscar jugador...",
+    "empty_title": "Aún no hay estadísticas registradas",
+    "empty_desc": "Los rankings se sincronizan automáticamente con el servidor Minecraft Java 1.21+ en cuanto los jugadores acumulen actividad.",
+    "col_player": "Jugador",
+    "col_score": "Puntuación"
   }
 }

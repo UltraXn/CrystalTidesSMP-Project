@@ -45,7 +45,7 @@ export function Stage2HolographicBeams({
           {/* 2-Color Drag Gradients */}
           <linearGradient id="drag_grad_Neroferno ultranix" x1="0%" y1="100%" x2="0%" y2="0%">
             <stop offset="0%" stopColor="#0b0b14" stopOpacity="1" />
-            <stop offset="100%" stopColor="#ff00b7" stopOpacity="1" />
+            <stop offset="100%" stopColor="#7c3aed" stopOpacity="1" />
           </linearGradient>
           <linearGradient id="drag_grad_KillubysmaliVT" x1="0%" y1="100%" x2="0%" y2="0%">
             <stop offset="0%" stopColor="#00637c" stopOpacity="1" />

@@ -5,6 +5,7 @@ import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../../services/supabaseClient';
 import { getAuthHeaders } from '../../../services/adminAuth';
+import { API_URL } from '../../../utils/apiConfig';
 import { Ticket, Message, AlertData, ConfirmData } from './types';
 import { PriorityBadge, StatusBadge, CustomAlert, CustomConfirm } from './Shared';
 import BanUserModal from './BanUserModal';
@@ -33,8 +34,6 @@ export default function TicketDetailModal({
   const [showBanModal, setShowBanModal] = useState(false);
   const [alert, setAlert] = useState<AlertData | null>(null);
   const [confirmAction, setConfirmAction] = useState<ConfirmData | null>(null);
-
-  const API_URL = import.meta.env.VITE_API_URL;
 
   const { messages, newMessage, setNewMessage, sending, scrollRef, handleSendMessage } =
     useTicketChat(ticket, user, mockMessages);

@@ -3,6 +3,7 @@ import supabase from '../services/supabaseService.js';
 
 interface NewsItem {
   id: number;
+  slug?: string | null;
   created_at: string;
 }
 
@@ -20,12 +21,20 @@ interface ForumThreadItem {
 const buildStaticPagesXml = (baseUrl: string, now: string): string => {
   const staticPages = [
     { url: `${baseUrl}/`, priority: '1.0', changefreq: 'daily' },
-    { url: `${baseUrl}/rules`, priority: '0.8', changefreq: 'monthly' },
-    { url: `${baseUrl}/donors`, priority: '0.8', changefreq: 'weekly' },
+    { url: `${baseUrl}/launcher`, priority: '0.9', changefreq: 'weekly' },
     { url: `${baseUrl}/wiki`, priority: '0.9', changefreq: 'daily' },
     { url: `${baseUrl}/forum`, priority: '0.9', changefreq: 'daily' },
+    { url: `${baseUrl}/news`, priority: '0.9', changefreq: 'daily' },
+    { url: `${baseUrl}/rankings`, priority: '0.8', changefreq: 'daily' },
+    { url: `${baseUrl}/vote`, priority: '0.8', changefreq: 'weekly' },
+    { url: `${baseUrl}/rules`, priority: '0.8', changefreq: 'monthly' },
+    { url: `${baseUrl}/donors`, priority: '0.8', changefreq: 'weekly' },
+    { url: `${baseUrl}/status`, priority: '0.7', changefreq: 'hourly' },
     { url: `${baseUrl}/contests`, priority: '0.7', changefreq: 'weekly' },
-    { url: `${baseUrl}/news`, priority: '0.8', changefreq: 'daily' },
+    { url: `${baseUrl}/stories`, priority: '0.7', changefreq: 'weekly' },
+    { url: `${baseUrl}/suggestions`, priority: '0.7', changefreq: 'weekly' },
+    { url: `${baseUrl}/policies/privacy`, priority: '0.3', changefreq: 'yearly' },
+    { url: `${baseUrl}/policies/tos`, priority: '0.3', changefreq: 'yearly' },
   ];
 
   let xml = '';
@@ -44,8 +53,9 @@ const buildNewsXml = (newsItems: NewsItem[] | null, baseUrl: string): string => 
   if (!newsItems) return '';
   let xml = '';
   for (const item of newsItems) {
+    const slugOrId = item.slug?.trim() ? item.slug.trim() : String(item.id);
     xml += `  <url>\n`;
-    xml += `    <loc>${baseUrl}/news#article-${item.id}</loc>\n`;
+    xml += `    <loc>${baseUrl}/news/${encodeURIComponent(slugOrId)}</loc>\n`;
     xml += `    <lastmod>${new Date(item.created_at).toISOString()}</lastmod>\n`;
     xml += `    <changefreq>weekly</changefreq>\n`;
     xml += `    <priority>0.7</priority>\n`;
@@ -61,7 +71,7 @@ const buildWikiXml = (wikiArticles: WikiArticleItem[] | null, baseUrl: string): 
     if (!article.slug) continue;
     const lastmod = new Date(article.updated_at ?? article.created_at).toISOString();
     xml += `  <url>\n`;
-    xml += `    <loc>${baseUrl}/wiki?article=${encodeURIComponent(article.slug)}</loc>\n`;
+    xml += `    <loc>${baseUrl}/wiki/${encodeURIComponent(article.slug)}</loc>\n`;
     xml += `    <lastmod>${lastmod}</lastmod>\n`;
     xml += `    <changefreq>weekly</changefreq>\n`;
     xml += `    <priority>0.8</priority>\n`;
@@ -106,7 +116,7 @@ export const getSitemapXml = async (_req: Request, res: Response): Promise<void>
 
     const { data: newsItems } = await supabase
       .from('news')
-      .select('id, created_at')
+      .select('id, slug, created_at')
       .eq('status', 'Published')
       .order('created_at', { ascending: false });
 
@@ -131,7 +141,7 @@ export const getSitemapXml = async (_req: Request, res: Response): Promise<void>
 
     xml += `</urlset>`;
 
-    res.header('Content-Type', 'application/xml');
+    res.header('Content-Type', 'application/xml; charset=utf-8');
     res.header('Cache-Control', 'public, max-age=3600');
     res.status(200).send(xml);
   } catch (err: unknown) {

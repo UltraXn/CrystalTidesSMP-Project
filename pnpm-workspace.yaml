@@ -28,6 +28,7 @@ catalog:
 # Rangos ^: corrigen sin saltar de versión mayor. Revisar con `pnpm audit --audit-level=high`
 # y quitar cada entrada cuando la dependencia que la arrastra ya traiga la versión buena.
 overrides:
+  'follow-redirects@<1.16.2': ^1.16.2
   'axios@<1.20.0': ^1.20.0 # node-vault (web-server)
   'proxy-addr@<2.0.8': ^2.0.8 # express: falsificación de IP
   'ip-address@<10.3.1': ^10.3.1 # express-rate-limit
@@ -48,13 +49,13 @@ overrides:
   'dompurify@<3.5.0': ^3.5.1 # launcher-lite
   'cross-spawn@>=7.0.0 <7.1.1': ^7.1.2 # transitiva de varias herramientas
   'ws@>=8.0.0 <8.23.0': ^8.23.2 # @vitest/browser (solo tests)
-  'follow-redirects@<1.16.2': ^1.16.2 # node-vault > axios (web-server)
   'toml@<5.0.1': ^5.0.1 # effect (opencode-plugin-llama.cpp, solo desarrollo)
   'body-parser@>=2.0.0 <2.4.0': ^2.4.0 # express: DoS
   'undici@>=8.0.0 <8.12.2': ^8.12.2 # jsdom (web-client, solo tests)
   'systeminformation@<5.33.16': ^5.33.16 # cypress (solo tests)
   'zod@>=4.0.0 <4.6.6': ^4.6.6 # @opencode-ai/plugin fija 4.1.8 (solo desarrollo)
   '@crystaltides/launcher-lite>vite': ~8.3.8 # Submódulo: GHSA-p4f5-76q4-ffq7
+  'tar@<7.5.22': ^7.5.22 # launcher-lite / web-server
 
 auditConfig:
   ignoreGhsas:

@@ -12,9 +12,28 @@ import {
 } from '../controllers/aiController.js';
 import { authenticateToken } from '../middleware/authMiddleware.js';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import { getOpsReport } from '../services/opsReportService.js';
+import { sendSuccess } from '../utils/responseHandler.js';
+import { checkRole, ADMIN_ROLES, STAFF_ROLES } from '../utils/roleUtils.js';
 
 const router = Router();
+
+router.get(
+  '/ops-report',
+  (_req, res, next) => {
+    res.set('Cache-Control', 'private, no-store');
+    next();
+  },
+  authenticateToken,
+  checkRole(STAFF_ROLES),
+  async (_req, res, next) => {
+    try {
+      sendSuccess(res, await getOpsReport());
+    } catch (error) {
+      next(error);
+    }
+  },
+);
 
 // Rutas Públicas (Web / Launcher / In-game Bridge)
 router.get('/newspaper/latest', getLatestNewspaper);

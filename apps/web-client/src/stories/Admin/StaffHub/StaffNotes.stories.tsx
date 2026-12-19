@@ -13,28 +13,6 @@ const meta: Meta<typeof StaffNotes> = {
 export default meta;
 type Story = StoryObj<typeof StaffNotes>;
 
-export const ActiveTasksBoard: Story = {
-  args: {
-    
-    "tasks": [
-        {
-            "id": 1,
-            
-            "priority": "High"
-        }
-    ]
-},
-};
-
-export const CompletedTasksBoard: Story = {
-  args: {
-    
-    "tasks": [
-        {
-            "id": 2,
-            
-            "priority": "Medium"
-        }
-    ]
-},
+export const Default: Story = {
+  args: {},
 };

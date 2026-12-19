@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { Provider } from '@supabase/supabase-js';
 import { useForm, UseFormRegisterReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { registerSchema, RegisterFormValues } from '../schemas/user';
+import { registerFormSchema, type RegisterFormValues } from '@crystaltides/shared';
+import { useSEO } from '../hooks/useSEO';
 
 const STYLES = {
   input:
@@ -120,12 +121,18 @@ export default function Register() {
   const { register, loginWithProvider } = useAuth();
   const navigate = useNavigate();
 
+  useSEO({
+    title: 'Crear Cuenta | CrystalTides SMP',
+    description: 'Regístrate en la comunidad de CrystalTides SMP.',
+    noindex: true,
+  });
+
   const {
     register: registerField,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(registerFormSchema),
   });
 
   const handleProviderLogin = async (provider: Provider) => {

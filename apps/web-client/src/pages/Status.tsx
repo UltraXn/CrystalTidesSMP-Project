@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import ServerStatusCard, { ServerStatusData } from '../components/Server/ServerStatusCard';
 import StatusSkeleton from '../components/Home/skeletons/StatusSkeleton';
+import { useSEO } from '../hooks/useSEO';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 const SERVER_IP = 'mc.crystaltidessmp.net';
@@ -30,8 +31,8 @@ function StatusPlayers({ players, t }: Readonly<StatusPlayersProps>) {
 
   return (
     <section className="min-w-0 rounded-2xl border border-white/15 bg-slate-950/60 p-6 backdrop-blur-md">
-      <h2 className="mb-4 flex items-center gap-2 text-xl font-bold text-white text-balance">
-        <Users aria-hidden="true" className="size-5 shrink-0 text-(--accent)" />
+      <h2 className="mb-4 flex items-center gap-2 text-balance text-xl font-bold text-white">
+        <Users aria-hidden="true" className="text-(--accent) size-5 shrink-0" />
         <span>{t('status.online_players')}</span>
       </h2>
 
@@ -55,13 +56,13 @@ function StatusPlayers({ players, t }: Readonly<StatusPlayersProps>) {
             </li>
           ))}
           {sample.length < playerCount && (
-            <li className="flex items-center px-3 py-2 text-sm italic text-slate-300 tabular-nums">
+            <li className="flex items-center px-3 py-2 text-sm italic tabular-nums text-slate-300">
               + {playerCount - sample.length} {t('status.more')}...
             </li>
           )}
         </ul>
       ) : (
-        <p className="text-sm italic text-slate-300 text-pretty">
+        <p className="text-pretty text-sm italic text-slate-300">
           {playerCount === 0 ? t('status.no_players') : t('status.list_unavailable')}
         </p>
       )}
@@ -79,7 +80,7 @@ function StatusTechInfo({ latency, t }: Readonly<StatusTechInfoProps>) {
 
   return (
     <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-white/15 bg-slate-950/60 p-6 backdrop-blur-md">
-      <h2 className="flex items-center gap-2 text-xl font-bold text-white text-balance">
+      <h2 className="flex items-center gap-2 text-balance text-xl font-bold text-white">
         <Cpu aria-hidden="true" className="size-5 shrink-0 text-sky-400" />
         <span>{t('status.tech_info')}</span>
       </h2>
@@ -92,11 +93,15 @@ function StatusTechInfo({ latency, t }: Readonly<StatusTechInfoProps>) {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/35 p-3">
           <dt className="text-sm text-slate-300">{t('status.mode')}</dt>
-          <dd className="text-sm font-semibold text-white">{t('status.mode_val', 'Survival Custom')}</dd>
+          <dd className="text-sm font-semibold text-white">
+            {t('status.mode_val', 'Survival Custom')}
+          </dd>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/35 p-3">
           <dt className="text-sm text-slate-300">{t('status.platform')}</dt>
-          <dd className="text-sm font-semibold text-white">{t('status.platform_val', 'Java & Bedrock')}</dd>
+          <dd className="text-sm font-semibold text-white">
+            {t('status.platform_val', 'Java & Bedrock')}
+          </dd>
         </div>
       </dl>
     </section>
@@ -105,6 +110,15 @@ function StatusTechInfo({ latency, t }: Readonly<StatusTechInfoProps>) {
 
 export default function Status() {
   const { t } = useTranslation();
+
+  useSEO({
+    title: 'Estado del Servidor en Tiempo Real | CrystalTides SMP',
+    description:
+      'Consulta en tiempo real los jugadores conectados, latencia y estado online de CrystalTides SMP (mc.crystaltidessmp.net — Minecraft Java 1.21+).',
+    keywords:
+      'estado servidor minecraft, players online crystaltides, ip crystaltides, minecraft java 1.21',
+    canonical: 'https://crystaltidessmp.net/status',
+  });
 
   const {
     data: status = null,
@@ -139,10 +153,10 @@ export default function Status() {
         animate={{ opacity: 1, y: 0 }}
         className="mb-12 text-center"
       >
-        <h1 className="mb-4 text-[clamp(2rem,1.4rem+2.5vw,3rem)] font-black tracking-tight text-white text-balance">
+        <h1 className="mb-4 text-balance text-[clamp(2rem,1.4rem+2.5vw,3rem)] font-black tracking-tight text-white">
           {t('status.title')}
         </h1>
-        <p className="mx-auto max-w-[60ch] text-base text-slate-300 text-pretty">
+        <p className="mx-auto max-w-[60ch] text-pretty text-base text-slate-300">
           {t('status.subtitle')}
         </p>
       </motion.div>
@@ -164,7 +178,7 @@ export default function Status() {
           <button
             type="button"
             onClick={() => void refetch()}
-            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-amber-100 transition-colors hover:bg-amber-500/30 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+            className="focus-visible:outline-(--accent) inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-amber-100 transition-colors hover:bg-amber-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
           >
             <RefreshCw size={14} aria-hidden="true" />
             {t('common.retry', 'Reintentar')}
@@ -192,10 +206,10 @@ export default function Status() {
           animate={{ opacity: 1 }}
           className="mt-6 rounded-xl border border-red-500/35 bg-red-500/10 p-8 text-center"
         >
-          <h2 className="mb-2 text-xl font-bold text-red-300 text-balance">
+          <h2 className="mb-2 text-balance text-xl font-bold text-red-300">
             {t('status.offline_title')}
           </h2>
-          <p className="mx-auto max-w-[55ch] text-slate-300 text-pretty">
+          <p className="mx-auto max-w-[55ch] text-pretty text-slate-300">
             {t('status.offline_desc')}
           </p>
         </motion.div>

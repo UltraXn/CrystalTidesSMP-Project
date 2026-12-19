@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { RowDataPacket } from 'mysql2';
+import { RowDataPacket, ResultSetHeader } from 'mysql2';
 import db from '../config/database.js';
 import { updateUserMetadata } from '../services/userService.js';
 
@@ -227,17 +227,43 @@ export const linkAccount = async (req: Request, res: Response) => {
       return res.status(401).json({ message: MESSAGES.UNAUTHENTICATED });
     }
 
-    if (!code) {
+    if (!code || typeof code !== 'string') {
       return res.status(400).json({ message: MESSAGES.MISSING_CODE });
     }
 
-    const verification = await findVerificationCode(code);
-    if (!verification) {
-      return res.status(404).json({ message: MESSAGES.INVALID_OR_EXPIRED_CODE });
+    const conn = await db.getConnection();
+    let verification: VerificationCode;
+
+    try {
+      await conn.beginTransaction();
+      const [rows] = await conn.query<VerificationCode[]>(
+        `${SQL_QUERIES.FIND_VERIFICATION_CODE} FOR UPDATE`,
+        [code],
+      );
+      if (rows.length === 0) {
+        await conn.rollback();
+        return res.status(404).json({ message: MESSAGES.INVALID_OR_EXPIRED_CODE });
+      }
+
+      const [deleteResult] = await conn.query<ResultSetHeader>(
+        SQL_QUERIES.DELETE_VERIFICATION_CODE,
+        [code],
+      );
+      if (deleteResult.affectedRows !== 1) {
+        await conn.rollback();
+        return res.status(404).json({ message: MESSAGES.INVALID_OR_EXPIRED_CODE });
+      }
+
+      verification = rows[0];
+      await conn.commit();
+    } catch (txError) {
+      await conn.rollback().catch(() => {});
+      throw txError;
+    } finally {
+      conn.release();
     }
 
     await syncUserDiscordIdentity(userId, verification);
-    await deleteVerificationCode(code);
 
     return res.json({
       success: true,

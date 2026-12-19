@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Section from '../components/Layout/Section';
 import { useQuery } from '@tanstack/react-query';
 import { formatDate } from '../utils/date';
+import { useSEO } from '../hooks/useSEO';
 
 interface ThreadSummary {
   id: string | number;
@@ -287,6 +288,14 @@ export default function ForumCategory() {
   const categoryId = resolveCategoryId(slug);
   const categoryTitle = resolveCategoryTitle(slug, t);
   const isNewsCategory = String(categoryId) === NEWS_CATEGORY_ID;
+
+  useSEO({
+    title: `${categoryTitle} | Foro CrystalTides SMP`,
+    description: `Explora los temas y discusiones en ${categoryTitle} dentro del foro oficial de CrystalTides SMP (Minecraft Java 1.21+).`,
+    canonical: slug
+      ? `https://crystaltidessmp.net/forum/category/${encodeURIComponent(slug)}`
+      : 'https://crystaltidessmp.net/forum',
+  });
 
   const { data: threads = [], isLoading: loading } = useQuery<ThreadSummary[]>({
     queryKey: ['forumCategoryThreads', categoryId, isNewsCategory, API_URL],

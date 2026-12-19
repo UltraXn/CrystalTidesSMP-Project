@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
+import { locationListResponseSchema } from '@crystaltides/shared';
 import app from '../../app.js';
 import * as locationService from '../../services/locationService.js';
 import supabase from '../../config/supabaseClient.js';
@@ -33,6 +34,7 @@ describe('Location Routes (/api/locations)', () => {
 
       // Assert
       expect(res.status).toBe(200);
+      expect(() => locationListResponseSchema.parse(res.body)).not.toThrow();
       expect(res.body.success).toBe(true);
       expect(res.body.data).toHaveLength(1);
       expect(res.body.data[0].title).toBe('Gran Biblioteca de Cristal');

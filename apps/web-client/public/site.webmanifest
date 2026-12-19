@@ -1,0 +1,22 @@
+{
+  "name": "CrystalTides SMP",
+  "short_name": "CrystalTides",
+  "description": "Servidor de Minecraft Java Edition 1.21+ Survival RPG con economía KilluCoins, jefes 3D, eventos en vivo y launcher oficial.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0c10",
+  "theme_color": "#0F969C",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/images/ui/logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp"
+    }
+  ]
+}

@@ -83,6 +83,30 @@ export default function Footer() {
               </li>
               <li>
                 <Link
+                  to="/rankings"
+                  className="group relative inline-flex min-h-10 items-center text-gray-300 transition-[color,transform] duration-200 hover:translate-x-1 hover:text-white"
+                >
+                  <span className="relative z-10">{t('footer.rankings', 'Rankings Globales')}</span>
+                  <div
+                    aria-hidden="true"
+                    className="bg-(--accent)/30 pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-full opacity-0 blur-lg transition-opacity group-hover:opacity-100"
+                  />
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/vote"
+                  className="group relative inline-flex min-h-10 items-center text-gray-300 transition-[color,transform] duration-200 hover:translate-x-1 hover:text-white"
+                >
+                  <span className="relative z-10">{t('footer.vote', 'Votar por el Servidor')}</span>
+                  <div
+                    aria-hidden="true"
+                    className="bg-(--accent)/30 pointer-events-none absolute -inset-x-2 -inset-y-1 rounded-full opacity-0 blur-lg transition-opacity group-hover:opacity-100"
+                  />
+                </Link>
+              </li>
+              <li>
+                <Link
                   to="/support"
                   className="group relative inline-flex min-h-10 items-center text-gray-300 transition-[color,transform] duration-200 hover:translate-x-1 hover:text-white"
                 >
@@ -162,6 +186,17 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <a
+                  href="https://discord.com/invite/TDmwYNnvyT"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative inline-block text-[#8ea1e1] transition-colors hover:translate-x-1 hover:text-white"
+                >
+                  <span className="relative z-10">{t('footer.discord', 'Discord Oficial')}</span>
+                  <div className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-full bg-[#5865F2]/25 opacity-0 blur-xl transition-opacity group-hover:opacity-100"></div>
+                </a>
+              </li>
+              <li>
                 <Link
                   to="/donors"
                   className="text-(--accent) group/kofi inline-flex min-h-10 items-center justify-start gap-3 font-black transition-[color,transform] duration-200 hover:scale-[1.03] active:scale-[0.96]"
@@ -187,7 +222,7 @@ export default function Footer() {
         type="button"
         aria-hidden={!showScrollBtn}
         tabIndex={showScrollBtn ? 0 : -1}
-        className={`fixed bottom-8 right-8 z-40 hidden size-14 cursor-pointer items-center justify-center rounded-2xl bg-white text-xl text-black shadow-2xl transition-[opacity,transform,background-color] duration-200 hover:-translate-y-1 hover:bg-(--accent) active:scale-[0.96] lg:flex ${showScrollBtn ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-10 opacity-0'}`}
+        className={`hover:bg-(--accent) fixed bottom-8 right-8 z-40 hidden size-14 cursor-pointer items-center justify-center rounded-2xl bg-white text-xl text-black shadow-2xl transition-[opacity,transform,background-color] duration-200 hover:-translate-y-1 active:scale-[0.96] lg:flex ${showScrollBtn ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-10 opacity-0'}`}
         onClick={scrollToTop}
         aria-label={t('footer.aria_scroll_top', 'Volver arriba')}
       >

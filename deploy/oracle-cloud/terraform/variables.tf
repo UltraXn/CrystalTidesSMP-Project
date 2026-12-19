@@ -100,6 +100,12 @@ variable "assign_reserved_public_ip" {
   default     = true
 }
 
+variable "admin_cidrs" {
+  description = "Lista de CIDRs autorizados para SSH (22) y túneles administrativos FRP/Wings (2022, 7000, 8022, 8023)"
+  type        = list(string)
+  default     = []
+}
+
 # ── Cloudflare DNS Automation (Opcional) ──
 
 variable "enable_cloudflare" {

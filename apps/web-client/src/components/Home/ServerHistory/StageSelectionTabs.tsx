@@ -16,7 +16,7 @@ export function StageSelectionTabs({
   const handleSelect = onSelectStage ?? onSelect;
 
   return (
-    <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b0c10]/90 px-4 py-6 shadow-2xl backdrop-blur-2xl">
+    <div className="relative mb-8 overflow-hidden rounded-3xl border border-white/10 bg-[#0b0c10]/90 px-4 py-6 shadow-2xl backdrop-blur-2xl sm:mb-10">
       <div className="bg-linear-to-r pointer-events-none absolute inset-x-10 top-1/2 h-0.5 -translate-y-1/2 rounded-full from-[#168c80]/40 via-[#89d9d1]/60 to-[#168c80]/40 opacity-40" />
 
       <div className="relative z-10 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

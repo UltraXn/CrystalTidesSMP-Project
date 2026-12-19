@@ -1,5 +1,4 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 import type { GachaTier, GachaReward, MappedGachaResult } from './types';
 import type { GachaSpinSync } from '../../components/Gacha/gachaSpinSync';
 import Gacha3DShowcase from '../../components/Gacha/Gacha3DShowcase';
@@ -32,11 +31,9 @@ export const GachaHeroStage: React.FC<Readonly<GachaHeroStageProps>> = ({
   handleAddFunds,
   handleOpen,
 }) => {
-  const { t } = useTranslation();
-
   return (
-    <>
-      <div className="gacha-decoration-left-placeholder">
+    <div className="gacha-hero-stage">
+      <div className="gacha-showcase-column">
         <Gacha3DShowcase
           tierId={selectedTier.id}
           tierColor={selectedTier.color}
@@ -56,34 +53,6 @@ export const GachaHeroStage: React.FC<Readonly<GachaHeroStageProps>> = ({
           selectedTier={selectedTier}
         />
 
-        <div className="gacha-balance-area">
-          <button
-            type="button"
-            className="gacha-balance-chip clickable"
-            id="gacha_nav_currency"
-            aria-label={t(
-              'gacha.add_test_funds',
-              'Saldo: {{amount}} KC. Clic para añadir +5,000,000 KC de prueba',
-              { amount: formatCost(killuBalance) },
-            )}
-            onClick={() => handleAddFunds(5_000_000)}
-            title={t(
-              'gacha.add_test_funds_title',
-              'Clic para añadir +5,000,000 KC (Modo Prueba)',
-            )}
-          >
-            <img
-              src="/images/killucoins/coin_oro.webp"
-              alt=""
-              aria-hidden="true"
-              className="currency-icon"
-            />
-            <span id="gacha_nav_currency_txt" className="tabular-nums">
-              {formatCost(killuBalance)} KC
-            </span>
-          </button>
-        </div>
-
         <GachaControls
           isOpening={isOpening}
           selectedTier={selectedTier}
@@ -91,8 +60,9 @@ export const GachaHeroStage: React.FC<Readonly<GachaHeroStageProps>> = ({
           rollGacha={handleOpen}
           formatCost={formatCost}
           hasFreeRoll={hasFreeRollForTier}
+          onAddFunds={() => handleAddFunds(5_000_000)}
         />
       </div>
-    </>
+    </div>
   );
 };

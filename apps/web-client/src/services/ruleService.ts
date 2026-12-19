@@ -1,4 +1,5 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+import { API_URL } from '../utils/apiConfig';
+import { getAuthHeaders } from './adminAuth';
 
 export interface Rule {
   id: number;
@@ -41,9 +42,10 @@ export const getRules = async (): Promise<Rule[]> => {
 export const createRule = async (rule: Omit<Rule, 'id'>, token: string): Promise<Rule> => {
   const response = await fetch(`${API_URL}/rules`, {
     method: 'POST',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
+      ...getAuthHeaders(token),
     },
     body: JSON.stringify(rule),
   });
@@ -67,9 +69,10 @@ export const updateRule = async (
 ): Promise<Rule> => {
   const response = await fetch(`${API_URL}/rules/${id}`, {
     method: 'PUT',
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
+      ...getAuthHeaders(token),
     },
     body: JSON.stringify(updates),
   });
@@ -89,8 +92,9 @@ export const updateRule = async (
 export const deleteRule = async (id: number, token: string): Promise<void> => {
   const response = await fetch(`${API_URL}/rules/${id}`, {
     method: 'DELETE',
+    credentials: 'include',
     headers: {
-      Authorization: `Bearer ${token}`,
+      ...getAuthHeaders(token),
     },
   });
   if (!response.ok) {

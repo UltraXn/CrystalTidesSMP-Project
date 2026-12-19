@@ -27,6 +27,7 @@ const Contests = lazy(() => import('./Contests'));
 const Blog = lazy(() => import('./Blog'));
 const Stories = lazy(() => import('./Stories'));
 const Suggestions = lazy(() => import('./Suggestions'));
+const FaqSection = lazy(() => import('../components/Home/FaqSection'));
 
 // Animation variant for reusing
 const fadeUpVariant: Variants = {
@@ -113,14 +114,14 @@ export default function Home() {
   const { t } = useTranslation();
 
   useSEO({
-    title: t('seo.title', 'CrystalTides SMP | Best English Minecraft Survival moded Server 1.21.1'),
+    title: t('seo.title', 'CrystalTides SMP | Servidor de Minecraft Survival Java 1.21+'),
     description: t(
       'seo.description',
-      'CrystalTides SMP: Best English Minecraft Survival moded Server 1.21.1 featuring custom mechanics, active international community, and unique survival experience.',
+      'CrystalTides SMP: Servidor de Minecraft Java Edition 1.21+ Survival Modded con mecánicas personalizadas, comunidad activa y experiencia única.',
     ),
     keywords: t(
       'seo.keywords',
-      'Best English Minecraft Survival moded Server 1.21.1, English Minecraft Server, Modded Survival SMP, Minecraft 1.21.1, CrystalTides',
+      'Minecraft Survival Java 1.21+, Modded Survival SMP, Servidor Minecraft Java 1.21, CrystalTides SMP',
     ),
     canonical: 'https://crystaltidessmp.net/',
   });
@@ -195,7 +196,7 @@ export default function Home() {
       <SectionDivider />
 
       <SectionWithScroll id="donors" className="max-w-360 mx-auto w-full">
-        <LazyWrapper render={() => <Donors />} fallback={<DonorsSkeleton />} />
+        <LazyWrapper render={() => <Donors embedded />} fallback={<DonorsSkeleton />} />
       </SectionWithScroll>
 
       <SectionDivider />
@@ -207,25 +208,31 @@ export default function Home() {
       <SectionDivider />
 
       <SectionWithScroll id="contests" className="max-w-360 mx-auto w-full">
-        <LazyWrapper render={() => <Contests />} fallback={<ContestsSkeleton />} />
+        <LazyWrapper render={() => <Contests embedded />} fallback={<ContestsSkeleton />} />
       </SectionWithScroll>
 
       <SectionDivider />
 
       <SectionWithScroll id="news" className="max-w-360 mx-auto w-full">
-        <LazyWrapper render={() => <Blog />} fallback={<BlogSkeleton />} />
+        <LazyWrapper render={() => <Blog embedded />} fallback={<BlogSkeleton />} />
       </SectionWithScroll>
 
       <SectionDivider />
 
       <SectionWithScroll id="stories" className="max-w-360 mx-auto w-full">
-        <LazyWrapper render={() => <Stories />} fallback={<StoriesSkeleton />} />
+        <LazyWrapper render={() => <Stories embedded />} fallback={<StoriesSkeleton />} />
       </SectionWithScroll>
 
       <SectionDivider />
 
       <SectionWithScroll id="suggestions" className="max-w-360 mx-auto w-full">
-        <LazyWrapper render={() => <Suggestions />} fallback={<SuggestionsSkeleton />} />
+        <LazyWrapper render={() => <Suggestions embedded />} fallback={<SuggestionsSkeleton />} />
+      </SectionWithScroll>
+
+      <SectionDivider />
+
+      <SectionWithScroll id="faq" className="max-w-360 mx-auto w-full">
+        <LazyWrapper render={() => <FaqSection />} fallback={<SuggestionsSkeleton />} />
       </SectionWithScroll>
     </div>
   );

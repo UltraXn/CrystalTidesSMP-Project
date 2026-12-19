@@ -19,7 +19,7 @@ import { uploadImage } from '../../services/uploadService';
 import { compressImage } from '../../utils/imageOptimizer';
 import Loader from '../UI/Loader';
 import { User } from '@supabase/supabase-js';
-import { isAdmin as checkAdmin } from '../../utils/roleUtils';
+import { isStaff } from '../../utils/roleUtils';
 import { useGachaBalance } from '../../hooks/useAccountData';
 
 interface NavButtonProps {
@@ -112,7 +112,7 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
     }
   }, [isEditingName]);
 
-  const isAdmin = checkAdmin(profile);
+  const isStaffUser = isStaff(profile);
   const { data: authoritativeBalance } = useGachaBalance(user?.id);
 
   const handleLogout = async () => {
@@ -285,7 +285,7 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
             </div>
           </div>
 
-          {isAdmin && (
+          {isStaffUser && (
             <Link
               to="/admin"
               className="mt-5 flex min-h-11 items-center gap-2 rounded-xl border border-red-400/30 bg-red-500/15 px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-red-300 shadow-lg shadow-red-500/5 transition-colors hover:bg-red-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
