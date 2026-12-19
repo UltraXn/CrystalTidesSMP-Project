@@ -209,6 +209,8 @@ services:
       - '443:443'
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile
+      # Certificado Origin CA de Cloudflare para los hosts del web (no va al repo).
+      - ./certs:/etc/caddy/certs:ro
       - caddy-data:/data
       - caddy-config:/config
     mem_limit: 256m

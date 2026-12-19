@@ -1,0 +1,5 @@
+# Archivos reales de la VM: nunca al repo.
+.env
+api.env
+api.secrets.env
+.deploy.lock

@@ -6,6 +6,8 @@ Esta guía explica detalladamente cómo desplegar el plano de control (Pelican P
 > Ya tienes disponible el módulo de infraestructura como código en [**`deploy/oracle-cloud/terraform/`**](file:///c:/Users/nacho/Desktop/Portafolio/crystaltides/deploy/oracle-cloud/terraform/).
 > Terraform crea la VCN, abre los puertos en la Security List, levanta la VM Ampere A1 e instala Docker automáticamente.
 
+> 🌊 **Web (API + SPA):** el stack del web vive aparte, en [`web/`](web/compose.yml), y se despliega con `.github/workflows/deploy-oci.yml`. Plan de migración desde Cloud Run, decisiones y lista de cutover: [`docs/operations/oci-web-migration.md`](../../docs/operations/oci-web-migration.md).
+
 ---
 
 ## 🛠️ Paso 1: Configurar la VM y Red en Oracle Cloud Console

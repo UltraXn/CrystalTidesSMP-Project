@@ -14,6 +14,39 @@
     }
 }
 
+# Solo Cloudflare (y la propia VM, para probar antes del cutover) llega a los hosts
+# del web. Sin esto se podría saltar el WAF de Cloudflare yendo directo a la IP, y
+# falsificar CF-Connecting-IP. Rangos de https://www.cloudflare.com/ips/, los mismos
+# que apps/web-server/utils/clientIp.ts: si cambian, actualizar los dos.
+(cloudflare_only) {
+    @not_cloudflare not remote_ip 173.245.48.0/20 103.21.244.0/22 103.22.200.0/22 103.31.4.0/22 141.101.64.0/18 108.162.192.0/18 190.93.240.0/20 188.114.96.0/20 197.234.240.0/22 198.41.128.0/17 162.158.0.0/15 104.16.0.0/13 104.24.0.0/14 172.64.0.0/13 131.0.72.0/22 2400:cb00::/32 2606:4700::/32 2803:f800::/32 2405:b500::/32 2405:8100::/32 2a06:98c0::/29 2c0f:f248::/32 private_ranges
+    abort @not_cloudflare
+}
+
+# Certificado Origin CA de Cloudflare (crystaltidessmp.net, www.crystaltidessmp.net y api.crystaltidessmp.net).
+# La zona está en SSL "Full (strict)": con este certificado el origen ya es válido
+# antes de mover el DNS, sin esperar a Let's Encrypt (que no puede validar mientras
+# el DNS apunta a Google). Se monta desde ./certs (ver compose.yml), nunca al repo.
+(cloudflare_origin_tls) {
+    tls /etc/caddy/certs/cloudflare-origin.pem /etc/caddy/certs/cloudflare-origin.key
+}
+
+# 🌊 Web CrystalTides (SPA) — deploy/oracle-cloud/web/compose.yml
+# nginx de la imagen ya pone CSP, HSTS y demás cabeceras: no se duplican aquí.
+crystaltidessmp.net, www.crystaltidessmp.net {
+    import cloudflare_origin_tls
+    import cloudflare_only
+    reverse_proxy crystaltides-web:8080
+}
+
+# 🌊 API CrystalTides (Express) — incluye el WebSocket /ws del plugin CrystalCore.
+# Helmet pone las cabeceras. Caddy es el único proxy: TRUST_PROXY_HOPS=1.
+api.crystaltidessmp.net {
+    import cloudflare_origin_tls
+    import cloudflare_only
+    reverse_proxy crystaltides-api:3001
+}
+
 # 🦅 Pelican Panel Web & API
 panel.crystaltidessmp.net {
     import security_headers

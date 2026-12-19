@@ -12,13 +12,16 @@ web-server ──(token periódico, solo lectura)──▶ Vault: secret/data/cr
 
 | Dónde                                 | Qué                                                                     |
 | :------------------------------------ | :---------------------------------------------------------------------- |
-| Vault `secret/data/crystaltides`      | Todos los secretos: Supabase, JWT, `COOKIE_SECRET`, webhooks, API keys…  |
+| Vault `secret/data/crystaltides`      | Todos los secretos: Supabase, JWT, `COOKIE_SECRET`, webhooks, API keys… |
 | Secret Manager `vault-token`          | Solo el token de Vault del backend.                                     |
-| GitHub secret `ENV_FILE`              | Solo configuración **no secreta** (Cloud Run la muestra en claro).       |
-| GitHub vars `GCP_WORKLOAD_IDENTITY_*` | Identidad del despliegue (no son secretos).                              |
+| GitHub secret `ENV_FILE`              | Solo configuración **no secreta** (Cloud Run la muestra en claro).      |
+| GitHub vars `GCP_WORKLOAD_IDENTITY_*` | Identidad del despliegue (no son secretos).                             |
 
 Si el backend se muda fuera de GCP, basta con entregar `VAULT_ADDR` y `VAULT_TOKEN` por
 el mecanismo de secretos del nuevo host. El código no cambia.
+
+En OCI (VM con Docker Compose) el token y la configuración van en `api.secrets.env` y
+`api.env` en la VM; ver [`oci-web-migration.md`](oci-web-migration.md).
 
 ## Migración (una vez)
 
