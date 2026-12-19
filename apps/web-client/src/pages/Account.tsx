@@ -139,7 +139,7 @@ interface PlayerStatsData {
   prestige_explorador?: number;
 }
 
-type TranslationFunction = (key: string, options?: Record<string, unknown>) => string;
+type TranslationFunction = ReturnType<typeof useTranslation>['t'];
 
 // --- PURE UTILITY FUNCTIONS ---
 

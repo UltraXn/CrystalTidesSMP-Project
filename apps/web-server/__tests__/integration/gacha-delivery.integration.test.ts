@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { MySqlContainer, type StartedMySqlContainer } from '@testcontainers/mysql';
-import mysql from 'mysql2/promise';
+import type mysql from 'mysql2/promise';
 import { changeBalance } from '../../services/gachaBalanceService.js';
 import { enqueueBatch } from '../../services/commandService.js';
 import { rollGacha } from '../../services/gachaService.js';
@@ -28,13 +28,24 @@ vi.mock('../../services/websocketService.js', () => ({ sendToAll: vi.fn() }));
 
 beforeAll(async () => {
   container = await new MySqlContainer('mysql:8.0').withDatabase('gacha_test').start();
-  db = mysql.createPool({
-    host: container.getHost(),
-    port: container.getPort(),
-    user: container.getUsername(),
-    password: container.getUserPassword(),
-    database: container.getDatabase(),
-  });
+  // Get the public key from the trusted container, not over the DB connection.
+  const key = await container.exec(['cat', '/var/lib/mysql/public_key.pem']);
+  expect(key.exitCode).toBe(0);
+  vi.stubEnv('MC_DB_HOST', container.getHost());
+  vi.stubEnv('MC_DB_PORT', String(container.getPort()));
+  vi.stubEnv('MC_DB_USER', container.getUsername());
+  vi.stubEnv('MC_DB_PASSWORD', container.getUserPassword());
+  vi.stubEnv('MC_DB_NAME', container.getDatabase());
+  vi.stubEnv('MC_DB_SERVER_PUBLIC_KEY', key.output.replaceAll('\n', '\\n'));
+  vi.stubEnv('MOCK_DATABASE', 'false');
+  try {
+    const actual = await vi.importActual<typeof import('../../config/database.js')>(
+      '../../config/database.js',
+    );
+    db = actual.default;
+  } finally {
+    vi.unstubAllEnvs();
+  }
   await db.query(
     'CREATE TABLE linked_accounts (web_user_id VARCHAR(64) PRIMARY KEY, gacha_balance INT NOT NULL, minecraft_uuid CHAR(36), unlocked_tiers TEXT) ENGINE=InnoDB',
   );

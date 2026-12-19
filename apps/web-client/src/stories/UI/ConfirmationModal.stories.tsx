@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import { LazyMotion, domAnimation } from 'framer-motion';
-import { within, userEvent, expect } from '@storybook/test';
+import { within, userEvent, expect } from 'storybook/test';
 import ConfirmationModal from '../../components/UI/ConfirmationModal';
 
 const meta: Meta<typeof ConfirmationModal> = {
@@ -37,7 +37,8 @@ export const DangerDeleteRealm: Story = {
   args: {
     isOpen: true,
     title: '¿Destruir Protección de Reino?',
-    message: 'Esta acción desmantelará la protección del territorio y los bloques quedarán vulnerables en el mapa público.',
+    message:
+      'Esta acción desmantelará la protección del territorio y los bloques quedarán vulnerables en el mapa público.',
     confirmText: 'Sí, desmantelar',
     cancelText: 'Cancelar',
     isDanger: true,
@@ -58,7 +59,8 @@ export const PrestigeUnlock: Story = {
   args: {
     isOpen: true,
     title: '¿Avanzar a Prestigio III (Oro)?',
-    message: 'Se consumirán 1,500 Cristales de tu saldo de maestría para desbloquear la insignia de Prestigio III.',
+    message:
+      'Se consumirán 1,500 Cristales de tu saldo de maestría para desbloquear la insignia de Prestigio III.',
     confirmText: 'Desbloquear Prestigio',
     cancelText: 'Volver',
     isDanger: false,

@@ -185,10 +185,9 @@ describe('ConfirmationModal', () => {
         isDanger={false}
       />,
     );
-    expect(screen.getByTestId('confirmation-modal-confirm')).toHaveStyle({
-      background: 'var(--accent)',
-      color: '#000',
-    });
+    const confirmButton = screen.getByTestId('confirmation-modal-confirm');
+    expect(confirmButton.style.background).toBe('var(--accent)');
+    expect(confirmButton).toHaveStyle({ color: '#000' });
   });
 
   it('should render loading spinner and processing text when isLoading is true', () => {

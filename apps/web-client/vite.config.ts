@@ -139,16 +139,27 @@ export default defineConfig(async () => {
       cssMinify: 'esbuild' as const,
       cssCodeSplit: true,
       chunkSizeWarningLimit: 1000,
-      rollupOptions: {
+      rolldownOptions: {
         output: {
-          manualChunks: {
-            'react-vendor': ['react', 'react-dom', 'react-router'],
-            'motion-vendor': ['framer-motion', 'gsap'],
-            'icons-vendor': ['lucide-react'],
-            'dnd-vendor': ['@hello-pangea/dnd'],
-            'three-vendor': ['three', 'skinview3d', 'react-skinview3d'],
-            'chart-vendor': ['recharts'],
-            'utils-vendor': ['date-fns', 'zod', 'i18next', 'react-i18next'],
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react-vendor',
+                test: /[\\/]node_modules[\\/](?:react|react-dom|react-router)[\\/]/,
+              },
+              { name: 'motion-vendor', test: /[\\/]node_modules[\\/](?:framer-motion|gsap)[\\/]/ },
+              { name: 'icons-vendor', test: /[\\/]node_modules[\\/](?:lucide-react)[\\/]/ },
+              { name: 'dnd-vendor', test: /[\\/]node_modules[\\/](?:@hello-pangea[\\/]dnd)[\\/]/ },
+              {
+                name: 'three-vendor',
+                test: /[\\/]node_modules[\\/](?:three|skinview3d|react-skinview3d)[\\/]/,
+              },
+              { name: 'chart-vendor', test: /[\\/]node_modules[\\/](?:recharts)[\\/]/ },
+              {
+                name: 'utils-vendor',
+                test: /[\\/]node_modules[\\/](?:date-fns|zod|i18next|react-i18next)[\\/]/,
+              },
+            ],
           },
         },
       },
