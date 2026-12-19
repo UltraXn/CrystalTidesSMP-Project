@@ -1,38 +1,31 @@
-import type { Meta, StoryObj } from "@storybook/react";
-import StaffActivity from "../../../components/Admin/Dashboard/StaffActivity";
+import type { Meta, StoryObj } from '@storybook/react';
+import StaffActivity from '../../../components/Admin/Dashboard/StaffActivity';
 
 const meta: Meta<typeof StaffActivity> = {
-  title: "Admin/Dashboard/StaffActivity",
+  title: 'Admin/Dashboard/StaffActivity',
   component: StaffActivity,
   parameters: {
-    layout: "centered",
+    layout: 'centered',
   },
-  tags: ["autodocs"],
+  tags: ['autodocs'],
 };
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const ActiveTasksBoard: Story = {
+export const Online: Story = {
   args: {
-    tasks: [
+    serverOnline: true,
+    staffOnline: [
       {
-        id: 1,
-
-        priority: "High",
+        username: 'UltraXn',
+        avatar: '/images/ui/logo.webp',
+        role: 'admin',
+        login_time: null,
+        mc_status: 'online',
+        discord_status: 'online',
       },
     ],
   },
 };
-
-export const CompletedTasksBoard: Story = {
-  args: {
-    tasks: [
-      {
-        id: 2,
-
-        priority: "Medium",
-      },
-    ],
-  },
-};
+export const Offline: Story = { args: { serverOnline: false, staffOnline: [] } };

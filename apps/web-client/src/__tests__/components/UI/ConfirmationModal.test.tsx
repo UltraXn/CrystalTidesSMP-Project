@@ -169,9 +169,7 @@ describe('ConfirmationModal', () => {
         isDanger={false}
       />,
     );
-    expect(screen.getByTestId('confirmation-modal-confirm')).toHaveStyle({
-      background: 'var(--accent)',
-    });
+    expect(screen.getByTestId('confirmation-modal-confirm').style.background).toBe('var(--accent)');
   });
 
   it('should render loading spinner and processing text when isLoading is true', () => {

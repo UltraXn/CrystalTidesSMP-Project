@@ -99,6 +99,8 @@ const pool: mysql.Pool =
         port: Number.parseInt(process.env.MC_DB_PORT ?? '3306', 10),
         user: process.env.MC_DB_USER,
         password: process.env.MC_DB_PASSWORD,
+        // Trusted PEM supplied out of band, either multiline or escaped in an env file.
+        serverPublicKey: process.env.MC_DB_SERVER_PUBLIC_KEY?.replaceAll('\\n', '\n'),
         database: process.env.MC_DB_NAME,
         waitForConnections: true,
         connectionLimit: 10,

@@ -1,6 +1,6 @@
 import type { Preview } from '@storybook/react';
 import React from 'react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '../src/context/AuthContext';
 import '../src/styles/main.css';
@@ -16,6 +16,7 @@ const queryClient = new QueryClient({
 });
 
 const preview: Preview = {
+  initialGlobals: { backgrounds: { value: 'dark' } },
   parameters: {
     controls: {
       matchers: {
@@ -24,12 +25,11 @@ const preview: Preview = {
       },
     },
     backgrounds: {
-      default: 'dark',
-      values: [
-        { name: 'dark', value: '#0b0c10' },
-        { name: 'abyssal', value: '#0c5952' },
-        { name: 'light', value: '#ffffff' },
-      ],
+      options: {
+        dark: { name: 'dark', value: '#0b0c10' },
+        abyssal: { name: 'abyssal', value: '#0c5952' },
+        light: { name: 'light', value: '#ffffff' },
+      },
     },
   },
   decorators: [
@@ -37,7 +37,9 @@ const preview: Preview = {
       <QueryClientProvider client={queryClient}>
         <MemoryRouter>
           <AuthProvider>
-            <div style={{ minHeight: '100vh', background: '#0b0c10', color: '#fff', padding: '1rem' }}>
+            <div
+              style={{ minHeight: '100vh', background: '#0b0c10', color: '#fff', padding: '1rem' }}
+            >
               <Story />
             </div>
             {/* Modal Portal Root */}

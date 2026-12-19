@@ -9,7 +9,7 @@ process.env.VITE_SUPABASE_ANON_KEY ??= 'mock-anon-key';
 import { server } from '../mocks/server';
 
 // MSW mock server lifecycle
-beforeAll(() => server.listen({ onUnhandledRequest: 'bypass' }));
+beforeAll(() => server.listen({ onUnhandledFrame: 'bypass' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
