@@ -25,6 +25,7 @@
     "dev": "turbo run dev",
     "build": "turbo run build",
     "test": "turbo run test",
+    "verify:tla": "pnpm --dir verification install --frozen-lockfile && node verification/verify.mjs",
     "lint": "oxlint --threads 8 apps packages",
     "lint:fast": "oxlint --threads 8 apps packages",
     "lint:eslint": "turbo run lint --filter=@crystaltides/client --filter=@crystaltides/server --concurrency=2",

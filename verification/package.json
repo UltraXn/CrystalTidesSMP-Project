@@ -1,0 +1,10 @@
+{
+  "name": "crystaltides-verification",
+  "private": true,
+  "type": "module",
+  "description": "Modelos TLA-ts. Paquete aislado: no es parte del workspace y no se instala con el monorepo.",
+  "packageManager": "pnpm@10.29.3",
+  "devDependencies": {
+    "tla": "0.0.21"
+  }
+}

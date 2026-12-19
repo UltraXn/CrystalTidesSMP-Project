@@ -1,0 +1,7 @@
+# Corta la búsqueda del workspace raíz: `tla` (~57 MB) solo se instala aquí.
+# Misma política de cadena de suministro que el pnpm-workspace.yaml de la raíz.
+packages:
+  - '.'
+
+minimumReleaseAge: 2880
+ignoreScripts: true
