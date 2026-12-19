@@ -1,0 +1,103 @@
+# =========================================================================
+# CrystalTides web (API + SPA) en la VM de OCI (Ampere A1, arm64)
+#
+# Proyecto Compose aparte del plano de control (../compose.yml): se despliega y se
+# revierte solo, sin tocar Pelican, Vault ni el bot. Comparte la red `pelican-network`
+# para que Caddy (TLS, ../Caddyfile) y Vault lleguen por nombre de contenedor.
+# Ningún puerto se publica en el host: todo entra por Caddy.
+#
+# Las imágenes las construye y publica .github/workflows/deploy-oci.yml en GHCR.
+# API_TAG y WEB_TAG (SHA del commit) viven en `.env` junto a este archivo y los
+# escribe deploy.sh; nunca `latest`.
+#
+# Docs: docs/operations/oci-web-migration.md
+# =========================================================================
+
+name: crystaltides-web
+
+services:
+  # API Express 5 (apps/web-server). Imagen distroless, uid 65532.
+  api:
+    image: ghcr.io/ultraxn/crystaltides-api:${API_TAG:?API_TAG is required (see deploy.sh)}
+    container_name: crystaltides-api
+    restart: unless-stopped
+    stop_grace_period: 30s
+    # api.env: configuración no secreta. api.secrets.env (0600): secretos, o solo
+    # VAULT_ADDR/VAULT_TOKEN si se leen de Vault. Ver api*.env.example.
+    env_file:
+      - api.env
+      - api.secrets.env
+    environment:
+      NODE_ENV: production
+      PORT: '3001'
+    # El runtime no escribe en disco (solo scripts/ lo hacen, y no van en la imagen).
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Medido en Cloud Run: ~190 MiB en reposo; mismo techo que allí.
+    mem_limit: 768m
+    cpus: 1.0
+    pids_limit: 256
+    # Distroless no trae curl ni shell: el chequeo usa el fetch nativo de Node.
+    # /ready y no /health: mientras Vault no entrega los secretos, /health responde 200
+    # ("degraded") y la API real devuelve 503; /ready da 503 y deploy.sh revierte.
+    healthcheck:
+      test:
+        - CMD
+        - /nodejs/bin/node
+        - -e
+        - "fetch('http://127.0.0.1:3001/api/system/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"
+      interval: 30s
+      # /ready hace dos pings (MySQL y Supabase) de hasta 2 s cada uno.
+      timeout: 8s
+      retries: 3
+      # Vault + validación de config tardan unos segundos en el primer arranque.
+      start_period: 40s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - edge
+
+  # SPA (apps/web-client) servida por nginx-unprivileged, uid 101, puerto 8080.
+  web:
+    image: ghcr.io/ultraxn/crystaltides-web:${WEB_TAG:?WEB_TAG is required (see deploy.sh)}
+    container_name: crystaltides-web
+    restart: unless-stopped
+    stop_grace_period: 30s
+    read_only: true
+    # nginx-unprivileged guarda pid y temporales en /tmp.
+    tmpfs:
+      - /tmp:size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    # wget viene en BusyBox (la imagen no tiene curl).
+    healthcheck:
+      test: ['CMD', 'wget', '-q', '--spider', 'http://127.0.0.1:8080/healthz']
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - edge
+
+networks:
+  edge:
+    external: true
+    name: pelican-network
