@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
+import type { RowDataPacket } from 'mysql2/promise';
 import pool from '../config/database.js';
 import supabase from '../config/supabaseClient.js';
 import * as commandService from './commandService.js';
@@ -340,28 +340,6 @@ const executeRolls = (
   return { allResults, historyRows };
 };
 
-async function enqueueRewards(
-  conn: PoolConnection,
-  playerId: string,
-  rewards: GachaRewardConfig[],
-) {
-  const rows = rewards.flatMap((reward) => {
-    if (reward.id.endsWith('_loss') || Number(reward.value) === 0) return [];
-    const id = crypto.randomUUID();
-    const { itemSpec, count } =
-      reward.type === 'item'
-        ? parseItemGiveValue(String(reward.value))
-        : { itemSpec: '', count: Number(reward.value) };
-    if (!Number.isSafeInteger(count) || count <= 0) throw new Error('INVALID_REWARD_QUANTITY');
-    const payload = ['gacha_reward', id, playerId, reward.type, count, itemSpec]
-      .filter(Boolean)
-      .join(' ');
-    return [[id, commandService.encodeQueueCommand(payload)]];
-  });
-  if (rows.length)
-    await conn.query('INSERT INTO gacha_reward_delivery (id, payload) VALUES ?', [rows]);
-}
-
 const recordHistory = async (rows: GachaHistoryInsertRow[]) => {
   if (!rows.length) return;
   try {
@@ -431,6 +409,7 @@ export const rollGacha = async (
     let result: RollResult;
     let plan: RollExecutionPlan;
     let charge: number;
+    let hasCommands = false;
     try {
       await conn.beginTransaction();
       await conn.execute(
@@ -450,12 +429,19 @@ export const rollGacha = async (
       }
 
       const [accounts] = await conn.execute<LinkedAccountRow[]>(
-        'SELECT minecraft_uuid, gacha_balance, unlocked_tiers FROM linked_accounts WHERE web_user_id = ? FOR UPDATE',
+        'SELECT minecraft_uuid, minecraft_name, gacha_balance, unlocked_tiers FROM linked_accounts WHERE web_user_id = ? FOR UPDATE',
         [userId],
       );
       if (accounts.length > 1) throw new Error('AMBIGUOUS_ACCOUNT');
       const account = accounts[0];
-      if (!account?.minecraft_uuid) throw new Error(GACHA_ERRORS.ACCOUNT_NOT_LINKED);
+      if (
+        !account?.minecraft_uuid ||
+        !account.minecraft_name ||
+        !/^[A-Za-z0-9_]{3,16}$/.test(account.minecraft_name)
+      ) {
+        throw new Error(GACHA_ERRORS.ACCOUNT_NOT_LINKED);
+      }
+      const player = account.minecraft_name;
       const tiers = parseUnlockedTiersValue(account.unlocked_tiers);
       const consumeEventTier = isEventTier && !skipAllConsumption;
       if (isEventTier && !isAdmin && quantity !== 1) throw new Error(GACHA_ERRORS.TIER_LOCKED);
@@ -481,7 +467,15 @@ export const rollGacha = async (
       plan = executeRolls(tier, tierKey, quantity, userId, isAdmin, testResult);
 
       result = { ...plan.allResults[0], results: plan.allResults, newBalance };
-      await enqueueRewards(conn, account.minecraft_uuid, plan.allResults);
+      // The pinned CrystalCore WebBridge consumes this queue. Commit it with the debit and receipt.
+      const commands = plan.allResults.flatMap((reward) => {
+        if (reward.id.endsWith('_loss') || Number(reward.value) === 0) return [];
+        const command = getCommandForReward(reward, player);
+        if (!command) throw new Error('INVALID_REWARD_COMMAND');
+        return [command];
+      });
+      await commandService.enqueueBatch(conn, commands);
+      hasCommands = commands.length > 0;
       await conn.execute(
         'UPDATE gacha_roll_receipts SET response = ? WHERE actor_id = ? AND request_id = ?',
         [JSON.stringify(result), ...receiptKey],
@@ -496,6 +490,7 @@ export const rollGacha = async (
     } finally {
       conn.release();
     }
+    if (hasCommands) commandService.notifyCommandQueue();
     if (charge) await syncSupabaseBalance(userId, result.newBalance);
     await recordHistory(plan.historyRows);
     return result;

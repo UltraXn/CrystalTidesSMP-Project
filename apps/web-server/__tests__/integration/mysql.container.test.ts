@@ -1,32 +1,30 @@
+import { mysqlTestKey } from './mysqlTestKey.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { MySqlContainer, type StartedMySqlContainer } from '@testcontainers/mysql';
 import mysql from 'mysql2/promise';
 
 describe('🐳 MySQL Ephemeral Testcontainer Integration Suite', () => {
   let container: StartedMySqlContainer | null = null;
-  let connection: mysql.Connection | null = null;
-  let dockerAvailable = false;
+  let connection: mysql.Connection;
 
   beforeAll(async () => {
-    try {
-      container = await new MySqlContainer('mysql:8.0')
-        .withDatabase('crystaltides_test')
-        .withUsername('test_user')
-        .withUserPassword('test_pass')
-        .start();
+    container = await new MySqlContainer('mysql:8.0')
+      .withDatabase('crystaltides_test')
+      .withUsername('test_user')
+      .withUserPassword('test_pass')
+      .start();
 
-      dockerAvailable = true;
+    connection = await mysql.createConnection({
+      serverPublicKey: await mysqlTestKey(container),
+      host: container.getHost(),
+      port: container.getPort(),
+      user: container.getUsername(),
+      password: container.getUserPassword(),
+      database: container.getDatabase(),
+    });
 
-      connection = await mysql.createConnection({
-        host: container.getHost(),
-        port: container.getPort(),
-        user: container.getUsername(),
-        password: container.getUserPassword(),
-        database: container.getDatabase(),
-      });
-
-      // Bootstrap linked_accounts table schema
-      await connection.execute(`
+    // Bootstrap linked_accounts table schema
+    await connection.execute(`
         CREATE TABLE linked_accounts (
           web_user_id VARCHAR(64) PRIMARY KEY,
           gacha_balance INT DEFAULT 0,
@@ -35,13 +33,7 @@ describe('🐳 MySQL Ephemeral Testcontainer Integration Suite', () => {
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         );
       `);
-    } catch {
-      console.warn(
-        '⚠️ Docker daemon is offline or unavailable. Testcontainers suite will gracefully skip assertions.',
-      );
-      dockerAvailable = false;
-    }
-  }, 90000);
+  }, 180000);
 
   afterAll(async () => {
     if (connection) {
@@ -53,12 +45,6 @@ describe('🐳 MySQL Ephemeral Testcontainer Integration Suite', () => {
   });
 
   it('validates schema creation and atomic balance deduction in live MySQL engine', async () => {
-    if (!dockerAvailable || !connection) {
-      console.warn('⏭️ Skipping integration test because Docker daemon is not active.');
-      expect(dockerAvailable).toBe(false);
-      return;
-    }
-
     // 1. Insert initial record with 500 KilluCoins
     await connection.execute(
       'INSERT INTO linked_accounts (web_user_id, gacha_balance, minecraft_name) VALUES (?, ?, ?)',

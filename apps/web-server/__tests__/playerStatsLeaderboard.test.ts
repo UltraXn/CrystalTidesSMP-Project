@@ -40,12 +40,10 @@ describe('playerStatsService.getLeaderboard', () => {
     expect(mockQuery).toHaveBeenCalledTimes(1);
   });
 
-  it('returns empty array gracefully when database query fails', async () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    mockQuery.mockRejectedValueOnce(new Error('DB connection refused'));
-
-    const result = await getLeaderboard('money', 10);
-    expect(result).toEqual([]);
-    warnSpy.mockRestore();
+  it('propagates database failures without caching them as an empty ranking', async () => {
+    mockQuery.mockRejectedValueOnce(new Error('DB connection refused')).mockResolvedValueOnce([[]]);
+    await expect(getLeaderboard('money', 10)).rejects.toThrow('DB connection refused');
+    await expect(getLeaderboard('money', 10)).resolves.toEqual([]);
+    expect(mockQuery).toHaveBeenCalledTimes(2);
   });
 });

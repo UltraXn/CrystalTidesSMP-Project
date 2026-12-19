@@ -1,3 +1,4 @@
+import { mysqlTestKey } from './mysqlTestKey.js';
 import { readFile } from 'node:fs/promises';
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { MySqlContainer, type StartedMySqlContainer } from '@testcontainers/mysql';
@@ -11,32 +12,31 @@ let db: mysql.Pool;
 vi.mock('../../config/database.js', () => ({
   default: { getConnection: () => db.getConnection() },
 }));
-vi.mock('../../config/supabaseClient.js', () => ({
-  default: {
-    from: () => ({
-      update: () => ({ eq: () => ({ error: null }) }),
-      insert: () => ({ error: null }),
-      select: () => ({
-        eq: () => ({
-          eq: () => ({ maybeSingle: () => ({ data: { claimed_at: new Date().toISOString() } }) }),
-        }),
+vi.mock('../../config/supabaseClient.js', () => {
+  const claimed = { maybeSingle: () => ({ data: { claimed_at: new Date().toISOString() } }) };
+  const select = () => ({ eq: () => ({ eq: () => claimed }) });
+  return {
+    default: {
+      from: () => ({
+        update: () => ({ eq: () => ({ error: null }) }),
+        insert: () => ({ error: null }),
+        select,
       }),
-    }),
-  },
-}));
+    },
+  };
+});
 vi.mock('../../services/websocketService.js', () => ({ sendToAll: vi.fn() }));
 
 beforeAll(async () => {
   container = await new MySqlContainer('mysql:8.0').withDatabase('gacha_test').start();
   // Get the public key from the trusted container, not over the DB connection.
-  const key = await container.exec(['cat', '/var/lib/mysql/public_key.pem']);
-  expect(key.exitCode).toBe(0);
+  const key = await mysqlTestKey(container);
   vi.stubEnv('MC_DB_HOST', container.getHost());
   vi.stubEnv('MC_DB_PORT', String(container.getPort()));
   vi.stubEnv('MC_DB_USER', container.getUsername());
   vi.stubEnv('MC_DB_PASSWORD', container.getUserPassword());
   vi.stubEnv('MC_DB_NAME', container.getDatabase());
-  vi.stubEnv('MC_DB_SERVER_PUBLIC_KEY', key.output.replaceAll('\n', '\\n'));
+  vi.stubEnv('MC_DB_SERVER_PUBLIC_KEY', key.replaceAll('\n', '\\n'));
   vi.stubEnv('MOCK_DATABASE', 'false');
   try {
     const actual = await vi.importActual<typeof import('../../config/database.js')>(
@@ -47,7 +47,7 @@ beforeAll(async () => {
     vi.unstubAllEnvs();
   }
   await db.query(
-    'CREATE TABLE linked_accounts (web_user_id VARCHAR(64) PRIMARY KEY, gacha_balance INT NOT NULL, minecraft_uuid CHAR(36), unlocked_tiers TEXT) ENGINE=InnoDB',
+    'CREATE TABLE linked_accounts (web_user_id VARCHAR(64) PRIMARY KEY, gacha_balance INT NOT NULL, minecraft_uuid CHAR(36), minecraft_name VARCHAR(16), unlocked_tiers TEXT) ENGINE=InnoDB',
   );
   await db.query('CREATE TABLE web_pending_commands (command VARCHAR(512) UNIQUE) ENGINE=InnoDB');
   await db.query(
@@ -59,21 +59,11 @@ beforeAll(async () => {
       'utf8',
     ),
   );
-  await db.query(
-    await readFile(
-      new URL(
-        '../../../../database/minecraft/migrations/20261218_gacha_reward_delivery.sql',
-        import.meta.url,
-      ),
-      'utf8',
-    ),
-  );
   // Pulling and booting the MySQL image takes far longer than the default hook timeout.
 }, 180_000);
 
 beforeEach(async () => {
   await db.query('DELETE FROM gacha_roll_receipts');
-  await db.query('DELETE FROM gacha_reward_delivery');
   await db.query('DELETE FROM web_pending_commands');
   await db.query('DELETE FROM linked_accounts');
   await db.query("INSERT INTO linked_accounts (web_user_id, gacha_balance) VALUES ('demo', 10)");
@@ -84,8 +74,8 @@ it('replays the same result without charging or enqueueing again', async () => {
   const minecraftId = '60000000-0000-4000-8000-000000000003';
   const receipt = { actorId: user, requestId: '60000000-0000-4000-8000-000000000002' };
   await db.execute(
-    'INSERT INTO linked_accounts (web_user_id, gacha_balance, minecraft_uuid) VALUES (?, 1000, ?)',
-    [user, minecraftId],
+    'INSERT INTO linked_accounts (web_user_id, gacha_balance, minecraft_uuid, minecraft_name) VALUES (?, 1000, ?, ?)',
+    [user, minecraftId, 'TestPlayer'],
   );
   const settled = await Promise.allSettled([
     rollGacha(receipt, user, 'bronze', 1, true, 'win', true),
@@ -108,25 +98,40 @@ it('replays the same result without charging or enqueueing again', async () => {
   await expect(rollGacha(receipt, user, 'bronze', 2, true, 'win', true)).rejects.toThrow(
     'GACHA_REQUEST_CONFLICT',
   );
-  expect(
-    (
-      await db.execute('SELECT gacha_balance FROM linked_accounts WHERE web_user_id = ?', [user])
-    )[0],
-  ).toEqual([{ gacha_balance: result.newBalance }]);
-  expect(
-    (
-      await db.execute('SELECT payload FROM gacha_reward_delivery WHERE payload LIKE ?', [
-        `%${minecraftId}%`,
-      ])
-    )[0],
-  ).toHaveLength(1);
-  expect((await db.query('SELECT * FROM web_pending_commands'))[0]).toEqual([]);
+  const [commands] = await db.query<mysql.RowDataPacket[]>(
+    'SELECT command FROM web_pending_commands',
+  );
+  expect(commands).toHaveLength(1);
+  expect(commands[0].command).toMatch(/^(?:[a-f0-9]{64}:)?(?:eco give|give|xp give) TestPlayer /);
 });
 
 afterAll(async () => {
   await db?.end();
   await container?.stop();
 }, 60_000);
+
+it('does not charge or queue a reward without a valid linked player', async () => {
+  await db.execute(
+    "UPDATE linked_accounts SET minecraft_uuid = ?, minecraft_name = ? WHERE web_user_id = 'demo'",
+    ['60000000-0000-4000-8000-000000000001', 'bad name'],
+  );
+  await expect(
+    rollGacha(
+      { actorId: 'demo', requestId: '60000000-0000-4000-8000-000000000004' },
+      'demo',
+      'bronze',
+      1,
+      true,
+      'win',
+      true,
+    ),
+  ).rejects.toThrow('ACCOUNT_NOT_LINKED');
+  expect((await db.query('SELECT gacha_balance FROM linked_accounts'))[0]).toEqual([
+    { gacha_balance: 10 },
+  ]);
+  expect((await db.query('SELECT * FROM web_pending_commands'))[0]).toEqual([]);
+  expect((await db.query('SELECT * FROM gacha_roll_receipts'))[0]).toEqual([]);
+});
 
 it('rolls back the entire batch and serializes competing charges', async () => {
   const charge = (commands: string[]) =>

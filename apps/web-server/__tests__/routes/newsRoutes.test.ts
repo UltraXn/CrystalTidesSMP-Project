@@ -63,7 +63,7 @@ describe('News Routes (/api/news)', () => {
         .mockReturnValueOnce({
           select: vi.fn().mockReturnValue({
             eq: vi.fn().mockReturnValue({
-              single: vi.fn().mockResolvedValue({
+              maybeSingle: vi.fn().mockResolvedValue({
                 data: mockItem,
                 error: null,
               }),
@@ -96,24 +96,17 @@ describe('News Routes (/api/news)', () => {
       expect(res.body.author_data_fresh?.username).toBe('UltraXn');
     });
 
-    it('returns 500/404 when news item cannot be found', async () => {
-      // Arrange
+    it.each([
+      { status: 404, error: null },
+      { status: 500, error: new Error('Database unavailable') },
+    ])('returns $status when the article cannot be loaded', async ({ status, error }) => {
       vi.spyOn(supabase, 'from').mockReturnValueOnce({
-        select: vi.fn().mockReturnValue({
-          eq: vi.fn().mockReturnValue({
-            single: vi.fn().mockResolvedValue({
-              data: null,
-              error: new Error('Record not found'),
-            }),
-          }),
-        }),
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        maybeSingle: vi.fn().mockResolvedValue({ data: null, error }),
       } as unknown as ReturnType<typeof supabase.from>);
-
-      // Act
       const res = await request(app).get('/api/news/9999');
-
-      // Assert
-      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(res.status).toBe(status);
     });
   });
 

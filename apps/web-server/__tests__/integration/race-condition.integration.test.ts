@@ -1,34 +1,32 @@
+import { mysqlTestKey } from './mysqlTestKey.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { MySqlContainer, type StartedMySqlContainer } from '@testcontainers/mysql';
 import mysql from 'mysql2/promise';
 
 describe('⚡ Transactional Race Condition & Concurrency Defense Suite', () => {
   let container: StartedMySqlContainer | null = null;
-  let pool: mysql.Pool | null = null;
-  let dockerAvailable = false;
+  let pool: mysql.Pool;
 
   beforeAll(async () => {
-    try {
-      container = await new MySqlContainer('mysql:8.0')
-        .withDatabase('crystaltides_race_test')
-        .withUsername('race_user')
-        .withUserPassword('race_pass')
-        .start();
+    container = await new MySqlContainer('mysql:8.0')
+      .withDatabase('crystaltides_race_test')
+      .withUsername('race_user')
+      .withUserPassword('race_pass')
+      .start();
 
-      dockerAvailable = true;
+    pool = mysql.createPool({
+      serverPublicKey: await mysqlTestKey(container),
+      host: container.getHost(),
+      port: container.getPort(),
+      user: container.getUsername(),
+      password: container.getUserPassword(),
+      database: container.getDatabase(),
+      waitForConnections: true,
+      connectionLimit: 25,
+    });
 
-      pool = mysql.createPool({
-        host: container.getHost(),
-        port: container.getPort(),
-        user: container.getUsername(),
-        password: container.getUserPassword(),
-        database: container.getDatabase(),
-        waitForConnections: true,
-        connectionLimit: 25,
-      });
-
-      // Bootstrap linked_accounts table schema
-      await pool.execute(`
+    // Bootstrap linked_accounts table schema
+    await pool.execute(`
         CREATE TABLE IF NOT EXISTS linked_accounts (
           web_user_id VARCHAR(64) PRIMARY KEY,
           gacha_balance INT NOT NULL DEFAULT 0,
@@ -36,13 +34,7 @@ describe('⚡ Transactional Race Condition & Concurrency Defense Suite', () => {
           updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         );
       `);
-    } catch {
-      console.warn(
-        '⚠️ Docker daemon is offline or unavailable. Testcontainers suite will gracefully skip assertions.',
-      );
-      dockerAvailable = false;
-    }
-  }, 90000);
+  }, 180000);
 
   afterAll(async () => {
     if (pool) {
@@ -54,12 +46,6 @@ describe('⚡ Transactional Race Condition & Concurrency Defense Suite', () => {
   });
 
   it('prevents double-spending: exactly 2 of 20 concurrent requests succeed when deducting 50 from 100', async () => {
-    if (!dockerAvailable || !pool) {
-      console.warn('⏭️ Skipping integration test because Docker daemon is not active.');
-      expect(dockerAvailable).toBe(false);
-      return;
-    }
-
     const testUserId = 'user_concurrency_race_456';
     const initialBalance = 100;
     const deductionAmount = 50;

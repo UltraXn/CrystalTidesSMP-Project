@@ -1,34 +1,32 @@
+import { mysqlTestKey } from './mysqlTestKey.js';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { MySqlContainer, type StartedMySqlContainer } from '@testcontainers/mysql';
 import mysql from 'mysql2/promise';
 
 describe('⚡ Reward Claiming Idempotency & Duplicate Replay Defense Suite', () => {
   let container: StartedMySqlContainer | null = null;
-  let pool: mysql.Pool | null = null;
-  let dockerAvailable = false;
+  let pool: mysql.Pool;
 
   beforeAll(async () => {
-    try {
-      container = await new MySqlContainer('mysql:8.0')
-        .withDatabase('crystaltides_idempotency_test')
-        .withUsername('idempotency_user')
-        .withUserPassword('idempotency_pass')
-        .start();
+    container = await new MySqlContainer('mysql:8.0')
+      .withDatabase('crystaltides_idempotency_test')
+      .withUsername('idempotency_user')
+      .withUserPassword('idempotency_pass')
+      .start();
 
-      dockerAvailable = true;
+    pool = mysql.createPool({
+      serverPublicKey: await mysqlTestKey(container),
+      host: container.getHost(),
+      port: container.getPort(),
+      user: container.getUsername(),
+      password: container.getUserPassword(),
+      database: container.getDatabase(),
+      waitForConnections: true,
+      connectionLimit: 25,
+    });
 
-      pool = mysql.createPool({
-        host: container.getHost(),
-        port: container.getPort(),
-        user: container.getUsername(),
-        password: container.getUserPassword(),
-        database: container.getDatabase(),
-        waitForConnections: true,
-        connectionLimit: 25,
-      });
-
-      // Bootstrap user and reward_claims tables with strict PRIMARY KEY uniqueness
-      await pool.execute(`
+    // Bootstrap user and reward_claims tables with strict PRIMARY KEY uniqueness
+    await pool.execute(`
         CREATE TABLE IF NOT EXISTS linked_accounts (
           web_user_id VARCHAR(64) PRIMARY KEY,
           gacha_balance INT NOT NULL DEFAULT 0,
@@ -36,7 +34,7 @@ describe('⚡ Reward Claiming Idempotency & Duplicate Replay Defense Suite', () 
         );
       `);
 
-      await pool.execute(`
+    await pool.execute(`
         CREATE TABLE IF NOT EXISTS reward_claims (
           claim_id VARCHAR(64) PRIMARY KEY,
           web_user_id VARCHAR(64) NOT NULL,
@@ -46,13 +44,7 @@ describe('⚡ Reward Claiming Idempotency & Duplicate Replay Defense Suite', () 
           FOREIGN KEY (web_user_id) REFERENCES linked_accounts(web_user_id) ON DELETE CASCADE
         );
       `);
-    } catch {
-      console.warn(
-        '⚠️ Docker daemon is offline or unavailable. Testcontainers suite will gracefully skip assertions.',
-      );
-      dockerAvailable = false;
-    }
-  }, 90000);
+  }, 180000);
 
   afterAll(async () => {
     if (pool) {
@@ -110,12 +102,6 @@ describe('⚡ Reward Claiming Idempotency & Duplicate Replay Defense Suite', () 
   }
 
   it('guarantees idempotency: exactly 1 of 10 concurrent requests claims the reward; balance is credited only once', async () => {
-    if (!dockerAvailable || !pool) {
-      console.warn('⏭️ Skipping integration test because Docker daemon is not active.');
-      expect(dockerAvailable).toBe(false);
-      return;
-    }
-
     const testUserId = 'user_idempotency_hero_789';
     const uniqueClaimId = 'claim_event_boss_slayer_v1_trophy';
     const rewardAmount = 150;

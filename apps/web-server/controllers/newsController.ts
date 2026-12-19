@@ -178,7 +178,7 @@ export const getNewsById = async (req: Request, res: Response) => {
     if (isNumeric) query = query.eq('id', id);
     else query = query.eq('slug', id);
 
-    const { data: newsItem, error: fetchError } = await query.single();
+    const { data: newsItem, error: fetchError } = await query.maybeSingle();
 
     if (fetchError) throw fetchError;
     if (!newsItem) return res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });

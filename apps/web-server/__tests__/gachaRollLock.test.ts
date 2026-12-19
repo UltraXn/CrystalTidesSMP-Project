@@ -18,6 +18,7 @@ interface Receipt {
 
 interface Account {
   minecraft_uuid: string | null;
+  minecraft_name: string;
   gacha_balance: number;
   unlocked_tiers: string;
 }
@@ -50,7 +51,7 @@ describe('rollGacha per-user lock', () => {
         if (acquired) heldLocks.add(name);
         return [[{ acquired }], []];
       }
-      if (sql.includes('INSERT INTO gacha_reward_delivery')) {
+      if (sql.includes('INSERT INTO web_pending_commands')) {
         deliveries += (params[0] as unknown[]).length;
         return [{ affectedRows: (params[0] as unknown[]).length }, []];
       }
@@ -111,8 +112,24 @@ describe('rollGacha per-user lock', () => {
     deliveries = 0;
     gate = null;
     accounts = new Map([
-      ['user-1', { minecraft_uuid: 'uuid-1', gacha_balance: 1000, unlocked_tiers: '[]' }],
-      ['user-2', { minecraft_uuid: 'uuid-2', gacha_balance: 1000, unlocked_tiers: '[]' }],
+      [
+        'user-1',
+        {
+          minecraft_uuid: 'uuid-1',
+          minecraft_name: 'TestPlayer',
+          gacha_balance: 1000,
+          unlocked_tiers: '[]',
+        },
+      ],
+      [
+        'user-2',
+        {
+          minecraft_uuid: 'uuid-2',
+          minecraft_name: 'TestPlayer',
+          gacha_balance: 1000,
+          unlocked_tiers: '[]',
+        },
+      ],
     ]);
 
     getConnection = vi
@@ -128,9 +145,7 @@ describe('rollGacha per-user lock', () => {
   });
 
   it('gives away a single free roll when ten requests arrive at once', async () => {
-    const results = await Promise.allSettled(
-      Array.from({ length: 10 }, () => roll('user-1')),
-    );
+    const results = await Promise.allSettled(Array.from({ length: 10 }, () => roll('user-1')));
 
     expect(outcomes(results)).toEqual({ fulfilled: 1, inProgress: 9 });
     // The one roll that ran was the free one: nothing charged, one claim and one receipt.
@@ -192,6 +207,7 @@ describe('rollGacha per-user lock', () => {
 
     accounts.set('user-1', {
       minecraft_uuid: 'uuid-1',
+      minecraft_name: 'TestPlayer',
       gacha_balance: 1000,
       unlocked_tiers: '[]',
     });
@@ -208,6 +224,7 @@ describe('rollGacha per-user lock', () => {
       const userId = `busy-${i}`;
       accounts.set(userId, {
         minecraft_uuid: `uuid-busy-${i}`,
+        minecraft_name: 'TestPlayer',
         gacha_balance: 1000,
         unlocked_tiers: '[]',
       });
