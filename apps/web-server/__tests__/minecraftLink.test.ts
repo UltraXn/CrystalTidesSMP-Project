@@ -339,6 +339,58 @@ describe('POST /api/minecraft/link/init', () => {
 describe('POST /api/minecraft/link', () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it('rolls back the Discord release and code when the authenticated user has no row', async () => {
+    const { headers, userId } = signInAs('moderator');
+    const connection = {
+      beginTransaction: vi.fn(),
+      execute: vi
+        .fn()
+        .mockResolvedValueOnce([
+          [
+            {
+              source: 'discord',
+              source_id: 'discord-1',
+              player_name: 'alice',
+              expires_at: Date.now() + 60_000,
+            },
+          ],
+          [],
+        ])
+        .mockResolvedValueOnce([{ affectedRows: 1 }, []])
+        .mockResolvedValueOnce([{ affectedRows: 1 }, []])
+        .mockResolvedValueOnce([{ affectedRows: 0 }, []]),
+      commit: vi.fn(),
+      rollback: vi.fn().mockResolvedValue(undefined),
+      release: vi.fn(),
+    };
+    const getConnection = vi.spyOn(pool, 'getConnection').mockResolvedValue(connection as never);
+    const res = await request(app)
+      .post('/api/minecraft/link')
+      .set(headers)
+      .send({ code: '123456', userId: crypto.randomUUID() });
+
+    expect(res.status).toBe(409);
+    expect(connection.execute).toHaveBeenNthCalledWith(
+      2,
+      expect.stringContaining('DELETE FROM universal_links'),
+      ['123456'],
+    );
+    expect(connection.execute).toHaveBeenNthCalledWith(
+      3,
+      expect.stringContaining('WHERE discord_id = ?'),
+      ['discord-1'],
+    );
+    expect(connection.execute).toHaveBeenNthCalledWith(
+      4,
+      expect.stringContaining('WHERE web_user_id = ?'),
+      ['discord-1', 'alice', userId],
+    );
+    expect(connection.rollback).toHaveBeenCalledOnce();
+    expect(connection.commit).not.toHaveBeenCalled();
+    expect(connection.release).toHaveBeenCalledOnce();
+    expect(getConnection).toHaveBeenCalledOnce();
+  });
+
   it('rolls back code consumption with the account write and retries both after a deadlock', async () => {
     const { headers, userId } = signInAs('moderator');
     const requestedUserId = crypto.randomUUID();
