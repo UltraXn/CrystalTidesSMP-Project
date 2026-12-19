@@ -12,17 +12,18 @@ import { RulesList } from '../components/Rules/RulesList';
 import { RulesAmbientLighting } from '../components/Rules/RulesAmbientLighting';
 import { useRulesManagement } from '../components/Rules/useRulesManagement';
 
-export default function Rules() {
+export default function Rules({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
   const { t, i18n } = useTranslation();
   const { user, profile } = useAuth();
 
   useSEO({
-    title: 'Reglamento Oficial y Normas de Convivencia',
+    title: 'Reglamento Oficial y Normas de Convivencia | CrystalTides SMP',
     description:
-      'Consulta el reglamento oficial de CrystalTides SMP 1.21+. Normas sobre PvP, construcciones, fair play y convivencia comunitaria.',
+      'Consulta el reglamento oficial de CrystalTides SMP Java 1.21+. Normas sobre PvP, construcciones, fair play y convivencia comunitaria.',
     keywords:
       'reglas minecraft, reglamento smp, normas servidor minecraft, fair play minecraft, pvp reglas',
     canonical: 'https://crystaltidessmp.net/rules',
+    enabled: !embedded,
   });
 
   const {
@@ -54,7 +55,10 @@ export default function Rules() {
 
   return (
     <div className="relative w-full">
-      <Section title={t('rules.title') || 'Normas del Servidor'} headingLevel="h1">
+      <Section
+        title={t('rules.title') || 'Normas del Servidor'}
+        headingLevel={embedded ? 'h2' : 'h1'}
+      >
         <div className="relative z-10 flex w-full flex-col items-center pb-20">
           <div className="mx-auto mb-12 w-full max-w-5xl space-y-6 text-center">
             <p className="mx-auto max-w-3xl text-base/relaxed text-gray-400 md:text-lg">

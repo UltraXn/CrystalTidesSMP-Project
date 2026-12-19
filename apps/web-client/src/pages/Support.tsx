@@ -9,6 +9,7 @@ import SectionDivider from '../components/Layout/SectionDivider';
 import TicketForm from '../components/Support/TicketForm';
 import type { CreateTicketFormValues } from '@crystaltides/shared';
 import Loader from '../components/UI/Loader';
+import { useSEO } from '../hooks/useSEO';
 
 interface Ticket {
   id: string;
@@ -605,6 +606,13 @@ export default function Support() {
   const { user } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
+
+  useSEO({
+    title: 'Centro de Soporte y Tickets | CrystalTides SMP',
+    description:
+      'Obtén ayuda del staff de CrystalTides SMP, abre un ticket de soporte técnico o apela una sanción.',
+    canonical: 'https://crystaltidessmp.net/support',
+  });
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);

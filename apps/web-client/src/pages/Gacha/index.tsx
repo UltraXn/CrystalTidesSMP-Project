@@ -14,8 +14,15 @@ import { useGachaGame } from './useGachaGame';
 import { TIER_CLASS_MAP } from './types';
 import { DISPLAY_GACHA_TIERS } from './gachaDisplayUtils';
 import { RARITY_COLORS, RARITY_ICONS } from './gachaGameUtils';
+import { useSEO } from '../../hooks/useSEO';
 
 export const Gacha = () => {
+  useSEO({
+    title: 'Gacha Cosmético y Recompensas | CrystalTides SMP',
+    description:
+      'Canjea tus KilluCoins en el Gacha cosmético Anti-P2W de CrystalTides SMP para desbloquear colecciones y recompensas exclusivas.',
+    canonical: 'https://crystaltidessmp.net/gacha',
+  });
   const {
     authLoading,
     activeUser,
@@ -108,31 +115,39 @@ export const Gacha = () => {
           isOpening={isOpening}
         />
 
-        <GachaTierSelector
-          tiers={DISPLAY_GACHA_TIERS}
-          selectedTier={selectedTier}
-          setSelectedTier={setSelectedTier}
-          isOpening={isOpening}
-          userIsAdmin={userIsAdmin}
-          unlockedTiers={unlockedTiers}
-          tierStatus={tierStatus}
-        />
+        <div className="gacha-layout-grid">
+          {/* Main Slot Stage */}
+          <section className="gacha-stage-section">
+            <GachaHeroStage
+              selectedTier={selectedTier}
+              isOpening={isOpening}
+              isCelebrating={isCelebrating}
+              spinSync={spinSync}
+              reelItemsSet={reelItemsSet}
+              reelRefs={reelRefs}
+              killuBalance={killuBalance}
+              hasFreeRollForTier={hasFreeRollForTier}
+              handleAddFunds={handleAddFunds}
+              handleOpen={handleOpen}
+            />
+          </section>
 
-        <div className="gacha-main">
-          <GachaHeroStage
-            selectedTier={selectedTier}
-            isOpening={isOpening}
-            isCelebrating={isCelebrating}
-            spinSync={spinSync}
-            reelItemsSet={reelItemsSet}
-            reelRefs={reelRefs}
-            killuBalance={killuBalance}
-            hasFreeRollForTier={hasFreeRollForTier}
-            handleAddFunds={handleAddFunds}
-            handleOpen={handleOpen}
-          />
+          {/* Sidebar: Tiers & Rates */}
+          <aside className="gacha-sidebar-section">
+            <div className="gacha-sidebar-card">
+              <GachaTierSelector
+                tiers={DISPLAY_GACHA_TIERS}
+                selectedTier={selectedTier}
+                setSelectedTier={setSelectedTier}
+                isOpening={isOpening}
+                userIsAdmin={userIsAdmin}
+                unlockedTiers={unlockedTiers}
+                tierStatus={tierStatus}
+              />
+            </div>
 
-          <GachaRatesCard rarityRates={rarityRates} />
+            <GachaRatesCard rarityRates={rarityRates} />
+          </aside>
         </div>
       </div>
 

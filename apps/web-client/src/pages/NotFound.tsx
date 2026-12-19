@@ -2,9 +2,16 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
+import { useSEO } from '../hooks/useSEO';
 
 export default function NotFound() {
   const { t } = useTranslation();
+
+  useSEO({
+    title: '404 — Página no encontrada | CrystalTides SMP',
+    description: 'La página que buscas no existe en CrystalTides SMP.',
+    noindex: true,
+  });
   const titleRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLDivElement>(null);
   const logoRef = useRef<HTMLImageElement>(null);

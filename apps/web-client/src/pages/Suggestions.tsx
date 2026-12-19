@@ -18,11 +18,21 @@ import {
   type VoteDirection,
 } from '../components/Suggestions';
 import FaqSection from '../components/Home/FaqSection';
+import { useSEO } from '../hooks/useSEO';
 
-export default function Suggestions() {
+export default function Suggestions({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
   const { t } = useTranslation();
   const [voted, setVoted] = useState(false);
   const queryClient = useQueryClient();
+
+  useSEO({
+    title: 'Sugerencias y Encuestas de la Comunidad | CrystalTides SMP',
+    description:
+      'Comparte tus ideas y vota en las encuestas activas para mejorar CrystalTides SMP (Minecraft Java 1.21+).',
+    keywords: 'sugerencias minecraft, encuestas servidor minecraft, comunidad crystaltides',
+    canonical: 'https://crystaltidessmp.net/suggestions',
+    enabled: !embedded,
+  });
 
   const [suggestionsOverride, setSuggestionsOverride] = useState<SuggestionItem[] | null>(null);
   const [votedSuggestions, setVotedSuggestions] = useState<Record<string | number, VoteDirection>>(
@@ -128,7 +138,7 @@ export default function Suggestions() {
               </div>
             )}
 
-            <FaqSection embedded />
+            {!embedded && <FaqSection embedded />}
           </div>
         </div>
       </Section>

@@ -32,8 +32,8 @@ export const GachaHeroStage: React.FC<Readonly<GachaHeroStageProps>> = ({
   handleOpen,
 }) => {
   return (
-    <>
-      <div className="gacha-decoration-left-placeholder">
+    <div className="gacha-hero-stage">
+      <div className="gacha-showcase-column">
         <Gacha3DShowcase
           tierId={selectedTier.id}
           tierColor={selectedTier.color}
@@ -53,23 +53,6 @@ export const GachaHeroStage: React.FC<Readonly<GachaHeroStageProps>> = ({
           selectedTier={selectedTier}
         />
 
-        <div className="gacha-balance-area">
-          <button
-            type="button"
-            className="gacha-balance-chip clickable"
-            id="gacha_nav_currency"
-            onClick={() => handleAddFunds(5_000_000)}
-            title="Click para añadir +5,000,000 KC (Modo Prueba)"
-          >
-            <img
-              src="/images/killucoins/coin_oro.webp"
-              alt="KilluCoins"
-              className="currency-icon"
-            />
-            <span id="gacha_nav_currency_txt">{formatCost(killuBalance)} KC</span>
-          </button>
-        </div>
-
         <GachaControls
           isOpening={isOpening}
           selectedTier={selectedTier}
@@ -77,8 +60,9 @@ export const GachaHeroStage: React.FC<Readonly<GachaHeroStageProps>> = ({
           rollGacha={handleOpen}
           formatCost={formatCost}
           hasFreeRoll={hasFreeRollForTier}
+          onAddFunds={() => handleAddFunds(5_000_000)}
         />
       </div>
-    </>
+    </div>
   );
 };

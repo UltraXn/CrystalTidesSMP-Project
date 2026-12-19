@@ -8,6 +8,7 @@ import Section from '../components/Layout/Section';
 import Loader from '../components/UI/Loader';
 import { formatDate } from '../utils/date';
 import { getPolicy, Policy } from '../services/policyService';
+import { useSEO } from '../hooks/useSEO';
 import '../styles/pages/policy_page.css';
 
 // -----------------------------------------------------------------------------
@@ -490,6 +491,21 @@ export default function PolicyPage(): ReactElement {
     },
     enabled: Boolean(slug),
     staleTime: 60_000,
+  });
+
+  useSEO({
+    title: policy
+      ? `${resolveLocalizedTitle(policy, i18n.language)} | CrystalTides SMP`
+      : 'Políticas y Términos | CrystalTides SMP',
+    description: policy
+      ? resolveLocalizedContent(policy, i18n.language)
+          .replace(/[#*_`>]/g, '')
+          .slice(0, 155)
+      : 'Políticas de privacidad, términos de servicio y avisos legales de CrystalTides SMP.',
+    canonical: slug
+      ? `https://crystaltidessmp.net/policies/${encodeURIComponent(slug)}`
+      : undefined,
+    noindex: Boolean(error),
   });
 
   if (loading) {

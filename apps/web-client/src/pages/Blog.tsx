@@ -80,7 +80,7 @@ function resolveArticleContent(article: Article, isEn: boolean, fallbackText: st
 }
 
 function getArticleThreadUrl(article: Article): string {
-  return `/forum/thread/news/${article.slug ?? article.id}`;
+  return `/news/${encodeURIComponent(String(article.slug ?? article.id))}`;
 }
 
 function formatArticleDate(dateString: string): string {
@@ -451,17 +451,18 @@ const BlogEmptyState = () => {
   );
 };
 
-export default function Blog() {
+export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
   const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string>(CONSTANTS.CATEGORY_ALL);
 
   useSEO({
-    title: 'Noticias y Notas de Parche 1.21+',
+    title: 'Noticias y Notas de Parche Java 1.21+ | CrystalTides SMP',
     description:
-      'Entérate de las últimas novedades, parches, eventos y actualizaciones del servidor CrystalTides SMP 1.21+.',
+      'Entérate de las últimas novedades, parches, eventos y actualizaciones del servidor CrystalTides SMP Java 1.21+.',
     keywords:
       'noticias minecraft, parches smp, actualizaciones servidor minecraft, eventos minecraft',
     canonical: 'https://crystaltidessmp.net/news',
+    enabled: !embedded,
   });
 
   const apiUrl = import.meta.env.VITE_API_URL || CONSTANTS.DEFAULT_API_URL;

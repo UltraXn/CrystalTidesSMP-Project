@@ -21,6 +21,7 @@ import Section from '../components/Layout/Section';
 import ConfirmationModal from '../components/UI/ConfirmationModal';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabaseClient';
+import { useSEO } from '../hooks/useSEO';
 
 interface ContestEvent {
   id: string | number;
@@ -447,10 +448,19 @@ const ContestGrid = ({
   );
 };
 
-export default function Contests() {
+export default function Contests({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
   const { t } = useTranslation();
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  useSEO({
+    title: 'Concursos y Eventos en Vivo | CrystalTides SMP',
+    description:
+      'Participa en torneos de construcción, eventos semanales y desafíos comunitarios en CrystalTides SMP Java 1.21+.',
+    keywords: 'eventos minecraft, concursos minecraft, torneos smp, crystaltides eventos',
+    canonical: 'https://crystaltidessmp.net/contests',
+    enabled: !embedded,
+  });
   const [registering, setRegistering] = useState<string | number | null>(null);
   const [showLoginModal, setShowLoginModal] = useState(false);
   const [selectedEventForPodium, setSelectedEventForPodium] = useState<ContestEvent | null>(null);

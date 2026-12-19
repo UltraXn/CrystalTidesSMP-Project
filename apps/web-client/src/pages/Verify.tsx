@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../services/supabaseClient';
+import { API_URL } from '../utils/apiConfig';
 import { Check, AlertCircle, Loader2 } from 'lucide-react';
 import '../styles/pages/account.css';
 
@@ -11,30 +14,29 @@ interface LinkedData {
 }
 
 export default function Verify() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
-  const [status, setStatus] = useState<string>(() => (token ? 'loading' : 'error')); // loading, processing, success, error
+  const [status, setStatus] = useState<string>(() => (token ? 'loading' : 'error'));
   const [message, setMessage] = useState<string>(() =>
-    token ? 'Verificando...' : 'Enlace inválido. No se encontró ningún token.',
+    token
+      ? t('verify.verifying', 'Verificando...')
+      : t('verify.invalid_link', 'Enlace inválido. No se encontró ningún token.'),
   );
   const [linkedData, setLinkedData] = useState<LinkedData | null>(null);
 
   useEffect(() => {
-    // 1. Wait for Auth to load
     if (loading) return;
 
-    // 2. Not logged in? Redirect to login
     if (!user) {
-      // Store the current URL to redirect back after login?
-      // For now just redirect to login
-      navigate('/login?redirect=/verify?token=' + token);
+      const target = token ? `/verify?token=${encodeURIComponent(token)}` : '/verify';
+      navigate(`/login?redirect=${encodeURIComponent(target)}`);
       return;
     }
 
-    // 3. No token? Stop here (state already handled in initial render)
     if (!token) return;
 
     let ignore = false;
@@ -42,10 +44,23 @@ export default function Verify() {
     const verifyToken = async () => {
       setStatus('processing');
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/minecraft/link`, {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        if (!session?.access_token) {
+          if (!ignore) {
+            setStatus('error');
+            setMessage(t('verify.auth_required', 'Debes iniciar sesión para vincular tu cuenta.'));
+          }
+          return;
+        }
+
+        const response = await fetch(`${API_URL}/minecraft/link`, {
           method: 'POST',
+          credentials: 'include',
           headers: {
             'Content-Type': 'application/json',
+            Authorization: `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({
             code: token,
@@ -54,10 +69,10 @@ export default function Verify() {
         });
 
         if (!response.ok) {
-          const errorData = await response.json();
+          const errorData = await response.json().catch(() => ({}));
           if (!ignore) {
             setStatus('error');
-            setMessage(errorData.error || 'Error al vincular la cuenta.');
+            setMessage(errorData.error || t('verify.link_error', 'Error al vincular la cuenta.'));
           }
           return;
         }
@@ -68,28 +83,27 @@ export default function Verify() {
           if (data.success) {
             setStatus('success');
             setLinkedData(data);
-            setMessage('¡Cuenta vinculada exitosamente!');
+            setMessage(t('verify.link_success', '¡Cuenta vinculada exitosamente!'));
           } else {
             setStatus('error');
-            setMessage(data.error || 'Error al vincular la cuenta.');
+            setMessage(data.error || t('verify.link_error', 'Error al vincular la cuenta.'));
           }
         }
       } catch (error) {
         console.error(error);
         if (!ignore) {
           setStatus('error');
-          setMessage('Error de conexión con el servidor.');
+          setMessage(t('verify.connection_error', 'Error de conexión con el servidor.'));
         }
       }
     };
 
-    // 4. Trigger Verification
     verifyToken();
 
     return () => {
       ignore = true;
     };
-  }, [user, loading, token, navigate]);
+  }, [user, loading, token, navigate, t]);
 
   if (loading || status === 'loading') {
     return (
@@ -101,15 +115,16 @@ export default function Verify() {
 
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0a0a0a] p-4 text-white">
-      {/* Background Ambience */}
       <div className="bg-linear-to-br pointer-events-none absolute inset-0 from-[rgba(var(--accent-rgb),0.1)] to-transparent" />
 
       <div className="relative z-10 w-full max-w-md rounded-2xl border border-[#333] bg-[#151515] p-8 text-center shadow-2xl">
         {status === 'processing' && (
           <div className="flex flex-col items-center gap-4">
             <Loader2 className="text-(--accent) size-16 animate-spin" />
-            <h2 className="text-2xl font-bold">Verificando...</h2>
-            <p className="text-gray-400">Por favor espera un momento.</p>
+            <h2 className="text-2xl font-bold">{t('verify.verifying', 'Verificando...')}</h2>
+            <p className="text-gray-400">
+              {t('verify.please_wait', 'Por favor espera un momento.')}
+            </p>
           </div>
         )}
 
@@ -128,17 +143,20 @@ export default function Verify() {
               </div>
             </div>
 
-            <h2 className="text-2xl font-bold text-green-400">¡Vinculación Exitosa!</h2>
+            <h2 className="text-2xl font-bold text-green-400">
+              {t('verify.success_title', '¡Vinculación Exitosa!')}
+            </h2>
             <p className="text-gray-300">
-              Tu cuenta de Minecraft <strong>{linkedData?.username}</strong> ha sido vinculada
-              correctamente.
+              {t('verify.success_desc_prefix', 'Tu cuenta de Minecraft')}{' '}
+              <strong>{linkedData?.username}</strong>{' '}
+              {t('verify.success_desc_suffix', 'ha sido vinculada correctamente.')}
             </p>
             <button
               type="button"
               onClick={() => navigate('/account')}
               className="bg-(--accent) hover:bg-(--accent-hover) mt-6 w-full rounded-xl px-6 py-3 font-bold text-black transition-colors"
             >
-              Ir a mi Cuenta
+              {t('verify.go_to_account', 'Ir a mi Cuenta')}
             </button>
           </div>
         )}
@@ -148,14 +166,14 @@ export default function Verify() {
             <div className="mb-2 flex size-20 items-center justify-center rounded-full bg-red-500/20">
               <AlertCircle className="size-10 text-red-500" />
             </div>
-            <h2 className="text-2xl font-bold text-red-500">Error</h2>
+            <h2 className="text-2xl font-bold text-red-500">{t('verify.error_title', 'Error')}</h2>
             <p className="text-gray-300">{message}</p>
             <button
               type="button"
               onClick={() => navigate('/')}
               className="mt-6 w-full rounded-xl bg-[#333] px-6 py-3 font-bold text-white transition-[color,background-color,border-color,opacity] hover:bg-[#444]"
             >
-              Volver al Inicio
+              {t('common.back_home', 'Volver al Inicio')}
             </button>
           </div>
         )}

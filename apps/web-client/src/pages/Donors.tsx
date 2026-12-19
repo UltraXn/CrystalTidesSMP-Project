@@ -242,10 +242,10 @@ function DonorTierShowcase({ donors, buttonText }: Readonly<DonorTierShowcasePro
   );
 }
 
-export default function Donors() {
+export default function Donors({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
   const { t, i18n } = useTranslation();
 
-  useSEO(SEO_CONFIG);
+  useSEO({ ...SEO_CONFIG, enabled: !embedded });
 
   const hardcodedDonors: DonorProfile[] = useMemo(() => {
     return HARDCODED_DONOR_DEFINITIONS.map((def) => ({
