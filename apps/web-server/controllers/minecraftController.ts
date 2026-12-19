@@ -315,6 +315,8 @@ async function syncMinecraftLinkOnConnection(
   }
 }
 
+class DiscordLinkConflict extends Error {}
+
 async function syncDatabaseLink(
   conn: PoolConnection,
   { source, source_id: sourceId, player_name: playerName }: UniversalLinkRecord,
@@ -324,7 +326,13 @@ async function syncDatabaseLink(
     await syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId);
   } else if (source === SOURCES.DISCORD) {
     await conn.execute(SQL.CLEAR_DISCORD_BY_DISCORD_ID, [sourceId]);
-    await conn.execute(SQL.UPDATE_DISCORD_BY_WEB_ID, [sourceId, playerName, targetUserId]);
+    const [result] = await conn.execute<ResultSetHeader>(SQL.UPDATE_DISCORD_BY_WEB_ID, [
+      sourceId,
+      playerName,
+      targetUserId,
+    ]);
+    // Throw inside withLinkTransaction so the old Discord owner and code survive.
+    if (result.affectedRows !== 1) throw new DiscordLinkConflict();
   }
 }
 
@@ -547,10 +555,10 @@ export const getSkin = async (req: Request, res: Response) => {
   }
 };
 
-const LINK_DELEGATE_ROLES = ['admin', 'owner', 'developer', 'moderator', 'staff'];
+const LINK_DELEGATE_ROLES = new Set(['admin', 'owner', 'developer', 'moderator', 'staff']);
 
 const canDelegateLink = (role?: string): boolean =>
-  Boolean(role && LINK_DELEGATE_ROLES.includes(role.toLowerCase()));
+  Boolean(role && LINK_DELEGATE_ROLES.has(role.toLowerCase()));
 
 export const verifyLinkCode = async (req: Request, res: Response) => {
   try {
@@ -618,6 +626,9 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
 
     res.json({ success: true, source, linked: true, playerName });
   } catch (error) {
+    if (error instanceof DiscordLinkConflict) {
+      return res.status(409).json({ error: 'No se pudo vincular Discord a esta cuenta.' });
+    }
     const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
     res.status(500).json({
       error: 'Error al procesar la vinculación.',
