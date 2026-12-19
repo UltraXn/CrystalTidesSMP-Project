@@ -1,6 +1,6 @@
 import { lazy } from 'react';
 import { createBrowserRouter, RouterProvider } from 'react-router';
-import { LazyMotion, domAnimation } from 'framer-motion';
+import { MotionConfig, LazyMotion, domAnimation } from 'framer-motion';
 import LazyWrapper from './components/Utils/LazyWrapper';
 import { SidebarProvider } from './context/SidebarContext';
 import RootLayout from './components/Layout/RootLayout';
@@ -364,9 +364,11 @@ const router = createBrowserRouter([
 export default function App() {
   return (
     <LazyMotion features={domAnimation}>
-      <SidebarProvider>
-        <RouterProvider router={router} />
-      </SidebarProvider>
+      <MotionConfig reducedMotion="never">
+        <SidebarProvider>
+          <RouterProvider router={router} />
+        </SidebarProvider>
+      </MotionConfig>
     </LazyMotion>
   );
 }

@@ -172,7 +172,8 @@ describe('rollGacha per-user lock', () => {
     // The roll itself fails (no receipt row mocked) but the lock cleanup must still run.
     await expect(roll('user-1')).rejects.toThrow();
     expect(destroyedConnections).toBe(1);
-    expect(releasedConnections).toBe(0);
+    // Only the lock connection is destroyed; the roll transaction keeps its own pooled connection.
+    expect(releasedConnections).toBe(1);
   });
 
   it('does not make different users wait for each other', async () => {

@@ -160,7 +160,6 @@ export const EVENT_ROUTING_DICTIONARY: Record<string, WebhookEventHandler> = {
  * Routes payment webhook payload through the event routing dictionary.
  */
 export const routeWebhookEvent = async (payload: KofiWebhookPayload): Promise<void> => {
-  if (payload.is_public !== true) return;
   const eventType = payload.type ?? EVENT_TYPES.DONATION;
   // Privacy applies to donations only; other event types keep being routed.
   if (eventType === EVENT_TYPES.DONATION && payload.is_public !== true) return;

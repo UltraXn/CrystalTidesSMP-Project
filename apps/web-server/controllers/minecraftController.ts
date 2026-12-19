@@ -517,22 +517,16 @@ async function handleDiscordAutoSync(
 
 export const getStatus = async (req: Request, res: Response) => {
   try {
-    const host = process.env.MC_SERVER_HOST ?? 'localhost';
+    const host = process.env.MC_SERVER_HOST ?? 'mc.crystaltidessmp.net';
     const port = Number.parseInt(process.env.MC_SERVER_PORT ?? '25565', 10);
 
     const status = await minecraftService.getServerStatus(host, port);
     res.json(status);
   } catch (error) {
     console.error('[Minecraft Status CRITICAL 500]:', error);
-    let details: string | undefined;
-    if (process.env.NODE_ENV === 'development') {
-      details = error instanceof Error ? error.message : String(error);
-    }
-
     res.status(500).json({
       online: false,
       error: 'Internal server error fetching status',
-      details,
     });
   }
 };
@@ -629,11 +623,8 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
     if (error instanceof DiscordLinkConflict) {
       return res.status(409).json({ error: 'No se pudo vincular Discord a esta cuenta.' });
     }
-    const errorMessage = error instanceof Error ? error.message : 'Error desconocido';
-    res.status(500).json({
-      error: 'Error al procesar la vinculación.',
-      details: process.env.NODE_ENV === 'development' ? errorMessage : 'Internal Server Error',
-    });
+    console.error('[Discord Link Error]:', error);
+    res.status(500).json({ error: 'Error al procesar la vinculación.' });
   }
 };
 
