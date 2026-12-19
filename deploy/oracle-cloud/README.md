@@ -58,13 +58,15 @@ sudo netfilter-persistent save
    sudo usermod -aG docker $USER
    # Cierra sesión SSH y vuelve a entrar para aplicar los permisos de Docker
    ```
-2. Crea una carpeta en la VM llamada `oracle-cloud` y sube los archivos `compose.yml`, `Caddyfile`, y `frps.toml`.
+2. Crea una carpeta en la VM llamada `oracle-cloud` y sube los archivos `compose.yml`, `Caddyfile`, `frps.toml` y la carpeta `vault/`.
+   Crea el `.env` a partir de `.env.example` (`chmod 600 .env`) con `FRP_AUTH_TOKEN` y las contraseñas de Pelican: sin `FRP_AUTH_TOKEN`, `docker compose` no arranca.
 3. Edita la variable `APP_URL` en el `compose.yml` para apuntar a tu dominio (ej: `https://panel.crystaltidessmp.net`) o a tu IP pública (`http://<IP_DE_ORACLE>`).
 4. Levanta el stack:
    ```bash
    docker compose up -d
    ```
-5. Crea tu cuenta de Administrador en el panel:
+5. Vault arranca **sellado y sin inicializar**: inicialízalo y haz unseal siguiendo [`docs/operations/vault-oci.md`](../../docs/operations/vault-oci.md). Tras cada reinicio hay que volver a hacer unseal.
+6. Crea tu cuenta de Administrador en el panel:
    ```bash
    docker compose exec panel php artisan p:user:make
    # Sigue las preguntas interactivas en pantalla (Admin = Yes)
@@ -73,6 +75,8 @@ sudo netfilter-persistent save
 ---
 
 ## 🔌 Paso 4: Conectar los Clientes FRP locales
+
+Los `frpc.toml.*` no llevan el token: lo leen de la variable `FRP_AUTH_TOKEN` (mismo valor que el `.env` de la VM). Defínela antes de lanzar `frpc` (`export FRP_AUTH_TOKEN=...` o, en PowerShell, `$env:FRP_AUTH_TOKEN = '...'`).
 
 ### A. En la Laptop de Desarrollo (`192.168.100.52`)
 
