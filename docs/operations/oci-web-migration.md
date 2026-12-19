@@ -127,6 +127,7 @@ Cliente ─▶ Cloudflare (proxy, WAF, Full strict)
 - [ ] ⚠ Actualizar en la VM `Caddyfile` y `compose.yml` del plano de control (montaje `./certs`) y recrear solo Caddy: `docker compose up -d caddy`.
   - Comprobar que panel, bot y mochi siguen respondiendo.
 - [ ] ⚠ Permitir la IP de la VM en el usuario MySQL de `MC_DB_*`.
+- [ ] **Bloqueante antes de desplegar**. Desde la VM, probar una conexión nueva a la base real con la versión de `mysql2` de la imagen candidata y el usuario de la API. Si MySQL usa `caching_sha2_password` sin TLS, obtener el PEM público del administrador por un canal de confianza y guardar `MC_DB_SERVER_PUBLIC_KEY` en Vault o `api.env` (saltos de línea como `\n`). Confirmar la clave incluso si el servidor acepta una sesión en caché. Ejecutar `SELECT 1` y comprobar que devuelve `1`. Si falla, detener el despliegue. No habilitar `allowPublicKeyRetrieval`.
 
 ### B. Primer despliegue en OCI (sin impacto)
 
