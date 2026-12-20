@@ -6,7 +6,7 @@ import { test as base, expect } from '@playwright/test';
  * de cargar la app, igual que cuando el usuario lo cierra (sessionStorage).
  */
 export const test = base.extend({
-  page: async ({ page }, use) => {
+  page: async ({ page }, provide) => {
     await page.addInitScript(() => {
       sessionStorage.setItem('tutorial_dismissed', 'true');
     });
@@ -21,7 +21,7 @@ export const test = base.extend({
         console.log(`[console.error] ${message.text()}`);
       }
     });
-    await use(page);
+    await provide(page);
   },
 });
 
