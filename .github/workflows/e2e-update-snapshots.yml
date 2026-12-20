@@ -61,17 +61,25 @@ jobs:
           pnpm exec playwright install --with-deps chromium
 
       - name: Regenerate visual baselines
+        id: regenerate
         # Los tests que no son de captura pueden fallar aquí; eso lo reporta ci-web.
         continue-on-error: true
         run: |
           cd apps/web-client
           pnpm playwright test --update-snapshots=changed
 
+      - name: Show failure context
+        # El reporte HTML queda como artefacto en ci-web; aquí basta el árbol
+        # de accesibilidad de cada test fallido para ver qué mostraba la página.
+        if: steps.regenerate.outcome == 'failure'
+        run: |
+          find apps/web-client/test-results -name error-context.md -print -exec cat {} \; || true
+
       - name: Commit updated baselines
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
         run: |
-          git add -- 'apps/web-client/e2e/**/*-snapshots/*.png'
+          git add -- ':(glob)apps/web-client/e2e/**/*-snapshots/*.png'
           if git diff --cached --quiet; then
             echo "Las capturas ya coinciden con la UI actual."
             exit 0
