@@ -16,7 +16,10 @@ export const test = base.extend({
       console.log(`[pageerror] ${error.stack ?? error.message}`);
     });
     page.on('console', (message) => {
-      if (message.type() === 'error') console.log(`[console.error] ${message.text()}`);
+      // Los fallos de red contra la API/Supabase de mentira son esperables: se omiten.
+      if (message.type() === 'error' && !message.text().startsWith('Failed to load resource')) {
+        console.log(`[console.error] ${message.text()}`);
+      }
     });
     await use(page);
   },

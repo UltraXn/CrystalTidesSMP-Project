@@ -1,5 +1,5 @@
 import { Calendar, dateFnsLocalizer, View, ToolbarProps } from 'react-big-calendar';
-import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
+import withDragAndDropImport from 'react-big-calendar/lib/addons/dragAndDrop';
 import 'react-big-calendar/lib/addons/dragAndDrop/styles.css';
 import { format, parse, startOfWeek, getDay } from 'date-fns';
 import { enUS, es } from 'date-fns/locale';
@@ -63,6 +63,15 @@ const localizer = dateFnsLocalizer({
   getDay,
   locales,
 });
+
+// lib/ es CommonJS con __esModule. Vite 8 (dev y build) importa ese default en
+// modo Node y entrega el objeto `exports` ({ default: fn }) en vez de la función,
+// así que el panel de admin caía en la página de error. Se aceptan ambas formas.
+type WithDragAndDrop = typeof withDragAndDropImport;
+const withDragAndDrop: WithDragAndDrop =
+  typeof withDragAndDropImport === 'function'
+    ? withDragAndDropImport
+    : (withDragAndDropImport as unknown as { default: WithDragAndDrop }).default;
 
 const DnDCalendar = withDragAndDrop<CalendarEvent, object>(Calendar);
 
