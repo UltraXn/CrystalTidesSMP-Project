@@ -1,0 +1,89 @@
+name: E2E | Update visual baselines
+
+# Regenera las capturas de Playwright en el mismo runner que usa CI y las sube
+# al PR. Se activa poniendo la etiqueta `update-snapshots` en un PR de este repo
+# (no en forks) y quita la etiqueta al terminar. Las capturas nuevas quedan en
+# el diff del PR para revisarlas antes de fusionar.
+
+on:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-update-snapshots-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  update-snapshots:
+    name: Update Playwright baselines
+    if: >-
+      github.event.label.name == 'update-snapshots' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      CI: true
+      # Igual que el job e2e-qa de ci-web.yml.
+      VITE_SUPABASE_URL: https://supabase.e2e.invalid
+      VITE_SUPABASE_ANON_KEY: e2e-placeholder-anon-key # gitleaks:allow (valor de relleno, como en ci-web.yml)
+      VITE_API_URL: http://localhost:3001/api
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @crystaltides/shared build
+
+      - name: Install Playwright Chromium
+        run: |
+          cd apps/web-client
+          pnpm exec playwright install --with-deps chromium
+
+      - name: Regenerate visual baselines
+        # Los tests que no son de captura pueden fallar aquí; eso lo reporta ci-web.
+        continue-on-error: true
+        run: |
+          cd apps/web-client
+          pnpm playwright test --update-snapshots=changed
+
+      - name: Commit updated baselines
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git add -- 'apps/web-client/e2e/**/*-snapshots/*.png'
+          if git diff --cached --quiet; then
+            echo "Las capturas ya coinciden con la UI actual."
+            exit 0
+          fi
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'test(web-client): update playwright visual baselines'
+          git push origin "HEAD:${HEAD_REF}"
+
+      - name: Remove trigger label
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label update-snapshots || true
