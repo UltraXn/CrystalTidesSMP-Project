@@ -56,6 +56,11 @@ LABEL org.opencontainers.image.title="CrystalTides Web Client" \
       org.opencontainers.image.description="React + Vite frontend served by unprivileged Nginx" \
       org.opencontainers.image.source="https://github.com/crystaltidessmp/crystaltides"
 
+# La imagen base más reciente (1.31.7) trae brotli-libs 1.2.0-r1 (CVE-2026-111497, crítica).
+# Se actualiza solo ese paquete hasta que nginx-unprivileged publique una imagen corregida.
+USER root
+RUN apk upgrade --no-cache brotli-libs
+
 USER 101:101
 
 COPY --from=builder --chown=101:101 /app/apps/web-client/dist /usr/share/nginx/html
