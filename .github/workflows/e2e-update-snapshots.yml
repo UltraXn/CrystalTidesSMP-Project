@@ -4,6 +4,12 @@ name: E2E | Update visual baselines
 # al PR. Se activa poniendo la etiqueta `update-snapshots` en un PR de este repo
 # (no en forks) y quita la etiqueta al terminar. Las capturas nuevas quedan en
 # el diff del PR para revisarlas antes de fusionar.
+#
+# Dos jobs: `regenerate` ejecuta el código del PR solo con permiso de lectura y
+# sin credenciales guardadas; `commit` tiene permiso de escritura pero no ejecuta
+# nada del PR, solo copia los PNG. Un push hecho con GITHUB_TOKEN no dispara
+# otros workflows: tras el commit del bot, el siguiente push al PR vuelve a
+# correr ci-web sobre las capturas nuevas.
 
 on:
   pull_request:
@@ -17,16 +23,15 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  update-snapshots:
-    name: Update Playwright baselines
+  regenerate:
+    name: Regenerate Playwright baselines
     if: >-
       github.event.label.name == 'update-snapshots' &&
       github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
       CI: true
@@ -35,10 +40,11 @@ jobs:
       VITE_SUPABASE_ANON_KEY: e2e-placeholder-anon-key # gitleaks:allow (valor de relleno, como en ci-web.yml)
       VITE_API_URL: http://localhost:3001/api
     steps:
-      - name: Checkout PR branch
+      - name: Checkout PR head
         uses: actions/checkout@v5
         with:
-          ref: ${{ github.event.pull_request.head.ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
@@ -61,9 +67,8 @@ jobs:
           pnpm exec playwright install --with-deps chromium
 
       - name: Regenerate visual baselines
-        id: regenerate
-        # Los tests que no son de captura pueden fallar aquí; eso lo reporta ci-web.
-        continue-on-error: true
+        # Si cualquier test falla no se publica nada: las capturas solo se suben
+        # de una corrida completa en verde.
         run: |
           cd apps/web-client
           pnpm playwright test --update-snapshots=changed
@@ -71,14 +76,48 @@ jobs:
       - name: Show failure context
         # El reporte HTML queda como artefacto en ci-web; aquí basta el árbol
         # de accesibilidad de cada test fallido para ver qué mostraba la página.
-        if: steps.regenerate.outcome == 'failure'
+        if: failure()
         run: |
           find apps/web-client/test-results -name error-context.md -print -exec cat {} \; || true
 
-      - name: Commit updated baselines
+      - name: Upload baselines
+        uses: actions/upload-artifact@v6
+        with:
+          name: playwright-baselines
+          path: apps/web-client/e2e/*-snapshots/*.png
+          if-no-files-found: error
+          retention-days: 1
+
+  commit:
+    name: Commit updated baselines
+    needs: regenerate
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout PR branch
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.ref }}
+
+      - name: Download baselines
+        uses: actions/download-artifact@v5
+        with:
+          name: playwright-baselines
+          path: apps/web-client/e2e
+
+      - name: Commit and push
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          TESTED_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          # Las capturas se generaron sobre TESTED_SHA: si el PR recibió otro
+          # commit mientras tanto, no se publican y hay que volver a etiquetar.
+          if [ "$(git rev-parse HEAD)" != "$TESTED_SHA" ]; then
+            echo "::error::El PR cambió durante la regeneración; vuelve a poner la etiqueta update-snapshots."
+            exit 1
+          fi
           git add -- ':(glob)apps/web-client/e2e/**/*-snapshots/*.png'
           if git diff --cached --quiet; then
             echo "Las capturas ya coinciden con la UI actual."
@@ -89,8 +128,16 @@ jobs:
               commit -m 'test(web-client): update playwright visual baselines'
           git push origin "HEAD:${HEAD_REF}"
 
-      - name: Remove trigger label
-        if: always()
+  remove-label:
+    name: Remove trigger label
+    needs: [regenerate, commit]
+    if: always() && needs.regenerate.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Remove label
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
