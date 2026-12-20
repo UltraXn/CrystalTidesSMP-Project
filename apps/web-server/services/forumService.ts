@@ -314,17 +314,25 @@ const getNewsCategoryStats = async (): Promise<CategoryStat> => {
 
   const { data: latestNews } = await supabase
     .from(TABLES.NEWS)
-    .select('author, created_at')
+    .select('author_id, created_at')
     .eq(COLUMNS.STATUS, CONSTANTS.PUBLISHED)
     .order(CONSTANTS.CREATED_AT, { ascending: false })
     .limit(1)
     .maybeSingle();
 
+  // news has no `author` column: resolve the author's username from profiles.
+  let newsAuthor: string = CONSTANTS.DEFAULT_AUTHOR;
+  if (latestNews?.author_id) {
+    const { data: author } = await supabase
+      .from(TABLES.PROFILES)
+      .select('username')
+      .eq(COLUMNS.ID, latestNews.author_id)
+      .maybeSingle();
+    if (author?.username) newsAuthor = author.username;
+  }
+
   const newsLastPost: CategoryActivity = latestNews
-    ? {
-        user: latestNews.author || CONSTANTS.DEFAULT_AUTHOR,
-        date: formatDate(latestNews.created_at),
-      }
+    ? { user: newsAuthor, date: formatDate(latestNews.created_at) }
     : { user: CONSTANTS.DEFAULT_AUTHOR, date: CONSTANTS.DASH };
 
   const totalNews = newsCount ?? 0;

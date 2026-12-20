@@ -74,11 +74,12 @@ jobs:
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.22'
+          go-version: '1.26'
 
       - name: Run Aguara Agent & Skill Audit
         run: |
-          go install github.com/garagon/aguara@v1
+          # aguara has no v1 release; pin the latest v0 (its go.mod needs Go 1.26).
+          go install github.com/garagon/aguara/cmd/aguara@v0.31.0
           aguara scan ./
 
   sast:
