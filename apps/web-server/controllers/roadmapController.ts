@@ -3,7 +3,6 @@ import supabase from '../services/supabaseService.js';
 import * as gachaBalanceService from '../services/gachaBalanceService.js';
 import * as logService from '../services/logService.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
-import { ensureString } from '../utils/typeUtils.js';
 import type { UpdateRoadmapConfigPayload } from '@crystaltides/shared';
 
 export interface RoadmapDayConfig {
@@ -291,14 +290,6 @@ const PRESTIGE_ACHIEVEMENTS: Readonly<Record<number, { id: string; title: string
   6: { id: 'prestige_iridium', title: `${CONSTANTS.LOGRO_PREFIX}Prestigio Iridium Mítico` },
 };
 
-/**
- * Streak status is also read by the launcher without a session (`?userId=`);
- * an authenticated caller always reads their own row.
- */
-function resolveStreakUserId(req: Request): string {
-  return req.user?.id ?? ensureString(req.query.userId);
-}
-
 function canClaimStreak(lastClaimAt: string | null | undefined): boolean {
   if (!lastClaimAt) return true;
   const hoursSinceLastClaim = (Date.now() - new Date(lastClaimAt).getTime()) / (1000 * 60 * 60);
@@ -577,7 +568,8 @@ export const getRoadmapConfig = async (_req: Request, res: Response) => {
 
 export const getUserStreakStatus = async (req: Request, res: Response) => {
   try {
-    const userId = resolveStreakUserId(req);
+    // Only the caller's own streak: a `?userId=` lookup would expose anyone's claims.
+    const userId = req.user?.id;
     if (!userId) {
       return sendError(res, CONSTANTS.MSG_USER_ID_REQUIRED, CONSTANTS.ERROR_UNAUTHORIZED, 401);
     }

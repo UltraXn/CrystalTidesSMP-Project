@@ -183,6 +183,31 @@ describe("Launcher/RewardsPage Component", () => {
     expect(claimBtn).toBeDisabled();
   });
 
+  it("keeps the server config when the streak needs a session", async () => {
+    global.fetch = vi.fn().mockImplementation((url: string | URL | Request) => {
+      if (String(url).includes("/api/roadmap/streak")) {
+        return Promise.resolve({
+          ok: false,
+          status: 401,
+          json: () => Promise.resolve({ success: false }),
+        });
+      }
+      return Promise.resolve({
+        ok: true,
+        json: () => Promise.resolve({ success: true, data: MOCK_CONFIG }),
+      });
+    });
+
+    renderWithProviders(<RewardsPage />);
+
+    // Server config has days 1, 7, 14 and 30; the offline fallback has all 30.
+    await waitFor(() => {
+      expect(screen.getByText("DÍA 7")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("DÍA 2")).not.toBeInTheDocument();
+    expect(screen.getByText("Racha: Día 1 / 30")).toBeInTheDocument();
+  });
+
   it("falls back to offline preview days if API request fails", async () => {
     global.fetch = vi.fn().mockRejectedValue(new Error("Offline"));
     renderWithProviders(<RewardsPage />);

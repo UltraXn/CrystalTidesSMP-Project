@@ -204,3 +204,42 @@ describe('claimDailyReward', () => {
     expect(db.rows('user_daily_streaks')[0]).toEqual(before);
   });
 });
+
+describe('GET /api/roadmap/streak', () => {
+  beforeEach(() => {
+    db.rows('user_daily_streaks').push(
+      {
+        user_id: USER_ID,
+        current_streak: 5,
+        streak_shields: 2,
+        prestige_level: 1,
+        total_claims: 9,
+      },
+      {
+        user_id: ADMIN_ID,
+        current_streak: 12,
+        streak_shields: 0,
+        prestige_level: 3,
+        total_claims: 40,
+      },
+    );
+  });
+
+  it('rejects anonymous lookups by userId', async () => {
+    const res = await request(app).get(`/api/roadmap/streak?userId=${USER_ID}`);
+
+    expect(res.status).toBe(401);
+    expect(res.body.data).toBeUndefined();
+  });
+
+  it("returns the caller's own streak and ignores another userId", async () => {
+    authenticateAs(USER_ID);
+
+    const res = await request(app)
+      .get(`/api/roadmap/streak?userId=${ADMIN_ID}`)
+      .set('Authorization', `Bearer ${nextToken()}`);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ currentStreak: 5, prestigeLevel: 1, totalClaims: 9 });
+  });
+});
