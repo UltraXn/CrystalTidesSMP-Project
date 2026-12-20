@@ -11,7 +11,7 @@ authors = [
 ]
 dependencies = [
     "fastmcp==3.4.2",
-    "oci-cli==3.87.0"
+    "oci-cli==3.99.0"
 ]
 
 classifiers = [
