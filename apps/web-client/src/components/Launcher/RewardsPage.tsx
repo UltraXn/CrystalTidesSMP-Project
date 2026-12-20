@@ -850,10 +850,11 @@ export function RewardsPage() {
             if (!r.ok) throw new Error('Failed to fetch roadmap config');
             return r.json();
           }),
-          // The streak needs a web session (401 without one): keep the default streak then.
-          fetch(`https://api.crystaltidessmp.net/api/roadmap/streak?userId=${userIdParam}`).then(
-            (r) => (r.ok ? r.json() : null),
-          ),
+          // The streak needs a web session (401 without one). If it can't be read, keep the
+          // default streak and the server config instead of the offline calendar.
+          fetch(`https://api.crystaltidessmp.net/api/roadmap/streak?userId=${userIdParam}`)
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
         ]);
 
         if (!ignore) {

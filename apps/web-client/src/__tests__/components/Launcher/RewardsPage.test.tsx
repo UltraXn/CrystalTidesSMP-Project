@@ -19,6 +19,8 @@ vi.mock("@/components/Launcher/mockLauncherState", async (importOriginal) => {
   };
 });
 
+type FetchInput = string | URL | Request;
+
 const MOCK_CONFIG = [
   {
     day: 1,
@@ -63,7 +65,7 @@ describe("Launcher/RewardsPage Component", () => {
   beforeEach(() => {
     vi.clearAllMocks();
 
-    global.fetch = vi.fn().mockImplementation((url: string | URL | Request) => {
+    global.fetch = vi.fn().mockImplementation((url: FetchInput) => {
       const urlStr = String(url);
       if (urlStr.includes("/api/roadmap/config")) {
         return Promise.resolve({
@@ -147,7 +149,7 @@ describe("Launcher/RewardsPage Component", () => {
   });
 
   it("renders legendary achievement banner when earned", async () => {
-    global.fetch = vi.fn().mockImplementation((url: string | URL | Request) => {
+    global.fetch = vi.fn().mockImplementation((url: FetchInput) => {
       const urlStr = String(url);
       if (urlStr.includes("/api/roadmap/streak")) {
         return Promise.resolve({
@@ -184,7 +186,7 @@ describe("Launcher/RewardsPage Component", () => {
   });
 
   it("keeps the server config when the streak needs a session", async () => {
-    global.fetch = vi.fn().mockImplementation((url: string | URL | Request) => {
+    global.fetch = vi.fn().mockImplementation((url: FetchInput) => {
       if (String(url).includes("/api/roadmap/streak")) {
         return Promise.resolve({
           ok: false,
