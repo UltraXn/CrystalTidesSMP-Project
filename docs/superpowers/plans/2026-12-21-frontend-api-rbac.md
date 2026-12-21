@@ -234,6 +234,36 @@ pnpm --filter @crystaltides/client test src/__tests__/components/Launcher/Reward
 
 **Archivos** — `S/controllers/roadmapController.ts`, `S/services/gachaBalanceService.ts`, `Z/schemas/roadmap.ts`, `S/__tests__/routes/roadmapRoutes.test.ts`. Si la persistencia lo requiere, añadir una nueva migración versionada en `DB/`.
 
+### 01B · Reglas de entrega aprobadas el 21 de diciembre de 2026
+
+Aplicar estas reglas al calendario predeterminado. Los títulos visibles se traducen y nunca determinan el tipo de premio ni su nivel. El valor cero sigue siendo válido. Las configuraciones no compatibles se rechazan antes de consumir la racha.
+
+| Días del ciclo | Nivel | Fichas por día | Total por ciclo |
+| --- | --- | --- | --- |
+| 3 y 6 | Bronce (`bronze`) | 1 | 2 |
+| 10 y 13 | Plata (`silver`) | 1 | 2 |
+| 17 y 20 | Oro (`gold`) | 1 | 2 |
+| 24 y 27 | Iridium (`iridium`) | 1 | 2 |
+| 29 | Iridium (`iridium`) | 2 | 2 |
+
+- Diez giros por ciclo. Las fichas se acumulan por usuario web y nivel, incluso si aún no ha vinculado Minecraft. Solo se gastan con una vinculación válida del titular. No se transfieren a otro usuario al cambiar el vínculo. No multiplicar fichas ni añadir monedas, desbloqueos de evento u objetos al concederlas. Conservar el giro gratuito periódico y su plazo independiente.
+- Los 40.022.200 KC son la suma de precios del catálogo de `bb0f12f` si se compraran los diez giros. Nunca se abonan como saldo por la racha.
+- Al completar cada ciclo de 30 días se avanza un nivel, hasta seis. Conceder el logro y título correspondientes una sola vez por usuario y nivel. Al alcanzar Iridium se añade una sola vez la insignia Leyenda de CrystalTides (`legend_of_crystaltides`). No basta un indicador de premio especial en un día intermedio para avanzar de nivel.
+- Para el día 30, aplicar una sola vez el multiplicador de la configuración inicial, 2.500 × 50 = 125.000 KC, y sumar el 15 % por nivel **recién alcanzado**. Calcular con porcentajes enteros para evitar la pérdida de una moneda por redondeo binario. El tope es 90 %. En ciclos posteriores se mantiene el nivel seis y se paga el importe correspondiente una vez por ciclo.
+
+| Ciclo | Logro y título de prestigio | Bono de KC | Pago del día 30 |
+| --- | --- | --- | --- |
+| 1 | Bronce | 15 % | 143.750 KC |
+| 2 | Plata | 30 % | 162.500 KC |
+| 3 | Oro | 45 % | 181.250 KC |
+| 4 | Diamante | 60 % | 200.000 KC |
+| 5 | Esmeralda | 75 % | 218.750 KC |
+| 6 en adelante | Iridium Mítico | 90 % | 237.500 KC |
+
+**Persistencia autorizada en local** — Preparar y probar en bases desechables los registros de entrega en PostgreSQL y MySQL, sin cambiar la fuente de saldo. La cuenta vinculada usa MySQL y la no vinculada usa PostgreSQL. Un error de consulta no demuestra la ausencia de vínculo. Un mismo reclamo conserva identidad, destino, efectos y resultado durante un reintento, incluso si se pierde la respuesta de confirmación. La migración de #37 sigue siendo un requisito de esquema independiente. Ninguna operación en producción está autorizada.
+
+**Separación de archivos** — Las migraciones locales y pruebas aisladas de ambos motores pueden prepararse en paralelo a 01A porque no cambian la API ni la interfaz. La conexión a rutas y servicios espera al candidato de 01A y al contrato de persistencia revisado. El canje de fichas necesita también el servicio de giros y sus pruebas. Mantener el control sobre duplicados del recibo de giro, la cola de entrega y las autorizaciones de eventos.
+
 - [ ] Añadir `zeroRewardDoesNotCreditCoins` con `reward_value = 0`. Esperar saldo sin incremento. El cálculo actual usa `reward_value || 50`. Conservar el cero válido.
 - [ ] Añadir `rewardTypeMatchesDelivery` para `killucoins`, `gacha_spin` y `achievement`. Comprobar efectos y respuesta. Si un mecanismo de entrega no existe, rechazar esa configuración explícitamente antes de consumir la racha.
 - [ ] Resolver la discrepancia del `id` opcional en Zod y la tabla de #37, cuya clave es `day`. Aceptar el campo heredado en la entrada compatible y construir las filas persistidas solo con columnas válidas. Verificar que un día repetido se rechaza.
@@ -462,13 +492,13 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | Dato | Estado de la sesión |
 | --- | --- |
 | Última revisión de referencia | `develop@bb0f12f` del 20 de diciembre de 2026 |
-| Próximo trabajo | Verificar el candidato de 01A y resolver las reglas de entrega de 01B |
+| Próximo trabajo | Verificar el candidato de 01A y probar los registros locales de entrega de 01B |
 | Sesiones previstas | Codex coordina, Claude Opus 5.6 implementa y una sesión nueva de Codex revisa |
 | Acceso directo de este chat a T3 Code | Delegación entre proveedores aceptada para 01A con Claude Code |
 | Rama de implementación y responsable | 01A asignada a Claude Opus 5.6 en un worktree aislado de T3. Rama y SHA por confirmar en la entrega |
 | Commit revisado y controles ejecutados | Diagnóstico `63f1cdf` revisado. Pruebas de base `bb0f12f` y de la #38 `4668d0c` detalladas abajo |
 | Imagen activa de OCI y versión de base | Ambas imágenes etiquetadas con `a376487`. Migración `20261220181111` en Supabase |
-| Decisiones por resolver | Roles especiales, permisos sensibles, mecanismo de entrega por tipo de premio |
+| Decisiones por resolver | Roles especiales y permisos sensibles de 03 |
 | Próxima revisión | Codex en sesión nueva sobre el diff completo del SHA 01A, con repetición de las regresiones |
 
 ### Seguimiento del 21 de diciembre de 2026 · Chile
@@ -477,7 +507,7 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | --- | --- | --- | --- | --- | --- |
 | 00 · Diagnóstico | Codex | COMPLETADO | 19/19 pruebas, tipos de cliente y servidor, 4/4 ensayos SQL | Codex independiente reprodujo 19/19 en `bb0f12f` | Ninguno |
 | 01A · Privacidad y demostración | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | Base 15/15 y #38 18/18, faltan regresiones | Pendiente de candidato | CI de #38 con tres fallos, nueva CI pendiente |
-| 01B · Integridad de premios | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01A y mecanismo de entrega |
+| 01B · Integridad de premios | Opus 5.6 / Codex | EN ANÁLISIS | Base 33/33 en Vitest y 6/6 en MySQL aislado | Reglas confirmadas, falta SQL | Rutas y servicios esperan 01A y el contrato de persistencia |
 | 02 · Contratos HTTP | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01B |
 | 03 · Permisos efectivos | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 y política de negocio |
 | 05 · Cliente y caché | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 |
@@ -506,4 +536,9 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 - Reproducción de #38 sobre `4668d0c6d2e8715d6eb81abc2406833e86d677ec` en un checkout de verificación, sin modificar la PR. Tras compilar shared, pasaron las 12 pruebas de rutas y las 6 de RewardsPage indicadas en 01A. Incluyen los casos de invitado y selección del titular, pero también una expectativa de racha ficticia tras recibir 401 que debe cambiar.
 - El montaje comprobado sigue la ruta `/about-redesign` y pasa por `AboutRedesign`, `MainLayout` y `RewardsPage`. La prueba E2E de `/launcher` recorre otra vista. No se localizó una vista web autenticada que consuma la racha.
 - Alcance ajustado por la revisión del middleware. También se exige denegar acceso al caducar una sesión previamente válida durante los 60 segundos de caché, tanto para lectura como para canje. Si lo requiere la prueba, el mismo autor puede modificar el middleware y su prueba específica preservando los demás consumidores. Quedan por verificar también la cuenta de servicio, el fallo de lectura y la ausencia de llamadas privadas desde la demostración.
-- La entrega de 01A sigue pendiente de SHA, revisión independiente y CI. Sin integración ni despliegue. Para 01B se detectaron saldos en MySQL y PostgreSQL y premios sin una correspondencia inequívoca con un giro o un logro. Se solicitó decisión antes de modificar el mecanismo de entrega.
+- La entrega de 01A sigue pendiente de SHA, revisión independiente y CI. Sin integración ni despliegue.
+
+#### 01B · Preparación de persistencia
+
+- El responsable confirmó el reparto de fichas, prestigios y monedas y autorizó las dos migraciones únicamente en local. La decisión está en la sección 01B. Al consultar solo el recuento de configuración de Supabase había cero días, por lo que se contrastó el calendario inicial del servidor con el catálogo compartido.
+- Sobre `bb0f12f` pasaron 33 pruebas agrupando `gachaBalanceService`, `gachaService`, `gachaRollLock`, `gacha.property` y `routes/roadmapRoutes` en Vitest. Se solapan con las de 00. Pasaron también las 6 pruebas de `pnpm --filter @crystaltides/server test:integration:db` en MySQL 8.0 desechable. La prueba genérica de idempotencia usa una función interna de prueba. Estos resultados no verifican aún la recuperación de la racha entre los dos motores.
