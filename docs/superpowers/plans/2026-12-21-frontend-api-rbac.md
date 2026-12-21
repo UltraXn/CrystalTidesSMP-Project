@@ -459,24 +459,24 @@ Usar el entorno de pruebas del proyecto para Playwright. Si falta un navegador, 
 
 Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir datos personales o secretos.
 
-| Dato | Estado inicial |
+| Dato | Estado de la sesión |
 | --- | --- |
 | Última revisión de referencia | `develop@bb0f12f` del 20 de diciembre de 2026 |
-| Próximo trabajo | 00 y 01A, revisar #38 antes de conectar el flujo de recompensas |
+| Próximo trabajo | Verificar el candidato de 01A y resolver las reglas de entrega de 01B |
 | Sesiones previstas | Codex coordina, Claude Opus 5.6 implementa y una sesión nueva de Codex revisa |
-| Acceso directo de este chat a T3 Code | Sin verificar en el entorno de ejecución. Usar las fichas si no hay conexión. |
-| Rama de implementación y responsable | Sin iniciar |
-| Commit revisado y controles ejecutados | Pendientes de la sesión |
-| Imagen activa de OCI y versión de base | Sin verificar |
+| Acceso directo de este chat a T3 Code | Delegación entre proveedores aceptada para 01A con Claude Code |
+| Rama de implementación y responsable | 01A asignada a Claude Opus 5.6 en un worktree aislado de T3. Rama y SHA por confirmar en la entrega |
+| Commit revisado y controles ejecutados | Diagnóstico `63f1cdf` revisado. Pruebas de base `bb0f12f` y de la #38 `4668d0c` detalladas abajo |
+| Imagen activa de OCI y versión de base | Ambas imágenes etiquetadas con `a376487`. Migración `20261220181111` en Supabase |
 | Decisiones por resolver | Roles especiales, permisos sensibles, mecanismo de entrega por tipo de premio |
-| Próxima revisión | Registrar tarea, prueba pendiente, bloqueo y responsable al finalizar |
+| Próxima revisión | Codex en sesión nueva sobre el diff completo del SHA 01A, con repetición de las regresiones |
 
 ### Seguimiento del 21 de diciembre de 2026 · Chile
 
 | Fase | Responsable | Estado | Pruebas | Revisión | Bloqueos |
 | --- | --- | --- | --- | --- | --- |
-| 00 · Diagnóstico | Codex | EN REVISIÓN | 19/19 pruebas iniciales y 4/4 ensayos SQL | Lectura independiente pendiente | Sin bloqueo para 01A |
-| 01A · Privacidad y demostración | Opus 5.6 / Codex | EN ANÁLISIS | Casos de #38 identificados | Pendiente de candidato | #38 sigue abierta con tres fallos de CI |
+| 00 · Diagnóstico | Codex | COMPLETADO | 19/19 pruebas, tipos de cliente y servidor, 4/4 ensayos SQL | Codex independiente reprodujo 19/19 en `bb0f12f` | Ninguno |
+| 01A · Privacidad y demostración | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | Base 15/15 y #38 18/18, faltan regresiones | Pendiente de candidato | CI de #38 con tres fallos, nueva CI pendiente |
 | 01B · Integridad de premios | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01A y mecanismo de entrega |
 | 02 · Contratos HTTP | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01B |
 | 03 · Permisos efectivos | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 y política de negocio |
@@ -491,10 +491,19 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 #### 00 · Evidencia comprobada en lectura
 
 - Base de validación aislada en `origin/develop@bb0f12f438609d0d93c66c3305621ed9a6d5f75b`. El checkout principal conserva su rama y sus cambios. La rama local `develop` estaba dos commits por detrás en `302a8ca`. Plan recuperado de `84802ad`. Node 24.12.0, pnpm 10.29.3 y tgrep 1.0.5. T3 anuncia delegación entre proveedores a Claude Code con `claude-opus-5-6`.
-- [#37](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/37) abierta, `3db988f`, un commit detrás. 13 controles correctos y dos fallos, imagen del cliente y Trivy. [#38](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/38) abierta, `4668d0c`, un commit detrás. 16 correctos y tres fallos, los dos anteriores y Playwright. Los registros muestran el paquete brotli-libs, dependencias Python y tres casos E2E fallidos. Ambas ramas siguen separadas de develop.
-- [#39](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/39) integrada como `bb0f12f`, 22 controles correctos sobre `aa6f536`. El cambio afecta a las imágenes, dependencias, pruebas visuales y calendario. [#36](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/36) cerrada sin integrar en main, `99d1ded`, 6 controles correctos y fallo de Playwright. Las cuatro PR tienen revisiones de comentario y cero conversaciones sin resolver. Cada nuevo candidato requiere su propia CI.
+- [#37](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/37) abierta, `3db988f`, un commit detrás. 10 controles con éxito, dos omitidos, uno neutro y dos fallos, imagen del cliente y Trivy. [#38](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/38) abierta, `4668d0c`, un commit detrás. 13 con éxito, dos omitidos, uno neutro y tres fallos, los dos anteriores y Playwright. Los registros muestran el paquete brotli-libs, dependencias Python y tres casos E2E fallidos. Ambas ramas siguen separadas de develop.
+- [#39](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/39) integrada como `bb0f12f`, 19 controles con éxito, dos omitidos y uno neutro sobre `aa6f536`. El cambio afecta a las imágenes, dependencias, pruebas visuales y calendario. [#36](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/36) cerrada sin integrar en main, `99d1ded`, 3 controles con éxito, dos omitidos, uno neutro y fallo de Playwright. Las cuatro PR tienen revisiones de comentario y cero conversaciones sin resolver. Cada nuevo candidato requiere su propia CI.
 - OCI, consulta con Docker en modo lectura. Web y API en ejecución con etiqueta `a37648771e995c3d9d40f452fc58d90fb959efdf`, igual al HEAD del árbol de construcción de la VM y al registro de transición manual desde develop. Digest web `sha256:c85726a2121a49b9594a9adace31b32726f33c72c743414176cee9ad90928994`. Digest API `sha256:e724972fa070b19444246f767f08c6898b6756d7630e12056f2dc76f179d8e23`. La etiqueta interna de revisión de la web corresponde a Nginx. El flujo `deploy-oci.yml` requiere main y `OCI_DEPLOY_ENABLED=true`. No se activó ninguna publicación.
 - Supabase, historial de migraciones y metadatos de catálogo. Consta `20261220181111_roadmap_streak_tables` aun estando #37 abierta. Sin entrada separada de la migración de octubre con nombre de rachas. Las cuatro claves únicas son día, usuario, usuario y logro, usuario y título. Las cuatro tablas tienen RLS activo, cero políticas, cero privilegios de tabla para `anon` y `authenticated`, y lectura, inserción y actualización para `service_role`. No se consultaron filas de usuarios ni se aplicó SQL de escritura en producción.
 - PostgreSQL 16 Alpine sin red y con almacenamiento temporal, esquema mínimo `auth.users` y roles de Supabase simulados. Se ejecutaron en orden los dos archivos SQL de #37 en una base limpia y en otra con una fila previa sin índice único. Se repitieron ambos archivos en cada base. Las cuatro comprobaciones de claves, RLS, permisos y conservación de la fila pasaron. El ensayo cubre esas dos migraciones, no el historial completo de Supabase.
 - En `bb0f12f` se ejecutaron `pnpm install --frozen-lockfile`, `pnpm --filter @crystaltides/shared build` y estas pruebas con Vitest 5.1.2. Servidor, `__tests__/routes/roadmapRoutes.test.ts` 10/10 y `__tests__/gachaBalanceService.test.ts` 4/4. Cliente, `src/__tests__/components/Launcher/RewardsPage.test.tsx` 5/5. Estas 19 pruebas iniciales no cubren el contrato de privacidad de 01A.
 - Prioridad alta. Tanto `a376487` como `bb0f12f` admiten un identificador de consulta en ausencia de sesión. Se constató por lectura de código, sin solicitar rachas reales. La #38 quita esa selección pero faltan las garantías de identidad humana, error de lectura y separación de la vista previa.
+- Codex independiente revisó el diagnóstico `84802ad..63f1cdf` y reprodujo las 19 pruebas de la base. La coordinación comprobó también los tipos con `pnpm --filter @crystaltides/client exec tsc --noEmit` y el equivalente del servidor. Se desglosaron los controles de cada PR para separar los omitidos y neutros de los que tuvieron éxito.
+- En esa misma base, `pnpm --filter @crystaltides/server run lint` y `pnpm --filter @crystaltides/client run lint` terminaron con código 0. Hubo 14 advertencias en servidor y 55 en cliente. En particular, `changeBalance` marca complejidad cognitiva 18 y se revisará al trabajar 01B. La exigencia para las funciones modificadas sigue siendo 15.
+
+#### 01A · Contraste inicial antes del candidato
+
+- Reproducción de #38 sobre `4668d0c6d2e8715d6eb81abc2406833e86d677ec` en un checkout de verificación, sin modificar la PR. Tras compilar shared, pasaron las 12 pruebas de rutas y las 6 de RewardsPage indicadas en 01A. Incluyen los casos de invitado y selección del titular, pero también una expectativa de racha ficticia tras recibir 401 que debe cambiar.
+- El montaje comprobado sigue la ruta `/about-redesign` y pasa por `AboutRedesign`, `MainLayout` y `RewardsPage`. La prueba E2E de `/launcher` recorre otra vista. No se localizó una vista web autenticada que consuma la racha.
+- Alcance ajustado por la revisión del middleware. También se exige denegar acceso al caducar una sesión previamente válida durante los 60 segundos de caché, tanto para lectura como para canje. Si lo requiere la prueba, el mismo autor puede modificar el middleware y su prueba específica preservando los demás consumidores. Quedan por verificar también la cuenta de servicio, el fallo de lectura y la ausencia de llamadas privadas desde la demostración.
+- La entrega de 01A sigue pendiente de SHA, revisión independiente y CI. Sin integración ni despliegue. Para 01B se detectaron saldos en MySQL y PostgreSQL y premios sin una correspondencia inequívoca con un giro o un logro. Se solicitó decisión antes de modificar el mecanismo de entrega.
