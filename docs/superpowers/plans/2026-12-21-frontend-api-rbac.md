@@ -1,6 +1,6 @@
 # CrystalTides SMP · Plan de implementación del frontend, la API y el panel administrativo
 
-> **Para T3Code y Claude Code** — Usar `superpowers:executing-plans` para ejecutar una tarea a la vez. Si el equipo decide delegar por tarea, usar `superpowers:subagent-driven-development`. Marcar `- [ ]` únicamente con evidencia del resultado.
+> **Para Codex, T3 Code y Claude Code** — Leer el [flujo de agentes](#orquestacion) antes de iniciar. Usar `superpowers:executing-plans` por tarea o `superpowers:subagent-driven-development` al delegar en sesiones aisladas. Marcar cada casilla con evidencia del resultado.
 
 **Objetivo** — Entregar una web que muestre datos verificables, una API con contratos comprobables y un panel que solo cargue tras validar sesión, permisos y segundo factor.
 
@@ -55,11 +55,130 @@ git show origin/docs/plan-web-api-rbac-2026-12-21:docs/superpowers/plans/2026-12
 
 **Resultado mínimo de la primera sesión** — Completar 00 y preparar 01A con pruebas y revisión. Si falta acceso a OCI, registrar esa dependencia y avanzar en las pruebas aisladas. No declarar resuelta la privacidad en producción a partir de una integración en GitHub.
 
-### Inicio de la sesión
+### Inicio de la sesión para Codex
 
-> Lee este plan completo y las reglas del monorepo. Trabaja primero en 00 y 01A. Comprueba las ramas y los cambios locales, contrasta las PR con la versión desplegada y reproduce el comportamiento con pruebas aisladas. Reutiliza el trabajo de las PR abiertas. Presenta los archivos modificados, los resultados y el siguiente bloqueo antes de continuar con la economía o los permisos.
+> Actúa como orquestador de CrystalTides. Lee este plan y las reglas del monorepo. Confirma si tienes acceso a los hilos de T3 Code. Si puedes dirigirlos, asigna la ficha de 01A a Opus una vez fijada la base. En caso contrario, entrega la ficha para su ejecución en Claude Code. Trabaja primero en 00 y 01A. Comprueba las ramas y los cambios locales, contrasta las PR con la versión desplegada y reproduce el comportamiento con pruebas aisladas. Reutiliza el trabajo de las PR abiertas. Presenta los archivos modificados, los resultados y el siguiente bloqueo antes de continuar con la economía o los permisos.
 
-**Reparto sugerido** — Una sesión implementa y la otra revisa el mismo cambio con pruebas independientes. Por ejemplo, Claude Code prepara el cambio y T3Code coordina el seguimiento y revisa el diff. Evitar que ambas sesiones escriban el mismo archivo simultáneamente. Los permisos de la tabla son decisiones de producto pendientes de revisión.
+<a id="orquestacion"></a>
+
+## Flujo de agentes para CrystalTides
+
+**Decisión inicial** — Codex coordina, Opus implementa en Claude Code y una sesión nueva de Codex revisa el cambio. T3 Code organiza las sesiones. El responsable del proyecto decide los permisos de negocio, la integración y las publicaciones. La primera entrega es la privacidad de las rachas. El piloto de Helium puede esperar hasta la fase 07.
+
+| Función | Sesión | Resultado y límite |
+| --- | --- | --- |
+| Orquestación | `CT-00 · Codex` | Lee el plan y las PR, fija el criterio de aceptación, reparte tareas y mantiene el registro. Evita modificar el código que luego tendrá que evaluar. |
+| Implementación | `CT-01A · Opus` | Posee la rama de la tarea. Reproduce el problema, añade pruebas, implementa el cambio y entrega un commit local con evidencia. |
+| Revisión independiente | `CT-01A-R · Codex` | Contexto nuevo. Examina el diff, consulta los consumidores y repite pruebas sobre el SHA candidato. Devuelve hallazgos sin editar la rama. |
+| Decisión de producto | Responsable de CrystalTides | Resuelve cambios de alcance, privilegios, reglas de premios y decisiones de publicación. Recibe un resumen de riesgos y evidencias. |
+
+En el piloto, Helium implementa en lugar de Opus y una sesión nueva de Opus hace la revisión. Codex conserva la coordinación. No se añade un cuarto agente por defecto.
+
+### Cómo conectar la coordinación con T3 Code
+
+**Conexión directa** — Si la instalación ofrece MCP para agentes externos, abrir `Ctrl+K` en T3 Code y buscar `Use T3 Code in another app (MCP)`. Para ChatGPT en la nube la documentación requiere T3 Connect. Verificar la cuenta, el entorno, el repositorio y los modelos visibles. Empezar con lectura. Para abrir y enviar tareas a sesiones desde fuera, habilitar el modo supervisado si está autorizado. Confirmar con una prueba de solo lectura que la sesión devuelve la rama y el SHA correctos.
+
+**Sin conexión directa** — Abrir la sesión coordinadora de Codex dentro de T3 Code o trasladar la ficha de tarea desde este chat a Claude Code. Devolver el informe, el diff y la evidencia al coordinador. Un commit local sin publicar solo es accesible a las sesiones con acceso al mismo Git. Si la revisión ocurre fuera de ese equipo, adjuntar el parche saneado o referenciar una rama ya autorizada. No declarar una tarea enviada o una prueba ejecutada basándose únicamente en el plan.
+
+**Disponibilidad** — Confirmar que el selector del proveedor muestra el modelo solicitado y registrar el identificador efectivo. Google anunció el despliegue de Gemini Helium el 18 de diciembre de 2026. T3 Code admite Antigravity. La disponibilidad para una cuenta o versión concreta se comprueba localmente.
+
+Referencias de configuración — [Agentes externos de T3 Code](https://github.com/pingdotgg/t3code/blob/main/docs/user/outside-agents.md) · [Proveedores de T3 Code](https://github.com/pingdotgg/t3code#readme) · [Anuncio de Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)
+
+### Ciclo de una entrega
+
+```mermaid
+flowchart TD
+    A["Codex fija alcance y prueba"] --> B{"¿Ya existe una PR?"}
+    B -->|Sí| C["Reproducir y revisar su cambio"]
+    B -->|No| D["Implementar en rama aislada"]
+    C --> E{"¿Falta trabajo?"}
+    E -->|Sí| D
+    E -->|No| F["Revisión independiente del SHA"]
+    D --> F
+    F --> G{"¿Queda algún bloqueo?"}
+    G -->|Código o prueba| D
+    G -->|Decisión de producto| H["Consultar al responsable"]
+    H --> A
+    G -->|Ninguno| I["Codex contrasta pruebas y CI"]
+    I --> J{"¿Evidencia del mismo SHA?"}
+    J -->|Sí| K["Listo para decisión humana"]
+    J -->|No| L["Repetir verificación pendiente"]
+    L --> I
+```
+
+1. **Preparar.** Codex fija tarea, base, archivos permitidos, contratos y casos de aceptación antes de entregar el trabajo. Registra un único responsable de escritura por archivo. Para 00 basta una revisión de lectura.
+2. **Implementar.** Si una prueba ya pasa, localizar la corrección y evitar reescribirla. Si falla, registrar el fallo, cambiar lo mínimo y repetirla. Si se necesita otro archivo compartido, coordinar el cambio de alcance antes de editar.
+3. **Revisar.** Entregar al revisor la ficha original, el SHA base, el candidato y las instrucciones de prueba. Pedirle que emita primero su propio diagnóstico y luego lo contraste con el informe del autor. Un hilo nuevo evita arrastrar las conclusiones de implementación.
+4. **Resolver.** El autor corrige cada hallazgo reproducible o aporta una prueba que lo descarte. Un SHA nuevo requiere revisar la diferencia y repetir los controles afectados. Tras dos rondas sin avance, Codex reduce el caso y separa la decisión técnica de cualquier decisión de producto.
+5. **Cerrar.** Codex verifica los requisitos contra el diff y los resultados. Distinguir `revisado localmente`, `CI pendiente`, `listo para integrar`, `integrado` y `verificado en producción`. Si falta acceso a OCI, la última comprobación permanece pendiente. Solo la sesión coordinadora actualiza el seguimiento en la rama de documentación.
+
+**Hallazgos que impiden el cierre** — Acceso indebido, pérdida o duplicación de premios, incompatibilidad sin migración, contrato incumplido, regresión funcional, pérdida de paridad ES/EN o comprobación obligatoria fallida. Las preferencias de estilo se anotan aparte. Si el revisor no pudo ejecutar pruebas, debe indicarlo.
+
+### Qué tareas pueden avanzar juntas
+
+| Etapa | Asignación inicial | Condición |
+| --- | --- | --- |
+| 00 y 01A | Codex contrasta #37–#39 y el estado del despliegue. Opus revisa la base de #38 y prepara solo lo pendiente. | Una única rama de escritura para la racha. Separar la corrección de privacidad de los cambios económicos. |
+| 01B y 02 | Opus implementa por orden. Codex contrasta los efectos y el contrato con consumidores reales. | Resolver la semántica de premios antes de fijar sus respuestas. |
+| 03 y 05 | Por defecto, trabajo secuencial. Admitir dos ramas aisladas cada una con su propio árbol de trabajo tras cerrar 02. | Congelar antes los tipos compartidos. 03 posee políticas del servidor y 05 el transporte del cliente. |
+| 04 y 06 | Opus implementa y Codex revisa con contexto nuevo. | 04 consume 03 y 05. 06 espera una entrada administrativa funcional. |
+| 07 y 08 | Candidatas al piloto de Helium con revisión de Opus. | Cambios acotados por pantalla. Un solo responsable para ambos catálogos de traducción por tanda. |
+| 09 y 10 | Codex consolida evidencias y el responsable decide la publicación. | Las comprobaciones transversales acompañan cada PR. El paso 10 exige el SHA exacto de la entrega. |
+
+### Piloto de Helium con revisión de Opus
+
+**Hipótesis** — Helium puede reducir el tiempo de una tarea bien delimitada sin aumentar el trabajo de revisión. Medirlo en este repositorio antes de cambiar el reparto estable.
+
+- **Prueba inicial.** Si Helium no está disponible o se prefiere ahorrar cuota, continuar con Opus sin duplicar trabajo. Para comparar, usar la fila de `Blog.tsx` de 07. Desde la misma base, con dos árboles de trabajo aislados y la misma ficha, pedir a Opus y Helium dos soluciones independientes. Limitar el experimento a esa fila. No publicar ambas variantes.
+- **Casos fijados de antemano.** Una lista vacía muestra el estado vacío, un 503 permite reintentar, una respuesta válida conserva la fecha original, no se crea una noticia ficticia y la vista funciona en ES/EN. Verificar el contrato y las pruebas existentes.
+- **Comparación controlada.** Un revisor de Codex en contexto nuevo evalúa ambas variantes con la misma lista de comprobación, identificadas como A y B. Codex guarda la correspondencia de A y B y la revela al revisor al finalizar. En el piloto comparativo se usa el mismo revisor para aislar la calidad del autor.
+- **Validación del flujo completo.** Si la variante de Helium cumple los criterios, probar Helium con Opus como revisor en la fila de `Contests.tsx`. Registrar cuánto tarda el ciclo completo. El tiempo total de esta segunda tarea sirve como referencia operativa, ya que su alcance difiere del de Blog.
+- **Decisión.** Comparar tiempos entre A y B en Blog. Conservar una sola solución por tarea. Ampliar el uso de Helium en 07–08 si pasa las mismas pruebas, no deja bloqueos y reduce el tiempo total, incluida la corrección. Si necesita una reescritura o el ahorro es incierto, mantener Opus como autor. Un buen resultado en UI no habilita automáticamente cambios en RBAC, 2FA, SQL o economía.
+
+| Medida | A | B | Helium con revisión de Opus |
+| --- | --- | --- | --- |
+| SHA base y candidato | Pendiente | Pendiente | Pendiente |
+| Pruebas superadas y fallidas | Pendiente | Pendiente | Pendiente |
+| Minutos de implementación, revisión y corrección | Pendiente | Pendiente | Pendiente |
+| Hallazgos bloqueantes y rondas de corrección | Pendiente | Pendiente | Pendiente |
+| Consumo o coste, si está disponible | Sin medir | Sin medir | Sin medir |
+
+### Primera ficha para el implementador
+
+```text
+Tarea 01A · Privacidad de la racha. Actúa como implementador en Claude Code con Opus.
+Lee AGENTS.md, CLAUDE.md y las secciones 00 y 01A. Identifica la base real y el
+último SHA de #38. Si ya está integrada, revisa develop. Reutiliza las pruebas existentes.
+Trabaja solo en los archivos de 01A. Si el cambio de privacidad ya está resuelto,
+demuéstralo y separa el ajuste pendiente de la vista previa.
+Comprueba invitado, sesión A con UUID B, sesión caducada, cuenta de servicio,
+fallo de persistencia y demostración sin solicitudes privadas ni canjes.
+No cambies la economía, la matriz de roles, la base de producción ni otras PR.
+Devuelve base, SHA candidato, archivos, pruebas antes y después, resultados
+y riesgos pendientes. No integres ni despliegues.
+```
+
+### Instrucción para el revisor independiente
+
+```text
+Revisa en modo de lectura el cambio entre la base y el candidato de la ficha.
+Comprueba primero el comportamiento esperado y los consumidores afectados.
+Repite las pruebas disponibles e identifica qué requisito carece de evidencia.
+Entrega por hallazgo gravedad, archivo y línea, comportamiento observado,
+resultado esperado y prueba que lo reproduce. Separa bloqueos de sugerencias.
+Si no hay hallazgos, declara el alcance probado y lo que no pudiste verificar.
+No modifiques la rama ni apruebes un SHA distinto del que revisaste.
+```
+
+### Informe de entrega al coordinador
+
+```text
+Tarea y estado | Hilo, proveedor y modelo efectivo | Responsable
+Rama | SHA base | SHA candidato | Archivos afectados
+Criterio de aceptación → prueba → resultado y comando
+Revisión independiente → bloqueos → corrección y nuevo SHA
+CI del candidato | Verificación pendiente | Decisión necesaria | Próxima acción
+```
 
 ### Preparación desde la raíz del monorepo
 
@@ -287,7 +406,7 @@ La tabla describe la política inicial sugerida. Antes de activarla, comparar el
 
 ## 07 · Páginas públicas y contenido administrable
 
-**Rama** — `refactor/public-dynamic-data`. Depende de 05. Cada fila admite un cambio independiente con su prueba.
+**Rama** — `refactor/public-dynamic-data`. Depende de 05. Consultar el [piloto opcional de Helium](#orquestacion) antes de modificar Blog. Cada fila admite un cambio independiente con su prueba.
 
 | Archivos en C/ | Cambio y prueba de aceptación |
 | --- | --- |
@@ -354,7 +473,7 @@ Usar el entorno de pruebas del proyecto para Playwright. Si falta un navegador, 
 
 **Cierre** — La versión desplegada se puede relacionar con la revisión probada y existe una reversión comprobada. Conservar el resultado en el registro de la entrega.
 
-## Registro de sesión para retomar en T3Code y Claude Code
+## Registro de sesión para retomar en T3 Code y Claude Code
 
 Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir datos personales o secretos.
 
@@ -362,6 +481,8 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | --- | --- |
 | Última revisión de referencia | `develop@bb0f12f` del 20 de diciembre de 2026 |
 | Próximo trabajo | 00 y 01A, revisar #38 antes de conectar el flujo de recompensas |
+| Sesiones previstas | Codex coordina, Opus implementa y una sesión nueva de Codex revisa |
+| Acceso directo de este chat a T3 Code | Sin verificar en el entorno de ejecución. Usar las fichas si no hay conexión. |
 | Rama de implementación y responsable | Sin iniciar |
 | Commit revisado y controles ejecutados | Pendientes de la sesión |
 | Imagen activa de OCI y versión de base | Sin verificar |
