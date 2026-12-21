@@ -201,11 +201,11 @@ Las rutas de cada tarea son relativas a la raíz. Para abreviar se usan los sigu
 | [#39](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/39) · `bb0f12f` | Integrada en develop. Corrige los controles anteriores y el fallo de carga del calendario de administración. | Usar como referencia y repetir CI en cada rama. El éxito de #39 solo certifica su propia revisión. |
 | [#36](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/36) | Cerrada sin integrar develop en main. | Evitar publicar la divergencia completa para enviar una corrección aislada. |
 
-- [ ] Consultar los últimos commits, revisiones y controles de las cuatro PR. Si está disponible GitHub CLI, usar `gh pr view 38 --json state,baseRefName,headRefOid,mergeable,statusCheckRollup` y repetir para 37, 39 y 36.
-- [ ] Comparar `docs/operations/oci-cutover-2026-12-19.md` y `.github/workflows/deploy-oci.yml`. El registro cita una construcción manual desde develop en `a37648771e99`. El flujo revisado exige main y habilitación explícita.
-- [ ] Registrar en modo de lectura el digest y SHA de las imágenes web y API activas, y la versión de la migración. Si no hay evidencia, escribir «sin verificar» y mantener abierta la comprobación.
-- [ ] Contrastar `DB/20261017_user_daily_streaks_unique_user.sql` y `DB/20261220_roadmap_streak_tables.sql` de #37 con el historial. Verificar instalación limpia, actualización y segunda ejecución en una base desechable con los roles y esquema de Supabase.
-- [ ] Confirmar las cuatro tablas, las claves por día y usuario, las claves compuestas de títulos y logros, RLS y permisos efectivos para `anon` y `authenticated`. No repetir SQL en producción porque la PR siga abierta.
+- [x] Consultar los últimos commits, revisiones y controles de las cuatro PR. Si está disponible GitHub CLI, usar `gh pr view 38 --json state,baseRefName,headRefOid,mergeable,statusCheckRollup` y repetir para 37, 39 y 36.
+- [x] Comparar `docs/operations/oci-cutover-2026-12-19.md` y `.github/workflows/deploy-oci.yml`. El registro cita una construcción manual desde develop en `a37648771e99`. El flujo revisado exige main y habilitación explícita.
+- [x] Registrar en modo de lectura el digest y SHA de las imágenes web y API activas, y la versión de la migración. Si no hay evidencia, escribir «sin verificar» y mantener abierta la comprobación.
+- [x] Contrastar `DB/20261017_user_daily_streaks_unique_user.sql` y `DB/20261220_roadmap_streak_tables.sql` de #37 con el historial. Verificar instalación limpia, actualización y segunda ejecución en una base desechable con los roles y esquema de Supabase.
+- [x] Confirmar las cuatro tablas, las claves por día y usuario, las claves compuestas de títulos y logros, RLS y permisos efectivos para `anon` y `authenticated`. No repetir SQL en producción porque la PR siga abierta.
 
 **Salida** — Dejar el resultado y los identificadores de las revisiones en el registro de sesión al final del plan.
 
@@ -470,3 +470,31 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | Imagen activa de OCI y versión de base | Sin verificar |
 | Decisiones por resolver | Roles especiales, permisos sensibles, mecanismo de entrega por tipo de premio |
 | Próxima revisión | Registrar tarea, prueba pendiente, bloqueo y responsable al finalizar |
+
+### Seguimiento del 21 de diciembre de 2026 · Chile
+
+| Fase | Responsable | Estado | Pruebas | Revisión | Bloqueos |
+| --- | --- | --- | --- | --- | --- |
+| 00 · Diagnóstico | Codex | EN REVISIÓN | 19/19 pruebas iniciales y 4/4 ensayos SQL | Lectura independiente pendiente | Sin bloqueo para 01A |
+| 01A · Privacidad y demostración | Opus 5.6 / Codex | EN ANÁLISIS | Casos de #38 identificados | Pendiente de candidato | #38 sigue abierta con tres fallos de CI |
+| 01B · Integridad de premios | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01A y mecanismo de entrega |
+| 02 · Contratos HTTP | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01B |
+| 03 · Permisos efectivos | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 y política de negocio |
+| 05 · Cliente y caché | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 |
+| 04 · Administración y segundo factor | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 03 y 05 |
+| 06 · Panel | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 04 |
+| 07 · Contenidos | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 06 |
+| 08 · Idiomas | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 07 |
+| 09 · Seguridad | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | Revisiones de cada entrega |
+| 10 · Publicación controlada | Codex y responsable de CrystalTides | PENDIENTE | Pendientes | Pendiente | SHA final, CI y autorización antes de publicar |
+
+#### 00 · Evidencia comprobada en lectura
+
+- Base de validación aislada en `origin/develop@bb0f12f438609d0d93c66c3305621ed9a6d5f75b`. El checkout principal conserva su rama y sus cambios. La rama local `develop` estaba dos commits por detrás en `302a8ca`. Plan recuperado de `84802ad`. Node 24.12.0, pnpm 10.29.3 y tgrep 1.0.5. T3 anuncia delegación entre proveedores a Claude Code con `claude-opus-5-6`.
+- [#37](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/37) abierta, `3db988f`, un commit detrás. 13 controles correctos y dos fallos, imagen del cliente y Trivy. [#38](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/38) abierta, `4668d0c`, un commit detrás. 16 correctos y tres fallos, los dos anteriores y Playwright. Los registros muestran el paquete brotli-libs, dependencias Python y tres casos E2E fallidos. Ambas ramas siguen separadas de develop.
+- [#39](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/39) integrada como `bb0f12f`, 22 controles correctos sobre `aa6f536`. El cambio afecta a las imágenes, dependencias, pruebas visuales y calendario. [#36](https://github.com/UltraXn/CrystalTidesSMP-Project/pull/36) cerrada sin integrar en main, `99d1ded`, 6 controles correctos y fallo de Playwright. Las cuatro PR tienen revisiones de comentario y cero conversaciones sin resolver. Cada nuevo candidato requiere su propia CI.
+- OCI, consulta con Docker en modo lectura. Web y API en ejecución con etiqueta `a37648771e995c3d9d40f452fc58d90fb959efdf`, igual al HEAD del árbol de construcción de la VM y al registro de transición manual desde develop. Digest web `sha256:c85726a2121a49b9594a9adace31b32726f33c72c743414176cee9ad90928994`. Digest API `sha256:e724972fa070b19444246f767f08c6898b6756d7630e12056f2dc76f179d8e23`. La etiqueta interna de revisión de la web corresponde a Nginx. El flujo `deploy-oci.yml` requiere main y `OCI_DEPLOY_ENABLED=true`. No se activó ninguna publicación.
+- Supabase, historial de migraciones y metadatos de catálogo. Consta `20261220181111_roadmap_streak_tables` aun estando #37 abierta. Sin entrada separada de la migración de octubre con nombre de rachas. Las cuatro claves únicas son día, usuario, usuario y logro, usuario y título. Las cuatro tablas tienen RLS activo, cero políticas, cero privilegios de tabla para `anon` y `authenticated`, y lectura, inserción y actualización para `service_role`. No se consultaron filas de usuarios ni se aplicó SQL de escritura en producción.
+- PostgreSQL 16 Alpine sin red y con almacenamiento temporal, esquema mínimo `auth.users` y roles de Supabase simulados. Se ejecutaron en orden los dos archivos SQL de #37 en una base limpia y en otra con una fila previa sin índice único. Se repitieron ambos archivos en cada base. Las cuatro comprobaciones de claves, RLS, permisos y conservación de la fila pasaron. El ensayo cubre esas dos migraciones, no el historial completo de Supabase.
+- En `bb0f12f` se ejecutaron `pnpm install --frozen-lockfile`, `pnpm --filter @crystaltides/shared build` y estas pruebas con Vitest 5.1.2. Servidor, `__tests__/routes/roadmapRoutes.test.ts` 10/10 y `__tests__/gachaBalanceService.test.ts` 4/4. Cliente, `src/__tests__/components/Launcher/RewardsPage.test.tsx` 5/5. Estas 19 pruebas iniciales no cubren el contrato de privacidad de 01A.
+- Prioridad alta. Tanto `a376487` como `bb0f12f` admiten un identificador de consulta en ausencia de sesión. Se constató por lectura de código, sin solicitar rachas reales. La #38 quita esa selección pero faltan las garantías de identidad humana, error de lectura y separación de la vista previa.
