@@ -57,22 +57,22 @@ git show origin/docs/plan-web-api-rbac-2026-12-21:docs/superpowers/plans/2026-12
 
 ### Inicio de la sesión para Codex
 
-> Actúa como orquestador de CrystalTides. Lee este plan y las reglas del monorepo. Confirma si tienes acceso a los hilos de T3 Code. Si puedes dirigirlos, asigna la ficha de 01A a Opus una vez fijada la base. En caso contrario, entrega la ficha para su ejecución en Claude Code. Trabaja primero en 00 y 01A. Comprueba las ramas y los cambios locales, contrasta las PR con la versión desplegada y reproduce el comportamiento con pruebas aisladas. Reutiliza el trabajo de las PR abiertas. Presenta los archivos modificados, los resultados y el siguiente bloqueo antes de continuar con la economía o los permisos.
+> Actúa como orquestador de CrystalTides. Lee este plan y las reglas del monorepo. Confirma si tienes acceso a los hilos de T3 Code. Si puedes dirigirlos, asigna la ficha de 01A a Claude Opus 5.6 una vez fijada la base. En caso contrario, entrega la ficha para su ejecución en Claude Code. Trabaja primero en 00 y 01A. Comprueba las ramas y los cambios locales, contrasta las PR con la versión desplegada y reproduce el comportamiento con pruebas aisladas. Reutiliza el trabajo de las PR abiertas. Presenta los archivos modificados, los resultados y el siguiente bloqueo antes de continuar con la economía o los permisos.
 
 <a id="orquestacion"></a>
 
 ## Flujo de agentes para CrystalTides
 
-**Decisión inicial** — Codex coordina, Opus implementa en Claude Code y una sesión nueva de Codex revisa el cambio. T3 Code organiza las sesiones. El responsable del proyecto decide los permisos de negocio, la integración y las publicaciones. La primera entrega es la privacidad de las rachas. El piloto de Helium puede esperar hasta la fase 07.
+**Reparto de trabajo** — Codex coordina. Claude Opus 5.6 implementa en Claude Code y se encarga de las pruebas, la traducción y las correcciones. Una sesión nueva de Codex revisa cada cambio. T3 Code organiza las sesiones. El responsable de CrystalTides decide los permisos de negocio, la integración y las publicaciones. La primera entrega es la privacidad de las rachas.
 
 | Función | Sesión | Resultado y límite |
 | --- | --- | --- |
 | Orquestación | `CT-00 · Codex` | Lee el plan y las PR, fija el criterio de aceptación, reparte tareas y mantiene el registro. Evita modificar el código que luego tendrá que evaluar. |
-| Implementación | `CT-01A · Opus` | Posee la rama de la tarea. Reproduce el problema, añade pruebas, implementa el cambio y entrega un commit local con evidencia. |
+| Implementación | `CT-01A · Claude Opus 5.6` | Posee la rama de la tarea. Reproduce el problema, añade pruebas, implementa el cambio y entrega un commit local con evidencia. |
 | Revisión independiente | `CT-01A-R · Codex` | Contexto nuevo. Examina el diff, consulta los consumidores y repite pruebas sobre el SHA candidato. Devuelve hallazgos sin editar la rama. |
 | Decisión de producto | Responsable de CrystalTides | Resuelve cambios de alcance, privilegios, reglas de premios y decisiones de publicación. Recibe un resumen de riesgos y evidencias. |
 
-En el piloto, Helium implementa en lugar de Opus y una sesión nueva de Opus hace la revisión. Codex conserva la coordinación. No se añade un cuarto agente por defecto.
+Cada tarea tiene una sola implementación. Si se delegan subtareas de código, pruebas o i18n, usar también Claude Opus 5.6 y asignar archivos distintos a cada sesión.
 
 ### Cómo conectar la coordinación con T3 Code
 
@@ -80,9 +80,9 @@ En el piloto, Helium implementa en lugar de Opus y una sesión nueva de Opus hac
 
 **Sin conexión directa** — Abrir la sesión coordinadora de Codex dentro de T3 Code o trasladar la ficha de tarea desde este chat a Claude Code. Devolver el informe, el diff y la evidencia al coordinador. Un commit local sin publicar solo es accesible a las sesiones con acceso al mismo Git. Si la revisión ocurre fuera de ese equipo, adjuntar el parche saneado o referenciar una rama ya autorizada. No declarar una tarea enviada o una prueba ejecutada basándose únicamente en el plan.
 
-**Disponibilidad** — Confirmar que el selector del proveedor muestra el modelo solicitado y registrar el identificador efectivo. Google anunció el despliegue de Gemini Helium el 18 de diciembre de 2026. T3 Code admite Antigravity. La disponibilidad para una cuenta o versión concreta se comprueba localmente.
+**Modelo de implementación** — Seleccionar Claude Opus 5.6 en las sesiones de Claude Code. El identificador de Anthropic es `claude-opus-5-6`. Confirmar el modelo efectivo antes de editar y anotarlo en el informe de entrega. Si el proveedor no ofrece esa versión, avisar al coordinador antes de sustituirla.
 
-Referencias de configuración — [Agentes externos de T3 Code](https://github.com/pingdotgg/t3code/blob/main/docs/user/outside-agents.md) · [Proveedores de T3 Code](https://github.com/pingdotgg/t3code#readme) · [Anuncio de Gemini Helium](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/)
+Referencias de configuración — [Agentes externos de T3 Code](https://github.com/pingdotgg/t3code/blob/main/docs/user/outside-agents.md) · [Modelos de Anthropic](https://platform.claude.com/docs/en/models/overview) · [Configuración de Claude Code](https://code.claude.com/docs/en/model-config)
 
 ### Ciclo de una entrega
 
@@ -118,35 +118,17 @@ flowchart TD
 
 | Etapa | Asignación inicial | Condición |
 | --- | --- | --- |
-| 00 y 01A | Codex contrasta #37–#39 y el estado del despliegue. Opus revisa la base de #38 y prepara solo lo pendiente. | Una única rama de escritura para la racha. Separar la corrección de privacidad de los cambios económicos. |
-| 01B y 02 | Opus implementa por orden. Codex contrasta los efectos y el contrato con consumidores reales. | Resolver la semántica de premios antes de fijar sus respuestas. |
-| 03 y 05 | Por defecto, trabajo secuencial. Admitir dos ramas aisladas cada una con su propio árbol de trabajo tras cerrar 02. | Congelar antes los tipos compartidos. 03 posee políticas del servidor y 05 el transporte del cliente. |
-| 04 y 06 | Opus implementa y Codex revisa con contexto nuevo. | 04 consume 03 y 05. 06 espera una entrada administrativa funcional. |
-| 07 y 08 | Candidatas al piloto de Helium con revisión de Opus. | Cambios acotados por pantalla. Un solo responsable para ambos catálogos de traducción por tanda. |
-| 09 y 10 | Codex consolida evidencias y el responsable decide la publicación. | Las comprobaciones transversales acompañan cada PR. El paso 10 exige el SHA exacto de la entrega. |
-
-### Piloto de Helium con revisión de Opus
-
-**Hipótesis** — Helium puede reducir el tiempo de una tarea bien delimitada sin aumentar el trabajo de revisión. Medirlo en este repositorio antes de cambiar el reparto estable.
-
-- **Prueba inicial.** Si Helium no está disponible o se prefiere ahorrar cuota, continuar con Opus sin duplicar trabajo. Para comparar, usar la fila de `Blog.tsx` de 07. Desde la misma base, con dos árboles de trabajo aislados y la misma ficha, pedir a Opus y Helium dos soluciones independientes. Limitar el experimento a esa fila. No publicar ambas variantes.
-- **Casos fijados de antemano.** Una lista vacía muestra el estado vacío, un 503 permite reintentar, una respuesta válida conserva la fecha original, no se crea una noticia ficticia y la vista funciona en ES/EN. Verificar el contrato y las pruebas existentes.
-- **Comparación controlada.** Un revisor de Codex en contexto nuevo evalúa ambas variantes con la misma lista de comprobación, identificadas como A y B. Codex guarda la correspondencia de A y B y la revela al revisor al finalizar. En el piloto comparativo se usa el mismo revisor para aislar la calidad del autor.
-- **Validación del flujo completo.** Si la variante de Helium cumple los criterios, probar Helium con Opus como revisor en la fila de `Contests.tsx`. Registrar cuánto tarda el ciclo completo. El tiempo total de esta segunda tarea sirve como referencia operativa, ya que su alcance difiere del de Blog.
-- **Decisión.** Comparar tiempos entre A y B en Blog. Conservar una sola solución por tarea. Ampliar el uso de Helium en 07–08 si pasa las mismas pruebas, no deja bloqueos y reduce el tiempo total, incluida la corrección. Si necesita una reescritura o el ahorro es incierto, mantener Opus como autor. Un buen resultado en UI no habilita automáticamente cambios en RBAC, 2FA, SQL o economía.
-
-| Medida | A | B | Helium con revisión de Opus |
-| --- | --- | --- | --- |
-| SHA base y candidato | Pendiente | Pendiente | Pendiente |
-| Pruebas superadas y fallidas | Pendiente | Pendiente | Pendiente |
-| Minutos de implementación, revisión y corrección | Pendiente | Pendiente | Pendiente |
-| Hallazgos bloqueantes y rondas de corrección | Pendiente | Pendiente | Pendiente |
-| Consumo o coste, si está disponible | Sin medir | Sin medir | Sin medir |
+| 00 y 01A | Codex contrasta #37–#39 y el estado del despliegue. Claude Opus 5.6 revisa la base de #38 y prepara solo lo pendiente. | Una única rama de escritura para la racha. Separar la corrección de privacidad de los cambios económicos. |
+| 01B y 02 | Claude Opus 5.6 implementa por orden. Codex contrasta los efectos y el contrato con consumidores reales. | Resolver la semántica de premios antes de fijar sus respuestas. |
+| 03 y 05 | Claude Opus 5.6 implementa ambas tareas en secuencia o en dos sesiones con árboles de trabajo aislados tras cerrar 02. | Congelar antes los tipos compartidos. 03 posee políticas del servidor y 05 el transporte del cliente. |
+| 04 y 06 | Claude Opus 5.6 implementa y Codex revisa con contexto nuevo. | 04 consume 03 y 05. 06 espera una entrada administrativa funcional. |
+| 07 y 08 | Claude Opus 5.6 migra una pantalla por vez, con pruebas y traducciones. Codex revisa cada entrega. | Un solo responsable de escritura para ambos catálogos de traducción por tanda. |
+| 09 y 10 | Claude Opus 5.6 implementa las correcciones y ejecuta las pruebas. Codex consolida evidencias y el responsable decide la publicación. | Las comprobaciones transversales acompañan cada PR. El paso 10 exige el SHA exacto de la entrega. |
 
 ### Primera ficha para el implementador
 
 ```text
-Tarea 01A · Privacidad de la racha. Actúa como implementador en Claude Code con Opus.
+Tarea 01A · Privacidad de la racha. Actúa como implementador en Claude Code con Claude Opus 5.6.
 Lee AGENTS.md, CLAUDE.md y las secciones 00 y 01A. Identifica la base real y el
 último SHA de #38. Si ya está integrada, revisa develop. Reutiliza las pruebas existentes.
 Trabaja solo en los archivos de 01A. Si el cambio de privacidad ya está resuelto,
@@ -406,13 +388,13 @@ La tabla describe la política inicial sugerida. Antes de activarla, comparar el
 
 ## 07 · Páginas públicas y contenido administrable
 
-**Rama** — `refactor/public-dynamic-data`. Depende de 05. Consultar el [piloto opcional de Helium](#orquestacion) antes de modificar Blog. Cada fila admite un cambio independiente con su prueba.
+**Rama** — `refactor/public-dynamic-data`. Depende de 05. Cada fila admite un cambio independiente con su prueba.
 
 | Archivos en C/ | Cambio y prueba de aceptación |
 | --- | --- |
 | `pages/Donors.tsx`, `components/Admin/DonorsManager.tsx` | Consumir `donors_list` sin reemplazar descripciones editadas por texto fijo. Borrar el último donante, recargar y comprobar lista vacía. La restauración de valores predeterminados debe ser una acción explícita. |
 | `pages/Contests.tsx` | Retirar `DEFAULT_WINNERS`. Con cero, uno o dos resultados, mostrar solo puestos confirmados y señalar los pendientes. |
-| `pages/Blog.tsx` | Retirar `DEFAULT_FALLBACK_NEWS` del flujo público. Con 200 vacío, mostrar ausencia de publicaciones. Con 503, ofrecer reintento. Nunca fechar una noticia de ejemplo como actual. |
+| `pages/Blog.tsx` | Retirar `DEFAULT_FALLBACK_NEWS` del flujo público. Con 200 vacío, mostrar ausencia de publicaciones. Con 503, ofrecer reintento. Con datos válidos, conservar la fecha original. Verificar los tres estados en ES/EN. |
 | `pages/Status.tsx`, `pages/Vote.tsx` | Centralizar la dirección, versión y portales. Usar configuración de entorno para valores de despliegue y ajustes públicos validados para contenido editable. Verificar dos entornos sin cambiar componentes. |
 | `components/Launcher/RewardsPage.tsx` | Conservar el calendario y los límites de la demostración de 01A. Comprobar que la API de producción no aparece como destino fijo de la vista previa. |
 
@@ -481,7 +463,7 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | --- | --- |
 | Última revisión de referencia | `develop@bb0f12f` del 20 de diciembre de 2026 |
 | Próximo trabajo | 00 y 01A, revisar #38 antes de conectar el flujo de recompensas |
-| Sesiones previstas | Codex coordina, Opus implementa y una sesión nueva de Codex revisa |
+| Sesiones previstas | Codex coordina, Claude Opus 5.6 implementa y una sesión nueva de Codex revisa |
 | Acceso directo de este chat a T3 Code | Sin verificar en el entorno de ejecución. Usar las fichas si no hay conexión. |
 | Rama de implementación y responsable | Sin iniciar |
 | Commit revisado y controles ejecutados | Pendientes de la sesión |
