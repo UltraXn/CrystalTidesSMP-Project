@@ -494,8 +494,8 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | Última revisión de referencia | `develop@bb0f12f` del 20 de diciembre de 2026 |
 | Próximo trabajo | Verificar el candidato de 01A y probar los registros locales de entrega de 01B |
 | Sesiones previstas | Codex coordina, Claude Opus 5.6 implementa y una sesión nueva de Codex revisa |
-| Acceso directo de este chat a T3 Code | Delegación entre proveedores aceptada para 01A con Claude Code |
-| Rama de implementación y responsable | 01A asignada a Claude Opus 5.6 en un worktree aislado de T3. Rama y SHA por confirmar en la entrega |
+| Acceso directo de este chat a T3 Code | Se reanudaron 01A y la persistencia de 01B con `claude-opus-5-6` y esfuerzo `xhigh` confirmado en T3 |
+| Rama de implementación y responsable | Claude Opus 5.6 en `fix/roadmap-stabilization` para 01A y `t3/roadmap-streak-persistence` para el SQL de 01B. Árboles separados |
 | Commit revisado y controles ejecutados | Diagnóstico `63f1cdf` revisado. Pruebas de base `bb0f12f` y de la #38 `4668d0c` detalladas abajo |
 | Imagen activa de OCI y versión de base | Ambas imágenes etiquetadas con `a376487`. Migración `20261220181111` en Supabase |
 | Decisiones por resolver | Roles especiales y permisos sensibles de 03 |
@@ -543,3 +543,4 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 - El responsable confirmó el reparto de fichas, prestigios y monedas y autorizó las dos migraciones únicamente en local. La decisión está en la sección 01B. Al consultar solo el recuento de configuración de Supabase había cero días, por lo que se contrastó el calendario inicial del servidor con el catálogo compartido.
 - Sobre `bb0f12f` pasaron 33 pruebas agrupando `gachaBalanceService`, `gachaService`, `gachaRollLock`, `gacha.property` y `routes/roadmapRoutes` en Vitest. Se solapan con las de 00. Pasaron también las 6 pruebas de `pnpm --filter @crystaltides/server test:integration:db` en MySQL 8.0 desechable. La prueba genérica de idempotencia usa una función interna de prueba. Estos resultados no verifican aún la recuperación de la racha entre los dos motores.
 - T3 aceptó la tarea de persistencia de 01B para `claude-opus-5-6` en un worktree separado. La ficha se basa en las reglas de `cb644c6`. Su alcance de escritura son las dos nuevas migraciones y sus pruebas de integración aisladas. Quedan pendientes los resultados del autor, la revisión independiente y la verificación local de ese SHA en ambos motores.
+- Tras la interrupción de Docker se conservaron los archivos de las dos ramas. La coordinación comprobó que Docker 29.10.2 ejecuta PostgreSQL 16.16 y MySQL 8.0.46 en contenedores sin red. Esta comprobación solo acredita la disponibilidad de los motores.
