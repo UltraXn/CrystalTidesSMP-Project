@@ -507,7 +507,7 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | --- | --- | --- | --- | --- | --- |
 | 00 · Diagnóstico | Codex | COMPLETADO | 19/19 pruebas, tipos de cliente y servidor, 4/4 ensayos SQL | Codex independiente reprodujo 19/19 en `bb0f12f` | Ninguno |
 | 01A · Privacidad y demostración | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | Base 15/15 y #38 18/18, faltan regresiones | Pendiente de candidato | CI de #38 con tres fallos, nueva CI pendiente |
-| 01B · Integridad de premios | Opus 5.6 / Codex | EN ANÁLISIS | Base 33/33 en Vitest y 6/6 en MySQL aislado | Reglas confirmadas, falta SQL | Rutas y servicios esperan 01A y el contrato de persistencia |
+| 01B · Integridad de premios | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | Base 33/33 en Vitest y 6/6 en MySQL aislado | Solo persistencia en curso, sin SHA aún | Rutas y servicios esperan 01A y la revisión del contrato SQL |
 | 02 · Contratos HTTP | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01B |
 | 03 · Permisos efectivos | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 y política de negocio |
 | 05 · Cliente y caché | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 |
@@ -542,3 +542,4 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 
 - El responsable confirmó el reparto de fichas, prestigios y monedas y autorizó las dos migraciones únicamente en local. La decisión está en la sección 01B. Al consultar solo el recuento de configuración de Supabase había cero días, por lo que se contrastó el calendario inicial del servidor con el catálogo compartido.
 - Sobre `bb0f12f` pasaron 33 pruebas agrupando `gachaBalanceService`, `gachaService`, `gachaRollLock`, `gacha.property` y `routes/roadmapRoutes` en Vitest. Se solapan con las de 00. Pasaron también las 6 pruebas de `pnpm --filter @crystaltides/server test:integration:db` en MySQL 8.0 desechable. La prueba genérica de idempotencia usa una función interna de prueba. Estos resultados no verifican aún la recuperación de la racha entre los dos motores.
+- T3 aceptó la tarea de persistencia de 01B para `claude-opus-5-6` en un worktree separado. La ficha se basa en las reglas de `cb644c6`. Su alcance de escritura son las dos nuevas migraciones y sus pruebas de integración aisladas. Quedan pendientes los resultados del autor, la revisión independiente y la verificación local de ese SHA en ambos motores.
