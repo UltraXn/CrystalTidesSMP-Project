@@ -1,18 +1,30 @@
 -- Migration: delivery of daily streak rewards that live in the Minecraft database
 -- Date: 2026-12-21
--- Target DB: MySQL 8.0.16+ (CHECK constraints). Apply with the mysql client (DELIMITER).
+-- Target DB: MySQL 8.0.16+ (CHECK constraints) or MariaDB 11.4, which the development
+-- server uses. Apply with the mysql or mariadb client (DELIMITER).
 -- Requires: linked_accounts and 20261218_gacha_roll_receipts.sql
 -- Counterpart: database/web-server/migrations/20261221_roadmap_reward_delivery.sql
 --
 -- Both procedures join the caller's transaction and refuse to run without one, so
--- the caller decides what commits together. On any error, roll back. Deadlocks (1213)
+-- the caller decides what commits together. Start it as REPEATABLE READ: READ COMMITTED
+-- cannot lock the absence of a link. On any error, roll back. Deadlocks (1213)
 -- and lock timeouts (1205) are safe to repeat with the same arguments.
+--
+-- Deploy the web server that uses this first, and then the CrystalCore of
+-- https://github.com/UltraXn/Crystalcore/pull/3. Until that plugin runs, a player who
+-- is online when the web pays them can lose those coins: older versions write back on
+-- logout the gacha_balance they read on login, and their /link leaves coins behind.
+--
+-- Before calling them, lock the user's linked_accounts row and settle their row of
+-- web_balance_handoffs, as withLockedAccount does in the web server. A claim decided
+-- 'profile' while coins are still handed off would be overwritten by them.
 --
 -- Running it again keeps every row but recreates the procedures. MySQL drops the
 -- EXECUTE grants of a dropped procedure, so grant them again to the API user:
 --   GRANT SELECT, INSERT ON <db>.roadmap_reward_deliveries TO <api user>;
 --   GRANT SELECT, INSERT, UPDATE ON <db>.roadmap_spin_balances TO <api user>;
 --   GRANT SELECT, INSERT ON <db>.roadmap_spin_redemptions TO <api user>;
+--   GRANT SELECT, INSERT, UPDATE, DELETE ON <db>.web_balance_handoffs TO <api user>;
 --   GRANT EXECUTE ON PROCEDURE <db>.deliver_roadmap_claim TO <api user>;
 --   GRANT EXECUTE ON PROCEDURE <db>.redeem_roadmap_spins TO <api user>;
 
@@ -62,6 +74,19 @@ CREATE TABLE IF NOT EXISTS roadmap_spin_redemptions (
   CONSTRAINT roadmap_spin_redemption_receipt FOREIGN KEY (actor_id, request_id)
     REFERENCES gacha_roll_receipts (actor_id, request_id),
   CONSTRAINT roadmap_spin_redemption_spins CHECK (spins > 0)
+) ENGINE=InnoDB;
+
+-- Coins that a change of link left to move. CrystalCore creates the same table and
+-- writes it when players link or unlink in game, where it cannot reach PostgreSQL.
+-- The user's coins are `balance`, plus their profile if `include_profile`. They
+-- belong in their linked_accounts row, or in their profile if they have none.
+-- A row with include_profile FALSE replaces the profile: only write one for a user
+-- who is losing their row, never to add coins to someone who has no link.
+CREATE TABLE IF NOT EXISTS web_balance_handoffs (
+  web_user_id VARCHAR(100) PRIMARY KEY,
+  balance BIGINT NOT NULL,
+  include_profile BOOLEAN NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
 DROP PROCEDURE IF EXISTS deliver_roadmap_claim;
@@ -116,12 +141,12 @@ BEGIN
   END;
 
   IF v_replayed THEN
-    -- FOR SHARE reads the committed row even if this transaction has an older snapshot.
+    -- A locking read sees the committed row even if this transaction has an older snapshot.
     SELECT destination, balance_after,
         web_user_id = p_web_user_id AND coins = p_coins
           AND spin_tier <=> p_spin_tier AND spin_count = p_spin_count
       INTO v_destination, v_balance, v_same
-      FROM roadmap_reward_deliveries WHERE delivery_id = p_delivery_id FOR SHARE;
+      FROM roadmap_reward_deliveries WHERE delivery_id = p_delivery_id LOCK IN SHARE MODE;
     IF NOT COALESCE(v_same, FALSE) THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ROADMAP_DELIVERY_CONFLICT';
     END IF;
@@ -167,7 +192,7 @@ BEGIN
     WHERE actor_id = p_actor_id AND request_id = p_request_id AND response IS NULL
       AND JSON_UNQUOTE(JSON_EXTRACT(request_params, '$[0]')) = p_web_user_id
       AND JSON_UNQUOTE(JSON_EXTRACT(request_params, '$[1]')) = p_tier
-      AND JSON_EXTRACT(request_params, '$[2]') >= p_spins
+      AND CAST(JSON_UNQUOTE(JSON_EXTRACT(request_params, '$[2]')) AS UNSIGNED) >= p_spins
     FOR UPDATE;
   IF v_matches <> 1 THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ROADMAP_ROLL_NOT_OPEN';

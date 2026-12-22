@@ -1,9 +1,15 @@
-import type { ResultSetHeader, RowDataPacket } from 'mysql2/promise';
+import type { ResultSetHeader } from 'mysql2/promise';
 import { ROADMAP_MAX_DAYS } from '@crystaltides/shared';
 import supabase from '../config/supabaseClient.js';
-import { withTransaction } from '../utils/mysqlTransaction.js';
-import { getGachaBalance, syncSupabaseBalance } from './gachaBalanceService.js';
+import { getGachaBalance, syncSupabaseBalance, withLockedAccount } from './gachaBalanceService.js';
 import { fetchDayConfig, resolveReward } from './roadmapCalendar.js';
+import {
+  callClaimFunction,
+  completeClaim,
+  fetchPendingClaims,
+  type DeliveryRow,
+  type RoadmapClaim,
+} from './roadmapReceiptService.js';
 
 const HOUR_MS = 60 * 60 * 1000;
 const MIN_CLAIM_HOURS = 20;
@@ -17,28 +23,6 @@ export interface UserStreakRow {
   prestige_level?: number;
   last_claim_at?: string | null;
   total_claims?: number;
-}
-
-/** Receipt stored by open_roadmap_claim (20261221_roadmap_reward_delivery.sql). */
-export interface RoadmapClaim {
-  delivery_id: string;
-  user_id: string;
-  claim_day: number;
-  reward_type: string;
-  coins: number;
-  spin_tier: string | null;
-  spin_count: number;
-  used_shield: boolean;
-  streak_shields: number;
-  prestige_level: number;
-  unlocked_achievements: string[];
-  status: 'pending' | 'completed';
-  balance_after: number | null;
-}
-
-interface DeliveryRow extends RowDataPacket {
-  destination: 'linked' | 'profile' | 'tokens';
-  balance_after: number | null;
 }
 
 export type ClaimOutcome =
@@ -71,23 +55,6 @@ export async function fetchStreak(userId: string): Promise<UserStreakRow | null>
     .maybeSingle();
   if (error) throw error;
   return data as UserStreakRow | null;
-}
-
-export async function fetchPendingClaims(userId: string): Promise<RoadmapClaim[]> {
-  const { data, error } = await supabase
-    .from('roadmap_reward_claims')
-    .select('*')
-    .eq('user_id', userId)
-    .eq('status', 'pending')
-    .order('claim_number', { ascending: true });
-  if (error) throw error;
-  return data as RoadmapClaim[];
-}
-
-async function callClaimFunction<T>(name: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(name, args);
-  if (error) throw error;
-  return data as T;
 }
 
 /** Advances the streak and stores the reward, or returns null if another request did it first. */
@@ -124,23 +91,12 @@ async function openClaim(
 }
 
 const deliverClaim = (claim: RoadmapClaim): Promise<DeliveryRow> =>
-  withTransaction(async (conn) => {
+  withLockedAccount(claim.user_id, async (conn) => {
     const [sets] = await conn.query<[DeliveryRow[], ResultSetHeader]>(
       'CALL deliver_roadmap_claim(?, ?, ?, ?, ?)',
       [claim.delivery_id, claim.user_id, claim.coins, claim.spin_tier, claim.spin_count],
     );
     return sets[0][0];
-  });
-
-const completeClaim = (
-  claim: RoadmapClaim,
-  { destination, balance_after }: Pick<DeliveryRow, 'destination' | 'balance_after'>,
-): Promise<RoadmapClaim> =>
-  callClaimFunction('complete_roadmap_claim', {
-    p_user_id: claim.user_id,
-    p_delivery_id: claim.delivery_id,
-    p_destination: destination,
-    p_balance_after: balance_after,
   });
 
 /** Codes only: driver messages can carry SQL and personal data. */
@@ -173,9 +129,7 @@ async function settleClaim(claim: RoadmapClaim): Promise<RoadmapClaim> {
   try {
     const delivery = await deliverClaim(claim);
     const settled = await completeClaim(claim, delivery);
-    if (delivery.destination === 'linked') {
-      await syncSupabaseBalance(claim.user_id, Number(delivery.balance_after));
-    }
+    if (delivery.destination === 'linked') await syncSupabaseBalance(claim.user_id);
     return settled;
   } catch (error) {
     await recordFailure(claim, error);

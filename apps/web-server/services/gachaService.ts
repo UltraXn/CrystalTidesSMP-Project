@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import type { RowDataPacket } from 'mysql2/promise';
+import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
 import pool from '../config/database.js';
 import supabase from '../config/supabaseClient.js';
 import * as commandService from './commandService.js';
@@ -18,6 +18,7 @@ import {
   getUnlockedTiers,
   parseUnlockedTiersValue,
   syncSupabaseBalance,
+  withLockedAccount,
   type LinkedAccountRow,
 } from './gachaBalanceService.js';
 
@@ -378,6 +379,131 @@ interface RollReceiptRow extends RowDataPacket {
   response: string | null;
 }
 
+interface RollRequest {
+  receiptKey: [actorId: string, requestId: string];
+  requestParams: string;
+  userId: string;
+  tier: (typeof GACHA_TIERS_MAP)[string];
+  tierKey: string;
+  quantity: number;
+  isAdmin: boolean;
+  testResult?: GachaTestResult;
+  /** Admin tests that charge nothing at all. */
+  isFree: boolean;
+}
+
+interface RollOutcome {
+  result: RollResult;
+  charge: number;
+  historyRows: GachaHistoryInsertRow[];
+  commandCount: number;
+}
+
+/** Locks the receipt of this request and returns the stored result if it already ran. */
+const openReceipt = async (
+  conn: PoolConnection,
+  { receiptKey, requestParams }: RollRequest,
+): Promise<RollResult | null> => {
+  await conn.execute(
+    'INSERT INTO gacha_roll_receipts (actor_id, request_id, request_params) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE request_id = request_id',
+    [...receiptKey, requestParams],
+  );
+  const [[receipt]] = await conn.execute<RollReceiptRow[]>(
+    'SELECT CAST(request_params AS CHAR) AS request_params, CAST(response AS CHAR) AS response FROM gacha_roll_receipts WHERE actor_id = ? AND request_id = ? FOR UPDATE',
+    receiptKey,
+  );
+  if (JSON.stringify(JSON.parse(receipt.request_params)) !== requestParams) {
+    throw new Error('GACHA_REQUEST_CONFLICT');
+  }
+  return receipt.response === null ? null : (JSON.parse(receipt.response) as RollResult);
+};
+
+const requirePlayer = (account: LinkedAccountRow | undefined): string => {
+  if (
+    !account?.minecraft_uuid ||
+    !account.minecraft_name ||
+    !/^\w{3,16}$/.test(account.minecraft_name)
+  ) {
+    throw new Error(GACHA_ERRORS.ACCOUNT_NOT_LINKED);
+  }
+  return account.minecraft_name;
+};
+
+const spendEventTier = async (
+  conn: PoolConnection,
+  account: LinkedAccountRow,
+  { userId, tierKey, quantity, isAdmin, isFree }: RollRequest,
+): Promise<void> => {
+  if (!isAdmin && quantity !== 1) throw new Error(GACHA_ERRORS.TIER_LOCKED);
+  if (isFree) return;
+  const tiers = parseUnlockedTiersValue(account.unlocked_tiers);
+  if (!tiers.includes(tierKey)) throw new Error(GACHA_ERRORS.TIER_LOCKED);
+  await conn.execute('UPDATE linked_accounts SET unlocked_tiers = ? WHERE web_user_id = ?', [
+    JSON.stringify(tiers.filter((tier) => tier !== tierKey)),
+    userId,
+  ]);
+};
+
+const chargeRoll = async (
+  conn: PoolConnection,
+  account: LinkedAccountRow,
+  userId: string,
+  charge: number,
+): Promise<number> => {
+  const newBalance = Number(account.gacha_balance ?? 0) - charge;
+  if (newBalance < 0) throw new Error(GACHA_ERRORS.INSUFFICIENT_BALANCE);
+  if (charge) {
+    await conn.execute('UPDATE linked_accounts SET gacha_balance = ? WHERE web_user_id = ?', [
+      newBalance,
+      userId,
+    ]);
+  }
+  return newBalance;
+};
+
+const buildRewardCommands = (rewards: GachaRewardConfig[], player: string): string[] =>
+  rewards.flatMap((reward) => {
+    if (reward.id.endsWith('_loss') || Number(reward.value) === 0) return [];
+    const command = getCommandForReward(reward, player);
+    if (!command) throw new Error('INVALID_REWARD_COMMAND');
+    return [command];
+  });
+
+/** Everything that commits together: charge, reward commands and receipt. */
+const performRoll = async (
+  conn: PoolConnection,
+  account: LinkedAccountRow | undefined,
+  roll: RollRequest,
+): Promise<RollOutcome> => {
+  const { userId, tier, tierKey, quantity, isAdmin, testResult, isFree } = roll;
+  const previous = await openReceipt(conn, roll);
+  if (previous) return { result: previous, charge: 0, historyRows: [], commandCount: 0 };
+
+  const player = requirePlayer(account);
+  const linked = account as LinkedAccountRow;
+  const isEventTier = EVENT_ONLY_TIERS.has(tierKey);
+  if (isEventTier) await spendEventTier(conn, linked, roll);
+  const freeRoll = isEventTier || isFree ? NOOP_CLAIM : await claimFreeRoll(userId, tierKey);
+  try {
+    const charge = isFree ? 0 : tier.cost * (quantity - Number(freeRoll.claimed));
+    const newBalance = await chargeRoll(conn, linked, userId, charge);
+    const plan = executeRolls(tier, tierKey, quantity, userId, isAdmin, testResult);
+    const result: RollResult = { ...plan.allResults[0], results: plan.allResults, newBalance };
+    // The pinned CrystalCore WebBridge consumes this queue. Commit it with the debit and receipt.
+    const commands = buildRewardCommands(plan.allResults, player);
+    await commandService.enqueueBatch(conn, commands);
+    await conn.execute(
+      'UPDATE gacha_roll_receipts SET response = ? WHERE actor_id = ? AND request_id = ?',
+      [JSON.stringify(result), ...roll.receiptKey],
+    );
+    return { result, charge, historyRows: plan.historyRows, commandCount: commands.length };
+  } catch (error) {
+    // Only before COMMIT: a lost COMMIT reply can still mean the roll was persisted.
+    await freeRoll.rollback().catch(() => {});
+    throw error;
+  }
+};
+
 export const rollGacha = async (
   { actorId, requestId }: { actorId: string; requestId: string },
   userId: string,
@@ -389,111 +515,26 @@ export const rollGacha = async (
 ): Promise<RollResult> => {
   const tierKey = tierId.toLowerCase();
   if (!Object.hasOwn(GACHA_TIERS_MAP, tierKey)) throw new Error(GACHA_ERRORS.INVALID_TIER);
-  const tier = GACHA_TIERS_MAP[tierKey];
-  const requestParams = JSON.stringify([
+  const roll: RollRequest = {
+    receiptKey: [actorId, requestId],
+    requestParams: JSON.stringify([userId, tierKey, quantity, isAdmin, testResult, forceDeduction]),
     userId,
+    tier: GACHA_TIERS_MAP[tierKey],
     tierKey,
     quantity,
     isAdmin,
     testResult,
-    forceDeduction,
-  ]);
-  const receiptKey = [actorId, requestId];
-  const isEventTier = EVENT_ONLY_TIERS.has(tierKey);
-  const skipAllConsumption = isAdmin && !forceDeduction;
+    isFree: isAdmin && !forceDeduction,
+  };
 
   return withRollLock(userId, async () => {
-    const conn = await pool.getConnection();
-    let freeRollHandle = NOOP_CLAIM;
-    let commitStarted = false;
-    let result: RollResult;
-    let plan: RollExecutionPlan;
-    let charge: number;
-    let hasCommands = false;
-    try {
-      await conn.beginTransaction();
-      await conn.execute(
-        'INSERT INTO gacha_roll_receipts (actor_id, request_id, request_params) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE request_id = request_id',
-        [...receiptKey, requestParams],
-      );
-      const [[receipt]] = await conn.execute<RollReceiptRow[]>(
-        'SELECT CAST(request_params AS CHAR) AS request_params, CAST(response AS CHAR) AS response FROM gacha_roll_receipts WHERE actor_id = ? AND request_id = ? FOR UPDATE',
-        receiptKey,
-      );
-      if (JSON.stringify(JSON.parse(receipt.request_params)) !== requestParams) {
-        throw new Error('GACHA_REQUEST_CONFLICT');
-      }
-      if (receipt.response !== null) {
-        await conn.rollback();
-        return JSON.parse(receipt.response) as RollResult;
-      }
-
-      const [accounts] = await conn.execute<LinkedAccountRow[]>(
-        'SELECT minecraft_uuid, minecraft_name, gacha_balance, unlocked_tiers FROM linked_accounts WHERE web_user_id = ? FOR UPDATE',
-        [userId],
-      );
-      if (accounts.length > 1) throw new Error('AMBIGUOUS_ACCOUNT');
-      const account = accounts[0];
-      if (
-        !account?.minecraft_uuid ||
-        !account.minecraft_name ||
-        !/^[A-Za-z0-9_]{3,16}$/.test(account.minecraft_name)
-      ) {
-        throw new Error(GACHA_ERRORS.ACCOUNT_NOT_LINKED);
-      }
-      const player = account.minecraft_name;
-      const tiers = parseUnlockedTiersValue(account.unlocked_tiers);
-      const consumeEventTier = isEventTier && !skipAllConsumption;
-      if (isEventTier && !isAdmin && quantity !== 1) throw new Error(GACHA_ERRORS.TIER_LOCKED);
-      if (consumeEventTier && !tiers.includes(tierKey)) throw new Error(GACHA_ERRORS.TIER_LOCKED);
-      if (!isEventTier && !skipAllConsumption)
-        freeRollHandle = await claimFreeRoll(userId, tierKey);
-
-      charge = skipAllConsumption ? 0 : tier.cost * (quantity - Number(freeRollHandle.claimed));
-      const newBalance = Number(account.gacha_balance ?? 0) - charge;
-      if (newBalance < 0) throw new Error(GACHA_ERRORS.INSUFFICIENT_BALANCE);
-      if (consumeEventTier) {
-        await conn.execute('UPDATE linked_accounts SET unlocked_tiers = ? WHERE web_user_id = ?', [
-          JSON.stringify(tiers.filter((tier) => tier !== tierKey)),
-          userId,
-        ]);
-      }
-      if (charge) {
-        await conn.execute('UPDATE linked_accounts SET gacha_balance = ? WHERE web_user_id = ?', [
-          newBalance,
-          userId,
-        ]);
-      }
-      plan = executeRolls(tier, tierKey, quantity, userId, isAdmin, testResult);
-
-      result = { ...plan.allResults[0], results: plan.allResults, newBalance };
-      // The pinned CrystalCore WebBridge consumes this queue. Commit it with the debit and receipt.
-      const commands = plan.allResults.flatMap((reward) => {
-        if (reward.id.endsWith('_loss') || Number(reward.value) === 0) return [];
-        const command = getCommandForReward(reward, player);
-        if (!command) throw new Error('INVALID_REWARD_COMMAND');
-        return [command];
-      });
-      await commandService.enqueueBatch(conn, commands);
-      hasCommands = commands.length > 0;
-      await conn.execute(
-        'UPDATE gacha_roll_receipts SET response = ? WHERE actor_id = ? AND request_id = ?',
-        [JSON.stringify(result), ...receiptKey],
-      );
-      commitStarted = true;
-      await conn.commit();
-    } catch (error) {
-      await conn.rollback().catch(() => {});
-      // A lost COMMIT reply can still mean the roll was persisted.
-      if (!commitStarted) await freeRollHandle.rollback().catch(() => {});
-      throw error;
-    } finally {
-      conn.release();
-    }
-    if (hasCommands) commandService.notifyCommandQueue();
-    if (charge) await syncSupabaseBalance(userId, result.newBalance);
-    await recordHistory(plan.historyRows);
-    return result;
+    const outcome = await withLockedAccount(userId, (conn, account) =>
+      performRoll(conn, account, roll),
+    );
+    if (outcome.commandCount) commandService.notifyCommandQueue();
+    if (outcome.charge) await syncSupabaseBalance(userId);
+    await recordHistory(outcome.historyRows);
+    return outcome.result;
   });
 };
 

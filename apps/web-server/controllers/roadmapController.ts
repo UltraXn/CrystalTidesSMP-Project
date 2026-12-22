@@ -5,11 +5,11 @@ import { DEFAULT_ROADMAP, RoadmapConfigError } from '../services/roadmapCalendar
 import {
   claimStreakReward,
   DEFAULT_SHIELDS,
-  fetchPendingClaims,
   fetchStreak,
   isCooldownOver,
   type ClaimOutcome,
 } from '../services/roadmapClaimService.js';
+import { fetchPendingClaims } from '../services/roadmapReceiptService.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
 import type { RoadmapDayConfigPayload, UpdateRoadmapConfigPayload } from '@crystaltides/shared';
 

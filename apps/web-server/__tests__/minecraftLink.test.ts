@@ -207,6 +207,7 @@ describe('syncMinecraftLink', () => {
     };
     vi.spyOn(pool, 'getConnection').mockResolvedValue({
       execute,
+      query: async () => [[], []],
       beginTransaction: async () => void events.push('begin'),
       commit: async () => void events.push('commit'),
       rollback: async () => void events.push('rollback'),
@@ -258,6 +259,7 @@ describe('syncMinecraftLink', () => {
     };
     vi.spyOn(pool, 'getConnection').mockResolvedValue({
       execute,
+      query: async () => [[], []],
       beginTransaction: async () => void events.push('begin'),
       commit: async () => void events.push('commit'),
       rollback: async () => void events.push('rollback'),
@@ -342,6 +344,7 @@ describe('POST /api/minecraft/link', () => {
   it('rolls back the Discord release and code when the authenticated user has no row', async () => {
     const { headers, userId } = signInAs('moderator');
     const connection = {
+      query: vi.fn(),
       beginTransaction: vi.fn(),
       execute: vi
         .fn()
@@ -397,6 +400,7 @@ describe('POST /api/minecraft/link', () => {
     const events: string[] = [];
     const linkedUserIds: unknown[] = [];
     const connection = (writeError: Error) => ({
+      query: async () => [[], []],
       beginTransaction: async () => void events.push('begin'),
       commit: async () => void events.push('commit'),
       rollback: async () => void events.push('rollback'),

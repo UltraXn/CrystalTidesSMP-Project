@@ -86,6 +86,7 @@ export async function inTransaction<T>(
 ): Promise<T> {
   const conn = await pool.getConnection();
   try {
+    await conn.query('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
     await conn.beginTransaction();
     const result = await run(conn);
     await conn.commit();

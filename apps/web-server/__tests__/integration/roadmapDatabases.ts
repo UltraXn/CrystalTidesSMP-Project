@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { MySqlContainer, type StartedMySqlContainer } from '@testcontainers/mysql';
+import { MySqlContainer } from '@testcontainers/mysql';
 import mysql from 'mysql2/promise';
 import { GenericContainer, Wait, type StartedTestContainer } from 'testcontainers';
 import { mysqlTestKey } from './mysqlTestKey.js';
@@ -80,41 +80,68 @@ const API_GRANTS = [
   'SELECT, INSERT ON roadmap.roadmap_reward_deliveries',
   'SELECT, INSERT, UPDATE ON roadmap.roadmap_spin_balances',
   'SELECT, INSERT ON roadmap.roadmap_spin_redemptions',
+  'SELECT, INSERT, UPDATE, DELETE ON roadmap.web_balance_handoffs',
   'SELECT, INSERT ON roadmap.web_pending_commands',
   'EXECUTE ON PROCEDURE roadmap.deliver_roadmap_claim',
   'EXECUTE ON PROCEDURE roadmap.redeem_roadmap_spins',
 ];
 
+const ROOT_PASSWORD = 'synthetic';
+
+/** MySQL by default. `ROADMAP_MYSQL_IMAGE=mariadb:11.4` runs the same suites on MariaDB. */
+const MYSQL_IMAGE = process.env.ROADMAP_MYSQL_IMAGE ?? 'mysql:8.0';
+
+// Not the default level on purpose: the services have to ask for the one they need.
+const MYSQL_COMMAND = ['--transaction-isolation=READ-COMMITTED'];
+
+async function startMySql(): Promise<{ container: StartedTestContainer; publicKey?: string }> {
+  if (MYSQL_IMAGE.startsWith('mariadb')) {
+    const container = await new GenericContainer(MYSQL_IMAGE)
+      .withEnvironment({ MARIADB_ROOT_PASSWORD: ROOT_PASSWORD, MARIADB_DATABASE: 'roadmap' })
+      .withCommand(MYSQL_COMMAND)
+      .withExposedPorts(3306)
+      .withWaitStrategy(Wait.forLogMessage(/port: 3306\s/))
+      .start();
+    return { container };
+  }
+  const container = await new MySqlContainer(MYSQL_IMAGE)
+    .withDatabase('roadmap')
+    .withRootPassword(ROOT_PASSWORD)
+    .withCommand(MYSQL_COMMAND)
+    .start();
+  return { container, publicKey: await mysqlTestKey(container) };
+}
+
 export class RoadmapMySql {
   private constructor(
-    private readonly container: StartedMySqlContainer,
+    private readonly container: StartedTestContainer,
     readonly admin: mysql.Pool,
     readonly api: mysql.Pool,
   ) {}
 
   static async start(): Promise<RoadmapMySql> {
-    const container = await new MySqlContainer('mysql:8.0').withDatabase('roadmap').start();
-    const connect = async (user: string, password: string) =>
+    const { container, publicKey } = await startMySql();
+    const connect = (user: string, password: string) =>
       mysql.createPool({
-        serverPublicKey: await mysqlTestKey(container),
+        serverPublicKey: publicKey,
         host: container.getHost(),
-        port: container.getPort(),
+        port: container.getMappedPort(3306),
         user,
         password,
         database: 'roadmap',
         connectionLimit: 25,
       });
-    const admin = await connect('root', container.getRootPassword());
-    return new RoadmapMySql(container, admin, await connect('roadmap_api', 'synthetic'));
+    const [admin, api] = [connect('root', ROOT_PASSWORD), connect('roadmap_api', 'synthetic')];
+    return new RoadmapMySql(container, admin, api);
   }
 
   /** Applies a file the way an operator would: the mysql client reading it from disk. */
   async apply(path: string, database = 'roadmap'): Promise<void> {
     const target = '/roadmap.sql';
     await this.container.copyContentToContainer([{ content: await readSql(path), target }]);
-    const result = await this.container.exec(['sh', '-c', `mysql -uroot ${database} < ${target}`], {
-      env: { MYSQL_PWD: this.container.getRootPassword() },
-    });
+    const client = '$(command -v mysql || command -v mariadb)';
+    const command = ['sh', '-c', `${client} -uroot ${database} < ${target}`];
+    const result = await this.container.exec(command, { env: { MYSQL_PWD: ROOT_PASSWORD } });
     if (result.exitCode !== 0) throw new Error(result.output);
   }
 

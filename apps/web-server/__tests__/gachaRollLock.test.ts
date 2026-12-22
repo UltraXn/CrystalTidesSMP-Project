@@ -55,6 +55,10 @@ describe('rollGacha per-user lock', () => {
         deliveries += (params[0] as unknown[]).length;
         return [{ affectedRows: (params[0] as unknown[]).length }, []];
       }
+      if (sql.includes('FROM linked_accounts')) {
+        const account = accounts.get(params[0] as string);
+        return [account ? [{ ...account }] : [], []];
+      }
       return [{ affectedRows: 0 }, []];
     },
     execute: async (sql: string, params: unknown[]) => {
@@ -71,10 +75,6 @@ describe('rollGacha per-user lock', () => {
         const key = `${params[0]}:${params[1]}`;
         const receipt = receipts.get(key);
         return [receipt ? [{ ...receipt }] : [], []];
-      }
-      if (statement.includes('FROM linked_accounts')) {
-        const account = accounts.get(params[0] as string);
-        return [account ? [{ ...account }] : [], []];
       }
       if (statement.startsWith('UPDATE linked_accounts SET gacha_balance')) {
         const account = accounts.get(params[1] as string);

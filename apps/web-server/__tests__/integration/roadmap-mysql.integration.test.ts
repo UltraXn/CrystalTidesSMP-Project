@@ -70,11 +70,15 @@ describe('roadmap migration on MySQL', () => {
     await linkAccount(my.admin, user, 40);
     await deliverOnce(coinDelivery(user, 5));
     await deliverOnce(spinDelivery(user, 'bronze'));
+    await db.query('INSERT INTO web_balance_handoffs VALUES (?, 7, TRUE, NOW())', [randomUUID()]);
     const snapshot = async () =>
       Promise.all(
-        ['linked_accounts', 'roadmap_reward_deliveries', 'roadmap_spin_balances'].map(
-          async (table) => (await my.admin.query('SELECT * FROM ??', [table]))[0],
-        ),
+        [
+          'linked_accounts',
+          'roadmap_reward_deliveries',
+          'roadmap_spin_balances',
+          'web_balance_handoffs',
+        ].map(async (table) => (await my.admin.query('SELECT * FROM ??', [table]))[0]),
       );
     const before = await snapshot();
     await my.apply(MYSQL_MIGRATION);
@@ -317,10 +321,9 @@ describe('spins', () => {
     ).rejects.toThrow('ROADMAP_ROLL_NOT_OPEN');
     expect(await roll(owner, 'gold', { spins: 2, quantity: 10 })).toBe(3);
 
-    await my.admin.query(
-      'UPDATE linked_accounts SET minecraft_uuid = NULL, minecraft_name = NULL WHERE web_user_id = ?',
-      [owner],
-    );
+    await my.admin.query('UPDATE linked_accounts SET minecraft_name = NULL WHERE web_user_id = ?', [
+      owner,
+    ]);
     await expect(roll(owner, 'gold')).rejects.toThrow('ACCOUNT_NOT_LINKED');
     expect(await readSpins(db, owner)).toEqual({ gold: 3 });
   });

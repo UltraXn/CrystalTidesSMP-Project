@@ -18,7 +18,7 @@ vi.mock('../../config/supabaseClient.js', () => {
   return {
     default: {
       from: () => ({
-        update: () => ({ eq: () => ({ error: null }) }),
+        update: () => ({ eq: () => ({ select: () => ({ data: [{ id: 'demo' }], error: null }) }) }),
         insert: () => ({ error: null }),
         select,
       }),
@@ -50,6 +50,9 @@ beforeAll(async () => {
     'CREATE TABLE linked_accounts (web_user_id VARCHAR(64) PRIMARY KEY, gacha_balance INT NOT NULL, minecraft_uuid CHAR(36), minecraft_name VARCHAR(16), unlocked_tiers TEXT) ENGINE=InnoDB',
   );
   await db.query('CREATE TABLE web_pending_commands (command VARCHAR(512) UNIQUE) ENGINE=InnoDB');
+  await db.query(
+    'CREATE TABLE web_balance_handoffs (web_user_id VARCHAR(100) PRIMARY KEY, balance BIGINT NOT NULL, include_profile BOOLEAN NOT NULL) ENGINE=InnoDB',
+  );
   await db.query(
     await readFile(
       new URL(
