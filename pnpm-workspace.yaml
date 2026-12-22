@@ -56,6 +56,7 @@ overrides:
   'zod@>=4.0.0 <4.6.6': ^4.6.6 # @opencode-ai/plugin fija 4.1.8 (solo desarrollo)
   '@crystaltides/launcher-lite>vite': ~8.3.8 # Submódulo: GHSA-p4f5-76q4-ffq7
   'tar@<7.5.22': ^7.5.22 # launcher-lite / web-server
+  'parse5@>=7.0.0 <8.1.1': ^8.1.1 # jsdom de la raíz (solo tests): GHSA-wp8c-jm64-5g84
 
 auditConfig:
   ignoreGhsas:
