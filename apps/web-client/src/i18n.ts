@@ -2,6 +2,7 @@ import i18n, { type BackendModule } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 
+import { SERVER_ADDRESS, SERVER_VERSION } from './config/server';
 import global_es from './locales/es/global.json';
 
 const lazyLocales: BackendModule = {
@@ -39,6 +40,7 @@ i18n
     },
     interpolation: {
       escapeValue: false,
+      defaultVariables: { serverAddress: SERVER_ADDRESS, serverVersion: SERVER_VERSION },
     },
     react: {
       useSuspense: false,

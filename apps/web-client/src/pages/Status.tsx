@@ -1,14 +1,27 @@
 import { useQuery } from '@tanstack/react-query';
 import { m as motion, AnimatePresence } from 'framer-motion';
-import { Users, Cpu, AlertTriangle, RefreshCw } from 'lucide-react';
+import { Users, Cpu } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
+import { z } from 'zod';
 import ServerStatusCard, { ServerStatusData } from '../components/Server/ServerStatusCard';
 import StatusSkeleton from '../components/Home/skeletons/StatusSkeleton';
+import LoadError from '../components/UI/LoadError';
+import { SERVER_ADDRESS } from '../config/server';
 import { useSEO } from '../hooks/useSEO';
+import { apiRequest } from '../services/apiClient';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
-const SERVER_IP = 'mc.crystaltidessmp.net';
+const liveStatusSchema = z.object({
+  online: z.boolean(),
+  motd: z.string(),
+  version: z.string(),
+  players: z.object({
+    online: z.number(),
+    max: z.number(),
+    sample: z.array(z.object({ id: z.string(), name: z.string() })),
+  }),
+  latency: z.number().optional(),
+});
 
 function getLatencyColor(latency?: number | null): string {
   if (latency == null) return 'text-slate-300';
@@ -123,17 +136,10 @@ export default function Status() {
     isLoading: loading,
     isError,
     refetch,
-  } = useQuery<ServerStatusData | null>({
+  } = useQuery<ServerStatusData>({
     queryKey: ['serverStatusLive'],
-    queryFn: async () => {
-      const res = await fetch(`${API_URL}/server/status/live`);
-      if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
-      const contentType = res.headers.get('content-type');
-      if (contentType?.includes('application/json')) {
-        return await res.json();
-      }
-      return null;
-    },
+    queryFn: ({ signal }) =>
+      apiRequest('/server/status/live', liveStatusSchema, { auth: 'public', signal }),
     refetchInterval: 15000,
   });
 
@@ -160,29 +166,9 @@ export default function Status() {
       </motion.div>
 
       {/* Main Status Card */}
-      <ServerStatusCard status={status} serverIp={SERVER_IP} />
+      <ServerStatusCard status={status} serverIp={SERVER_ADDRESS} />
 
-      {isError && (
-        <div
-          role="alert"
-          className="mt-6 flex flex-col items-center justify-between gap-4 rounded-xl border border-amber-500/40 bg-amber-500/10 p-5 text-center sm:flex-row sm:text-start"
-        >
-          <div className="flex items-center gap-3 text-amber-200">
-            <AlertTriangle size={20} aria-hidden="true" className="shrink-0" />
-            <span className="text-sm font-semibold">
-              {t('status.fetch_error', 'No se pudo consultar el estado en tiempo real.')}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="focus-visible:outline-(--accent) inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-amber-400/40 bg-amber-500/20 px-4 py-2 text-xs font-bold uppercase tracking-wider text-amber-100 transition-colors hover:bg-amber-500/30 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
-          >
-            <RefreshCw size={14} aria-hidden="true" />
-            {t('common.retry', 'Reintentar')}
-          </button>
-        </div>
-      )}
+      {isError && <LoadError message={t('status.fetch_error')} onRetry={() => void refetch()} />}
 
       {/* Players Grid */}
       <AnimatePresence>

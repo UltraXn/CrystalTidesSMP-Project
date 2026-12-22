@@ -84,11 +84,13 @@ graph TD
 
 ### 🔐 Variables de Entorno (.env)
 
-| Variable                 | Descripción             |
-| :----------------------- | :---------------------- |
-| `VITE_API_URL`           | Endpoint del Web Server |
-| `VITE_SUPABASE_URL`      | URL de Supabase         |
-| `VITE_SUPABASE_ANON_KEY` | Llave anónima           |
+| Variable                 | Descripción                                    |
+| :----------------------- | :--------------------------------------------- |
+| `VITE_API_URL`           | Endpoint del Web Server                        |
+| `VITE_SUPABASE_URL`      | URL de Supabase                                |
+| `VITE_SUPABASE_ANON_KEY` | Llave anónima                                  |
+| `VITE_SERVER_ADDRESS`    | Dirección del servidor de Minecraft (opcional) |
+| `VITE_SERVER_VERSION`    | Versión de Minecraft que se anuncia (opcional) |
 
 ### 🌍 Despliegue
 

@@ -200,24 +200,4 @@ describe('Blog Page Component', () => {
       expect(likeButtons[0]).toHaveAttribute('aria-pressed', 'true');
     });
   });
-
-  it('hides like button for fallback articles', async () => {
-    // Return empty array from fetch, so fallback articles are used
-    global.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve([]),
-    });
-
-    renderWithProviders(<Blog />);
-
-    await waitFor(() => {
-      expect(
-        screen.getByText('Lanzamiento Oficial de CrystalTides SMP 1.21.1'),
-      ).toBeInTheDocument();
-    });
-
-    // Fallback article has id 'fallback-1', LikeButton returns null
-    const likeButtons = screen.queryAllByTestId('like-button');
-    expect(likeButtons.length).toBe(0);
-  });
 });

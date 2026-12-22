@@ -8,6 +8,7 @@ import HeroBackgroundCarousel from './Carousel';
 import HeroParticles from './Particles';
 import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
+import { SERVER_ADDRESS } from '../../config/server';
 import { API_URL } from '../../utils/apiConfig';
 
 const HowToPlayModal = lazy(() => import('./HowToPlayModal'));
@@ -59,7 +60,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
   const { copy, copied, failed } = useCopyText();
   const reduced = useMotionPreference();
   const [showHowToPlay, setShowHowToPlay] = useState(false);
-  const ip = 'mc.crystaltidessmp.net';
+  const ip = SERVER_ADDRESS;
 
   const welcomeRef = useRef<HTMLDivElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);

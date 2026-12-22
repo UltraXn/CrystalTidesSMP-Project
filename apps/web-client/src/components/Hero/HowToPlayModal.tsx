@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { X, Copy, Check, Download, Server, MessageSquare, Sparkles } from 'lucide-react';
+import { SERVER_ADDRESS } from '../../config/server';
 
 interface HowToPlayModalProps {
   readonly isOpen: boolean;
@@ -15,7 +16,7 @@ const DISCORD_INVITE = 'https://discord.com/invite/TDmwYNnvyT';
 export default function HowToPlayModal({
   isOpen,
   onClose,
-  serverIp = 'mc.crystaltidessmp.net',
+  serverIp = SERVER_ADDRESS,
 }: HowToPlayModalProps) {
   const { t } = useTranslation();
   const { copy, copied, failed } = useCopyText();

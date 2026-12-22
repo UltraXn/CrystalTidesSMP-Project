@@ -6,24 +6,30 @@ import Section from '../components/Layout/Section';
 import { useTranslation } from 'react-i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Skeleton } from 'boneyard-js/react';
+import { z } from 'zod';
+import LoadError from '../components/UI/LoadError';
 import { useSEO } from '../hooks/useSEO';
 import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../services/apiClient';
 import { supabase } from '../services/supabaseClient';
 
-export interface Article {
-  id: string | number;
-  title: string;
-  image?: string;
-  category: string;
-  created_at: string;
-  content?: string;
-  excerpt?: string;
-  status?: string;
-  slug?: string;
-  title_en?: string;
-  content_en?: string;
-  likes_count?: number;
-}
+const newsSchema = z.array(
+  z.object({
+    id: z.union([z.string(), z.number()]),
+    title: z.string(),
+    title_en: z.string().nullish(),
+    content: z.string().nullish(),
+    content_en: z.string().nullish(),
+    excerpt: z.string().nullish(),
+    category: z.string().nullish(),
+    image: z.string().nullish(),
+    slug: z.string().nullish(),
+    status: z.string().nullish(),
+    created_at: z.string(),
+    likes_count: z.number().nullish(),
+  }),
+);
+export type Article = z.infer<typeof newsSchema>[number];
 
 interface Particle {
   id: number;
@@ -41,20 +47,12 @@ const CONSTANTS = {
   MAX_DISPLAYED_ARTICLES: 4,
 } as const;
 
-const DEFAULT_FALLBACK_NEWS: Article[] = [
-  {
-    id: 'fallback-1',
-    title: 'Lanzamiento Oficial de CrystalTides SMP 1.21.1',
-    category: 'Anuncio',
-    created_at: new Date().toISOString(),
-    content:
-      'Bienvenido a CrystalTides SMP. Explora un mundo místico repleto de bossing, biomas abisales, mecánicas personalizadas y una comunidad vibrante.',
-    image:
-      'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
-  },
-];
+const NO_NEWS: Article[] = [];
 
-function CategoryFallbackIcon({ category, size }: Readonly<{ category: string; size: number }>) {
+function CategoryFallbackIcon({
+  category,
+  size,
+}: Readonly<{ category: Article['category']; size: number }>) {
   if (category === 'Evento') return <Sparkles size={size} aria-hidden="true" />;
   if (category === 'Sistema') return <Settings size={size} aria-hidden="true" />;
   return <Swords size={size} aria-hidden="true" />;
@@ -102,7 +100,7 @@ function generateLikeParticles(): Particle[] {
 }
 
 function extractNewsCategories(articles: Article[]): string[] {
-  const uniqueCategories = new Set(articles.map((item) => item.category));
+  const uniqueCategories = new Set(articles.flatMap((item) => item.category || []));
   return [CONSTANTS.CATEGORY_ALL, ...Array.from(uniqueCategories)];
 }
 
@@ -114,17 +112,9 @@ function filterNewsByCategory(articles: Article[], selectedCategory: string): Ar
   return matched.slice(0, CONSTANTS.MAX_DISPLAYED_ARTICLES);
 }
 
-async function fetchPublishedNews(apiUrl: string): Promise<Article[]> {
-  try {
-    const res = await fetch(`${apiUrl}/news`);
-    if (!res.ok) return DEFAULT_FALLBACK_NEWS;
-    const data: unknown = await res.json();
-    if (!Array.isArray(data)) return DEFAULT_FALLBACK_NEWS;
-    const published = (data as Article[]).filter((n) => n.status === CONSTANTS.STATUS_PUBLISHED);
-    return published.length > 0 ? published : DEFAULT_FALLBACK_NEWS;
-  } catch {
-    return DEFAULT_FALLBACK_NEWS;
-  }
+async function fetchPublishedNews(signal: AbortSignal): Promise<Article[]> {
+  const news = await apiRequest('/news', newsSchema, { auth: 'public', signal });
+  return news.filter((article) => article.status === CONSTANTS.STATUS_PUBLISHED);
 }
 
 interface LikeButtonProps {
@@ -136,7 +126,6 @@ interface LikeButtonProps {
 const LikeButton = ({ articleId, initialLikes = 0, initialIsLiked = false }: LikeButtonProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
-  const isFallback = String(articleId).startsWith('fallback');
   const [likes, setLikes] = useState<number>(initialLikes);
   const [prevInitialLikes, setPrevInitialLikes] = useState<number>(initialLikes);
   const [isLiked, setIsLiked] = useState<boolean>(initialIsLiked);
@@ -152,10 +141,6 @@ const LikeButton = ({ articleId, initialLikes = 0, initialIsLiked = false }: Lik
   if (initialIsLiked !== prevInitialIsLiked) {
     setPrevInitialIsLiked(initialIsLiked);
     setIsLiked(initialIsLiked);
-  }
-
-  if (isFallback) {
-    return null;
   }
 
   const handleLike = async (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -417,7 +402,9 @@ const CategoryFilterBar = ({
             onClick={() => onSelectCategory(category)}
             className={`focus-visible:outline-offset-3 focus-visible:outline-(--accent) relative min-h-10 cursor-pointer rounded-full border px-6 py-2.5 text-xs font-black uppercase tracking-widest transition-colors focus-visible:outline-2 active:scale-[0.96] ${buttonClasses}`}
           >
-            <span className="relative z-10">{category}</span>
+            <span className="relative z-10">
+              {category === CONSTANTS.CATEGORY_ALL ? t('blog.all_categories') : category}
+            </span>
             {isSelected && (
               <motion.div
                 layoutId="activeBlogCategory"
@@ -475,6 +462,12 @@ const BlogEmptyState = () => {
   );
 };
 
+function NoArticles({ isError, onRetry }: Readonly<{ isError: boolean; onRetry: () => void }>) {
+  const { t } = useTranslation();
+  if (isError) return <LoadError message={t('blog.load_error')} onRetry={onRetry} />;
+  return <BlogEmptyState />;
+}
+
 export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
   const { t } = useTranslation();
   const [selectedCategory, setSelectedCategory] = useState<string>(CONSTANTS.CATEGORY_ALL);
@@ -490,9 +483,14 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
   const apiUrl = import.meta.env.VITE_API_URL || CONSTANTS.DEFAULT_API_URL;
   const { user } = useAuth();
 
-  const { data: news = DEFAULT_FALLBACK_NEWS, isLoading: loading } = useQuery<Article[]>({
+  const {
+    data: news = NO_NEWS,
+    isLoading: loading,
+    isLoadingError,
+    refetch,
+  } = useQuery<Article[]>({
     queryKey: ['blogPublishedNews'],
-    queryFn: () => fetchPublishedNews(apiUrl),
+    queryFn: ({ signal }) => fetchPublishedNews(signal),
     staleTime: 60_000,
   });
 
@@ -575,7 +573,7 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
             )}
           </div>
         ) : (
-          <BlogEmptyState />
+          <NoArticles isError={isLoadingError} onRetry={() => void refetch()} />
         )}
       </Skeleton>
 

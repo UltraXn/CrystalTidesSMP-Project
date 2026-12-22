@@ -19,25 +19,32 @@ import type { TFunction } from 'i18next';
 import { useNavigate } from 'react-router';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import confetti from 'canvas-confetti';
+import { z } from 'zod';
 
 import Section from '../components/Layout/Section';
 import ConfirmationModal from '../components/UI/ConfirmationModal';
+import LoadError from '../components/UI/LoadError';
 import { useAuth } from '../context/AuthContext';
+import { apiRequest } from '../services/apiClient';
 import { supabase } from '../services/supabaseClient';
 import { useSEO } from '../hooks/useSEO';
 
-interface ContestEvent {
-  id: string | number;
-  title: string;
-  title_en?: string;
-  description: string;
-  description_en?: string;
-  type: 'hammer' | 'dice' | 'map' | 'running';
-  status: 'active' | 'soon' | 'finished';
-  start_date?: string;
-  end_date?: string;
-  winners?: string[];
-}
+const contestsSchema = z.array(
+  z.object({
+    id: z.union([z.string(), z.number()]),
+    title: z.string(),
+    title_en: z.string().nullish(),
+    description: z.string().nullish(),
+    description_en: z.string().nullish(),
+    type: z.string().nullish(),
+    status: z.enum(['active', 'soon', 'finished']),
+    start_date: z.string().nullish(),
+    end_date: z.string().nullish(),
+    /** By place. A place that is missing or empty has no confirmed winner yet. */
+    winners: z.array(z.string().nullable()).nullish(),
+  }),
+);
+type ContestEvent = z.infer<typeof contestsSchema>[number];
 
 interface ContestCardProps {
   event: ContestEvent;
@@ -54,6 +61,8 @@ interface PodiumModalProps {
 
 interface ContestGridProps {
   isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
   events: ContestEvent[];
   myRegistrations: Array<{ event_id: string }>;
   registeringId: string | number | null;
@@ -80,36 +89,26 @@ const STATUS_COLORS: Record<ContestEvent['status'], string> = {
   finished: 'bg-red-500/20 text-red-300 border-red-500/40',
 };
 
-const DEFAULT_WINNERS: Record<string, [string, string, string]> = {
-  hammer: ['pixiesixer', 'Zeta', 'Churly'],
-  dice: ['SendPles', 'Lawchihuahua', 'ZenXeone'],
-  map: ['Neroferno', 'Killu', 'Nana_Fubuki'],
-  running: ['Churly', 'Zeta', 'SendPles'],
+const parseDate = (value?: string | null): Date | null => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date : null;
 };
 
 const getEventDates = (event: ContestEvent, t: TFunction) => {
-  const now = new Date();
-  if (event.status === 'active') {
-    const endDate = event.end_date
-      ? new Date(event.end_date)
-      : new Date(now.getTime() + 2 * 24 * 60 * 60 * 1000 + 4 * 60 * 60 * 1000);
-    return { label: t('contests.ends_in', 'Finaliza en:'), date: endDate };
-  }
-  if (event.status === 'soon') {
-    const startDate = event.start_date
-      ? new Date(event.start_date)
-      : new Date(now.getTime() + 5 * 24 * 60 * 60 * 1000 + 12 * 60 * 60 * 1000);
-    return { label: t('contests.starts_in', 'Comienza en:'), date: startDate };
-  }
-  return null;
+  if (event.status === 'finished') return null;
+  const isActive = event.status === 'active';
+  const date = parseDate(isActive ? event.end_date : event.start_date);
+  if (!date) return null;
+  return {
+    label: isActive
+      ? t('contests.ends_in', 'Finaliza en:')
+      : t('contests.starts_in', 'Comienza en:'),
+    date,
+  };
 };
 
-const getEventWinners = (event: ContestEvent): [string, string, string] => {
-  if (event.winners && event.winners.length >= 3) {
-    return [event.winners[0], event.winners[1], event.winners[2]];
-  }
-  return DEFAULT_WINNERS[event.type] ?? ['Churly', 'Zeta', 'SendPles'];
-};
+const getConfirmedWinners = ({ winners }: ContestEvent): (string | null)[] =>
+  [0, 1, 2].map((place) => winners?.[place]?.trim() || null);
 
 const calculateTimeLeft = (targetDate: Date) => {
   const difference = targetDate.getTime() - Date.now();
@@ -230,7 +229,7 @@ const ContestCard = ({
   const displayDescription = isEn && description_en ? description_en : description;
 
   const dates = getEventDates(event, t);
-  const cardIcon = ICON_MAP[type] ?? <Hammer aria-hidden="true" />;
+  const cardIcon = ICON_MAP[type ?? ''] ?? <Hammer aria-hidden="true" />;
   const isActionDisabled = registering || isRegistered;
 
   return (
@@ -294,7 +293,40 @@ const ContestCard = ({
   );
 };
 
-const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string }) => {
+interface PodiumPlayerProps {
+  winner: string | null;
+  size: number;
+  imageClass: string;
+  nameClass: string;
+}
+
+const PodiumPlayer = ({ winner, size, imageClass, nameClass }: Readonly<PodiumPlayerProps>) => {
+  const { t } = useTranslation();
+
+  if (!winner) {
+    return (
+      <span className="w-full text-center text-xs font-semibold italic text-slate-300">
+        {t('contests.place_pending')}
+      </span>
+    );
+  }
+  return (
+    <>
+      <img
+        src={`${CONSTANTS.MC_HEADS_URL}/${winner}/${size}`}
+        alt={winner}
+        loading="lazy"
+        decoding="async"
+        className={`mb-2 object-contain filter ${imageClass}`}
+      />
+      <span className={`w-full truncate text-center text-xs font-black ${nameClass}`}>
+        {winner}
+      </span>
+    </>
+  );
+};
+
+const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string | null }) => {
   if (place === 1) {
     return (
       <motion.div
@@ -303,17 +335,15 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string }) => 
         transition={{ delay: 0.1, type: 'spring', stiffness: 100 }}
         className="z-10 flex min-w-0 max-w-32 flex-1 flex-col items-center"
       >
-        <Crown size={24} aria-hidden="true" className="mb-1 animate-bounce text-amber-400" />
-        <img
-          src={`${CONSTANTS.MC_HEADS_URL}/${winner}/150`}
-          alt={winner}
-          loading="lazy"
-          decoding="async"
-          className="mb-2 h-24 object-contain drop-shadow-[0_8px_15px_rgba(251,191,36,0.3)] filter sm:h-32 md:h-36"
+        {winner && (
+          <Crown size={24} aria-hidden="true" className="mb-1 animate-bounce text-amber-400" />
+        )}
+        <PodiumPlayer
+          winner={winner}
+          size={150}
+          imageClass="h-24 drop-shadow-[0_8px_15px_rgba(251,191,36,0.3)] sm:h-32 md:h-36"
+          nameClass="text-amber-300 sm:text-sm"
         />
-        <span className="w-full truncate text-center text-xs font-black text-amber-300 sm:text-sm">
-          {winner}
-        </span>
         <div className="bg-linear-to-b mt-2 flex h-20 w-full items-center justify-center rounded-t-xl border border-b-0 border-amber-500/45 from-amber-500/20 to-amber-500/5 shadow-lg shadow-amber-500/5 sm:h-24">
           <span className="text-2xl font-black tabular-nums text-amber-400 sm:text-3xl">1</span>
         </div>
@@ -329,16 +359,12 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string }) => 
         transition={{ delay: 0.2, type: 'spring', stiffness: 100 }}
         className="flex min-w-0 max-w-28 flex-1 flex-col items-center"
       >
-        <img
-          src={`${CONSTANTS.MC_HEADS_URL}/${winner}/120`}
-          alt={winner}
-          loading="lazy"
-          decoding="async"
-          className="mb-2 h-20 object-contain drop-shadow-[0_5px_10px_rgba(0,0,0,0.5)] filter sm:h-28 md:h-32"
+        <PodiumPlayer
+          winner={winner}
+          size={120}
+          imageClass="h-20 drop-shadow-[0_5px_10px_rgba(0,0,0,0.5)] sm:h-28 md:h-32"
+          nameClass="text-slate-200"
         />
-        <span className="w-full truncate text-center text-xs font-black text-slate-200">
-          {winner}
-        </span>
         <div className="bg-linear-to-b mt-2 flex h-14 w-full items-center justify-center rounded-t-xl border border-b-0 border-slate-400/45 from-slate-400/20 to-slate-400/5 shadow-lg sm:h-16">
           <span className="text-xl font-black tabular-nums text-slate-300 sm:text-2xl">2</span>
         </div>
@@ -353,16 +379,12 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string }) => 
       transition={{ delay: 0.3, type: 'spring', stiffness: 100 }}
       className="flex min-w-0 max-w-28 flex-1 flex-col items-center"
     >
-      <img
-        src={`${CONSTANTS.MC_HEADS_URL}/${winner}/100`}
-        alt={winner}
-        loading="lazy"
-        decoding="async"
-        className="mb-2 h-16 object-contain drop-shadow-[0_5px_10px_rgba(0,0,0,0.5)] filter sm:h-24 md:h-28"
+      <PodiumPlayer
+        winner={winner}
+        size={100}
+        imageClass="h-16 drop-shadow-[0_5px_10px_rgba(0,0,0,0.5)] sm:h-24 md:h-28"
+        nameClass="text-orange-300"
       />
-      <span className="w-full truncate text-center text-xs font-black text-orange-300">
-        {winner}
-      </span>
       <div className="bg-linear-to-b mt-2 flex h-12 w-full items-center justify-center rounded-t-xl border border-b-0 border-orange-500/45 from-orange-600/20 to-orange-600/5 shadow-lg">
         <span className="text-lg font-black tabular-nums text-orange-400 sm:text-xl">3</span>
       </div>
@@ -384,7 +406,7 @@ const PodiumModal = ({ event, onClose }: Readonly<PodiumModalProps>) => {
 
   if (!event) return null;
 
-  const winners = getEventWinners(event);
+  const winners = getConfirmedWinners(event);
   const displayTitle =
     i18n.language.startsWith('en') && event.title_en ? event.title_en : event.title;
 
@@ -423,10 +445,7 @@ const PodiumModal = ({ event, onClose }: Readonly<PodiumModalProps>) => {
             {displayTitle}
           </h2>
           <p className="mx-auto mt-2 max-w-md text-pretty text-xs italic text-slate-300 sm:text-sm">
-            {t(
-              'contests.podium_congrats',
-              '¡Felicitaciones a los campeones que conquistaron este desafío!',
-            )}
+            {winners.some(Boolean) ? t('contests.podium_congrats') : t('contests.results_pending')}
           </p>
         </div>
 
@@ -442,6 +461,8 @@ const PodiumModal = ({ event, onClose }: Readonly<PodiumModalProps>) => {
 
 const ContestGrid = ({
   isLoading,
+  isError,
+  onRetry,
   events,
   myRegistrations,
   registeringId,
@@ -456,6 +477,14 @@ const ContestGrid = ({
         <span className="animate-pulse text-2xl font-black uppercase tracking-tighter text-slate-300 sm:text-4xl">
           {t('contests.loading_events', 'Cargando eventos...')}
         </span>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="col-span-full">
+        <LoadError message={t('contests.load_error')} onRetry={onRetry} />
       </div>
     );
   }
@@ -517,16 +546,14 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
 
   const queryClient = useQueryClient();
 
-  const { data: events = [], isLoading } = useQuery<ContestEvent[]>({
+  const {
+    data: events = [],
+    isLoading,
+    isLoadingError,
+    refetch,
+  } = useQuery<ContestEvent[]>({
     queryKey: ['eventsData'],
-    queryFn: async () => {
-      const eventsRes = await fetch(`${apiUrl}/events`);
-      if (eventsRes.ok) {
-        const eventsData = await eventsRes.json();
-        return Array.isArray(eventsData) ? eventsData : [];
-      }
-      return [];
-    },
+    queryFn: ({ signal }) => apiRequest('/events', contestsSchema, { auth: 'public', signal }),
     staleTime: 60_000,
   });
 
@@ -673,6 +700,8 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
         <div className="grid grid-cols-1 gap-8 px-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <ContestGrid
             isLoading={isLoading}
+            isError={isLoadingError}
+            onRetry={() => void refetch()}
             events={events}
             myRegistrations={myRegistrations}
             registeringId={registering}

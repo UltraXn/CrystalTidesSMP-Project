@@ -42,7 +42,7 @@
     },
     "status": {
       "title": "Estado del Servidor en Tiempo Real | CrystalTides SMP",
-      "description": "Consulta en tiempo real los jugadores conectados, latencia y estado online de CrystalTides SMP (mc.crystaltidessmp.net — Minecraft Java 1.21+).",
+      "description": "Consulta en tiempo real los jugadores conectados, latencia y estado online de CrystalTides SMP ({{serverAddress}} — Minecraft Java {{serverVersion}}).",
       "keywords": "estado servidor minecraft, players online crystaltides, ip crystaltides, minecraft java 1.21"
     },
     "stories": {
@@ -561,7 +561,7 @@
       "twitter_btn": "¡Sigue los tweets de Killubysmali!"
     },
     "faq": {
-      "join_a": "Puedes ingresar directamente desde tu cliente de Minecraft Java 1.21+ conectándote a la IP mc.crystaltidessmp.net. También puedes descargar nuestro Launcher Oficial para contar con optimizaciones gráficas, mods de sonido y texturas exclusivas instaladas de forma automática en 1-click.",
+      "join_a": "Puedes ingresar directamente desde tu cliente de Minecraft Java {{serverVersion}} conectándote a la IP {{serverAddress}}. También puedes descargar nuestro Launcher Oficial para contar con optimizaciones gráficas, mods de sonido y texturas exclusivas instaladas de forma automática en 1-click.",
       "bedrock_q": "¿Qué versión y edición de Minecraft necesito para jugar?",
       "bedrock_a": "CrystalTides SMP es exclusivo para Minecraft Java Edition 1.21+ (PC: Windows, macOS y Linux). No contamos con soporte para Bedrock Edition para garantizar compatibilidad total con nuestros modelos 3D, jefes y mecánicas personalizadas.",
       "footer_q": "¿Tienes alguna otra duda o consulta?",
@@ -962,6 +962,9 @@
       "churly": "Boop Bip Boop! 🤖",
       "nana": "She is just a girl~~~! 💕"
     },
+    "loading": "Cargando donadores...",
+    "load_error": "No se pudo cargar la lista de donadores.",
+    "empty": "Todavía no hay donadores en la lista.",
     "loading_donations": "Cargando donaciones...",
     "no_donations": "Aún no hay donaciones recientes. ¡Sé el primero en apoyar!",
     "ranks": {
@@ -1014,10 +1017,15 @@
     "ends_in": "Finaliza en:",
     "view_podium_clean": "Ver Podio",
     "podium_congrats": "¡Felicidades a los campeones de esta edición!",
+    "results_pending": "Los resultados todavía no están confirmados.",
+    "place_pending": "Por confirmar",
+    "load_error": "No se pudieron cargar los concursos.",
     "loading_events": "Cargando eventos..."
   },
   "blog": {
     "title": "Noticias y Anuncios",
+    "load_error": "No se pudieron cargar las noticias.",
+    "all_categories": "Todas",
     "loading": "Cargando noticias...",
     "view_all": "Ver noticias y anuncios",
     "read_more": "Leer más",
@@ -2036,7 +2044,8 @@
       "manager_title": "Gestor de Donadores",
       "manager_desc": "Administra la lista de honor y personaliza el perfil de cada donador.",
       "add_btn": "Añadir Donador",
-      "empty_msg": "La lista está vacía. Se usarán los donadores predeterminados en la página pública.",
+      "empty_msg": "La lista está vacía y la página pública no muestra donadores.",
+      "load_error": "No se pudo cargar la lista guardada. Para no sobrescribirla, no se puede editar hasta recuperarla.",
       "import_btn": "Importar Donadores Originales",
       "new_title": "Nuevo Donador",
       "edit_title": "Editar Donador",
@@ -2739,6 +2748,7 @@
     "players": "Jugadores",
     "online": "OPERATIVO",
     "offline": "OFFLINE",
+    "unknown": "SIN DATOS",
     "online_players": "Jugadores Conectados",
     "tech_info": "Información Técnica",
     "more": "más",
@@ -2751,7 +2761,7 @@
     "offline_desc": "El servidor parece estar apagado o en mantenimiento. Por favor revisa nuestro Discord para más información.",
     "refresh_btn": "Actualizar Estado",
     "copy_ip_btn": "Copiar IP",
-    "platform_val": "Java Edition 1.21+",
+    "platform_val": "Java Edition {{serverVersion}}",
     "mode_val": "Survival / SMP",
     "fetch_error": "No se pudo consultar el estado en tiempo real.",
     "today": "Hoy"

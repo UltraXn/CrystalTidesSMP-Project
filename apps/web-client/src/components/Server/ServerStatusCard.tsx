@@ -3,6 +3,8 @@ import { m } from 'framer-motion';
 import { CheckCircle, Copy } from 'lucide-react';
 import Confetti from 'canvas-confetti';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { SERVER_ADDRESS } from '../../config/server';
 
 export interface ServerStatusData {
   online: boolean;
@@ -13,12 +15,13 @@ export interface ServerStatusData {
     max: number;
     sample: { name: string; id: string }[];
   };
-  icon: string;
+  icon?: string;
   latency?: number;
   error?: string;
 }
 
 interface ServerStatusCardProps {
+  /** `null` when the state could not be read, which does not mean the server is down. */
   status: ServerStatusData | null;
   serverIp?: string;
 }
@@ -94,9 +97,31 @@ function ServerProgressBar({
   );
 }
 
+function getStatusLabel(status: ServerStatusData | null, t: TFunction): string {
+  if (!status) return t('status.unknown');
+  return status.online ? t('status.online') : t('status.offline');
+}
+
+function ServerFigures({ status }: Readonly<{ status: ServerStatusData | null }>) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-300">
+      <span className="tabular-nums">
+        {t('status.version')}: {status?.version ?? '--'}
+      </span>
+      <span className="tabular-nums">
+        {t('status.players')}:{' '}
+        <strong className="text-white">{status?.players?.online ?? '--'}</strong> /{' '}
+        {status?.players?.max ?? '--'}
+      </span>
+    </div>
+  );
+}
+
 export default function ServerStatusCard({
   status,
-  serverIp = 'mc.crystaltidesSMP.net',
+  serverIp = SERVER_ADDRESS,
 }: Readonly<ServerStatusCardProps>) {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
@@ -105,7 +130,6 @@ export default function ServerStatusCard({
   const playerCount = status?.players?.online ?? 0;
   const maxPlayers = status?.players?.max ?? 0;
   const percentage = maxPlayers > 0 ? (playerCount / maxPlayers) * 100 : 0;
-  const cleanMotd = status?.motd ?? 'Servidor Minecraft';
   const theme = getStatusTheme(isOnline);
 
   const handleCopy = () => {
@@ -165,7 +189,7 @@ export default function ServerStatusCard({
           >
             <img
               src="/images/server_icon.png"
-              alt={cleanMotd}
+              alt={status?.motd ?? serverIp}
               style={{ width: '100%', height: '100%', objectFit: 'cover' }}
             />
           </div>
@@ -207,7 +231,7 @@ export default function ServerStatusCard({
                   </span>
                 </button>
               </h2>
-              <p className="mt-1 text-gray-300">{cleanMotd}</p>
+              {status && <p className="mt-1 text-gray-300">{status.motd}</p>}
             </div>
             <div className="flex flex-col items-center md:items-end">
               <span
@@ -222,28 +246,22 @@ export default function ServerStatusCard({
                   border: theme.badgeBorder,
                 }}
               >
-                {isOnline ? t('status.online') : t('status.offline')}
+                {getStatusLabel(status, t)}
               </span>
             </div>
           </div>
 
-          <ServerProgressBar
-            playerCount={playerCount}
-            maxPlayers={maxPlayers}
-            percentage={percentage}
-            theme={theme}
-            label={t('status.players')}
-          />
+          {status && (
+            <ServerProgressBar
+              playerCount={playerCount}
+              maxPlayers={maxPlayers}
+              percentage={percentage}
+              theme={theme}
+              label={t('status.players')}
+            />
+          )}
 
-          <div className="flex flex-wrap justify-between gap-2 text-sm text-gray-300">
-            <span className="tabular-nums">
-              {t('status.version')}: {status?.version ?? '1.21.1'}
-            </span>
-            <span className="tabular-nums">
-              {t('status.players')}: <strong className="text-white">{playerCount}</strong> /{' '}
-              {maxPlayers}
-            </span>
-          </div>
+          <ServerFigures status={status} />
         </div>
       </div>
     </m.div>
