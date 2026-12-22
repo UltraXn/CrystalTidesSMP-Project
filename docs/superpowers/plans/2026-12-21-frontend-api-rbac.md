@@ -492,7 +492,7 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | Dato | Estado de la sesión |
 | --- | --- |
 | Última revisión de referencia | `develop@bb0f12f` del 20 de diciembre de 2026 |
-| Próximo trabajo | Verificar el candidato de 01A y probar los registros locales de entrega de 01B |
+| Próximo trabajo | Correcciones de la demo de 01A, servicios de 01B y revisión independiente de Codex |
 | Sesiones previstas | Codex coordina, Claude Opus 5.6 implementa y una sesión nueva de Codex revisa |
 | Acceso directo de este chat a T3 Code | Se reanudaron 01A y la persistencia de 01B con `claude-opus-5-6` y esfuerzo `xhigh` confirmado en T3 |
 | Rama de implementación y responsable | Claude Opus 5.6 en `fix/roadmap-stabilization` para 01A y `t3/roadmap-streak-persistence` para el SQL de 01B. Árboles separados |
@@ -506,8 +506,8 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | Fase | Responsable | Estado | Pruebas | Revisión | Bloqueos |
 | --- | --- | --- | --- | --- | --- |
 | 00 · Diagnóstico | Codex | COMPLETADO | 19/19 pruebas, tipos de cliente y servidor, 4/4 ensayos SQL | Codex independiente reprodujo 19/19 en `bb0f12f` | Ninguno |
-| 01A · Privacidad y demostración | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | Base 15/15 y #38 18/18, faltan regresiones | Pendiente de candidato | CI de #38 con tres fallos, nueva CI pendiente |
-| 01B · Integridad de premios | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | Base 33/33 en Vitest y 6/6 en MySQL aislado | Solo persistencia en curso, sin SHA aún | Rutas y servicios esperan 01A y la revisión del contrato SQL |
+| 01A · Privacidad y demostración | Opus 5.6 / Codex | CORRECCIONES | `a6bc40e`: servidor 420/420, RewardsPage 12/12 y tipos repetidos por coordinación. Cliente completo 975/975 solo del autor | Servidor aceptado por coordinación. Demo con cuatro hallazgos. Codex pendiente | Cuota de Codex hasta las 00:36, CI pendiente |
+| 01B · Integridad de premios | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | SQL `25de345`: 41/41 en ambos motores, repetido por coordinación | Ronda 1 corregida. Codex pendiente sobre `25de345` | Servicios en curso. Publicar exige antes un CrystalCore corregido |
 | 02 · Contratos HTTP | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01B |
 | 03 · Permisos efectivos | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 y política de negocio |
 | 05 · Cliente y caché | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 |
@@ -544,3 +544,14 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 - Sobre `bb0f12f` pasaron 33 pruebas agrupando `gachaBalanceService`, `gachaService`, `gachaRollLock`, `gacha.property` y `routes/roadmapRoutes` en Vitest. Se solapan con las de 00. Pasaron también las 6 pruebas de `pnpm --filter @crystaltides/server test:integration:db` en MySQL 8.0 desechable. La prueba genérica de idempotencia usa una función interna de prueba. Estos resultados no verifican aún la recuperación de la racha entre los dos motores.
 - T3 aceptó la tarea de persistencia de 01B para `claude-opus-5-6` en un worktree separado. La ficha se basa en las reglas de `cb644c6`. Su alcance de escritura son las dos nuevas migraciones y sus pruebas de integración aisladas. Quedan pendientes los resultados del autor, la revisión independiente y la verificación local de ese SHA en ambos motores.
 - Tras la interrupción de Docker se conservaron los archivos de las dos ramas. La coordinación comprobó que Docker 29.10.2 ejecuta PostgreSQL 16.16 y MySQL 8.0.46 en contenedores sin red. Esta comprobación solo acredita la disponibilidad de los motores.
+
+#### Coordinación provisional del 21 de diciembre, 21:30
+
+- Codex agotó su cuota durante la revisión de `b0cb12e` y vuelve a las 00:36 del 22. Una sesión de Claude Code coordina hasta entonces. Sus lecturas y repeticiones de pruebas no sustituyen la revisión independiente de Codex, que sigue pendiente para `25de345` y para el candidato final de 01A.
+- 01A, `a6bc40e`. La lectura y el canje de rachas exigen una sesión humana validada en cada petición. Hallazgos en la demostración. El calendario de respaldo inventa premios sin avisar, el día 29 muestra una ficha en lugar de dos, los giros aparecen como multiplicados y el importe del día 30 está fijado en la traducción.
+- 01B, `25de345`. Solo el titular gasta sus fichas. Queda en curso la conexión con los servicios en `fix/roadmap-recoverable-claims`, que combina localmente ambos candidatos.
+- Regla de saldo confirmada por el responsable. Conservar todo el saldo propio en cada cambio de vínculo, sin sumar dos veces la copia del perfil ni heredar saldo ajeno. MySQL manda mientras haya vínculo y PostgreSQL cuando no lo haya.
+- Bloqueo de publicación para 01B, comprobado por lectura del CrystalCore fijado `b4381ce`. `ProfileModule` carga `gacha_balance` al entrar el jugador y lo reescribe en valor absoluto al salir, por lo que se pierden los abonos y gastos hechos desde la web durante la sesión de juego. `/link` retira `web_user_id` de la fila anterior y deja allí sus monedas. La copia local del plugin, sin commit, ya elimina la primera escritura. La segunda sigue sin corregir. Las fichas usan otra tabla y no se ven afectadas.
+- Decisión reversible para el canje. Primero el giro gratuito periódico, después las fichas del nivel y por último KC.
+- Pregunta de producto abierta. Los días 7, 14, 21 y 28 anuncian lingotes y bloques, pero entregan solo KC.
+- Verificación de coordinación en un árbol separado, sobre los SHA exactos. En `25de345` pasaron las 41 pruebas de integración con PostgreSQL y MySQL. Con el SQL anterior de `b0cb12e` falla solo la regresión del titular, 1 de 15, por lo que la prueba detecta el defecto. En `a6bc40e` pasaron 420 de 420 en servidor, 12 de 12 en RewardsPage y los tipos de ambos paquetes.
