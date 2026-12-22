@@ -21,7 +21,6 @@ export const serverStatusResponseSchema = z
       .strict(),
     icon: z.string().optional(),
     latency: z.number().optional(),
-    error: z.string().optional(),
   })
   .strict();
 export type ServerStatusResponse = z.infer<typeof serverStatusResponseSchema>;
