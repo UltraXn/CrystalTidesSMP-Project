@@ -124,23 +124,24 @@ const resolveTwitchIdentity = (user: User): ConnectedIdentity | null => {
   return { id: identity.id, username };
 };
 
+const asText = (value: unknown): string | undefined =>
+  typeof value === 'string' ? value : undefined;
+
 /**
- * Maps a Supabase user into the API's WebUser representation.
+ * Maps a Supabase user into the API's WebUser representation. user_metadata is editable
+ * by its owner: a value of another type must not break the whole list for the admins.
  */
 const mapUserToWebUser = (u: User, role: string): WebUser => {
   const meta = u.user_metadata ?? {};
-  const username =
-    (meta.username as string | undefined) ??
-    (meta.full_name as string | undefined) ??
-    CONSTANTS.FALLBACK_NICKNAME;
+  const username = asText(meta.username) ?? asText(meta.full_name) ?? CONSTANTS.FALLBACK_NICKNAME;
 
   return {
     id: u.id,
     email: u.email,
     username,
     role,
-    medals: (meta.medals as unknown[] | undefined) ?? [],
-    avatar_url: meta.avatar_url as string | undefined,
+    medals: Array.isArray(meta.medals) ? meta.medals : [],
+    avatar_url: asText(meta.avatar_url),
     discord: resolveDiscordIdentity(u),
     twitch: resolveTwitchIdentity(u),
     created_at: u.created_at,

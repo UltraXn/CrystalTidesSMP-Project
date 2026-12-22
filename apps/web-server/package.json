@@ -20,12 +20,15 @@
     "start": "node dist/index.js",
     "lint": "eslint .",
     "lint:fast": "oxlint .",
+    "openapi:generate": "tsx scripts/generateOpenapi.ts",
+    "openapi:compare": "tsx scripts/compareOpenapi.ts",
     "sync:models": "tsx scripts/syncModelsToCDN.ts"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^12.1.0",
     "@crystaltides/eslint-config": "*",
     "@fast-check/vitest": "^0.5.0",
     "@testcontainers/mysql": "^12.2.3",

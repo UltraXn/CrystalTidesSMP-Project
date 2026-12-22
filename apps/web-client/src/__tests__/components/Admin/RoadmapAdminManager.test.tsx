@@ -67,7 +67,8 @@ describe('Admin/RoadmapAdminManager', () => {
     // Reset global fetch mock
     global.fetch = vi.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({ success: true }),
+      json: () =>
+        Promise.resolve({ success: true, data: { message: 'Configuración actualizada' } }),
     });
   });
 

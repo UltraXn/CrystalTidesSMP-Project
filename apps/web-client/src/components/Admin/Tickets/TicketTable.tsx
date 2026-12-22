@@ -191,6 +191,7 @@ export default function TicketTable({
                   aria-label={t(
                     'admin.tickets.select_ticket',
                     `Seleccionar ticket #${ticketItem.id}`,
+                    { id: ticketItem.id },
                   )}
                   type="checkbox"
                   checked={selectedSet.has(ticketItem.id)}

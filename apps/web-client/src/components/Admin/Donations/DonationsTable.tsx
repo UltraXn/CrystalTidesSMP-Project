@@ -33,6 +33,8 @@ export default function DonationsTable({
   setPage,
 }: Readonly<DonationsTableProps>) {
   const { t } = useTranslation();
+  const donorName = (donation: Donation) =>
+    donation.from_name || t('admin.donations.anonymous');
 
   if (loading && donations.length === 0) {
     return (
@@ -86,14 +88,14 @@ export default function DonationsTable({
           <tbody>
             {donations.map((donation) => (
               <tr key={donation.id}>
-                <td aria-label={donation.from_name || t('admin.donations.anonymous')}>
+                <td aria-label={donorName(donation)}>
                   <div className="donor-cell">
                     <div className="donor-mini-avatar">
                       {donation.from_name ? donation.from_name.charAt(0).toUpperCase() : '?'}
                     </div>
                     <div className="donor-name-link">
                       <span className="donor-name-text">
-                        {donation.from_name || t('admin.donations.anonymous')}
+                        {donorName(donation)}
                       </span>
                       <span className="donor-email-text">{donation.buyer_email ?? '---'}</span>
                     </div>
@@ -147,7 +149,8 @@ export default function DonationsTable({
                     <button
                       aria-label={t(
                         'admin.donations.edit_donation',
-                        `Editar donación de ${donation.from_name || t('admin.donations.anonymous')}`,
+                        `Editar donación de ${donorName(donation)}`,
+                        { name: donorName(donation) },
                       )}
                       type="button"
                       onClick={() => onEdit(donation)}
@@ -159,7 +162,8 @@ export default function DonationsTable({
                     <button
                       aria-label={t(
                         'admin.donations.delete_donation',
-                        `Eliminar donación de ${donation.from_name || t('admin.donations.anonymous')}`,
+                        `Eliminar donación de ${donorName(donation)}`,
+                        { name: donorName(donation) },
                       )}
                       type="button"
                       onClick={() => onDelete(donation.id)}

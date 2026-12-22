@@ -108,6 +108,7 @@ const TAB_HEADER_DEFAULTS: Record<string, string> = {
   [ADMIN_TABS.STAFF_HUB]: 'Staff Hub',
   [ADMIN_TABS.TEAM]: 'Equipo',
   [ADMIN_TABS.TICKETS]: 'Soporte y Tickets',
+  [ADMIN_TABS.GACHA_DEV]: 'Gacha (Desarrollo)',
 };
 
 const ROLES = {

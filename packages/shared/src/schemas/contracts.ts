@@ -4,6 +4,16 @@ import { z } from 'zod';
 // Zero-Cost Contract Testing Schemas with Strict Data-Exposure Protection
 // ============================================================================
 
+/** `requestId` comes with every enveloped answer; the rest, only with paginated lists. */
+export const apiMetaSchema = z.object({
+  requestId: z.string().optional(),
+  page: z.number().optional(),
+  limit: z.number().optional(),
+  total: z.number().optional(),
+  totalPages: z.number().optional(),
+});
+export type ApiMeta = z.infer<typeof apiMetaSchema>;
+
 /**
  * 1. Server Status / Minecraft Ping Contract
  */
@@ -130,15 +140,7 @@ export const newsListResponseSchema = z.union([
     .object({
       success: z.boolean().optional(),
       data: z.array(newsItemContractSchema),
-      meta: z
-        .object({
-          page: z.number().optional(),
-          limit: z.number().optional(),
-          total: z.number().optional(),
-          totalPages: z.number().optional(),
-        })
-        .strict()
-        .optional(),
+      meta: apiMetaSchema.strict().optional(),
     })
     .strict(),
 ]);
@@ -175,6 +177,7 @@ export const locationListResponseSchema = z.union([
     .object({
       success: z.boolean().optional(),
       data: z.array(locationItemContractSchema),
+      meta: apiMetaSchema.strict().optional(),
     })
     .strict(),
 ]);
@@ -279,6 +282,7 @@ export const gachaRollResponseSchema = z
   .object({
     success: z.boolean(),
     message: z.string().optional(),
+    meta: apiMetaSchema.strict().optional(),
     data: z.union([
       z
         .object({
@@ -301,6 +305,7 @@ export const gachaStatusResponseSchema = z
   .object({
     success: z.boolean(),
     message: z.string().optional(),
+    meta: apiMetaSchema.strict().optional(),
     data: z
       .object({
         balance: z.number(),
@@ -313,3 +318,139 @@ export const gachaStatusResponseSchema = z
 export type GachaRewardItemContract = z.infer<typeof gachaRewardItemContractSchema>;
 export type GachaRollResponse = z.infer<typeof gachaRollResponseSchema>;
 export type GachaStatusResponse = z.infer<typeof gachaStatusResponseSchema>;
+
+/**
+ * 10. Envelope, error shapes and first operations published in OpenAPI
+ *
+ * These objects are not `.strict()`: the web client parses responses with them, and a
+ * field added by a newer server must not break a client that is already open. The
+ * server suite compares each parsed body with the original, so a field missing from
+ * the contract still fails there.
+ */
+export const successResponseSchema = <T extends z.ZodType>(data: T) =>
+  z.object({
+    success: z.literal(true),
+    message: z.string().optional(),
+    data,
+    meta: apiMetaSchema.optional(),
+  });
+
+/** Shape of `sendError`. */
+export const apiErrorResponseSchema = z.object({
+  success: z.literal(false),
+  error: z.object({
+    code: z.string(),
+    message: z.string(),
+    details: z.unknown().optional(),
+  }),
+  meta: apiMetaSchema.optional(),
+});
+export type ApiErrorResponse = z.infer<typeof apiErrorResponseSchema>;
+
+/** Older shape: the role check, the cross-site guard and the settings controller. */
+export const textErrorResponseSchema = z.object({ error: z.string() });
+
+/** Older shape: request validation. */
+export const validationErrorResponseSchema = z.object({
+  error: z.string(),
+  details: z.array(z.object({ field: z.string(), message: z.string() })),
+});
+
+/** Older shape: mod uploads. */
+export const messageErrorResponseSchema = z.object({ message: z.string() });
+
+export const verify2FAResponseSchema = successResponseSchema(z.object({ adminToken: z.string() }));
+export type Verify2FAResponse = z.infer<typeof verify2FAResponseSchema>;
+
+const linkedIdentitySchema = z.object({ id: z.string(), username: z.string() });
+
+export const adminUserSchema = z.object({
+  id: z.string(),
+  email: z.string().optional(),
+  username: z.string(),
+  role: z.string(),
+  medals: z.array(z.unknown()),
+  avatar_url: z.string().optional(),
+  discord: linkedIdentitySchema.nullable(),
+  twitch: linkedIdentitySchema.nullable(),
+  created_at: z.string(),
+  last_sign_in: z.string().optional(),
+});
+export type AdminUser = z.infer<typeof adminUserSchema>;
+
+export const adminUserListResponseSchema = successResponseSchema(z.array(adminUserSchema));
+export type AdminUserListResponse = z.infer<typeof adminUserListResponseSchema>;
+
+/** `data` is the account as Supabase Auth returns it; only its id is ours to promise. */
+export const updateUserRoleResponseSchema = successResponseSchema(
+  z.looseObject({ id: z.string() }).nullable(),
+);
+export type UpdateUserRoleResponse = z.infer<typeof updateUserRoleResponseSchema>;
+
+export const roadmapDaySchema = z.object({
+  id: z.union([z.number(), z.string()]).optional(),
+  day: z.number().int(),
+  title: z.string(),
+  reward_type: z.enum(['killucoins', 'gacha_spin', 'achievement']),
+  reward_value: z.number(),
+  multiplier: z.number().nullable().optional(),
+  is_jackpot: z.boolean().nullable().optional(),
+});
+
+export const roadmapConfigResponseSchema = successResponseSchema(z.array(roadmapDaySchema));
+export type RoadmapConfigResponse = z.infer<typeof roadmapConfigResponseSchema>;
+
+export const roadmapStreakResponseSchema = successResponseSchema(
+  z.object({
+    currentStreak: z.number().int(),
+    canClaim: z.boolean(),
+    pendingClaim: z.boolean(),
+    lastClaimAt: z.string().nullable(),
+    totalClaims: z.number().int(),
+    prestigeLevel: z.number().int(),
+    streakShields: z.number().int(),
+    hasLegendaryAchievement: z.boolean(),
+  }),
+);
+export type RoadmapStreakResponse = z.infer<typeof roadmapStreakResponseSchema>;
+
+export const roadmapClaimResponseSchema = successResponseSchema(
+  z.object({
+    claimedDay: z.number().int(),
+    rewardAmount: z.number(),
+    rewardTier: z.string().nullable(),
+    prestigeLevel: z.number().int(),
+    achievementTitle: z.string(),
+    streakShields: z.number().int(),
+    usedShield: z.boolean(),
+    rewardType: z.string(),
+    newBalance: z.number().nullable(),
+    unlockedAchievement: z.boolean(),
+    unlockedAchievements: z.array(z.string()),
+    recovered: z.boolean(),
+    message: z.string(),
+  }),
+);
+export type RoadmapClaimResponse = z.infer<typeof roadmapClaimResponseSchema>;
+
+export const updateRoadmapConfigResponseSchema = successResponseSchema(
+  z.object({ message: z.string() }),
+);
+
+/** Settings answer with the stored row, without the envelope. Each key stores its own shape. */
+export const updateSettingResponseSchema = z
+  .object({
+    key: z.string(),
+    value: z.unknown(),
+    updated_at: z.string().nullable().optional(),
+    updated_by: z.string().nullable().optional(),
+  })
+  .nullable();
+export type UpdateSettingResponse = z.infer<typeof updateSettingResponseSchema>;
+
+export const uploadModResponseSchema = z.object({
+  message: z.string(),
+  url: z.string(),
+  fileName: z.string(),
+});
+export type UploadModResponse = z.infer<typeof uploadModResponseSchema>;

@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import { uploadFile } from '../services/r2Service.js';
+import { getRequestId } from '../middleware/requestId.js';
 
 export const uploadMod = async (req: Request, res: Response) => {
     try {
@@ -31,7 +32,7 @@ export const uploadMod = async (req: Request, res: Response) => {
             fileName: req.file.originalname
         });
     } catch (error) {
-        console.error("Upload Error:", error);
+        console.error(`Upload Error: requestId=${getRequestId(res)}`, error);
         res.status(500).json({ message: "Internal server error during upload." });
     }
 };

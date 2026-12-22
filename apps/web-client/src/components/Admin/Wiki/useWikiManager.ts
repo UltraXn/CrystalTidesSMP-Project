@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { getApiErrorMessage } from '../../../services/apiError';
 import { WikiArticle } from '../../../services/wikiService';
 import {
   useWikiArticles,
@@ -8,6 +10,7 @@ import {
 } from '../../../hooks/useAdminData';
 
 export function useWikiManager(mockArticles?: WikiArticle[]) {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedMod, setSelectedMod] = useState<string>('all');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
@@ -79,7 +82,7 @@ export function useWikiManager(mockArticles?: WikiArticle[]) {
         setDeleteArticleId(null);
       },
       onError: (err) => {
-        alert(err instanceof Error ? err.message : 'Error al eliminar el artículo');
+        alert(getApiErrorMessage(t, err));
       },
     });
   };

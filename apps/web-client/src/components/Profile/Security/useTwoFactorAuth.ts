@@ -6,6 +6,7 @@ import {
   useEnable2FA,
   useDisable2FA,
 } from '../../../hooks/useAccountData';
+import { getApiErrorMessage } from '../../../services/apiError';
 
 export interface UseTwoFactorAuthOptions {
   mockEnabled?: boolean;
@@ -62,7 +63,7 @@ export function useTwoFactorAuth({
 
     setup2FAMutation(undefined, {
       onSuccess: (data) => setSetupData(data),
-      onError: (err: Error) => setError(err.message),
+      onError: (err: Error) => setError(getApiErrorMessage(t, err)),
     });
   };
 
@@ -91,7 +92,7 @@ export function useTwoFactorAuth({
           setToken('');
           setSuccess(t('account.security.2fa_enabled', '2FA Enabled Successfully!'));
         },
-        onError: (err: Error) => setError(err.message),
+        onError: (err: Error) => setError(getApiErrorMessage(t, err)),
       },
     );
   };
@@ -133,7 +134,7 @@ export function useTwoFactorAuth({
           setToken('');
           setSuccess(t('account.security.2fa_disabled', '2FA Disabled'));
         },
-        onError: (err: Error) => setError(err.message),
+        onError: (err: Error) => setError(getApiErrorMessage(t, err)),
       },
     );
   };

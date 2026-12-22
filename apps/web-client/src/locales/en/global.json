@@ -403,7 +403,21 @@
     "remove": "Remove",
     "language_selector": "Select language",
     "confirm_delete_title": "Confirm deletion",
-    "confirm_delete_msg": "Are you sure you want to delete this item?"
+    "confirm_delete_msg": "Are you sure you want to delete this item?",
+    "generating": "Generating...",
+    "uploading": "Uploading...",
+    "pagination": "Pagination",
+    "previous": "Previous page",
+    "page_number": "Page {{page}}",
+    "next": "Next page",
+    "prev_page": "Previous page",
+    "next_page": "Next page",
+    "dismiss": "Dismiss notification",
+    "saving": "Saving...",
+    "searching": "Searching...",
+    "home": "Home",
+    "submit": "Submit",
+    "image_upload_error": "Error uploading image. Check permissions or the console."
   },
   "hero": {
     "welcome": "WELCOME TO",
@@ -431,7 +445,15 @@
     "donors": "DONORS",
     "no_results": "No results found",
     "command_palette_hint": "Use arrow keys to navigate",
-    "section_admin": "Administration"
+    "section_admin": "Administration",
+    "home": "Home",
+    "account": "My Account",
+    "staff": "Staff",
+    "map": "Map",
+    "forum": "Forum",
+    "support": "Support",
+    "command_palette": "Command palette",
+    "search_commands_placeholder": "Search for a command or page..."
   },
   "history_section": {
     "title": "CrystalTides SMP History",
@@ -581,7 +603,8 @@
       "loading_model": "Loading 3D...",
       "reset_camera": "Reset camera",
       "fullscreen": "Fullscreen"
-    }
+    },
+    "loading_catalog": "Opening the Wiki tomes..."
   },
   "forum_thread": {
     "back_link": "Back",
@@ -604,7 +627,11 @@
       "title": "Are you sure?",
       "thread_desc": "This action will permanently delete the thread and all its replies.",
       "post_desc": "This action will permanently delete this comment."
-    }
+    },
+    "edit_comment": "Edit comment",
+    "delete_comment": "Delete comment",
+    "edit_title": "Edit thread title",
+    "edit_content": "Edit thread content"
   },
   "create_thread": {
     "title": "Create New Thread",
@@ -668,7 +695,9 @@
     "mobile_menu_dialog": "Navigation menu",
     "aria_close_menu": "Close menu",
     "tagline": "CRYSTALTIDES SMP — EXPLORE THE ABYSS",
-    "aria_social": "Social links"
+    "aria_social": "Social links",
+    "account_menu": "Account",
+    "launcher": "LAUNCHER"
   },
   "features": {
     "economy_title": "Dynamic Economy",
@@ -698,7 +727,12 @@
     "faq": {
       "join_a": "You can join directly from your Minecraft Java 1.21+ client using the IP mc.crystaltidessmp.net. You can also download our Official Launcher for automatic performance optimizations, proximity voice chat, and 3D resource packs in 1 click.",
       "bedrock_q": "Which Minecraft version and edition do I need to play?",
-      "bedrock_a": "CrystalTides SMP is exclusive to Minecraft Java Edition 1.21+ (PC: Windows, macOS, and Linux). Bedrock Edition is not supported to ensure full compatibility with our custom 3D models, bosses, and gameplay mechanics."
+      "bedrock_a": "CrystalTides SMP is exclusive to Minecraft Java Edition 1.21+ (PC: Windows, macOS, and Linux). Bedrock Edition is not supported to ensure full compatibility with our custom 3D models, bosses, and gameplay mechanics.",
+      "footer_q": "Do you have any other questions?",
+      "footer_a": "Our community and Staff team are always available on Discord.",
+      "join_discord": "Go to Discord",
+      "section_title": "Frequently Asked Questions",
+      "section_subtitle": "Answers to the most common questions about connecting, compatibility, rules and the CrystalTides SMP launcher."
     }
   },
   "footer": {
@@ -719,7 +753,8 @@
     "tos": "Terms of Service",
     "rankings": "Global Rankings",
     "vote": "Vote for the Server",
-    "discord": "Official Discord"
+    "discord": "Official Discord",
+    "aria_scroll_top": "Back to top"
   },
   "policies": {
     "contact_support_msg": "Have questions about our policies?",
@@ -1097,7 +1132,8 @@
       "neroferno": "Neroferno",
       "killu": "Killu",
       "developer": "Developer",
-      "staff": "Staff"
+      "staff": "Staff",
+      "moderator": "Moderator"
     },
     "nav": {
       "profile": "View Profile",
@@ -1308,7 +1344,8 @@
       "verify_discord_code": "Verify Discord code",
       "success_link_desc": "Your Minecraft account has been successfully linked to CrystalTides SMP. Your stats and ranks are now synced.",
       "verify_success": "Account linked successfully!",
-      "verify_error": "Invalid or expired code"
+      "verify_error": "Invalid or expired code",
+      "or_bot_code": "OR BOT CODE"
     },
     "admin_panel": "Admin Panel",
     "settings": {
@@ -1351,7 +1388,11 @@
       "status_placeholder": "Ex: Exploring the End...",
       "banner_url_label": "Profile banner URL",
       "toggle_public_stats": "Toggle public statistics visibility",
-      "markdown_support": "Markdown supported"
+      "markdown_support": "Markdown supported",
+      "password_mismatch": "Passwords do not match",
+      "password_min": "At least 6 characters",
+      "error_privacy": "Error updating privacy",
+      "error_profile": "Error saving profile"
     },
     "security": {
       "2fa_title": "Two-Factor Authentication",
@@ -1379,7 +1420,8 @@
     "edit_name": "Edit name",
     "share_achievement": "Share Achievement",
     "achievement_unlocked": "ACHIEVEMENT UNLOCKED",
-    "download_image": "Download Image"
+    "download_image": "Download Image",
+    "upload_avatar": "Upload avatar"
   },
   "profile": {
     "not_found": "User not found",
@@ -1481,7 +1523,9 @@
       "donations": "Donation Management",
       "wiki": "Wiki / Gamepedia Editor",
       "locations": "Places & Lore Manager",
-      "roadmap": "Launcher Roadmap & Rewards"
+      "roadmap": "Launcher Roadmap & Rewards",
+      "overview": "General Overview",
+      "gacha_dev": "Gacha (Dev/Internal)"
     },
     "polls": {
       "title": "Poll Manager",
@@ -1534,7 +1578,8 @@
         "submit": "Launch Poll",
         "success": "Poll launched!",
         "error_options": "You need at least 2 options",
-        "error_create": "Error creating poll"
+        "error_create": "Error creating poll",
+        "update": "Update"
       },
       "form_extras": {
         "title_es": "Title (Spanish)",
@@ -1549,7 +1594,8 @@
         "translate_option": "Translate option"
       },
       "confirm_close": "Are you sure you want to end the active poll?",
-      "history_table_label": "Poll history"
+      "history_table_label": "Poll history",
+      "edit_title": "Edit Poll"
     },
     "docs": {
       "titles": {
@@ -1610,7 +1656,13 @@
       "placeholder": "Write the documentation using Markdown...",
       "save_error": "Error saving documentation",
       "reset_confirm": "Are you sure you want to reset this section to the default values?",
-      "loading": "Loading documentation..."
+      "loading": "Loading documentation...",
+      "view_doc": "View document: {{title}}",
+      "toggle_doc_menu": "Toggle documentation menu",
+      "edit_content": "Edit documentation content",
+      "image_uploaded": "Image uploaded successfully",
+      "upload_error": "Error uploading image",
+      "reset_confirm_title": "Reset Section"
     },
     "staff_hub": {
       "title": "Staff Hub",
@@ -1677,7 +1729,10 @@
           "event": "Event",
           "all_day": "All Day",
           "no_events": "No tasks in this range"
-        }
+        },
+        "edit_task": "Edit task: {{title}}",
+        "delete_task": "Delete task: {{title}}",
+        "add_to_calendar_title": "Add CrystalTides Calendar to your Google Calendar"
       },
       "notes": {
         "title": "Quick Notes",
@@ -1693,6 +1748,11 @@
           "msg": "This action cannot be undone.",
           "confirm": "Yes, Delete"
         }
+      },
+      "calendar": {
+        "prev": "Previous period",
+        "next": "Next period",
+        "view_selector": "Select calendar view"
       }
     },
     "dashboard": {
@@ -1736,7 +1796,8 @@
         "playing_badge": "PLAYING",
         "playing_mc": "Playing Minecraft",
         "coming_soon": "Coming soon: Real-time staff list"
-      }
+      },
+      "partial_error": "Some server metrics could not be loaded; showing safe values."
     },
     "tickets": {
       "search_placeholder": "Search tickets...",
@@ -1781,7 +1842,8 @@
         "no_history": "No messages in history.",
         "reply_placeholder": "Write a reply to the user...",
         "closed_msg": "This ticket is closed. Reopen it to reply.",
-        "delete_confirm": "Are you sure you want to delete this ticket? This cannot be undone."
+        "delete_confirm": "Are you sure you want to delete this ticket? This cannot be undone.",
+        "send_reply": "Send reply"
       },
       "view_details_tooltip": "View Details",
       "subject_ph": "Ex: Cannot join server",
@@ -1818,7 +1880,9 @@
         "h": "Hours",
         "d": "Days",
         "mo": "Months"
-      }
+      },
+      "select_all": "Select all tickets",
+      "select_ticket": "Select ticket #{{id}}"
     },
     "wiki": {
       "manager_title": "Wiki Manager",
@@ -1862,13 +1926,16 @@
       "remove_mod_filter": "Remove mod filter",
       "tab_editor": "Editor",
       "tab_preview": "Live Preview",
-      "chars": "characters"
+      "chars": "characters",
+      "delete_title": "Delete Article"
     },
     "2fa": {
       "title": "Security Verification",
       "desc": "Enter your 2FA code to access the Admin Panel.",
       "verify": "Verify Access",
-      "code_label": "2FA authentication code"
+      "code_label": "2FA authentication code",
+      "error_retry": "Incorrect code. Please try again.",
+      "close": "Close authentication dialog"
     },
     "donations": {
       "title": "Donations Management",
@@ -1916,7 +1983,11 @@
       "table": {
         "actions": "Actions"
       },
-      "table_label": "Donations table"
+      "table_label": "Donations table",
+      "edit_donation": "Edit donation from {{name}}",
+      "delete_donation": "Delete donation from {{name}}",
+      "sim_success": "Donation simulated successfully. Check the carousel on the home page.",
+      "test_btn": "Simulate Donation"
     },
     "suggestions": {
       "title": "Suggestions Box",
@@ -2064,17 +2135,22 @@
         "config_en": "English Version",
         "content_es_ph": "Write the news story here...",
         "title_es_ph": "Write an impactful title...",
-        "title_en_ph": "Catchy title in English..."
+        "title_en_ph": "Catchy title in English...",
+        "content_en_ph": "Develop the news content in English...",
+        "config_es": "Spanish Content"
       },
       "no_cover_image": "NO COVER IMAGE",
-      "upload_image": "Upload image"
+      "upload_image": "Upload image",
+      "empty_search_desc": "No news matches your search, or there are no entries yet.",
+      "upload_content_image": "Upload image for the news content"
     },
     "alerts": {
       "error_title": "Oops! Something went wrong",
       "success_title": "Success!",
       "warning_title": "Attention",
       "confirm_title": "Are you sure?",
-      "accept": "OK"
+      "accept": "OK",
+      "info_title": "Information"
     },
     "users": {
       "title": "User Management",
@@ -2109,7 +2185,15 @@
       "achievement_noun": "achievement",
       "assign_medals": "Assign special medals to this user",
       "medal_noun": "medal",
-      "subtitle": "Manage community permissions and medals"
+      "subtitle": "Manage community permissions and medals",
+      "achievements_of": "Achievements of",
+      "assign_achievements": "Assign special achievements manually",
+      "no_achievements": "No achievements defined",
+      "save_achievements": "Save Achievements",
+      "medals_achievements": "Medals and Achievements",
+      "achievements": "Achievements",
+      "select_role": "Role for {{name}}",
+      "error_update": "Error updating"
     },
     "staff": {
       "manager_title": "Staff Manager",
@@ -2140,7 +2224,8 @@
         "bio_ph": "Short description...",
         "save_changes": "Save Changes",
         "cancel": "Cancel",
-        "mc_nick_label": "MC Nick (Optional - For Skin/Status)"
+        "mc_nick_label": "MC Nick (Optional - For Skin/Status)",
+        "mc_nick_ph": "Ex: Neroferno (Leave empty if it matches the name)"
       },
       "confirm_modal": {
         "title": "Confirm Sync",
@@ -2169,7 +2254,8 @@
       "delete_member": "Delete",
       "drag_reorder": "Drag to reorder",
       "edit_member": "Edit",
-      "no_description": "No description"
+      "no_description": "No description",
+      "avatar_tip": "Use a (Premium) nickname or a direct URL to the avatar/head."
     },
     "gamification": {
       "medals": {
@@ -2192,7 +2278,24 @@
       "add_medal": "Add Medal",
       "add_achievement": "Add Achievement",
       "delete_title": "Delete item?",
-      "delete_desc": "This action cannot be undone. Are you sure?"
+      "delete_desc": "This action cannot be undone. Are you sure?",
+      "select_icon": "Medal icon",
+      "select_color": "Medal color",
+      "name_es": "Medal name in Spanish",
+      "desc_es": "Medal description in Spanish",
+      "auto_translate": "Automatically translate medal to English",
+      "name_en": "Medal name in English",
+      "desc_en": "Medal description in English",
+      "image_url": "Manual medal image URL",
+      "icon_input": "Achievement icon or emoji",
+      "achievement_name_es": "Achievement name in Spanish",
+      "criteria_es": "Achievement criteria in Spanish",
+      "achievement_desc_es": "Achievement description in Spanish",
+      "auto_translate_achievement": "Automatically translate achievement to English",
+      "achievement_name_en": "Achievement name in English",
+      "criteria_en": "Achievement criteria in English",
+      "achievement_desc_en": "Achievement description in English",
+      "tabs": "Gamification sections"
     },
     "settings": {
       "loading": "Loading settings...",
@@ -2232,7 +2335,8 @@
         "rules": "Rules Editor",
         "donors": "Donors Manager (Carousel)",
         "donations": "Donation History",
-        "console": "Secure Console (RCON)"
+        "console": "Secure Console (RCON)",
+        "policies": "Site Policies"
       },
       "maintenance_label": "MAINTENANCE",
       "recruitment": {
@@ -2241,7 +2345,8 @@
         "status_closed": "CLOSED",
         "status_label": "Application Status",
         "link_label": "Form Link",
-        "link_ph": "https://forms.google.com/..."
+        "link_ph": "https://forms.google.com/...",
+        "toggle": "Toggle recruitment status"
       },
       "broadcast": {
         "title": "Global Alerts",
@@ -2270,7 +2375,10 @@
         "save_btn": "Save Changes",
         "cancel_btn": "Cancel",
         "no_slides": "No active banners.",
-        "delete_confirm": "Delete slide?"
+        "delete_confirm": "Delete slide?",
+        "upload_image": "Upload banner image",
+        "upload_image_btn": "Upload banner image from file",
+        "delete_slide": "Delete slide: {{title}}"
       },
       "rules": {
         "title": "Server Rules",
@@ -2289,7 +2397,34 @@
         "confirm_delete_msg": "Are you sure you want to delete this rule?",
         "export_btn": "Export",
         "import_btn": "Import",
-        "new_rule": "New Rule"
+        "new_rule": "New Rule",
+        "title_es": "Title (Spanish)",
+        "translate_to_en": "Translate to EN",
+        "title_en": "Title (English)",
+        "translate_to_es": "Translate to ES",
+        "content_es": "Content / Description (Spanish)",
+        "content_en": "Content / Description (English)",
+        "cancel_btn": "Cancel",
+        "category_label": "Category",
+        "order_label": "Order (Priority)",
+        "color_label": "Display Color",
+        "color_hex": "Color hex code",
+        "edit_rule": "Edit rule: {{title}}",
+        "delete_rule": "Delete rule: {{title}}",
+        "loading": "Loading server rules...",
+        "title_editor": "Server Rules Editor",
+        "desc_editor": "Manage the rules shown on /reglas",
+        "export_title": "Export rules (JSON)",
+        "import_title": "Import rules (JSON)",
+        "no_rules": "No rules defined. Create the first one.",
+        "translate_error": "Error translating",
+        "validation_error": "Please fill in the title and content",
+        "save_error": "Error saving the rule",
+        "delete_error": "Error deleting the rule",
+        "import_invalid": "Invalid file format. It must be an array of rules.",
+        "import_confirm": "Import the rules from this file? Total: {{count}}. They will be added to the existing ones.",
+        "import_success": "Rules imported successfully",
+        "import_error": "Error importing the rules. Check the file format."
       },
       "console": {
         "title": "Secure Command Bridge",
@@ -2300,14 +2435,25 @@
       },
       "maintenance": {
         "desc_off": "The site is active and visible.",
-        "desc_on": "The site is inaccessible to regular users."
+        "desc_on": "The site is inaccessible to regular users.",
+        "toggle": "Toggle maintenance mode"
       },
       "policies": {
         "lang_en": "English (Translation)",
         "lang_es": "Spanish (Primary)",
         "live_editing": "LIVE EDITING",
-        "markdown_supported": "Markdown Supported"
-      }
+        "markdown_supported": "Markdown Supported",
+        "select_title": "Legal Documents",
+        "warning": "Changes appear on the public website immediately.",
+        "auto_translate": "Translate with AI",
+        "field_title": "Document Title",
+        "field_content": "Content (Markdown)",
+        "translate_success": "Translated successfully. Please review the content.",
+        "translate_error": "Error translating.",
+        "save_success": "Policy updated successfully",
+        "save_error": "Error saving the policy"
+      },
+      "save_recruitment_link": "Save recruitment link"
     },
     "logs": {
       "search_placeholder": "Search user, command...",
@@ -2332,7 +2478,9 @@
       "table_user": "USER",
       "table_source": "SOURCE",
       "table_action": "ACTION",
-      "table_details": "DETAILS"
+      "table_details": "DETAILS",
+      "filter_by_source": "Filter by source",
+      "table_accessible_name": "Audit log table"
     },
     "events": {
       "title": "Events & Contests Management",
@@ -2391,7 +2539,9 @@
         "translate_btn": "Translate",
         "description": "Detailed Description",
         "info_basic": "Basic Information"
-      }
+      },
+      "empty_subtitle": "You have not scheduled any events yet. Start by creating one!",
+      "close_btn": "Close"
     },
     "actions": {
       "approve": "Approve",
@@ -2418,10 +2568,15 @@
         "saving": "Saving..."
       },
       "lore_entry": "Lore Entry",
-      "protocol_mystery": "Protocol Mystery"
+      "protocol_mystery": "Protocol Mystery",
+      "delete_modal": {
+        "title": "Delete Lore Record",
+        "msg": "Are you sure you want to delete this place? Its lore will be permanently lost."
+      }
     },
     "nav": {
-      "sidebar": "Panel navigation"
+      "sidebar": "Panel navigation",
+      "mobile": "Admin panel mobile navigation"
     },
     "notifications": {
       "label": "Notifications",
@@ -2465,9 +2620,13 @@
       "title": "Monthly Rewards & Roadmap Manager (30 Days)",
       "type_achievement": "Unique Achievement",
       "type_gacha": "Gacha Spin",
-      "type_killucoins": "KilluCoins"
+      "type_killucoins": "KilluCoins",
+      "subtitle": "Set up the KilluCoins, Gacha rolls and the unique Legendary Achievement of Day 30 for the Launcher."
     },
-    "verify_2fa": "Verify 2FA"
+    "verify_2fa": "Verify 2FA",
+    "sidebar_close": "Close sidebar",
+    "sidebar_open": "Open sidebar",
+    "menu": "Menu"
   },
   "support": {
     "title": "Support Center",
@@ -2496,13 +2655,15 @@
       "player": "🚫 Player Report",
       "billing": "💰 Billing/Store",
       "unban": "🔓 Unban Request",
-      "wiki": "Wiki Related"
+      "wiki": "Wiki Related",
+      "other": "Other"
     },
     "priorities": {
       "low": "Low",
       "normal": "Normal",
       "high": "High",
-      "urgent": "Urgent"
+      "urgent": "Urgent",
+      "medium": "Medium"
     },
     "error_create": "Error creating ticket. Please try again.",
     "send_message": "Send message"
@@ -2537,7 +2698,8 @@
     "discord_join_cta": "Join Official Discord",
     "discord_featured_channels": "Live Featured Channels",
     "discord_channels_group": "Discord channels",
-    "select_discord_channel": "Channel {{channel}}"
+    "select_discord_channel": "Channel {{channel}}",
+    "discord_banner_desc": "Join the CrystalTides SMP Discord server: chat live with the staff, read patch notes, request technical support and share your artwork."
   },
   "not_found_page": {
     "title": "404 You fell into the void!",
@@ -2565,7 +2727,8 @@
     "mode_val": "Survival / SMP",
     "platform_val": "Java Edition 1.21+",
     "refresh_btn": "Refresh Status",
-    "copy_ip_btn": "Copy IP"
+    "copy_ip_btn": "Copy IP",
+    "today": "Today"
   },
   "roulette": {
     "title": "Daily Roulette",
@@ -2619,9 +2782,14 @@
       "author_nick": "Author Nick",
       "secret": "Secret?",
       "error_fields": "Please complete basic fields",
-      "error_save": "Error saving"
+      "error_save": "Error saving",
+      "remove_author": "Remove author: {{name}}",
+      "author_role": "Author role",
+      "add_author": "Add author"
     },
-    "secret": "Secret?"
+    "secret": "Secret?",
+    "edit_location": "Edit location: {{title}}",
+    "delete_location": "Delete location: {{title}}"
   },
   "gacha": {
     "hero_title": "Crystal Slot",
@@ -2714,7 +2882,8 @@
     "roll_balance": "Insufficient balance for this roll.",
     "roll_busy": "A roll is in progress. Please wait.",
     "roll_link": "Link your Minecraft account to receive rewards.",
-    "roll_locked": "This machine is still locked."
+    "roll_locked": "This machine is still locked.",
+    "open_history": "Open history"
   },
   "launcher_page": {
     "seo_title": "Launcher Lite | Download the official CrystalTides SMP launcher",
@@ -2865,7 +3034,9 @@
     "generic_error": "Error resetting password.",
     "new_password_label": "New Password",
     "saving": "Saving...",
-    "submit": "Update Password"
+    "submit": "Update Password",
+    "title": "New Password",
+    "subtitle": "Enter your new password"
   },
   "verify": {
     "verifying": "Verifying...",
@@ -3008,6 +3179,57 @@
       "silver": "🪙 SILVER",
       "gold": "🪙 GOLD",
       "emerald": "💎 EMERALD"
+    }
+  },
+  "api_errors": {
+    "network": "Could not reach the server. Check your connection and try again.",
+    "invalid_response": "The server sent an unexpected answer. Reload the page and try again.",
+    "session_changed": "The session changed while this was loading. Try again.",
+    "unauthorized": "Your session has expired. Sign in again.",
+    "insufficient_permissions": "Your account does not have permission to do this.",
+    "forbidden": "You cannot perform this action.",
+    "second_factor_required": "Verify your second factor (2FA) to continue. If you do not have one yet, enable it in your account.",
+    "second_factor_not_enabled": "Your account does not have the second factor (2FA) enabled.",
+    "second_factor_already_enabled": "The second factor (2FA) is already enabled. Disable it before setting it up again.",
+    "second_factor_setup_required": "Start the 2FA setup before enabling it.",
+    "second_factor_unavailable": "2FA is not available right now. Try again later.",
+    "too_many_attempts": "Too many wrong codes. Wait a few minutes before trying again.",
+    "invalid_code": "Wrong code. Try again.",
+    "invalid_request": "Some of the data is not valid. Check it and try again.",
+    "not_found": "What you were looking for was not found.",
+    "conflict": "Somebody changed this before you did. Reload and try again.",
+    "too_many_requests": "Too many requests. Wait a moment and try again.",
+    "server": "The server had a problem. Try again in a few minutes.",
+    "unavailable": "The service is not available right now. Try again in a few minutes.",
+    "generic": "Something went wrong. Try again."
+  },
+  "newspaper": {
+    "default_headline": "Official Server Edition",
+    "image_alt": "Newspaper image",
+    "inline_image_alt": "Inline image",
+    "edition": "EDITION #{{number}}",
+    "featured_edition": "FEATURED EDITION #{{number}}",
+    "official_press": "Official Press",
+    "author": "Staff",
+    "likes": "{{total}} Likes",
+    "read_full": "Read Full Article",
+    "read_news": "Read Story",
+    "no_archive": "There are no archived editions.",
+    "recent_editions": "Recent Editions",
+    "loading_article": "Loading main article...",
+    "catalog": "News Catalog",
+    "tab_news": "News & Articles",
+    "tab_quests": "Guild Quests ({{total}})",
+    "back_to_cover": "Back to Front Page",
+    "quests": {
+      "target": "Target: {{target}} x{{amount}}",
+      "loading_today": "Loading today's quests...",
+      "board_title": "Daily Quest Board",
+      "hint_before": "Complete quests in-game by running",
+      "hint_after": "to claim KilluCoins (KC).",
+      "loading": "Loading quests...",
+      "empty": "There are no active quests today.",
+      "daily": "Daily Quests"
     }
   }
 }

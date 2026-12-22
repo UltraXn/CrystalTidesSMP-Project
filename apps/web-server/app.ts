@@ -45,6 +45,7 @@ import cookieParser from 'cookie-parser';
 import { getEnv } from './config/env.js';
 import { ALLOWED_ORIGINS, rejectCrossSiteWrites } from './middleware/csrfGuard.js';
 import { httpMetrics } from './middleware/httpMetrics.js';
+import { requestId } from './middleware/requestId.js';
 
 const app = express();
 
@@ -54,6 +55,7 @@ app.set('trust proxy', getEnv().TRUST_PROXY_HOPS);
 
 // First, so responses cut short by helmet, CORS or the rate limiters are measured too
 app.use(httpMetrics());
+app.use(requestId);
 
 // Security Middleware
 // Strict CSP by default: this server serves JSON, so 'unsafe-inline' is never
@@ -164,7 +166,7 @@ app.use('/api/uploads', uploadRoutes); // Secure image uploads (magic-byte valid
 // Swagger Docs — disabled in production unless ENABLE_API_DOCS=true.
 // A public API map is reconnaissance material for attackers.
 import swaggerUi from 'swagger-ui-express';
-import { swaggerSpec } from './config/swagger.js';
+import { buildOpenApiDocument } from './config/swagger.js';
 
 const docsEnabled =
   process.env.ENABLE_API_DOCS === 'true' ||
@@ -182,7 +184,7 @@ if (docsEnabled) {
       next();
     },
     swaggerUi.serve,
-    swaggerUi.setup(swaggerSpec),
+    swaggerUi.setup(buildOpenApiDocument()),
   );
 }
 

@@ -14,6 +14,7 @@ on:
       - turbo.json
       - eslint.config.js
       - .github/workflows/ci-web.yml
+      - docs/api/openapi.json
   pull_request:
     branches: [main, develop]
     paths:
@@ -27,6 +28,7 @@ on:
       - turbo.json
       - eslint.config.js
       - .github/workflows/ci-web.yml
+      - docs/api/openapi.json
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -111,6 +113,18 @@ jobs:
 
       - name: Typecheck (Web Server)
         run: pnpm --filter @crystaltides/server exec tsc --noEmit
+
+      # Solo avisa: decidir si un cambio incompatible puede integrarse es cosa de la revisión.
+      # openapiCoverage.test.ts comprueba que el documento del PR está al día.
+      - name: Compare API contract with the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          git show FETCH_HEAD:docs/api/openapi.json > "$RUNNER_TEMP/openapi-base.json" || true
+          pnpm --filter @crystaltides/server run openapi:compare \
+            "$RUNNER_TEMP/openapi-base.json" "$GITHUB_WORKSPACE/docs/api/openapi.json"
 
       - name: Unit & Component Tests (Web Client)
         run: pnpm --filter @crystaltides/client exec vitest run --maxWorkers=4

@@ -106,7 +106,9 @@ export function RuleGroupCard({
               </div>
               <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
                 <button
-                  aria-label={t('admin.settings.rules.edit_rule', `Editar regla: ${rule.title}`)}
+                  aria-label={t('admin.settings.rules.edit_rule', `Editar regla: ${rule.title}`, {
+                    title: rule.title,
+                  })}
                   type="button"
                   onClick={() => onEdit(rule)}
                   className="hover-lift"
@@ -130,6 +132,7 @@ export function RuleGroupCard({
                   aria-label={t(
                     'admin.settings.rules.delete_rule',
                     `Eliminar regla: ${rule.title}`,
+                    { title: rule.title },
                   )}
                   type="button"
                   onClick={() => onDelete(rule.id)}

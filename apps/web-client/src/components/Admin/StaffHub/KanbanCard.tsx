@@ -27,7 +27,9 @@ export default function KanbanCard({
         <div className="card-actions">
           {onEdit && (
             <button
-              aria-label={t('admin.staff_hub.kanban.edit_task', `Editar tarea: ${card.title}`)}
+              aria-label={t('admin.staff_hub.kanban.edit_task', `Editar tarea: ${card.title}`, {
+                title: card.title,
+              })}
               type="button"
               className="card-action-btn edit"
               onClick={(e) => {
@@ -40,7 +42,9 @@ export default function KanbanCard({
           )}
           {onDelete && (
             <button
-              aria-label={t('admin.staff_hub.kanban.delete_task', `Eliminar tarea: ${card.title}`)}
+              aria-label={t('admin.staff_hub.kanban.delete_task', `Eliminar tarea: ${card.title}`, {
+                title: card.title,
+              })}
               type="button"
               className="card-action-btn delete"
               onClick={(e) => {

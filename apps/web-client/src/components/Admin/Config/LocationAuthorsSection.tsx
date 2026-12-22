@@ -83,7 +83,11 @@ export function LocationAuthorsSection({
               {auth.role}
             </span>
             <button
-              aria-label={t('locations_manager.form.remove_author', `Eliminar autor: ${auth.name}`)}
+              aria-label={t(
+                'locations_manager.form.remove_author',
+                `Eliminar autor: ${auth.name}`,
+                { name: auth.name },
+              )}
               type="button"
               onClick={() => onRemoveAuthor(idx)}
               style={{

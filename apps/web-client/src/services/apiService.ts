@@ -11,7 +11,7 @@ export const fetchServerResources = async () => {
 export const fetchStaffList = async () => {
     try {
         const headers = await getHeaders();
-        const response = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/staff`, { headers });
+        const response = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/users/staff`, { headers });
         if (!response.ok) {
             return [];
         }
@@ -36,7 +36,7 @@ const getHeaders = async (): Promise<HeadersInit> => {
 
 export const fetchTasks = async () => {
     const headers = await getHeaders();
-    const response = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/tasks`, { headers });
+    const response = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/staff/tasks`, { headers });
     if (!response.ok) {
         throw new Error('Failed to fetch tasks');
     }
