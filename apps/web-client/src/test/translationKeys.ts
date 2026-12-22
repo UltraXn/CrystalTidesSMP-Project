@@ -65,9 +65,7 @@ function resolveDefault(
     const property = node.properties.find(
       (item) => ts.isPropertyAssignment(item) && item.name.getText() === 'defaultValue',
     );
-    return property && ts.isPropertyAssignment(property)
-      ? textOf(property.initializer)
-      : undefined;
+    return property && ts.isPropertyAssignment(property) ? textOf(property.initializer) : undefined;
   }
   return node && ts.isIdentifier(node) ? constants.get(node.text) : textOf(node);
 }

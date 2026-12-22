@@ -33,6 +33,8 @@ jobs:
         with:
           node-version: 24
           # No cache: this job never installs, so there is no pnpm store to save.
+          # setup-node v5 enables it by itself when package.json names a package manager.
+          package-manager-cache: false
       - name: PNPM Audit
         run: pnpm audit --audit-level=high
 
