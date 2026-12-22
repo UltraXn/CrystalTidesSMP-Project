@@ -78,6 +78,7 @@ export default function TicketDetailModal({
 
       const res = await fetch(url, {
         method: method,
+        credentials: 'include',
         headers,
         body: body ? JSON.stringify(body) : undefined,
       });
@@ -171,7 +172,13 @@ export default function TicketDetailModal({
                   alignItems: 'center',
                 }}
               >
-                <span style={{ color: '#cbd5e1', fontFamily: 'monospace', fontVariantNumeric: 'tabular-nums' }}>
+                <span
+                  style={{
+                    color: '#cbd5e1',
+                    fontFamily: 'monospace',
+                    fontVariantNumeric: 'tabular-nums',
+                  }}
+                >
                   #{ticket.id}
                 </span>
                 <PriorityBadge priority={ticket.priority} />

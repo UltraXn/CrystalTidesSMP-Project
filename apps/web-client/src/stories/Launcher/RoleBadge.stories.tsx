@@ -17,40 +17,40 @@ export const NerofernoRole: Story = {
   args: {
     role: 'neroferno',
     size: 'lg',
-  }
+  },
 };
 
 export const KilluRole: Story = {
   args: {
-    role: 'killu',
+    role: 'killuwu',
     size: 'lg',
-  }
+  },
 };
 
 export const AdminRole: Story = {
   args: {
     role: 'admin',
     size: 'md',
-  }
+  },
 };
 
 export const DeveloperRole: Story = {
   args: {
     role: 'developer',
     size: 'md',
-  }
+  },
 };
 
 export const DonadorRole: Story = {
   args: {
     role: 'donador',
     size: 'md',
-  }
+  },
 };
 
 export const UserRole: Story = {
   args: {
     role: 'user',
     size: 'sm',
-  }
+  },
 };

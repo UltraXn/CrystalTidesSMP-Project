@@ -1138,10 +1138,12 @@
       "helper": "Ayudante",
       "donor": "Donador",
       "neroferno": "Neroferno",
-      "killu": "Killu",
       "developer": "Developer",
       "staff": "Staff",
-      "moderator": "Moderador"
+      "moderator": "Moderador",
+      "owner": "Propietario",
+      "killuwu": "Killuwu",
+      "mod": "Moderador"
     },
     "nav": {
       "profile": "Ver Perfil",
@@ -1823,7 +1825,8 @@
       "verify": "Verificar Acceso",
       "code_label": "Código de autenticación 2FA",
       "error_retry": "Código incorrecto. Inténtalo de nuevo.",
-      "close": "Cerrar modal de autenticación"
+      "close": "Cerrar modal de autenticación",
+      "single_use": "Cada código sirve una sola vez. Si acabas de usar uno, espera al siguiente."
     },
     "dashboard": {
       "stats": {
@@ -2211,7 +2214,8 @@
       "medals_achievements": "Medallas y Logros",
       "achievements": "Logros",
       "select_role": "Rol para {{name}}",
-      "error_update": "Error al actualizar"
+      "error_update": "Error al actualizar",
+      "own_role": "No puedes cambiar tu propio rango"
     },
     "staff": {
       "manager_title": "Gestión del Staff",
@@ -2632,10 +2636,18 @@
       "type_killucoins": "KilluCoins",
       "subtitle": "Configura los KilluCoins, tiradas de Gacha y el Logro Único Legendario del Día 30 para el Launcher."
     },
-    "verify_2fa": "Verificar 2FA",
     "sidebar_close": "Cerrar menú lateral",
     "sidebar_open": "Abrir menú lateral",
-    "menu": "Menú"
+    "menu": "Menú",
+    "access": {
+      "checking": "Comprobando tu acceso...",
+      "enrol_title": "Activa tu segundo factor",
+      "enrol_text": "El panel exige verificación en dos pasos. Configúrala con una app de autenticación: después te pediremos un código nuevo para entrar.",
+      "session_title": "Tu sesión ha caducado",
+      "sign_in": "Iniciar sesión",
+      "unavailable_title": "No pudimos comprobar tu acceso",
+      "retry": "Reintentar"
+    }
   },
   "support": {
     "title": "Centro de Soporte",
@@ -3211,7 +3223,8 @@
     "too_many_requests": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
     "server": "El servidor tuvo un problema. Inténtalo de nuevo en unos minutos.",
     "unavailable": "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
-    "generic": "Algo salió mal. Inténtalo de nuevo."
+    "generic": "Algo salió mal. Inténtalo de nuevo.",
+    "last_owner": "El sitio necesita al menos una cuenta propietaria."
   },
   "newspaper": {
     "default_headline": "Edición Oficial del Servidor",

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { useStaffPermission } from './useAdminAccess';
 import { supabase } from '../services/supabaseClient';
 import { uploadImage } from '../services/uploadService';
 import { formatDate, formatTime } from '../utils/date';
@@ -12,8 +13,6 @@ import {
   type Comment,
   type ForumAuthorData,
   type PendingImageRepl,
-  checkIsAdmin,
-  checkIsStaff,
   compressImage,
 } from '../types/forum';
 
@@ -75,7 +74,7 @@ export function useForumThread() {
   const params = useParams<{ type?: string; id?: string }>();
   const type = params.id ? (params.type ?? 'topic') : 'topic';
   const id = params.id ?? params.type;
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
 
@@ -118,10 +117,9 @@ export function useForumThread() {
     overrideComments.length > 0 ? overrideComments : (threadQueryData?.comments ?? []);
   const error = threadError ? threadError.message : null;
 
-  const isAdmin = checkIsAdmin(profile);
-  const isStaff = checkIsStaff(profile);
+  const canModerate = useStaffPermission('moderation.manage');
   const isOwnerOrAdmin = (targetUserId: string | null) =>
-    isStaff || (Boolean(user?.id) && user?.id === targetUserId);
+    canModerate || (Boolean(user?.id) && user?.id === targetUserId);
 
   useEffect(() => {
     return () => {
@@ -153,6 +151,7 @@ export function useForumThread() {
 
       const res = await fetch(`${API_URL}/forum/thread/${id}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -193,6 +192,7 @@ export function useForumThread() {
       const newValue = !thread.pinned;
       const res = await fetch(`${API_URL}/forum/thread/${id}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -219,6 +219,7 @@ export function useForumThread() {
       const newValue = !thread.locked;
       const res = await fetch(`${API_URL}/forum/thread/${id}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -259,6 +260,7 @@ export function useForumThread() {
       if (deleteModal.type === 'thread') {
         const res = await fetch(`${API_URL}/forum/thread/${deleteModal.id}`, {
           method: 'DELETE',
+          credentials: 'include',
           headers: authHeaders,
         });
         if (res.ok) {
@@ -272,6 +274,7 @@ export function useForumThread() {
           : `${API_URL}/news/comments/${deleteModal.id}`;
         const res = await fetch(url, {
           method: 'DELETE',
+          credentials: 'include',
           headers: authHeaders,
         });
         if (res.ok) {
@@ -303,6 +306,7 @@ export function useForumThread() {
 
       const res = await fetch(url, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
@@ -409,8 +413,7 @@ export function useForumThread() {
     error,
     isTopic,
     user,
-    isAdmin,
-    isStaff,
+    canModerate,
     isOwnerOrAdmin,
     isEditingThread,
     editThreadData,

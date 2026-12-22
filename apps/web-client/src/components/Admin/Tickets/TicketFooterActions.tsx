@@ -1,6 +1,7 @@
 import React from 'react';
 import { Loader2, Send, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useAdminPermission } from '../adminAccessContext';
 import { Ticket } from './types';
 
 interface TicketFooterActionsProps {
@@ -21,6 +22,7 @@ export function TicketFooterActions({
   onAction,
 }: Readonly<TicketFooterActionsProps>) {
   const { t } = useTranslation();
+  const canModerate = useAdminPermission('moderation.manage');
 
   return (
     <div
@@ -88,9 +90,11 @@ export function TicketFooterActions({
           flexWrap: 'wrap',
         }}
       >
-        <button type="button" onClick={() => onAction('ban')} className="btn-action ban">
-          {t('admin.tickets.actions.ban', 'Banear')}
-        </button>
+        {canModerate && (
+          <button type="button" onClick={() => onAction('ban')} className="btn-action ban">
+            {t('admin.tickets.actions.ban', 'Banear')}
+          </button>
+        )}
         {ticket.status !== 'resolved' && ticket.status !== 'closed' && (
           <button type="button" onClick={() => onAction('resolve')} className="btn-action resolve">
             {t('admin.tickets.actions.resolve', 'Resolver')}
@@ -110,14 +114,16 @@ export function TicketFooterActions({
             {t('admin.tickets.actions.reopen', 'Reabrir')}
           </button>
         )}
-        <button
-          type="button"
-          onClick={() => onAction('delete')}
-          className="btn-action delete"
-          style={{ marginLeft: 'auto' }}
-        >
-          {t('admin.tickets.actions.delete', 'Eliminar')}
-        </button>
+        {canModerate && (
+          <button
+            type="button"
+            onClick={() => onAction('delete')}
+            className="btn-action delete"
+            style={{ marginLeft: 'auto' }}
+          >
+            {t('admin.tickets.actions.delete', 'Eliminar')}
+          </button>
+        )}
       </div>
     </div>
   );

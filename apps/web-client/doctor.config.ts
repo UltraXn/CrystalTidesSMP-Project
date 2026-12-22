@@ -49,10 +49,6 @@ export default {
         rules: ['react-doctor/auth-token-in-web-storage'],
       },
       {
-        files: ['src/services/adminAuth.ts'],
-        rules: ['react-doctor/auth-token-in-web-storage'],
-      },
-      {
         files: ['src/components/Launcher/WindowTitleBar.tsx'],
         rules: ['react-doctor/no-static-element-interactions'],
       },

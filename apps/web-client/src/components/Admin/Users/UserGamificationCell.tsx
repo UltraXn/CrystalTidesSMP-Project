@@ -6,12 +6,14 @@ const CELL_BORDER = '1px solid rgba(255,255,255,0.05)';
 
 interface UserGamificationCellProps {
   user: UserDefinition;
+  canEdit: boolean;
   onEditMedals: (user: UserDefinition) => void;
   onEditAchievements: (user: UserDefinition) => void;
 }
 
 export function UserGamificationCell({
   user: u,
+  canEdit,
   onEditMedals,
   onEditAchievements,
 }: Readonly<UserGamificationCellProps>) {
@@ -32,6 +34,7 @@ export function UserGamificationCell({
       <div style={{ display: 'flex', gap: '0.5rem', flexDirection: 'column' }}>
         <button
           type="button"
+          disabled={!canEdit}
           onClick={() => onEditMedals(u)}
           style={{
             background: hasMedals ? 'rgba(251, 191, 36, 0.1)' : 'rgba(255, 255, 255, 0.05)',
@@ -41,7 +44,7 @@ export function UserGamificationCell({
             color: hasMedals ? '#fbbf24' : 'rgba(255, 255, 255, 0.4)',
             borderRadius: '10px',
             padding: '0.4rem 0.8rem',
-            cursor: 'pointer',
+            cursor: canEdit ? 'pointer' : 'default',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -58,6 +61,7 @@ export function UserGamificationCell({
         </button>
         <button
           type="button"
+          disabled={!canEdit}
           onClick={() => onEditAchievements(u)}
           style={{
             background: hasAchievements ? 'rgba(16, 185, 129, 0.1)' : 'rgba(255, 255, 255, 0.05)',
@@ -67,7 +71,7 @@ export function UserGamificationCell({
             color: hasAchievements ? '#10b981' : 'rgba(255, 255, 255, 0.4)',
             borderRadius: '10px',
             padding: '0.4rem 0.8rem',
-            cursor: 'pointer',
+            cursor: canEdit ? 'pointer' : 'default',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',

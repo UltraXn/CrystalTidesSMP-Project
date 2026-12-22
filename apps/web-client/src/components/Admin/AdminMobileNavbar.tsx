@@ -1,54 +1,44 @@
-import { PieChart, Briefcase, Settings, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { m as motion } from 'framer-motion';
+import type { AdminTab } from './adminTabs';
 
 interface AdminMobileNavbarProps {
+  tabs: readonly AdminTab[];
   activeTab: string;
-  setActiveTab: (tab: string) => void;
+  onSelect: (tab: AdminTab) => void;
   sidebarOpen: boolean;
   setSidebarOpen: (open: boolean) => void;
 }
 
 export default function AdminMobileNavbar({
+  tabs,
   activeTab,
-  setActiveTab,
+  onSelect,
   sidebarOpen,
   setSidebarOpen,
 }: Readonly<AdminMobileNavbarProps>) {
   const { t } = useTranslation();
-
-  const navItems = [
-    { id: 'overview', icon: <PieChart size={20} />, label: t('admin.tabs.general', 'Inicio') },
-    {
-      id: 'staff_hub',
-      icon: <Briefcase size={20} />,
-      label: t('admin.tabs.staff_hub', 'StaffHub'),
-    },
-    { id: 'settings', icon: <Settings size={20} />, label: t('admin.tabs.settings', 'Config') },
-  ];
 
   return (
     <nav
       aria-label={t('admin.nav.mobile', 'Navegación móvil del panel de administración')}
       className="admin-mobile-navbar"
     >
-      {navItems.map((item) => (
+      {tabs.map((tab) => (
         <button
           type="button"
-          key={item.id}
-          aria-label={item.label}
-          aria-current={activeTab === item.id ? 'page' : undefined}
-          className={`mobile-nav-item ${activeTab === item.id ? 'active' : ''}`}
-          onClick={() => {
-            setActiveTab(item.id);
-            setSidebarOpen(false); // Close sidebar if open when switching main tabs
-          }}
+          key={tab.id}
+          aria-label={t(tab.labelKey)}
+          aria-current={activeTab === tab.id ? 'page' : undefined}
+          className={`mobile-nav-item ${activeTab === tab.id ? 'active' : ''}`}
+          onClick={() => onSelect(tab)}
         >
           <span className="icon" aria-hidden="true">
-            {item.icon}
+            <tab.icon size={20} />
           </span>
-          <span className="label">{item.label}</span>
-          {activeTab === item.id && (
+          <span className="label">{t(tab.labelKey)}</span>
+          {activeTab === tab.id && (
             <motion.div
               className="active-indicator"
               layoutId="activeTabMobile"

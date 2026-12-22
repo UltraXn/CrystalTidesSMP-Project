@@ -10,7 +10,8 @@ export interface KPIStatsProps {
     players: { online: number; max: number };
   };
   ticketStats: { open: number; urgent: number };
-  donationStats: { currentMonth: string; percentChange: number };
+  /** Absent when the role cannot see donations: the card is not shown. */
+  donationStats?: { currentMonth: string; percentChange: number };
 }
 
 function toSafeNumber(value: unknown, fallback = 0): number {
@@ -72,13 +73,15 @@ export default function KPIStats({
         icon={<Ticket aria-hidden="true" />}
         color="#facc15"
       />
-      <StatCard
-        title={t('admin.dashboard.stats.revenue')}
-        value={<AnimatedCounter value={revenueValue} decimals={2} prefix="$" />}
-        percent={`${percentChange >= 0 ? '+' : ''}${percentChange}% ${t('admin.dashboard.stats.vs_prev_month')}`}
-        icon={<Banknote aria-hidden="true" />}
-        color="#c084fc"
-      />
+      {donationStats && (
+        <StatCard
+          title={t('admin.dashboard.stats.revenue')}
+          value={<AnimatedCounter value={revenueValue} decimals={2} prefix="$" />}
+          percent={`${percentChange >= 0 ? '+' : ''}${percentChange}% ${t('admin.dashboard.stats.vs_prev_month')}`}
+          icon={<Banknote aria-hidden="true" />}
+          color="#c084fc"
+        />
+      )}
     </div>
   );
 }

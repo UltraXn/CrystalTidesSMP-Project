@@ -1,10 +1,9 @@
 import { useState } from 'react';
 
 import { useAuth } from '../../context/AuthContext';
-import { getUserRole } from '../../utils/roleUtils';
+import { useAdminPermission } from './adminAccessContext';
 
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../services/supabaseClient';
 import { sendDiscordLog } from '../../services/discordService';
 
 import { Search } from 'lucide-react';
@@ -56,7 +55,7 @@ export default function UsersManager() {
     setRoleChangeModal({ userId, newRole });
   };
 
-  const handleRoleChangeSuccess = async (targetUserId: string, targetNewRole: string) => {
+  const handleRoleChangeSuccess = (targetUserId: string, targetNewRole: string) => {
     const targetUser = (fetchedUsers ?? []).find((u) => u.id === targetUserId);
     const targetName = targetUser?.username ?? targetUser?.email ?? targetUserId;
     const adminName = user?.user_metadata?.username ?? user?.email ?? 'Unknown Admin';
@@ -67,10 +66,6 @@ export default function UsersManager() {
       'action',
     );
 
-    if (user && user.id === targetUserId) {
-      await supabase.auth.refreshSession();
-      window.location.reload();
-    }
     setRoleChangeModal(null);
   };
 
@@ -82,7 +77,7 @@ export default function UsersManager() {
       { userId, role: newRole },
       {
         onSuccess: () => {
-          void handleRoleChangeSuccess(userId, newRole);
+          handleRoleChangeSuccess(userId, newRole);
         },
         onError: () => {
           alert(t('admin.users.error_role'));
@@ -140,8 +135,8 @@ export default function UsersManager() {
     setEditingUser({ ...editingUser, achievements: newAchievements });
   };
 
-  const userRole = (user ? getUserRole(user) : null)?.toLowerCase() ?? '';
-  const canManageRoles = ['neroferno', 'killu', 'killuwu', 'developer'].includes(userRole);
+  const canManageRoles = useAdminPermission('roles.assign');
+  const canManageRewards = useAdminPermission('rewards.manage');
 
   return (
     <div
@@ -226,7 +221,9 @@ export default function UsersManager() {
         users={fetchedUsers || []}
         loading={isLoadingUsers}
         hasSearched={true}
+        currentUserId={user?.id}
         canManageRoles={canManageRoles}
+        canManageRewards={canManageRewards}
         onEditMedals={(u) => {
           setEditingUser(u);
           setEditingType('medals');

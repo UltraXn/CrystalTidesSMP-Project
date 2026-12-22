@@ -55,6 +55,7 @@ export function useKanbanBoard({
       const response = await fetch(
         `${import.meta.env.VITE_API_URL || '/api'}/staff/tasks/calendar`,
         {
+          credentials: 'include',
           headers: getAuthHeaders(session?.access_token ?? null),
         },
       );
@@ -75,6 +76,7 @@ export function useKanbanBoard({
         data: { session },
       } = await supabase.auth.getSession();
       const response = await fetch(`${import.meta.env.VITE_API_URL || '/api'}/staff/tasks/notion`, {
+        credentials: 'include',
         headers: getAuthHeaders(session?.access_token ?? null),
       });
       if (!response.ok) throw new Error('Failed to fetch Notion tasks');
@@ -95,6 +97,7 @@ export function useKanbanBoard({
       const response = await fetch(
         `${import.meta.env.VITE_API_URL || '/api'}/staff/tasks/calendar/subscribe`,
         {
+          credentials: 'include',
           headers: getAuthHeaders(session?.access_token ?? null),
         },
       );
@@ -115,6 +118,7 @@ export function useKanbanBoard({
           data: { session },
         } = await supabase.auth.getSession();
         const res = await fetch(`${API_URL}/staff/tasks`, {
+          credentials: 'include',
           headers: getAuthHeaders(session?.access_token ?? null),
         });
         if (res.ok) {
@@ -174,6 +178,7 @@ export function useKanbanBoard({
       } = await supabase.auth.getSession();
       const res = await fetch(`${API_URL}/staff/tasks`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeaders(session?.access_token ?? null),
@@ -206,6 +211,7 @@ export function useKanbanBoard({
       } = await supabase.auth.getSession();
       const res = await fetch(`${API_URL}/staff/tasks/${id}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeaders(session?.access_token ?? null),
@@ -236,6 +242,7 @@ export function useKanbanBoard({
       } = await supabase.auth.getSession();
       const res = await fetch(`${API_URL}/staff/tasks/${id}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeaders(session?.access_token ?? null),
@@ -306,6 +313,7 @@ export function useKanbanBoard({
       } = await supabase.auth.getSession();
       const res = await fetch(`${API_URL}/staff/tasks/${editingTask.id}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeaders(session?.access_token ?? null),
@@ -351,6 +359,7 @@ export function useKanbanBoard({
       } = await supabase.auth.getSession();
       await fetch(`${API_URL}/staff/tasks/${id}`, {
         method: 'DELETE',
+        credentials: 'include',
         headers: getAuthHeaders(session?.access_token ?? null),
       });
     } catch (error) {
@@ -383,6 +392,7 @@ export function useKanbanBoard({
       } = await supabase.auth.getSession();
       await fetch(`${API_URL}/staff/tasks/${cardId}`, {
         method: 'PUT',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeaders(session?.access_token ?? null),

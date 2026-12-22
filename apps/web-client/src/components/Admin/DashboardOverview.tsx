@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../context/AuthContext';
+import { isStaffRole } from '../../utils/roleUtils';
 import Loader from '../UI/Loader';
 import KPIStats from './Dashboard/KPIStats';
 import ResourceUsage from './Dashboard/ResourceUsage';
 import StaffActivity, { StaffMember } from './Dashboard/StaffActivity';
+import { useAdminPermission } from './adminAccessContext';
 import {
   useServerResources,
   useServerLiveStatus,
@@ -40,8 +41,6 @@ function toSafeNumber(value: unknown, fallback = 0): number {
   return fallback;
 }
 
-const ADMIN_STAFF_ROLES = ['neroferno', 'killuwu', 'developer', 'admin', 'staff', 'moderator', 'mod', 'helper'];
-
 export default function DashboardOverview({
   mockServerStats,
   mockStaffOnline,
@@ -49,13 +48,29 @@ export default function DashboardOverview({
   mockDonationStats,
 }: Readonly<DashboardOverviewProps> = {}) {
   const { t } = useTranslation();
-  useAuth();
+  const canSeeDonations = useAdminPermission('donations.manage');
 
-  const { data: resources, isLoading: loadingResources, isError: errorResources } = useServerResources();
+  const {
+    data: resources,
+    isLoading: loadingResources,
+    isError: errorResources,
+  } = useServerResources();
   const { data: liveStatus, isLoading: loadingLive, isError: errorLive } = useServerLiveStatus();
-  const { data: staffListRaw, isLoading: loadingStaff, isError: errorStaff } = useStaffOnlineStatus();
-  const { data: ticketStatsData, isLoading: loadingTickets, isError: errorTickets } = useTicketStats();
-  const { data: donationStatsData, isLoading: loadingDonations, isError: errorDonations } = useDonationStats();
+  const {
+    data: staffListRaw,
+    isLoading: loadingStaff,
+    isError: errorStaff,
+  } = useStaffOnlineStatus();
+  const {
+    data: ticketStatsData,
+    isLoading: loadingTickets,
+    isError: errorTickets,
+  } = useTicketStats();
+  const {
+    data: donationStatsData,
+    isLoading: loadingDonations,
+    isError: errorDonations,
+  } = useDonationStats({ enabled: canSeeDonations });
 
   const serverStats = useMemo(() => {
     if (mockServerStats) return mockServerStats;
@@ -85,13 +100,10 @@ export default function DashboardOverview({
     if (mockStaffOnline) return mockStaffOnline;
     if (!Array.isArray(staffListRaw)) return [];
 
-    return staffListRaw.filter((s: StaffMember) => {
-      const role = typeof s?.role === 'string' ? s.role.toLowerCase() : '';
-      return (
-        ADMIN_STAFF_ROLES.some((allowed) => role.includes(allowed)) &&
-        (s.mc_status === 'online' || s.discord_status !== 'offline')
-      );
-    });
+    return staffListRaw.filter(
+      (s: StaffMember) =>
+        isStaffRole(s?.role) && (s.mc_status === 'online' || s.discord_status !== 'offline'),
+    );
   }, [staffListRaw, mockStaffOnline]);
 
   const ticketStats = useMemo(() => {
@@ -104,27 +116,37 @@ export default function DashboardOverview({
 
   const donationStats = useMemo(() => {
     const source = mockDonationStats ?? donationStatsData;
-    const rawMonth = typeof source?.currentMonth === 'string' ? source.currentMonth : String(toSafeNumber(source?.currentMonth, 0).toFixed(2));
+    const rawMonth =
+      typeof source?.currentMonth === 'string'
+        ? source.currentMonth
+        : String(toSafeNumber(source?.currentMonth, 0).toFixed(2));
     return {
       currentMonth: Number.isFinite(Number.parseFloat(rawMonth)) ? rawMonth : '0.00',
       percentChange: toSafeNumber(source?.percentChange, 0),
     };
   }, [donationStatsData, mockDonationStats]);
 
-  const isLoading = loadingResources || loadingLive || loadingStaff || loadingTickets || loadingDonations;
+  const isLoading =
+    loadingResources || loadingLive || loadingStaff || loadingTickets || loadingDonations;
   const hasPartialError =
-    !mockServerStats && (errorResources || errorLive || errorStaff || errorTickets || errorDonations);
+    !mockServerStats &&
+    (errorResources || errorLive || errorStaff || errorTickets || errorDonations);
 
   if (isLoading && !mockServerStats) {
     return (
-      <div style={{ padding: '5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+      <div
+        style={{ padding: '5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+      >
         <Loader style={{ height: 'auto', minHeight: '150px' }} />
       </div>
     );
   }
 
   return (
-    <div className="dashboard-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+    <div
+      className="dashboard-wrapper"
+      style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
+    >
       {hasPartialError && (
         <output
           style={{
@@ -148,7 +170,7 @@ export default function DashboardOverview({
       <KPIStats
         serverStats={serverStats}
         ticketStats={ticketStats}
-        donationStats={donationStats}
+        donationStats={canSeeDonations || mockDonationStats ? donationStats : undefined}
       />
 
       {/* ANALYTICS SECTION */}

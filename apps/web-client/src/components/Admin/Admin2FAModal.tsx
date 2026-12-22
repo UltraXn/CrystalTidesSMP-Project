@@ -1,11 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
 import { Shield, Unlock, X } from 'lucide-react';
 import { useVerifyAdmin2FA } from '../../hooks/useAdminData';
-import { setAdminToken } from '../../services/adminAuth';
 import { ApiError, getApiErrorMessage } from '../../services/apiError';
-import { refreshAdminData } from '../../services/queryClient';
 import Loader from '../UI/Loader';
 import { useAdminDialog } from './useAdminDialog';
 import '../../styles/admin/admin2fa_modal.css';
@@ -22,7 +19,6 @@ export default function Admin2FAModal({
   onClose,
 }: Readonly<Admin2FAModalProps>) {
   const { t } = useTranslation();
-  const queryClient = useQueryClient();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -39,11 +35,7 @@ export default function Admin2FAModal({
     setError(null);
 
     verifyAdmin(code, {
-      onSuccess: (data) => {
-        setAdminToken(data.adminToken);
-        void refreshAdminData(queryClient);
-        onVerified();
-      },
+      onSuccess: onVerified,
       onError: (err: Error) => {
         setCode('');
         // A network failure or a used-up budget is not a wrong code.
@@ -147,17 +139,20 @@ export default function Admin2FAModal({
         </div>
 
         <div>
-          <h2
+          <h1
             id="admin-2fa-title"
             style={{ color: '#fff', marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: '800' }}
           >
             {t('admin.2fa.title', 'Acceso Restringido')}
-          </h2>
+          </h1>
           <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '0.95rem', lineHeight: '1.5' }}>
             {t(
               'admin.2fa.desc',
               'Esta área requiere autenticación de dos factores. Ingresa tu código para continuar.',
             )}
+          </p>
+          <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '0.85rem', marginTop: '0.5rem' }}>
+            {t('admin.2fa.single_use')}
           </p>
         </div>
 

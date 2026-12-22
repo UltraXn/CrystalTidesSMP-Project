@@ -53,14 +53,6 @@ vi.mock('@/services/supabaseClient', () => ({
   },
 }));
 
-// Mock adminAuth
-vi.mock('@/services/adminAuth', () => ({
-  getAuthHeaders: vi.fn(() => ({
-    Authorization: 'Bearer mock-session-token',
-    'x-admin-token': 'mock-admin-token',
-  })),
-}));
-
 describe('Admin/RoadmapAdminManager', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -133,7 +125,7 @@ describe('Admin/RoadmapAdminManager', () => {
     expect(statusMsg).toHaveTextContent('✅ Configuración de Roadmap actualizada correctamente.');
   });
 
-  it('sends the Supabase session plus the 2FA admin token when saving', async () => {
+  it('sends the session and lets the cookie of the second factor travel when saving', async () => {
     const user = userEvent.setup();
     renderWithProviders(<RoadmapAdminManager />);
 
@@ -141,10 +133,8 @@ describe('Admin/RoadmapAdminManager', () => {
     await screen.findByRole('status');
 
     const [, init] = vi.mocked(global.fetch).mock.calls[0];
-    expect(init?.headers).toMatchObject({
-      Authorization: 'Bearer mock-session-token',
-      'x-admin-token': 'mock-admin-token',
-    });
+    expect(init?.headers).toMatchObject({ Authorization: 'Bearer mock-session-token' });
+    expect(init?.credentials).toBe('include');
   });
 
   it('shows error message when save fails', async () => {

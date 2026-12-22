@@ -93,6 +93,7 @@ export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) 
       } = await supabase.auth.getSession();
       const res = await fetch(`${API_URL}/staff/notes`, {
         method: 'POST',
+        credentials: 'include',
         headers: {
           'Content-Type': 'application/json',
           ...getAuthHeaders(session?.access_token ?? null),
@@ -126,6 +127,7 @@ export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) 
       } = await supabase.auth.getSession();
       const res = await fetch(`${API_URL}/staff/notes/${deleteConfirmId}`, {
         method: 'DELETE',
+        credentials: 'include',
         headers: getAuthHeaders(session?.access_token ?? null),
       });
       if (!res.ok) throw new Error('Failed to delete');
