@@ -179,7 +179,8 @@ const filterDaysByTab = (days: RoadmapDay[], tabId: number): RoadmapDay[] => {
 };
 
 async function fetchPublicCalendar(): Promise<RoadmapDay[]> {
-  const res = await fetch(`${API_URL}/roadmap/config`);
+  // The default would attach the site's cookies when the API shares its origin.
+  const res = await fetch(`${API_URL}/roadmap/config`, { credentials: 'omit' });
   if (!res.ok) throw new Error('Failed to fetch roadmap config');
   const { data } = roadmapConfigResponseSchema.parse(await res.json());
   return data.map((day) => ({

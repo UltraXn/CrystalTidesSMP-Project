@@ -2952,22 +2952,22 @@
       "week1": {
         "label": "Semana 1 (Días 1-7)",
         "title": "Semana 1: Inicio de Racha",
-        "desc": "Días 1 al 7 • KilluCoins base x1 y Fichas de Bronce"
+        "desc": "Días 1 al 7 • KilluCoins y Fichas de Bronce"
       },
       "week2": {
         "label": "Semana 2 (Días 8-14)",
-        "title": "Semana 2: Multiplicadores x2",
-        "desc": "Días 8 al 14 • KilluCoins x2 y Fichas de Plata"
+        "title": "Semana 2: Nivel Plata",
+        "desc": "Días 8 al 14 • KilluCoins y Fichas de Plata"
       },
       "week3": {
         "label": "Semana 3 (Días 15-21)",
-        "title": "Semana 3: Multiplicadores x5",
-        "desc": "Días 15 al 21 • KilluCoins x5 y Fichas Doradas"
+        "title": "Semana 3: Nivel Oro",
+        "desc": "Días 15 al 21 • KilluCoins y Fichas Doradas"
       },
       "week4": {
         "label": "Semana 4 (Días 22-30)",
-        "title": "Semana 4: Épico Final & 👑 Jackpot Iridium (x50)",
-        "desc": "Días 22 al 30 • KilluCoins x10, Fichas Iridium y Recompensa Leyenda"
+        "title": "Semana 4: Épico Final & 👑 Jackpot Iridium",
+        "desc": "Días 22 al 30 • KilluCoins, Fichas Iridium y Recompensa Leyenda"
       }
     },
     "jackpot": {
@@ -3005,9 +3005,9 @@
       "title": "KilluCoins",
       "amount": "+{{amount}} KC",
       "copper": "🪙 COBRE",
-      "silver": "🪙 PLATA x2",
-      "gold": "🪙 ORO x5",
-      "emerald": "💎 ESMERALDA x10"
+      "silver": "🪙 PLATA",
+      "gold": "🪙 ORO",
+      "emerald": "💎 ESMERALDA"
     }
   }
 }
