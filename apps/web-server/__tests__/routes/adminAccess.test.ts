@@ -225,6 +225,27 @@ describe('an owner is never locked out', () => {
     expect(codeOf(await getAccess(session))).toBe('2FA_ENROLLMENT_REQUIRED');
   });
 
+  it('recovers from another encryption key by removing the enrolment, never by itself', async () => {
+    const { session, db } = signInAs('neroferno', { enrolled: false });
+    const post = (path: string, body: object = {}) =>
+      request(app).post(`/api/auth/2fa/${path}`).set(session).send(body);
+    const { secret } = (await post('setup')).body.data;
+    await post('enable', { token: codeAt(secret, 0) });
+
+    vi.stubEnv('TOTP_ENCRYPTION_KEY', Buffer.alloc(32, 7).toString('base64'));
+    const verified = await post('verify', { token: codeAt(secret, 1) });
+    const setup = await post('setup');
+    vi.unstubAllEnvs();
+
+    // A wrong key must not let a stolen session replace the factor.
+    expect(verified.status).toBe(500);
+    expect(setup.status).toBe(409);
+    expect(codeOf(await getAccess(session))).toBe('2FA_REQUIRED');
+
+    db.setRows('user_totp_secrets', []);
+    expect(codeOf(await getAccess(session))).toBe('2FA_ENROLLMENT_REQUIRED');
+  });
+
   it('can start over after a setup that was not finished', async () => {
     const { session, db, userId } = signInAs('neroferno', { enrolled: false });
     db.rows('user_totp_secrets').push({ user_id: userId, pending_secret_ciphertext: 'unfinished' });

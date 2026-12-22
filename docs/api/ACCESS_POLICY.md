@@ -115,3 +115,39 @@ bastaba con el rol, que podía llevar 60 s en caché.
   webhooks. Cada una comprueba su propio secreto, sin cambios.
 
 La lista exacta está en `adminPermissions.test.ts`.
+
+## Entrada al panel desde la web
+
+`AdminAccessGate` pregunta por `GET /api/admin/access` antes de montar nada. Las secciones salen de
+`adminTabs.ts`, filtradas por los permisos que devuelve, tanto en el menú lateral como en el móvil.
+
+El segundo factor vive en la cookie `admin_2fa_token`: firmada, HttpOnly, `SameSite=Lax` y `Secure`
+en producción. La web ya no guarda ni envía `adminToken`. El servidor aún lo devuelve y acepta
+`x-admin-token` para las pestañas abiertas con la versión anterior; se pueden retirar en la entrega
+siguiente, porque ningún otro cliente los usa.
+
+La cookie solo viaja si la web y la API están en el mismo sitio, como `crystaltidessmp.net` y
+`api.crystaltidessmp.net`. Servir la web desde otro dominio, por ejemplo `crystaltides.net`,
+impediría entrar al panel.
+
+## Antes de publicarlo: no quedarse fuera
+
+El panel entero depende del 2FA, así que hay que comprobar esto **antes** de desplegar:
+
+1. `TOTP_ENCRYPTION_KEY` definida en la API (32 bytes en base64). Sin ella, inscribir y verificar
+   responden 503 y nadie entra. En el corte a OCI del 19 de diciembre no estaba definida.
+2. La tabla `user_totp_secrets` creada (`20261017_user_totp_secrets.sql`).
+3. La cuenta propietaria inscrita con la versión actual, en **Cuenta → Seguridad**. Inscribirse
+   también funciona después, desde el propio panel.
+4. La imagen anterior a mano, para volver atrás: su panel no exige el 2FA para entrar.
+
+Recuperación, desde el editor SQL de Supabase. Borrar la inscripción devuelve la cuenta al paso de
+inscripción; hace falta si se pierde el teléfono y también si cambia `TOTP_ENCRYPTION_KEY`, porque
+los secretos guardados con la clave anterior ya no se pueden leer:
+
+```sql
+DELETE FROM public.user_totp_secrets WHERE user_id = '<id de la cuenta>';
+```
+
+Cada código sirve una sola vez. Tras inscribirse hay que esperar al siguiente (30 segundos) para
+entrar. Son cinco intentos cada 15 minutos.
