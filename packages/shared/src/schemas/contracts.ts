@@ -381,9 +381,8 @@ export type AdminUser = z.infer<typeof adminUserSchema>;
 export const adminUserListResponseSchema = successResponseSchema(z.array(adminUserSchema));
 export type AdminUserListResponse = z.infer<typeof adminUserListResponseSchema>;
 
-/** `data` is the account as Supabase Auth returns it; only its id is ours to promise. */
 export const updateUserRoleResponseSchema = successResponseSchema(
-  z.looseObject({ id: z.string() }).nullable(),
+  z.object({ id: z.string(), role: z.string() }),
 );
 export type UpdateUserRoleResponse = z.infer<typeof updateUserRoleResponseSchema>;
 

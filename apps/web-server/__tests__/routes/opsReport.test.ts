@@ -1,11 +1,11 @@
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import app from '../../app.js';
-import authClient from '../../config/supabaseClient.js';
 import supabase from '../../services/supabaseService.js';
 import { pingMinecraft } from '../../services/minecraftStatusService.js';
 import { getOpsReport } from '../../services/opsReportService.js';
 import { getTicketStats } from '../../services/ticketService.js';
+import { signInAs } from '../helpers/signInAs.js';
 
 vi.mock('../../services/minecraftStatusService.js', { spy: true });
 vi.mock('../../services/ticketService.js', { spy: true });
@@ -13,7 +13,7 @@ vi.mock('../../services/ticketService.js', { spy: true });
 const url = '/api/ai/ops-report';
 const end = new Date('2026-12-16T04:00:00Z');
 
-function reportSources(count: number | null) {
+function reportSources(count: number | null, from: unknown = supabase.from.bind(supabase)) {
   const events = {
     select: vi.fn().mockReturnThis(),
     eq: vi.fn().mockReturnThis(),
@@ -21,7 +21,7 @@ function reportSources(count: number | null) {
     lt: vi.fn().mockReturnThis(),
     abortSignal: vi.fn().mockResolvedValue({ count, error: null }),
   };
-  const originalFrom = supabase.from.bind(supabase);
+  const originalFrom = from as typeof supabase.from;
   vi.spyOn(supabase, 'from').mockImplementation((table: string) => {
     if (table === 'ai_event_stream') return events as unknown as ReturnType<typeof supabase.from>;
     return originalFrom(table);
@@ -32,18 +32,6 @@ function reportSources(count: number | null) {
   } as Awaited<ReturnType<typeof pingMinecraft>>);
   vi.mocked(getTicketStats).mockResolvedValue({ open: 1, urgent: 0 });
   return events;
-}
-
-function mockRole(role: string) {
-  vi.spyOn(authClient.auth, 'getUser').mockResolvedValue({
-    data: { user: { id: role, app_metadata: {} } },
-    error: null,
-  } as Awaited<ReturnType<typeof authClient.auth.getUser>>);
-  vi.spyOn(authClient, 'from').mockReturnValueOnce({
-    select: vi.fn().mockReturnThis(),
-    eq: vi.fn().mockReturnThis(),
-    single: vi.fn().mockResolvedValue({ data: { role }, error: null }),
-  } as unknown as ReturnType<typeof authClient.from>);
 }
 
 afterEach(() => {
@@ -59,21 +47,15 @@ describe('private operations report', () => {
     expect(anonymous.status).toBe(401);
     expect(anonymous.headers['cache-control']).toBe('private, no-store');
 
-    mockRole('user');
-    expect((await request(app).get(url).set('Authorization', 'Bearer report-player')).status).toBe(
-      403,
-    );
-
-    mockRole('service');
-    expect((await request(app).get(url).set('Authorization', 'Bearer report-service')).status).toBe(
-      403,
-    );
+    for (const role of ['user', 'service']) {
+      expect((await request(app).get(url).set(signInAs(role).headers)).status).toBe(403);
+    }
   });
 
-  it('serves staff a private projection with a real zero and without player identities', async () => {
-    reportSources(0);
-    mockRole('moderator');
-    const res = await request(app).get(url).set('Authorization', 'Bearer report-moderator');
+  it('serves whoever audits a private projection with a real zero and without player identities', async () => {
+    const { headers, db } = signInAs('admin');
+    reportSources(0, db.from);
+    const res = await request(app).get(url).set(headers);
     expect(res.status).toBe(200);
     expect(res.headers['cache-control']).toBe('private, no-store');
     expect(res.body.data.sources.minecraft.value).toEqual({

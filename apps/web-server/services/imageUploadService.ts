@@ -1,5 +1,6 @@
 import supabase from '../config/supabaseClient.js';
 import crypto from 'crypto';
+import type { Permission } from '@crystaltides/shared';
 
 /**
  * Secure image upload pipeline (fixes C1: arbitrary file upload to Storage).
@@ -62,34 +63,24 @@ export const detectImageType = (b: Buffer): DetectedImage | null => {
 
 interface BucketRule {
   maxBytes: number;
-  /** Roles allowed to upload. Undefined = any authenticated user. */
-  allowedRoles?: string[];
+  /** Any of these permissions lets a person upload. Undefined = any authenticated user. */
+  permissions?: readonly Permission[];
 }
 
 /**
  * Per-bucket policy. Buckets NOT listed here are rejected outright.
  * - forum-uploads / avatars: any authenticated user (forum posts, avatars)
- * - content / admin-assets: staff-only (site content managed from the admin panel)
+ * - content / admin-assets: images of news, wiki and events, and of the site settings
+ * - medals: images of the medal and achievement definitions, which are site settings
  */
-const STAFF_UPLOAD_ROLES = [
-  'admin',
-  'neroferno',
-  'killu',
-  'killuwu',
-  'developer',
-  'owner',
-  'staff',
-  'moderator',
-  'mod',
-  'helper',
-];
+const SITE_CONTENT: readonly Permission[] = ['news.manage', 'settings.write'];
 
 export const BUCKET_RULES: Record<string, BucketRule> = {
   'forum-uploads': { maxBytes: 5 * 1024 * 1024 },
   avatars: { maxBytes: 2 * 1024 * 1024 },
-  content: { maxBytes: 10 * 1024 * 1024, allowedRoles: STAFF_UPLOAD_ROLES },
-  'admin-assets': { maxBytes: 15 * 1024 * 1024, allowedRoles: STAFF_UPLOAD_ROLES },
-  medals: { maxBytes: 2 * 1024 * 1024, allowedRoles: STAFF_UPLOAD_ROLES },
+  content: { maxBytes: 10 * 1024 * 1024, permissions: SITE_CONTENT },
+  'admin-assets': { maxBytes: 15 * 1024 * 1024, permissions: SITE_CONTENT },
+  medals: { maxBytes: 2 * 1024 * 1024, permissions: ['settings.write'] },
 };
 
 export class UploadValidationError extends Error {
@@ -104,7 +95,6 @@ interface UploadImageParams {
   buffer: Buffer;
   bucket: string;
   userId: string;
-  userRole: string;
   folder?: string;
 }
 
@@ -112,16 +102,12 @@ export const uploadImage = async ({
   buffer,
   bucket,
   userId,
-  userRole,
   folder,
 }: UploadImageParams): Promise<{ url: string; key: string }> => {
-  // 1. Bucket whitelist + role check
+  // 1. Bucket whitelist (the route checks its permission)
   const rule = BUCKET_RULES[bucket];
   if (!rule) {
     throw new UploadValidationError('Bucket not allowed');
-  }
-  if (rule.allowedRoles && !rule.allowedRoles.includes((userRole || '').toLowerCase())) {
-    throw new UploadValidationError('Insufficient permissions for this bucket', 403);
   }
 
   // 2. Size limit (per bucket)

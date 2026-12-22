@@ -1,7 +1,6 @@
 import express from 'express';
 import * as wikiController from '../controllers/wikiController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, STAFF_ROLES } from '../utils/roleUtils.js';
+import { adminOperation } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import { createWikiArticleSchema, updateWikiArticleSchema } from '@crystaltides/shared';
 
@@ -85,8 +84,7 @@ router.get('/:slug', wikiController.getArticle);
  */
 router.post(
   '/',
-  authenticateToken,
-  checkRole(STAFF_ROLES),
+  ...adminOperation('news.manage'),
   validate(createWikiArticleSchema),
   wikiController.createWikiArticle,
 );
@@ -102,8 +100,7 @@ router.post(
  */
 router.put(
   '/:id',
-  authenticateToken,
-  checkRole(STAFF_ROLES),
+  ...adminOperation('news.manage'),
   validate(updateWikiArticleSchema),
   wikiController.updateWikiArticle,
 );
@@ -117,6 +114,6 @@ router.put(
  *     security:
  *       - bearerAuth: []
  */
-router.delete('/:id', authenticateToken, checkRole(STAFF_ROLES), wikiController.deleteWikiArticle);
+router.delete('/:id', ...adminOperation('news.manage'), wikiController.deleteWikiArticle);
 
 export default router;

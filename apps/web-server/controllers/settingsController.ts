@@ -1,14 +1,16 @@
 import supabase from '../config/supabaseClient.js';
 import * as logService from '../services/logService.js';
 import { translateText } from '../services/translationService.js';
+import type { Permission } from '@crystaltides/shared';
 import { Request, Response } from 'express';
 import { ensureString } from '../utils/typeUtils.js';
+import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { authorize, missingFactor } from '../services/authorizationService.js';
 import { getRequestId } from '../middleware/requestId.js';
 
 // Table and Locales Constants
 export const SETTINGS_TABLE = 'site_settings';
 const DEFAULT_LOCALE = 'en';
-const DEFAULT_ADMIN_USERNAME = 'Admin';
 const AUDIT_ACTION_UPDATE = 'UPDATE_SETTING';
 const AUDIT_SOURCE_WEB = 'web';
 const POSTGREST_NOT_FOUND_CODE = 'PGRST116';
@@ -45,13 +47,12 @@ const PUBLIC_SETTINGS_WHITELIST: ReadonlySet<string> = new Set([
   SETTING_KEYS.ACHIEVEMENT_DEFINITIONS,
 ]);
 
-// Administrative roles permitted to access all settings
-const ADMIN_ROLES: ReadonlySet<string> = new Set([
-  'admin',
-  'neroferno',
-  'killu',
-  'killuwu',
-  'developer',
+const SETTINGS_PERMISSION: Permission = 'settings.write';
+
+/** Private settings that someone without `settings.write` may read. */
+const READ_PERMISSIONS: ReadonlyMap<string, Permission> = new Map([
+  // The documentation tab of the panel, for the whole staff
+  ['admin_docs', 'panel.access'],
 ]);
 
 interface StaffCard {
@@ -81,17 +82,6 @@ interface PostgrestErrorLike {
 }
 
 type SettingTransformer = (value: unknown) => unknown;
-
-/**
- * Determines whether the user possesses administrative privileges.
- */
-function isUserAdmin(user: Request['user']): boolean {
-  if (!user?.role) {
-    return false;
-  }
-  const role = user.role.toLowerCase();
-  return ADMIN_ROLES.has(role);
-}
 
 /**
  * Safely parses a JSON string or returns the value if already an array.
@@ -199,11 +189,11 @@ function isTableNotFoundError(error: unknown): boolean {
 }
 
 /**
- * Filters site settings based on user admin privileges and public whitelist.
+ * Leaves only the public settings, unless the reader may see all of them.
  */
 function filterSettings(
   data: SiteSettingRecord[] | null,
-  isAdmin: boolean,
+  canReadAll: boolean,
 ): Record<string, unknown> {
   const settings: Record<string, unknown> = {};
   if (!data) {
@@ -211,7 +201,7 @@ function filterSettings(
   }
 
   for (const item of data) {
-    if (isAdmin || PUBLIC_SETTINGS_WHITELIST.has(item.key)) {
+    if (canReadAll || PUBLIC_SETTINGS_WHITELIST.has(item.key)) {
       settings[item.key] = item.value;
     }
   }
@@ -233,8 +223,8 @@ export const getSettings = async (req: Request, res: Response) => {
       throw error;
     }
 
-    const isAdmin = isUserAdmin(req.user);
-    const settings = filterSettings(data as SiteSettingRecord[] | null, isAdmin);
+    const { granted } = await authorize(req, SETTINGS_PERMISSION);
+    const settings = filterSettings(data as SiteSettingRecord[] | null, granted);
 
     return res.json(settings);
   } catch (error: unknown) {
@@ -260,14 +250,18 @@ export const getSetting = async (req: Request, res: Response) => {
       throw error;
     }
 
-    const isAdmin = isUserAdmin(req.user);
-
     if (!data) {
       return res.json(null);
     }
 
-    if (!isAdmin && !PUBLIC_SETTINGS_WHITELIST.has(key)) {
-      return res.status(403).json({ error: 'Access denied' });
+    if (!PUBLIC_SETTINGS_WHITELIST.has(key)) {
+      const access = await authorize(req, READ_PERMISSIONS.get(key) ?? SETTINGS_PERMISSION);
+      if (!access.granted) {
+        const code = missingFactor(access);
+        return code
+          ? sendAccessDenied(res, code)
+          : res.status(403).json({ error: 'Access denied' });
+      }
     }
 
     return res.json(data);
@@ -281,7 +275,9 @@ export const getSetting = async (req: Request, res: Response) => {
 export const updateSetting = async (req: Request, res: Response) => {
   try {
     const key = ensureString(req.params.key);
-    const { value, username, userId } = req.body; // userId y username para logs
+    const { value } = req.body;
+    // From the session: the body could name anybody
+    const actor = req.user;
 
     const finalValue = await transformSettingValue(key, value);
 
@@ -291,7 +287,7 @@ export const updateSetting = async (req: Request, res: Response) => {
         key,
         value: finalValue,
         updated_at: new Date(),
-        updated_by: userId || null,
+        updated_by: actor?.id ?? null,
       })
       .select();
 
@@ -301,8 +297,8 @@ export const updateSetting = async (req: Request, res: Response) => {
 
     // Log de auditoría
     await logService.createLog({
-      user_id: userId || null,
-      username: username || DEFAULT_ADMIN_USERNAME,
+      user_id: actor?.id,
+      username: actor?.username,
       action: AUDIT_ACTION_UPDATE,
       details: `Changed config '${key}' to '${value}'`,
       source: AUDIT_SOURCE_WEB,

@@ -1,8 +1,8 @@
-import express, { type Request } from 'express';
-import { authenticateToken, require2FA } from '../middleware/authMiddleware.js';
+import express, { type Request, type RequestHandler } from 'express';
+import { authenticateHumanOrService, requirePermission } from '../middleware/authMiddleware.js';
 import * as commandService from '../services/commandService.js';
 import * as logService from '../services/logService.js';
-import { checkRole, ADMIN_ROLES, SERVICE_ROLE } from '../utils/roleUtils.js';
+import { SERVICE_ROLE } from '../utils/roleUtils.js';
 import { authorizeCommand } from '../utils/commandPolicy.js';
 import { adminCommandLimiter } from '../middleware/rateLimitMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
@@ -31,13 +31,17 @@ const auditCommand = (req: Request, action: string, details: Record<string, stri
     .catch(console.error);
 };
 
-// POST /api/bridge/queue - Queue a console command (admins + 2FA, or the bot's chat relay)
+// The bot relays Discord chat without a second factor; authorizeCommand limits it to that.
+const requireConsole = requirePermission('console.execute');
+const requireConsoleOrService: RequestHandler = (req, res, next) =>
+  req.user?.role === SERVICE_ROLE ? next() : requireConsole(req, res, next);
+
+// POST /api/bridge/queue - Queue a console command (console.execute, or the bot's chat relay)
 router.post(
   '/queue',
-  authenticateToken,
+  authenticateHumanOrService,
+  requireConsoleOrService,
   adminCommandLimiter,
-  checkRole([...ADMIN_ROLES, SERVICE_ROLE]),
-  require2FA,
   validate(queueCommandSchema),
   async (req, res) => {
     const role = (req.user?.role ?? '').toLowerCase();

@@ -161,6 +161,9 @@ export class FakeQuery implements PromiseLike<QueryResult> {
     if (this.operation !== 'select' && this.db.isFailingWrites(this.table)) {
       return { data: null, error: { code: 'XX000', message: 'forced write failure' } };
     }
+    if (this.operation === 'select' && this.db.isFailingReads(this.table)) {
+      return { data: null, error: { code: 'XX000', message: 'forced read failure' } };
+    }
 
     const rows = this.db.rows(this.table);
     let matches = rows.filter((row) => this.filters.every((f) => f(row)));
@@ -226,6 +229,7 @@ export class FakeQuery implements PromiseLike<QueryResult> {
 export class FakeSupabase {
   private readonly tables = new Map<string, Row[]>();
   private readonly failingWrites = new Set<string>();
+  private readonly failingReads = new Set<string>();
 
   constructor(
     seed: Record<string, Row[]> = {},
@@ -261,5 +265,14 @@ export class FakeSupabase {
 
   isFailingWrites(table: string): boolean {
     return this.failingWrites.has(table);
+  }
+
+  /** Makes every select on `table` return a Postgres error. */
+  failReads(table: string): void {
+    this.failingReads.add(table);
+  }
+
+  isFailingReads(table: string): boolean {
+    return this.failingReads.has(table);
   }
 }

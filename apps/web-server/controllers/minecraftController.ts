@@ -15,6 +15,8 @@ import {
 } from '../services/gachaBalanceService.js';
 import { MYSQL_DEADLOCK, MYSQL_DUPLICATE_KEY, withTransaction } from '../utils/mysqlTransaction.js';
 import { ensureString } from '../utils/typeUtils.js';
+import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { authorize, missingFactor } from '../services/authorizationService.js';
 import type { PoolConnection, ResultSetHeader } from 'mysql2/promise';
 
 // --- CONSTANTS ---
@@ -558,11 +560,6 @@ export const getSkin = async (req: Request, res: Response) => {
   }
 };
 
-const LINK_DELEGATE_ROLES = new Set(['admin', 'owner', 'developer', 'moderator', 'staff']);
-
-const canDelegateLink = (role?: string): boolean =>
-  Boolean(role && LINK_DELEGATE_ROLES.has(role.toLowerCase()));
-
 export const verifyLinkCode = async (req: Request, res: Response) => {
   try {
     const targetUserId = getAuthUserId(req);
@@ -641,8 +638,15 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
 export const initWebLink = async (req: Request, res: Response) => {
   try {
     const authUserId = getAuthUserId(req as AuthenticatedRequest);
-    const canDelegate = canDelegateLink((req as AuthenticatedRequest).user?.role);
-    const userId = (canDelegate && req.body.userId) || authUserId;
+    const requestedId: unknown = req.body?.userId;
+    let userId = authUserId;
+    // Only whoever moderates may start the link of another account. The rest get their own.
+    if (typeof requestedId === 'string' && requestedId && requestedId !== authUserId) {
+      const delegation = await authorize(req, 'moderation.manage');
+      const missing = missingFactor(delegation);
+      if (missing) return sendAccessDenied(res, missing);
+      if (delegation.granted) userId = requestedId;
+    }
     if (!userId) {
       return res.status(400).json({ error: ERRORS.USER_ID_REQUIRED });
     }

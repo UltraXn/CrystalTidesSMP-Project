@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import * as twoFactorService from '../services/twoFactorService.js';
+import { ADMIN_2FA_COOKIE } from '../services/authorizationService.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
 import { MemoryRateLimiter } from '../utils/rateLimiter.js';
 import type { Enable2FAPayload, Verify2FAPayload } from '@crystaltides/shared';
@@ -40,8 +41,6 @@ const ERROR_CODES = {
   NOT_CONFIGURED: '2FA_NOT_CONFIGURED',
   TOO_MANY_ATTEMPTS: '2FA_TOO_MANY_ATTEMPTS',
 } as const;
-
-const COOKIE_NAME = 'admin_2fa_token';
 
 // Per-user budget for code checks: a stolen session must not be able to brute-force 6 digits.
 const codeAttemptLimiter = new MemoryRateLimiter({ windowMs: 15 * 60 * 1000, maxRequests: 5 });
@@ -153,7 +152,7 @@ export const disable2FA = async (req: Request, res: Response) => {
     }
 
     await twoFactorService.removeTotp(user.id);
-    res.clearCookie(COOKIE_NAME, getCookieOptions());
+    res.clearCookie(ADMIN_2FA_COOKIE, getCookieOptions());
     return sendSuccess(res, { enabled: false }, TWO_FACTOR_SUCCESS.DISABLED);
   } catch (error) {
     return sendFailure(res, error, TWO_FACTOR_ERRORS.DISABLE_FAILED);
@@ -181,11 +180,25 @@ export const verify2FA = async (req: Request, res: Response) => {
       return sendError(res, TWO_FACTOR_ERRORS.INVALID_CODE, ERROR_CODES.INVALID_TOKEN, 400);
     }
 
+    const factorId = await twoFactorService.getActiveFactorId(user.id);
+    if (!factorId || !user.session_id) {
+      return sendError(res, TWO_FACTOR_ERRORS.UNAUTHORIZED, ERROR_CODES.UNAUTHORIZED, 401);
+    }
+
     // Success -> Generate Admin Token
-    const adminToken = twoFactorService.signAdminToken(user.id, user.role);
+    const adminToken = twoFactorService.signAdminToken({
+      userId: user.id,
+      role: user.role,
+      sessionId: user.session_id,
+      factorId,
+    });
 
     // Security: Store 2FA verification session in HttpOnly + Signed cookie (inaccessible to JS / XSS + HMAC tampering protection)
-    res.cookie(COOKIE_NAME, adminToken, getCookieOptions(15 * 60 * 1000));
+    res.cookie(
+      ADMIN_2FA_COOKIE,
+      adminToken,
+      getCookieOptions(twoFactorService.ADMIN_SESSION_SECONDS * 1000),
+    );
 
     return sendSuccess(res, { adminToken }, TWO_FACTOR_SUCCESS.VERIFIED);
   } catch (error) {
@@ -195,7 +208,7 @@ export const verify2FA = async (req: Request, res: Response) => {
 
 // Clear 2FA Session Cookie
 export const clear2FA = async (req: Request, res: Response) => {
-  res.clearCookie(COOKIE_NAME, getCookieOptions());
+  res.clearCookie(ADMIN_2FA_COOKIE, getCookieOptions());
   return sendSuccess(res, null, TWO_FACTOR_SUCCESS.SESSION_CLEARED);
 };
 

@@ -1,44 +1,32 @@
-import { NextFunction, Request, Response } from 'express';
+import type { UserRole } from '@crystaltides/shared';
 
-// Centralized role definitions based on project requirements
-export const ADMIN_ROLES = ['admin', 'neroferno', 'killu', 'killuwu', 'developer', 'owner'];
-export const STAFF_ROLES = [...ADMIN_ROLES, 'staff', 'moderator', 'mod', 'helper'];
+/** Equivalent roles: any of them holds every permission. */
+export const OWNER_ROLES: readonly string[] = ['owner', 'neroferno', 'killuwu'];
 
-// Machine accounts (the Discord bot API key). Deliberately outside ADMIN/STAFF:
-// every route has to grant it explicitly.
+// Machine accounts (the Discord bot API key). Not a human role: it holds no permission,
+// and the one route it may use grants it explicitly (bridgeRoutes).
 export const SERVICE_ROLE = 'service';
 
-/**
- * Middleware to check if the user has specific roles.
- * @param allowedRoles List of roles allowed to access the route.
- */
-export const checkRole = (allowedRoles: string[]) => {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const userRole = req.user?.role?.toLowerCase();
-    if (!userRole || !allowedRoles.includes(userRole)) {
-      return res.status(403).json({ error: 'Insufficent permissions' });
-    }
-    next();
-  };
-};
+export const normalizeRole = (role?: string | null): string => (role ?? '').trim().toLowerCase();
 
-const ROLE_PRIORITY: Record<string, number> = {
+export const isOwnerRole = (role?: string | null): boolean =>
+  OWNER_ROLES.includes(normalizeRole(role));
+
+const ROLE_PRIORITY: Readonly<Record<UserRole, number>> = {
   neroferno: 100,
   owner: 100,
-  killu: 95,
-  killuwu: 95,
+  killuwu: 100,
   developer: 90,
   admin: 80,
   moderator: 50,
   mod: 50,
   helper: 30,
-  staff: 20,
+  staff: 30,
   founder: 10,
   donor: 5,
   user: 0,
 };
+const PRIORITIES: ReadonlyMap<string, number> = new Map(Object.entries(ROLE_PRIORITY));
 
-export const getRolePriority = (role?: string): number => {
-  if (!role) return 0;
-  return ROLE_PRIORITY[role.toLowerCase()] || 0;
-};
+export const getRolePriority = (role?: string | null): number =>
+  PRIORITIES.get(normalizeRole(role)) ?? 0;

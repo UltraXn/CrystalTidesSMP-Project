@@ -1,7 +1,6 @@
 import express from 'express';
 import * as gachaController from '../controllers/gachaController.js';
-import { authenticateToken, require2FA } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, authenticateHumanSession } from '../middleware/authMiddleware.js';
 import { gachaRollLimiter, sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import {
@@ -17,7 +16,7 @@ router.get('/tiers', gachaController.getTiers);
 
 router.post(
   '/roll',
-  authenticateToken,
+  authenticateHumanSession,
   gachaRollLimiter,
   validate(rollGachaSchema),
   gachaController.roll,
@@ -25,24 +24,22 @@ router.post(
 
 router.post(
   '/add-funds',
-  authenticateToken,
+  ...adminOperation('rewards.manage'),
   sensitiveActionLimiter,
-  checkRole(ADMIN_ROLES),
-  require2FA,
   validate(addFundsSchema),
   gachaController.addFunds,
 );
 
 router.get(
   '/history/:userId',
-  authenticateToken,
+  authenticateHumanSession,
   validate(gachaHistorySchema),
   gachaController.getHistory,
 );
 
 router.get(
   '/status/:userId',
-  authenticateToken,
+  authenticateHumanSession,
   validate(gachaStatusSchema),
   gachaController.getStatus,
 );

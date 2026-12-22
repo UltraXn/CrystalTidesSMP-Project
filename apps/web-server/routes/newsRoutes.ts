@@ -1,7 +1,10 @@
 import express from 'express';
 import * as newsController from '../controllers/newsController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import {
+  adminOperation,
+  authenticateHumanSession,
+  authenticateToken,
+} from '../middleware/authMiddleware.js';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 
 const router = express.Router();
@@ -58,8 +61,7 @@ router.get('/feed', newsController.getLauncherNewsFeed);
 router.get('/launcher-feed', newsController.getLauncherNewsFeed);
 router.post(
   '/',
-  authenticateToken,
-  checkRole(ADMIN_ROLES),
+  ...adminOperation('news.manage'),
   validate(createNewsSchema),
   newsController.createNews,
 );
@@ -81,15 +83,15 @@ router.put(
   validate(updateCommentSchema),
   newsController.updateComment,
 );
-router.delete('/comments/:id', authenticateToken, newsController.deleteComment);
+// The author, or whoever moderates
+router.delete('/comments/:id', authenticateHumanSession, newsController.deleteComment);
 
 router.put(
   '/:id',
-  authenticateToken,
-  checkRole(ADMIN_ROLES),
+  ...adminOperation('news.manage'),
   validate(updateNewsSchema),
   newsController.updateNews,
 );
-router.delete('/:id', authenticateToken, checkRole(ADMIN_ROLES), newsController.deleteNews);
+router.delete('/:id', ...adminOperation('news.manage'), newsController.deleteNews);
 
 export default router;

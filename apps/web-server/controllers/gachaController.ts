@@ -2,9 +2,15 @@ import { Request, Response } from 'express';
 import * as gachaService from '../services/gachaService.js';
 import { refundGachaBalance } from '../services/gachaBalanceService.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
-import { ADMIN_ROLES } from '../utils/roleUtils.js';
+import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { authorize, missingFactor, type AccessDecision } from '../services/authorizationService.js';
 import { ensureString } from '../utils/typeUtils.js';
-import { GACHA_TIERS, type RollGachaPayload, type AddFundsPayload } from '@crystaltides/shared';
+import {
+  GACHA_TIERS,
+  type AddFundsPayload,
+  type Permission,
+  type RollGachaPayload,
+} from '@crystaltides/shared';
 
 // ============================================================================
 // Constants & Error Codes (Deduplicated Strings)
@@ -145,18 +151,23 @@ export const calculatePity = (
   };
 };
 
-export const isUserAdmin = (role?: string): boolean => {
-  if (!role) {
-    return false;
-  }
-  return ADMIN_ROLES.includes(role.toLowerCase());
+const REWARDS_PERMISSION: Permission = 'rewards.manage';
+
+/** Null when the caller may read the gacha data of `targetUserId`; otherwise, the refusal. */
+const getUserDataDenial = async (
+  req: Request,
+  targetUserId: string,
+): Promise<AccessDecision | null> => {
+  if (req.user?.id === targetUserId) return null;
+  const decision = await authorize(req, REWARDS_PERMISSION);
+  return decision.granted ? null : decision;
 };
 
-export const canAccessUserData = (user: Express.Request['user'], targetUserId: string): boolean => {
-  if (!user) {
-    return false;
-  }
-  return user.id === targetUserId || isUserAdmin(user.role);
+const denyUserData = (res: Response, denial: AccessDecision, message: string): Response => {
+  const code = missingFactor(denial);
+  return code
+    ? sendAccessDenied(res, code)
+    : sendError(res, message, ERROR_CODE_UNAUTHORIZED, HTTP_STATUS_FORBIDDEN);
 };
 
 export const parseTestResult = (value: unknown): TestResultMode | undefined => {
@@ -185,6 +196,12 @@ const resolveRollQuantity = (rawQuantity: unknown): number => {
   const quantity = Number(rawQuantity);
   return Number.isInteger(quantity) && quantity > 0 ? quantity : 1;
 };
+
+/** Test options: rolling for another player, forcing the result or not charging it. */
+const asksForTestRoll = (userId: string, body: Partial<RollGachaPayload>): boolean =>
+  (body.userId !== undefined && body.userId !== userId) ||
+  body.testResult !== undefined ||
+  body.forceDeduction !== undefined;
 
 const resolveAdminOverrides = (
   isAdmin: boolean,
@@ -248,8 +265,13 @@ export const roll = async (req: Request, res: Response): Promise<Response> => {
       return sendError(res, MSG_UNAUTHORIZED, ERROR_CODE_UNAUTHORIZED, HTTP_STATUS_UNAUTHORIZED);
     }
 
-    const isAdmin = isUserAdmin(user.role);
     const body = req.body as RollGachaPayload;
+    // Playing is never privileged: whoever manages rewards pays like the rest unless they
+    // ask for a test roll. The options of anyone else are ignored.
+    const test = asksForTestRoll(user.id, body) ? await authorize(req, REWARDS_PERMISSION) : null;
+    const missing = test && missingFactor(test);
+    if (missing) return sendAccessDenied(res, missing);
+    const isAdmin = test?.granted ?? false;
     const params = resolveRollParams(user, isAdmin, body);
 
     const reward = await gachaService.rollGacha(
@@ -272,14 +294,8 @@ export const getHistory = async (req: Request, res: Response): Promise<Response>
   try {
     const userId = ensureString(req.params.userId);
 
-    if (!canAccessUserData(req.user, userId)) {
-      return sendError(
-        res,
-        MSG_HISTORY_UNAUTHORIZED,
-        ERROR_CODE_UNAUTHORIZED,
-        HTTP_STATUS_FORBIDDEN,
-      );
-    }
+    const denial = await getUserDataDenial(req, userId);
+    if (denial) return denyUserData(res, denial, MSG_HISTORY_UNAUTHORIZED);
 
     const history = await gachaService.getHistory(userId);
     return sendSuccess(res, history);
@@ -292,9 +308,8 @@ export const getStatus = async (req: Request, res: Response): Promise<Response> 
   try {
     const userId = ensureString(req.params.userId);
 
-    if (!canAccessUserData(req.user, userId)) {
-      return sendError(res, MSG_UNAUTHORIZED, ERROR_CODE_UNAUTHORIZED, HTTP_STATUS_FORBIDDEN);
-    }
+    const denial = await getUserDataDenial(req, userId);
+    if (denial) return denyUserData(res, denial, MSG_UNAUTHORIZED);
 
     const status = await gachaService.getGachaStatus(userId);
     return sendSuccess(res, status);

@@ -1,10 +1,9 @@
 import { Router } from 'express';
 import { z, ZodError } from 'zod';
 import { handleRagIngestPush } from '../controllers/ragController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { adminOperation } from '../middleware/authMiddleware.js';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 import { searchModKnowledge, verifyAndSanitizeKnowledgeQuery } from '../services/ragService.js';
-import { checkRole, STAFF_ROLES } from '../utils/roleUtils.js';
 
 const router = Router();
 
@@ -18,9 +17,8 @@ router.post('/ingest', sensitiveActionLimiter, handleRagIngestPush);
 // Endpoint de prueba de búsqueda RAG (solo staff): cada consulta calcula embeddings
 router.get(
   '/search',
-  authenticateToken,
+  ...adminOperation('panel.access'),
   sensitiveActionLimiter,
-  checkRole(STAFF_ROLES),
   async (req, res) => {
     try {
       const { q } = searchQuerySchema.parse(req.query);

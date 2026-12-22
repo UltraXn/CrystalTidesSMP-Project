@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import * as minecraftController from '../controllers/minecraftController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { authenticateHumanSession, authenticateToken } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import { verifyLinkCodeSchema, getSkinSchema } from '@crystaltides/shared';
 
@@ -24,7 +24,7 @@ router.get(MINECRAFT_ROUTES.STATUS, minecraftController.getStatus);
 router.get(MINECRAFT_ROUTES.SKIN_BY_USERNAME, validate(getSkinSchema), minecraftController.getSkin);
 
 // Minecraft Account Linking (Requires authentication)
-router.post(MINECRAFT_ROUTES.LINK_INIT, authenticateToken, minecraftController.initWebLink);
+router.post(MINECRAFT_ROUTES.LINK_INIT, authenticateHumanSession, minecraftController.initWebLink);
 router.get(MINECRAFT_ROUTES.LINK_CHECK, authenticateToken, minecraftController.checkLinkStatus);
 router.post(
   MINECRAFT_ROUTES.LINK,

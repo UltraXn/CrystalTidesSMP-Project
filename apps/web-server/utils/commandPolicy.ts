@@ -1,4 +1,4 @@
-import { SERVICE_ROLE } from './roleUtils.js';
+import { isOwnerRole, SERVICE_ROLE } from './roleUtils.js';
 
 /**
  * Who may queue which console command through /api/bridge/queue.
@@ -9,9 +9,6 @@ import { SERVICE_ROLE } from './roleUtils.js';
  * The console runs everything with full privileges, so anything not listed
  * here stays owner-only.
  */
-
-/** Roles (from profiles.role) with unrestricted console access, still behind 2FA. */
-export const OWNER_ROLES = ['owner', 'neroferno', 'killu', 'killuwu'];
 
 /** Communication and moderation: nothing that grants permissions, items or runs other commands. */
 export const ADMIN_COMMANDS = new Set([
@@ -87,7 +84,8 @@ export function authorizeCommand(role: string, rawCommand: string): CommandDecis
   if (!command) return denied('Command cannot be empty');
 
   const normalizedRole = role.toLowerCase();
-  if (OWNER_ROLES.includes(normalizedRole)) return { allowed: true, command };
+  // Unrestricted, still behind 2FA. Any other role with console.execute gets the list.
+  if (isOwnerRole(normalizedRole)) return { allowed: true, command };
 
   if (normalizedRole === SERVICE_ROLE) {
     return isChatRelay(command)
