@@ -324,6 +324,37 @@ describe('spins', () => {
     await expect(roll(owner, 'gold')).rejects.toThrow('ACCOUNT_NOT_LINKED');
     expect(await readSpins(db, owner)).toEqual({ gold: 3 });
   });
+
+  it('never lets an admin roll for someone else spend their spins', async () => {
+    const [admin, owner] = [randomUUID(), randomUUID()];
+    await linkAccount(my.admin, admin);
+    await linkAccount(my.admin, owner);
+    await deliverOnce(spinDelivery(owner, 'iridium', 2));
+
+    const request = randomUUID();
+    // Committed on purpose: a caller that swallows the error must not charge either.
+    const seen = await inTransaction(db, async (conn) => {
+      await conn.execute(
+        'INSERT INTO gacha_roll_receipts (actor_id, request_id, request_params) VALUES (?, ?, ?)',
+        [admin, request, JSON.stringify([owner, 'iridium', 1, true, null, true])],
+      );
+      const outcome = await redeem(conn, request, owner, 'iridium', 1, admin).then(
+        (remaining) => `spent, ${remaining} left`,
+        (error: Error) => error.message,
+      );
+      const [[state]] = await conn.query<mysql.RowDataPacket[]>(
+        `SELECT (SELECT available FROM roadmap_spin_balances WHERE web_user_id = ?) AS available,
+                (SELECT COUNT(*) FROM roadmap_spin_redemptions WHERE request_id = ?) AS redemptions`,
+        [owner, request],
+      );
+      return { outcome, ...state };
+    });
+    expect(seen).toEqual({ outcome: 'ROADMAP_NOT_SPIN_OWNER', available: 2, redemptions: 0 });
+    expect(await readSpins(db, owner)).toEqual({ iridium: 2 });
+    expect(await countRows('roadmap_spin_redemptions', request)).toBe(0);
+
+    expect(await roll(owner, 'iridium')).toBe(1);
+  });
 });
 
 async function redeem(
@@ -332,10 +363,11 @@ async function redeem(
   user: string,
   tier: string,
   spins: number,
+  actor = user,
 ): Promise<number> {
   const [sets] = await conn.query<[mysql.RowDataPacket[], mysql.ResultSetHeader]>(
     'CALL redeem_roadmap_spins(?, ?, ?, ?, ?)',
-    [user, request, user, tier, spins],
+    [actor, request, user, tier, spins],
   );
   return Number(sets[0][0].remaining);
 }

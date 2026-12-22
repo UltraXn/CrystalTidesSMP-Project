@@ -157,6 +157,11 @@ BEGIN
     RELEASE SAVEPOINT roadmap_transaction_guard;
   END;
 
+  -- An admin can roll for another user, but only the owner spends their own spins.
+  IF NOT (p_actor_id <=> p_web_user_id) THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ROADMAP_NOT_SPIN_OWNER';
+  END IF;
+
   -- request_params is the array rollGacha stores: [userId, tier, quantity, ...].
   SELECT COUNT(*) INTO v_matches FROM gacha_roll_receipts
     WHERE actor_id = p_actor_id AND request_id = p_request_id AND response IS NULL
