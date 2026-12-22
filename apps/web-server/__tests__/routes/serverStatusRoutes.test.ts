@@ -44,7 +44,7 @@ describe('Server Status Routes (/api/server/status)', () => {
 
   it('GET /api/server/status/live returns fallback offline status gracefully when ping fails', async () => {
     // Arrange
-    mockStatus.mockRejectedValueOnce(new Error('Connection timed out'));
+    mockStatus.mockRejectedValueOnce(new Error('connect ECONNREFUSED 192.0.2.10:25570'));
 
     // Act
     const res = await request(app).get('/api/server/status/live');
@@ -54,6 +54,8 @@ describe('Server Status Routes (/api/server/status)', () => {
     expect(() => serverStatusResponseSchema.parse(res.body)).not.toThrow();
     expect(res.body.online).toBe(false);
     expect(res.body.motd).toBe('Server Unreachable');
+    // The address behind the public name stays in the server log.
+    expect(res.text).not.toContain('192.0.2.10');
     expect(res.body.players.online).toBe(0);
   });
 });

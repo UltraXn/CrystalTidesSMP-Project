@@ -38,7 +38,6 @@ router.get('/live', async (req: Request, res: Response) => {
         max: 0,
         sample: [],
       },
-      error: message,
     });
   }
 });
