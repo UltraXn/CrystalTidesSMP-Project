@@ -37,7 +37,9 @@ export async function lockAccount(
     if (rows.length > 1) throw new Error('AMBIGUOUS_ACCOUNT');
     return rows[0];
   };
-  return (await search()) ?? (await search());
+  const found = await search();
+  if (found) return found;
+  return search();
 }
 
 /**
