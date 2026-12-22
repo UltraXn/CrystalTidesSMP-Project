@@ -23,7 +23,9 @@ export function UserRoleCell({ user: u, onRoleChange }: Readonly<UserRoleCellPro
     >
       <div style={{ position: 'relative' }}>
         <select
-          aria-label={t('admin.users.select_role', `Rol para ${u.username ?? 'usuario'}`)}
+          aria-label={t('admin.users.select_role', `Rol para ${u.username ?? 'usuario'}`, {
+            name: u.username ?? t('account.roles.user'),
+          })}
           className="admin-select-premium"
           style={{
             padding: '0.6rem 2.5rem 0.6rem 1rem',

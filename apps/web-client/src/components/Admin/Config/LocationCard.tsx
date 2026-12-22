@@ -64,6 +64,7 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             aria-label={t(
               'locations_manager.edit_location',
               `Editar localización: ${location.title}`,
+              { title: location.title },
             )}
             type="button"
             onClick={() => onEdit(location)}
@@ -88,6 +89,7 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             aria-label={t(
               'locations_manager.delete_location',
               `Eliminar localización: ${location.title}`,
+              { title: location.title },
             )}
             type="button"
             onClick={() => onDelete(location.id)}

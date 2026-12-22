@@ -250,7 +250,9 @@ function DesktopSidebar({ docs, activeTab, onSelectTab }: Readonly<DesktopSideba
           const isActive = activeTab === doc.id;
           return (
             <button
-              aria-label={t('admin.docs.view_doc', `Ver documento: ${doc.title}`)}
+              aria-label={t('admin.docs.view_doc', `Ver documento: ${doc.title}`, {
+                title: doc.title,
+              })}
               aria-current={isActive ? 'page' : undefined}
               type="button"
               key={doc.id}

@@ -436,7 +436,11 @@ export default function HeroBannerManager({
                 <Edit2 aria-hidden="true" />
               </button>
               <button
-                aria-label={t('admin.settings.hero.delete_slide', `Eliminar slide: ${slide.title}`)}
+                aria-label={t(
+                  'admin.settings.hero.delete_slide',
+                  `Eliminar slide: ${slide.title}`,
+                  { title: slide.title },
+                )}
                 type="button"
                 onClick={() => handleDelete(i)}
                 style={{

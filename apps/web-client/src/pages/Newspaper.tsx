@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import {
   Flame,
@@ -21,14 +22,12 @@ const TABS = {
   QUESTS: 'quests',
 } as const;
 
+type Translate = ReturnType<typeof useTranslation>['t'];
+
 type TabType = (typeof TABS)[keyof typeof TABS];
 
 const UI_STRINGS = {
   CMD_MISIONES: '/misiones',
-  DEFAULT_HEADLINE: 'Edición Oficial del Servidor',
-  FALLBACK_IMAGE_ALT: 'Imagen del Periódico',
-  INLINE_IMAGE_ALT: 'Imagen inline',
-  EDICION_PREFIX: 'EDICIÓN #',
 } as const;
 
 const STYLES = {
@@ -92,8 +91,8 @@ function isLeadingNoise(codePoint: number, firstChar: string): boolean {
   );
 }
 
-function cleanTitle(rawHeadline: string | undefined | null): string {
-  if (!rawHeadline) return UI_STRINGS.DEFAULT_HEADLINE;
+function cleanTitle(rawHeadline: string | undefined | null, t: Translate): string {
+  if (!rawHeadline) return t('newspaper.default_headline');
   let title = rawHeadline.replace(/^#+\s*/, '').trim();
   while (title.length > 0) {
     const codePoint = title.codePointAt(0);
@@ -137,12 +136,12 @@ async function fetchDailyQuests(): Promise<DailyQuest[]> {
   }
 }
 
-function renderImageBlock(trimmed: string, key: string): ReactNode {
+function renderImageBlock(trimmed: string, key: string, t: Translate): ReactNode {
   const match = /^!\[(.*?)\]\((.*?)\)$/.exec(trimmed);
   if (!match || !isSafeImageUrl(match[2])) {
     return null;
   }
-  const altText = match[1] || UI_STRINGS.FALLBACK_IMAGE_ALT;
+  const altText = match[1] || t('newspaper.image_alt');
   return (
     <figure key={key} className="my-6 space-y-2">
       <img
@@ -159,8 +158,8 @@ function renderImageBlock(trimmed: string, key: string): ReactNode {
   );
 }
 
-function renderHeading(trimmed: string, key: string): ReactNode {
-  const cleanHeading = cleanTitle(trimmed);
+function renderHeading(trimmed: string, key: string, t: Translate): ReactNode {
+  const cleanHeading = cleanTitle(trimmed, t);
   if (cleanHeading.toLowerCase().includes('titular sensacionalista') && cleanHeading.length < 35) {
     return null;
   }
@@ -168,7 +167,7 @@ function renderHeading(trimmed: string, key: string): ReactNode {
   return (
     <h3
       key={key}
-      className="flex items-center gap-3 border-b border-white/15 pb-3 pt-8 text-2xl font-black tracking-tight text-white text-balance sm:text-3xl"
+      className="flex items-center gap-3 text-balance border-b border-white/15 pb-3 pt-8 text-2xl font-black tracking-tight text-white sm:text-3xl"
     >
       {cleanHeading}
     </h3>
@@ -187,7 +186,7 @@ function renderListBlock(trimmed: string, key: string): ReactNode {
         return (
           <li
             key={`it_${itemText.slice(0, 20)}_${itemText.length}`}
-            className="text-sm text-slate-200 text-pretty sm:text-base"
+            className="text-pretty text-sm text-slate-200 sm:text-base"
           >
             {itemText}
           </li>
@@ -197,7 +196,7 @@ function renderListBlock(trimmed: string, key: string): ReactNode {
   );
 }
 
-function renderParagraph(trimmed: string, key: string): ReactNode {
+function renderParagraph(trimmed: string, key: string, t: Translate): ReactNode {
   const parts: ReactNode[] = [];
   let lastIdx = 0;
   const imageRegex = /!\[(.*?)\]\((.*?)\)/g;
@@ -213,7 +212,7 @@ function renderParagraph(trimmed: string, key: string): ReactNode {
         <img
           key={`img_inline_${imgMatch.index}`}
           src={imageUrl}
-          alt={altText || UI_STRINGS.INLINE_IMAGE_ALT}
+          alt={altText || t('newspaper.inline_image_alt')}
           className="max-h-100 my-4 w-full rounded-2xl border border-white/10 object-cover shadow-xl"
         />,
       );
@@ -229,47 +228,49 @@ function renderParagraph(trimmed: string, key: string): ReactNode {
   const content = parts.length > 0 ? parts : trimmed;
 
   return (
-    <p key={key} className="text-base/relaxed font-normal text-slate-200 text-pretty sm:text-lg">
+    <p key={key} className="text-pretty text-base/relaxed font-normal text-slate-200 sm:text-lg">
       {content}
     </p>
   );
 }
 
-function renderMarkdownBlock(para: string): ReactNode {
+function renderMarkdownBlock(para: string, t: Translate): ReactNode {
   const trimmed = para.trim();
   const elementKey = `para_${trimmed.slice(0, 15)}_${trimmed.length}`;
 
   if (trimmed.startsWith('![')) {
-    return renderImageBlock(trimmed, elementKey);
+    return renderImageBlock(trimmed, elementKey, t);
   }
 
   if (trimmed.startsWith('# ') || trimmed.startsWith('## ') || trimmed.startsWith('### ')) {
-    return renderHeading(trimmed, elementKey);
+    return renderHeading(trimmed, elementKey, t);
   }
 
   if (trimmed.startsWith('- ') || trimmed.startsWith('* ')) {
     return renderListBlock(trimmed, elementKey);
   }
 
-  return renderParagraph(trimmed, elementKey);
+  return renderParagraph(trimmed, elementKey, t);
 }
 
 /**
  * Renderizador de Markdown Enriquecido estilo Blog con soporte de Imágenes Inline `![alt](url)`
  */
 export function RichBlogMarkdownRenderer({ markdown }: Readonly<{ readonly markdown: string }>) {
+  const { t } = useTranslation();
   if (!markdown) return null;
 
   const paragraphs = markdown.split('\n\n').filter(Boolean);
 
   return (
     <div className="space-y-6 text-base/relaxed text-gray-200 sm:text-lg">
-      {paragraphs.map(renderMarkdownBlock)}
+      {paragraphs.map((para) => renderMarkdownBlock(para, t))}
     </div>
   );
 }
 
 function DailyQuestCard({ quest }: Readonly<{ readonly quest: DailyQuest }>) {
+  const { t } = useTranslation();
   return (
     <div className={`rounded-3xl p-6 ${STYLES.GLASS_PANEL} space-y-4`}>
       <div className="flex items-center justify-between">
@@ -284,14 +285,12 @@ function DailyQuestCard({ quest }: Readonly<{ readonly quest: DailyQuest }>) {
       </div>
 
       <div>
-        <h3 className="mb-1 text-lg font-bold text-white text-balance">{quest.title}</h3>
-        <p className="text-xs/relaxed text-slate-300 text-pretty">{quest.description}</p>
+        <h3 className="mb-1 text-balance text-lg font-bold text-white">{quest.title}</h3>
+        <p className="text-pretty text-xs/relaxed text-slate-300">{quest.description}</p>
       </div>
 
-      <div className="flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[11px] text-slate-300 tabular-nums">
-        <span>
-          Objetivo: {quest.target} x{quest.amount}
-        </span>
+      <div className="flex items-center justify-between border-t border-white/15 pt-3 font-mono text-[11px] tabular-nums text-slate-300">
+        <span>{t('newspaper.quests.target', { target: quest.target, amount: quest.amount })}</span>
         <span className={STYLES.TEXT_ACCENT}>{UI_STRINGS.CMD_MISIONES}</span>
       </div>
     </div>
@@ -305,11 +304,12 @@ function DailyQuestsBoard({
   readonly quests?: DailyQuest[];
   readonly isLoading: boolean;
 }>) {
+  const { t } = useTranslation();
   if (isLoading) {
     return (
       <div className="py-16 text-center text-sm text-gray-400">
         <RefreshCw className={`size-8 ${STYLES.TEXT_ACCENT} mx-auto mb-4 animate-spin`} />
-        Cargando misiones del día...
+        {t('newspaper.quests.loading_today')}
       </div>
     );
   }
@@ -318,12 +318,12 @@ function DailyQuestsBoard({
     <div className="space-y-6">
       <div className="space-y-2">
         <h2 className="text-3xl font-black uppercase tracking-tight text-white">
-          Tablón de Misiones Diarias
+          {t('newspaper.quests.board_title')}
         </h2>
         <p className="text-sm text-gray-400">
-          Completa misiones in-game ejecutando{' '}
-          <code className={STYLES.TEXT_ACCENT}>{UI_STRINGS.CMD_MISIONES}</code> para reclamar
-          KilluCoins (KC).
+          {t('newspaper.quests.hint_before')}{' '}
+          <code className={STYLES.TEXT_ACCENT}>{UI_STRINGS.CMD_MISIONES}</code>{' '}
+          {t('newspaper.quests.hint_after')}
         </p>
       </div>
 
@@ -345,6 +345,7 @@ function ArticleReaderHeader({
   readonly hasLiked: boolean;
   readonly onLike: (id: string) => void;
 }>) {
+  const { t } = useTranslation();
   const extraLikes = hasLiked ? 1 : 0;
   const likeBtnClass = hasLiked
     ? `${STYLES.BG_ACCENT} text-black shadow-lg shadow-(--accent)/20`
@@ -356,16 +357,16 @@ function ArticleReaderHeader({
         <span
           className={`bg-(--accent)/10 rounded-full px-3 py-1 ${STYLES.TEXT_ACCENT} border-(--accent)/35 border font-mono text-xs font-bold tabular-nums`}
         >
-          {UI_STRINGS.EDICION_PREFIX}
-          {edition.issue_number}
+          {t('newspaper.edition', { number: edition.issue_number })}
         </span>
-        <span className="flex items-center gap-1 text-xs text-slate-300 tabular-nums">
-          <Clock aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> {edition.issue_date}
+        <span className="flex items-center gap-1 text-xs tabular-nums text-slate-300">
+          <Clock aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} />{' '}
+          {edition.issue_date}
         </span>
       </div>
 
-      <h1 className="text-[clamp(1.85rem,1.3rem+2.2vw,3rem)]/tight font-black tracking-tight text-white text-balance">
-        {cleanTitle(edition.headline)}
+      <h1 className="text-balance text-[clamp(1.85rem,1.3rem+2.2vw,3rem)]/tight font-black tracking-tight text-white">
+        {cleanTitle(edition.headline, t)}
       </h1>
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-y border-white/15 py-4">
@@ -377,7 +378,9 @@ function ArticleReaderHeader({
             <User className={`size-5 ${STYLES.TEXT_ACCENT}`} />
           </div>
           <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-white">Prensa Oficial</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-white">
+              {t('newspaper.official_press')}
+            </p>
             <p className="text-[11px] text-slate-300">CrystalTides SMP</p>
           </div>
         </div>
@@ -385,10 +388,10 @@ function ArticleReaderHeader({
         <button
           type="button"
           onClick={() => onLike(edition.id)}
-          className={`flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-xs font-bold tabular-nums transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${likeBtnClass}`}
+          className={`focus-visible:outline-(--accent) flex min-h-10 cursor-pointer items-center gap-2 rounded-full px-5 py-2 text-xs font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] ${likeBtnClass}`}
         >
           <Flame aria-hidden="true" className="size-4" />
-          {edition.likes_count + extraLikes} Likes
+          {t('newspaper.likes', { total: edition.likes_count + extraLikes })}
         </button>
       </div>
     </div>
@@ -433,7 +436,8 @@ function HeroArticleCard({
   readonly onRead: (art: NewspaperEdition) => void;
   readonly onLike: (id: string) => void;
 }>) {
-  const headline = cleanTitle(hero.headline);
+  const { t } = useTranslation();
+  const headline = cleanTitle(hero.headline, t);
 
   return (
     <article className="group space-y-6">
@@ -445,28 +449,31 @@ function HeroArticleCard({
         />
         <div className="bg-linear-to-t absolute inset-0 from-black via-black/30 to-transparent" />
         <span
-          className={`absolute left-4 top-4 rounded-full border border-white/15 bg-black/85 px-4 py-1.5 text-xs font-black backdrop-blur-md tabular-nums sm:left-6 sm:top-6 ${STYLES.TEXT_ACCENT} flex items-center gap-1.5 uppercase tracking-widest`}
+          className={`absolute left-4 top-4 rounded-full border border-white/15 bg-black/85 px-4 py-1.5 text-xs font-black tabular-nums backdrop-blur-md sm:left-6 sm:top-6 ${STYLES.TEXT_ACCENT} flex items-center gap-1.5 uppercase tracking-widest`}
         >
-          <NewspaperIcon aria-hidden="true" className="size-3.5" /> EDICIÓN DESTACADA #{hero.issue_number}
+          <NewspaperIcon aria-hidden="true" className="size-3.5" />{' '}
+          {t('newspaper.featured_edition', { number: hero.issue_number })}
         </span>
       </div>
 
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center gap-4 font-mono text-xs text-slate-300 tabular-nums">
+        <div className="flex flex-wrap items-center gap-4 font-mono text-xs tabular-nums text-slate-300">
           <span className="flex items-center gap-1">
-            <Calendar aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> {hero.issue_date}
+            <Calendar aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} />{' '}
+            {hero.issue_date}
           </span>
           <span aria-hidden="true">•</span>
           <span className="flex items-center gap-1">
-            <User aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} /> Staff
+            <User aria-hidden="true" className={`size-3.5 ${STYLES.TEXT_ACCENT}`} />{' '}
+            {t('newspaper.author')}
           </span>
         </div>
 
-        <h1 className="group-hover:text-(--accent) text-[clamp(1.85rem,1.3rem+2.2vw,3rem)]/tight font-black tracking-tight text-white text-balance transition-colors">
+        <h1 className="group-hover:text-(--accent) text-balance text-[clamp(1.85rem,1.3rem+2.2vw,3rem)]/tight font-black tracking-tight text-white transition-colors">
           {headline}
         </h1>
 
-        <p className="text-base/relaxed font-normal text-slate-200 text-pretty sm:text-lg">
+        <p className="text-pretty text-base/relaxed font-normal text-slate-200 sm:text-lg">
           {hero.front_page_summary}
         </p>
 
@@ -474,18 +481,18 @@ function HeroArticleCard({
           <button
             type="button"
             onClick={() => onRead(hero)}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-2xl px-6 py-3.5 ${STYLES.BG_ACCENT} shadow-(--accent)/20 cursor-pointer text-xs font-black uppercase tracking-widest text-black shadow-lg transition-transform hover:scale-105 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)`}
+            className={`inline-flex min-h-11 items-center gap-2 rounded-2xl px-6 py-3.5 ${STYLES.BG_ACCENT} shadow-(--accent)/20 focus-visible:outline-offset-3 focus-visible:outline-(--accent) cursor-pointer text-xs font-black uppercase tracking-widest text-black shadow-lg transition-transform hover:scale-105 focus-visible:outline-2 active:scale-[0.96]`}
           >
-            Leer Artículo Completo <ArrowRight aria-hidden="true" className="size-4" />
+            {t('newspaper.read_full')} <ArrowRight aria-hidden="true" className="size-4" />
           </button>
 
           <button
             type="button"
             onClick={() => onLike(hero.id)}
-            className="flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-5 py-3.5 text-xs font-bold text-slate-200 tabular-nums transition-colors hover:bg-white/20 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+            className="focus-visible:outline-offset-3 focus-visible:outline-(--accent) flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl border border-white/15 bg-white/10 px-5 py-3.5 text-xs font-bold tabular-nums text-slate-200 transition-colors hover:bg-white/20 focus-visible:outline-2 active:scale-[0.96]"
           >
             <Flame aria-hidden="true" className="size-4 text-amber-400" />
-            {likes} Likes
+            {t('newspaper.likes', { total: likes })}
           </button>
         </div>
       </div>
@@ -502,11 +509,12 @@ function CatalogCard({
   readonly idx: number;
   readonly onSelect: (art: NewspaperEdition) => void;
 }>) {
+  const { t } = useTranslation();
   return (
     <button
       type="button"
       onClick={() => onSelect(art)}
-      className="hover:border-(--accent)/40 group flex min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/15 bg-black/45 text-left shadow-xl backdrop-blur-xl transition-[border-color,transform] duration-300 hover:-translate-y-1 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+      className="hover:border-(--accent)/40 focus-visible:outline-(--accent) group flex min-w-0 cursor-pointer flex-col justify-between overflow-hidden rounded-3xl border border-white/15 bg-black/45 text-left shadow-xl backdrop-blur-xl transition-[border-color,transform] duration-300 hover:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98]"
     >
       <div className="relative aspect-video w-full overflow-hidden bg-black/50">
         <img
@@ -517,20 +525,21 @@ function CatalogCard({
           className="group-hover:scale-108 size-full object-cover transition-transform duration-700"
         />
         <div
-          className={`absolute left-4 top-4 rounded-full border border-white/15 bg-black/85 px-3 py-1 text-[11px] font-black backdrop-blur-md tabular-nums ${STYLES.TEXT_ACCENT} uppercase tracking-widest`}
+          className={`absolute left-4 top-4 rounded-full border border-white/15 bg-black/85 px-3 py-1 text-[11px] font-black tabular-nums backdrop-blur-md ${STYLES.TEXT_ACCENT} uppercase tracking-widest`}
         >
-          {UI_STRINGS.EDICION_PREFIX}
-          {art.issue_number}
+          {t('newspaper.edition', { number: art.issue_number })}
         </div>
       </div>
 
       <div className="flex grow flex-col justify-between space-y-3 p-6">
         <div className="space-y-2">
-          <span className="font-mono text-[11px] text-slate-300 tabular-nums">{art.issue_date}</span>
-          <h3 className="group-hover:text-(--accent) line-clamp-2 text-base/snug font-bold text-white text-balance transition-colors">
-            {cleanTitle(art.headline)}
+          <span className="font-mono text-[11px] tabular-nums text-slate-300">
+            {art.issue_date}
+          </span>
+          <h3 className="group-hover:text-(--accent) line-clamp-2 text-balance text-base/snug font-bold text-white transition-colors">
+            {cleanTitle(art.headline, t)}
           </h3>
-          <p className="line-clamp-3 text-xs/relaxed text-slate-300 text-pretty">
+          <p className="line-clamp-3 text-pretty text-xs/relaxed text-slate-300">
             {art.front_page_summary}
           </p>
         </div>
@@ -538,8 +547,11 @@ function CatalogCard({
         <div
           className={`flex items-center justify-between border-t border-white/15 pt-3 text-xs font-bold ${STYLES.TEXT_ACCENT}`}
         >
-          <span>Leer Noticia</span>
-          <ArrowRight aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-1" />
+          <span>{t('newspaper.read_news')}</span>
+          <ArrowRight
+            aria-hidden="true"
+            className="size-4 transition-transform group-hover:translate-x-1"
+          />
         </div>
       </div>
     </button>
@@ -553,8 +565,9 @@ function ArticlesCatalog({
   readonly articles: NewspaperEdition[];
   readonly onSelect: (art: NewspaperEdition) => void;
 }>) {
+  const { t } = useTranslation();
   if (articles.length === 0) {
-    return <p className="text-sm text-gray-400">No hay ediciones anteriores archivadas.</p>;
+    return <p className="text-sm text-gray-400">{t('newspaper.no_archive')}</p>;
   }
 
   return (
@@ -573,17 +586,18 @@ function SidebarQuestsList({
   readonly quests?: DailyQuest[];
   readonly isLoading: boolean;
 }>) {
+  const { t } = useTranslation();
   if (isLoading) {
     return (
       <div className="p-6 text-center text-xs text-gray-400">
         <RefreshCw className={`size-5 ${STYLES.TEXT_ACCENT} mx-auto mb-2 animate-spin`} />
-        Cargando misiones...
+        {t('newspaper.quests.loading')}
       </div>
     );
   }
 
   if (!quests || quests.length === 0) {
-    return <p className="text-xs text-gray-400">No hay misiones activas por hoy.</p>;
+    return <p className="text-xs text-gray-400">{t('newspaper.quests.empty')}</p>;
   }
 
   return (
@@ -610,12 +624,14 @@ function RecentEditionsList({
   readonly articles: NewspaperEdition[];
   readonly onSelectArticle: (art: NewspaperEdition) => void;
 }>) {
+  const { t } = useTranslation();
   if (articles.length === 0) return null;
 
   return (
     <div className={`rounded-3xl p-6 ${STYLES.GLASS_PANEL} space-y-4`}>
       <h2 className="flex items-center gap-2 border-b border-white/15 pb-3 text-base font-black uppercase tracking-wider text-white">
-        <BookOpen aria-hidden="true" className={`size-4 ${STYLES.TEXT_ACCENT}`} /> Ediciones Recientes
+        <BookOpen aria-hidden="true" className={`size-4 ${STYLES.TEXT_ACCENT}`} />{' '}
+        {t('newspaper.recent_editions')}
       </h2>
 
       <div className="space-y-3">
@@ -624,7 +640,7 @@ function RecentEditionsList({
             type="button"
             key={art.id}
             onClick={() => onSelectArticle(art)}
-            className="group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+            className="focus-visible:outline-(--accent) group flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-2xl p-2 text-left transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <img
               src={getCoverImage(art, idx + 1)}
@@ -637,13 +653,12 @@ function RecentEditionsList({
             />
             <div className="min-w-0 grow">
               <span className={`font-mono text-[11px] tabular-nums ${STYLES.TEXT_ACCENT}`}>
-                {UI_STRINGS.EDICION_PREFIX}
-                {art.issue_number}
+                {t('newspaper.edition', { number: art.issue_number })}
               </span>
               <h3 className="group-hover:text-(--accent) line-clamp-1 text-xs font-bold text-white transition-colors">
-                {cleanTitle(art.headline)}
+                {cleanTitle(art.headline, t)}
               </h3>
-              <span className="text-[11px] text-slate-300 tabular-nums">{art.issue_date}</span>
+              <span className="text-[11px] tabular-nums text-slate-300">{art.issue_date}</span>
             </div>
           </button>
         ))}
@@ -663,12 +678,14 @@ function SidebarWidgets({
   readonly allArticles: NewspaperEdition[];
   readonly onSelectArticle: (art: NewspaperEdition) => void;
 }>) {
+  const { t } = useTranslation();
   return (
     <div className="sticky top-28 space-y-8 lg:col-span-4">
       <div className={`rounded-3xl p-6 ${STYLES.GLASS_PANEL} space-y-4`}>
         <div className="flex items-center justify-between border-b border-white/15 pb-3">
           <h2 className="flex items-center gap-2 text-base font-black uppercase tracking-wider text-white">
-            <Swords aria-hidden="true" className={`size-4 ${STYLES.TEXT_ACCENT}`} /> Misiones Diarias
+            <Swords aria-hidden="true" className={`size-4 ${STYLES.TEXT_ACCENT}`} />{' '}
+            {t('newspaper.quests.daily')}
           </h2>
           <span
             className={`font-mono text-[11px] ${STYLES.TEXT_ACCENT} bg-(--accent)/10 border-(--accent)/35 rounded-full border px-2 py-0.5`}
@@ -704,6 +721,7 @@ function MainArticlesFeed({
   readonly onLike: (id: string) => void;
   readonly onSelectEdition: (art: NewspaperEdition) => void;
 }>) {
+  const { t } = useTranslation();
   if (readingEdition) {
     return <ArticleReader edition={readingEdition} hasLiked={hasLiked} onLike={onLike} />;
   }
@@ -713,7 +731,7 @@ function MainArticlesFeed({
       {loadingLatest && (
         <div className={`rounded-3xl p-16 text-center ${STYLES.GLASS_PANEL}`}>
           <RefreshCw className={`size-8 ${STYLES.TEXT_ACCENT} mx-auto mb-4 animate-spin`} />
-          <p className="text-sm text-gray-400">Cargando artículo principal...</p>
+          <p className="text-sm text-gray-400">{t('newspaper.loading_article')}</p>
         </div>
       )}
 
@@ -722,8 +740,9 @@ function MainArticlesFeed({
       )}
 
       <div className="space-y-6 border-t border-white/15 pt-6">
-        <h2 className="flex items-center gap-2 text-2xl font-black uppercase tracking-tight text-white text-balance">
-          <BookOpen aria-hidden="true" className={`size-6 ${STYLES.TEXT_ACCENT}`} /> Catálogo de Noticias
+        <h2 className="flex items-center gap-2 text-balance text-2xl font-black uppercase tracking-tight text-white">
+          <BookOpen aria-hidden="true" className={`size-6 ${STYLES.TEXT_ACCENT}`} />{' '}
+          {t('newspaper.catalog')}
         </h2>
 
         <ArticlesCatalog articles={allArticles} onSelect={onSelectEdition} />
@@ -745,6 +764,7 @@ function TabNavigation({
   readonly onTabChange: (tab: TabType) => void;
   readonly onReturn: () => void;
 }>) {
+  const { t } = useTranslation();
   const blogTabStyle =
     activeTab === TABS.BLOG
       ? `${STYLES.BG_ACCENT} text-black shadow-lg shadow-(--accent)/20`
@@ -762,17 +782,18 @@ function TabNavigation({
           type="button"
           aria-pressed={activeTab === TABS.BLOG}
           onClick={() => onTabChange(TABS.BLOG)}
-          className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase tracking-widest transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${blogTabStyle}`}
+          className={`focus-visible:outline-(--accent) flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] ${blogTabStyle}`}
         >
-          <NewspaperIcon aria-hidden="true" className="size-4" /> Noticias & Artículos
+          <NewspaperIcon aria-hidden="true" className="size-4" /> {t('newspaper.tab_news')}
         </button>
         <button
           type="button"
           aria-pressed={activeTab === TABS.QUESTS}
           onClick={() => onTabChange(TABS.QUESTS)}
-          className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase tracking-widest tabular-nums transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${questsTabStyle}`}
+          className={`focus-visible:outline-(--accent) flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-xs font-black uppercase tabular-nums tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] ${questsTabStyle}`}
         >
-          <Swords aria-hidden="true" className="size-4" /> Misiones del Gremio ({questCount})
+          <Swords aria-hidden="true" className="size-4" />{' '}
+          {t('newspaper.tab_quests', { total: questCount })}
         </button>
       </div>
 
@@ -780,9 +801,9 @@ function TabNavigation({
         <button
           type="button"
           onClick={onReturn}
-          className={`min-h-10 cursor-pointer font-mono text-xs ${STYLES.TEXT_ACCENT} flex items-center gap-1 rounded-lg px-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)`}
+          className={`min-h-10 cursor-pointer font-mono text-xs ${STYLES.TEXT_ACCENT} focus-visible:outline-(--accent) flex items-center gap-1 rounded-lg px-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2`}
         >
-          ← Volver a Portada
+          ← {t('newspaper.back_to_cover')}
         </button>
       )}
     </div>

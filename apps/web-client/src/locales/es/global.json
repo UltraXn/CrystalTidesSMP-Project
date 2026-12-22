@@ -403,7 +403,21 @@
     "remove": "Remover",
     "language_selector": "Seleccionar idioma",
     "confirm_delete_title": "Confirmar eliminación",
-    "confirm_delete_msg": "¿Estás seguro de que deseas eliminar este elemento?"
+    "confirm_delete_msg": "¿Estás seguro de que deseas eliminar este elemento?",
+    "generating": "Generando...",
+    "uploading": "Subiendo...",
+    "pagination": "Paginación",
+    "previous": "Página anterior",
+    "page_number": "Página {{page}}",
+    "next": "Página siguiente",
+    "prev_page": "Página anterior",
+    "next_page": "Página siguiente",
+    "dismiss": "Descartar notificación",
+    "saving": "Guardando...",
+    "searching": "Buscando...",
+    "home": "Inicio",
+    "submit": "Enviar",
+    "image_upload_error": "Error al subir imagen. Verifica permisos o consola."
   },
   "forum_category": {
     "back_link": "Volver al Foro",
@@ -425,7 +439,8 @@
       "loading_model": "Cargando 3D...",
       "reset_camera": "Reiniciar cámara",
       "fullscreen": "Pantalla completa"
-    }
+    },
+    "loading_catalog": "Abriendo los tomos de la Wiki..."
   },
   "forum_thread": {
     "back_link": "Volver",
@@ -448,7 +463,11 @@
       "title": "¿Estás seguro?",
       "thread_desc": "Esta acción eliminará el tema y todas sus respuestas permanentemente.",
       "post_desc": "Esta acción eliminará este comentario permanentemente."
-    }
+    },
+    "edit_comment": "Editar comentario",
+    "delete_comment": "Eliminar comentario",
+    "edit_title": "Editar título del tema",
+    "edit_content": "Editar contenido del tema"
   },
   "create_thread": {
     "title": "Crear Nuevo Tema",
@@ -512,7 +531,9 @@
     "mobile_menu_dialog": "Menú de navegación",
     "aria_close_menu": "Cerrar menú",
     "tagline": "CRYSTALTIDES SMP — EXPLORA EL ABISMO",
-    "aria_social": "Redes sociales"
+    "aria_social": "Redes sociales",
+    "account_menu": "Cuenta",
+    "launcher": "LAUNCHER"
   },
   "features": {
     "economy_title": "Economía Dinámica",
@@ -542,7 +563,12 @@
     "faq": {
       "join_a": "Puedes ingresar directamente desde tu cliente de Minecraft Java 1.21+ conectándote a la IP mc.crystaltidessmp.net. También puedes descargar nuestro Launcher Oficial para contar con optimizaciones gráficas, mods de sonido y texturas exclusivas instaladas de forma automática en 1-click.",
       "bedrock_q": "¿Qué versión y edición de Minecraft necesito para jugar?",
-      "bedrock_a": "CrystalTides SMP es exclusivo para Minecraft Java Edition 1.21+ (PC: Windows, macOS y Linux). No contamos con soporte para Bedrock Edition para garantizar compatibilidad total con nuestros modelos 3D, jefes y mecánicas personalizadas."
+      "bedrock_a": "CrystalTides SMP es exclusivo para Minecraft Java Edition 1.21+ (PC: Windows, macOS y Linux). No contamos con soporte para Bedrock Edition para garantizar compatibilidad total con nuestros modelos 3D, jefes y mecánicas personalizadas.",
+      "footer_q": "¿Tienes alguna otra duda o consulta?",
+      "footer_a": "Nuestra comunidad y equipo de Staff están siempre disponibles en Discord.",
+      "join_discord": "Ir a Discord",
+      "section_title": "Preguntas Frecuentes",
+      "section_subtitle": "Resolvemos las dudas más habituales sobre conexión, compatibilidad, reglas y el launcher de CrystalTides SMP."
     }
   },
   "footer": {
@@ -563,7 +589,8 @@
     "tos": "Términos de Servicio",
     "rankings": "Rankings Globales",
     "vote": "Votar por el Servidor",
-    "discord": "Discord Oficial"
+    "discord": "Discord Oficial",
+    "aria_scroll_top": "Volver arriba"
   },
   "policies": {
     "contact_support_msg": "¿Tienes dudas sobre nuestras políticas?",
@@ -681,7 +708,15 @@
     "donors": "DONADORES",
     "no_results": "No se encontraron resultados",
     "command_palette_hint": "Usa las flechas para navegar",
-    "section_admin": "Administración"
+    "section_admin": "Administración",
+    "home": "Inicio",
+    "account": "Mi Cuenta",
+    "staff": "Staff",
+    "map": "Mapa",
+    "forum": "Foro",
+    "support": "Soporte",
+    "command_palette": "Paleta de comandos",
+    "search_commands_placeholder": "Busca un comando o página..."
   },
   "history_section": {
     "title": "Historia de CrystalTides SMP",
@@ -1097,7 +1132,8 @@
       "neroferno": "Neroferno",
       "killu": "Killu",
       "developer": "Developer",
-      "staff": "Staff"
+      "staff": "Staff",
+      "moderator": "Moderador"
     },
     "nav": {
       "profile": "Ver Perfil",
@@ -1310,7 +1346,8 @@
       "mc_code_placeholder": "CÓDIGO 6 DÍGITOS",
       "verify_mc_code": "Verificar código de Minecraft",
       "discord_code_label": "Código de verificación de Discord",
-      "verify_discord_code": "Verificar código de Discord"
+      "verify_discord_code": "Verificar código de Discord",
+      "or_bot_code": "O CÓDIGO DE BOT"
     },
     "settings": {
       "title": "Configuración",
@@ -1352,7 +1389,11 @@
       "kofi_ph": "URL de Ko-Fi",
       "pass_mismatch": "Las contraseñas no coinciden",
       "pass_min_chars": "Mínimo 6 caracteres",
-      "success_profile": "Perfil actualizado correctamente"
+      "success_profile": "Perfil actualizado correctamente",
+      "password_mismatch": "Las contraseñas no coinciden",
+      "password_min": "Mínimo 6 caracteres",
+      "error_privacy": "Error al actualizar privacidad",
+      "error_profile": "Error al guardar el perfil"
     },
     "admin_panel": "Panel Admin",
     "security": {
@@ -1379,7 +1420,8 @@
       "copy_secret": "Copiar clave secreta"
     },
     "edit_name": "Editar nombre",
-    "share_achievement": "Compartir Logro"
+    "share_achievement": "Compartir Logro",
+    "upload_avatar": "Subir avatar"
   },
   "profile": {
     "not_found": "Usuario no encontrado",
@@ -1490,7 +1532,9 @@
       "donations": "Gestión de Donaciones",
       "wiki": "Editor de Wiki / Gamepedia",
       "locations": "Gestor de Lugares y Lore",
-      "roadmap": "Roadmap y Recompensas del Launcher"
+      "roadmap": "Roadmap y Recompensas del Launcher",
+      "overview": "Resumen General",
+      "gacha_dev": "Gacha (Desarrollo)"
     },
     "polls": {
       "title": "Gestor de Encuestas",
@@ -1543,7 +1587,8 @@
         "success": "¡Encuesta lanzada!",
         "error_options": "Necesitas al menos 2 opciones",
         "error_create": "Error al crear encuesta",
-        "days": "días"
+        "days": "días",
+        "update": "Actualizar"
       },
       "form_extras": {
         "title_es": "Título (Español)",
@@ -1558,7 +1603,8 @@
         "translate_option": "Traducir opción"
       },
       "confirm_close": "¿Estás seguro de finalizar la encuesta activa?",
-      "history_table_label": "Historial de encuestas"
+      "history_table_label": "Historial de encuestas",
+      "edit_title": "Editar Encuesta"
     },
     "docs": {
       "titles": {
@@ -1619,7 +1665,13 @@
       "placeholder": "Escribe la documentación usando Markdown...",
       "save_error": "Error al guardar la documentación",
       "reset_confirm": "¿Estás seguro de que quieres restablecer esta sección a los valores predeterminados?",
-      "loading": "Cargando documentación..."
+      "loading": "Cargando documentación...",
+      "view_doc": "Ver documento: {{title}}",
+      "toggle_doc_menu": "Alternar menú de documentación",
+      "edit_content": "Editar contenido de la documentación",
+      "image_uploaded": "Imagen subida correctamente",
+      "upload_error": "Error al subir la imagen",
+      "reset_confirm_title": "Restablecer Sección"
     },
     "staff_hub": {
       "title": "Staff Hub",
@@ -1686,7 +1738,10 @@
           "event": "Evento",
           "all_day": "Todo el día",
           "no_events": "No hay tareas en este rango"
-        }
+        },
+        "edit_task": "Editar tarea: {{title}}",
+        "delete_task": "Eliminar tarea: {{title}}",
+        "add_to_calendar_title": "Añadir el calendario de CrystalTides a tu Google Calendar"
       },
       "notes": {
         "title": "Notas Rápidas",
@@ -1702,6 +1757,11 @@
           "msg": "Esta acción no se puede deshacer.",
           "confirm": "Sí, Eliminar"
         }
+      },
+      "calendar": {
+        "prev": "Periodo anterior",
+        "next": "Periodo siguiente",
+        "view_selector": "Seleccionar vista del calendario"
       }
     },
     "wiki": {
@@ -1746,13 +1806,16 @@
       "tab_editor": "Editor",
       "tab_preview": "Vista Previa en Vivo",
       "char_count": "caracteres",
-      "img_label": "Imagen de Portada (Opcional)"
+      "img_label": "Imagen de Portada (Opcional)",
+      "delete_title": "Eliminar Artículo"
     },
     "2fa": {
       "title": "Verificación de Seguridad",
       "desc": "Ingresa tu código 2FA para acceder al Panel Administrativo.",
       "verify": "Verificar Acceso",
-      "code_label": "Código de autenticación 2FA"
+      "code_label": "Código de autenticación 2FA",
+      "error_retry": "Código incorrecto. Inténtalo de nuevo.",
+      "close": "Cerrar modal de autenticación"
     },
     "dashboard": {
       "stats": {
@@ -1795,7 +1858,8 @@
         "dnd_status": "NO MOLESTAR",
         "playing_badge": "JUGANDO",
         "playing_mc": "Jugando en Minecraft"
-      }
+      },
+      "partial_error": "Algunas métricas del servidor no pudieron cargarse; mostrando valores seguros."
     },
     "tickets": {
       "search_placeholder": "Buscar tickets...",
@@ -1840,7 +1904,8 @@
         "no_history": "No hay mensajes en el historial.",
         "reply_placeholder": "Escribe una respuesta para el usuario...",
         "closed_msg": "Este ticket está cerrado. Reábrelo para responder.",
-        "delete_confirm": "¿Estás seguro de que quieres eliminar este ticket? Esta acción no se puede deshacer."
+        "delete_confirm": "¿Estás seguro de que quieres eliminar este ticket? Esta acción no se puede deshacer.",
+        "send_reply": "Enviar respuesta"
       },
       "view_details_tooltip": "Ver Detalles",
       "subject_ph": "Ej: No puedo entrar al server",
@@ -1877,7 +1942,9 @@
         "h": "Horas",
         "d": "Días",
         "mo": "Meses"
-      }
+      },
+      "select_all": "Seleccionar todos los tickets",
+      "select_ticket": "Seleccionar ticket #{{id}}"
     },
     "donations": {
       "title": "Gestión de Donaciones",
@@ -1925,7 +1992,11 @@
       "table": {
         "actions": "Acciones"
       },
-      "table_label": "Tabla de donaciones"
+      "table_label": "Tabla de donaciones",
+      "edit_donation": "Editar donación de {{name}}",
+      "delete_donation": "Eliminar donación de {{name}}",
+      "sim_success": "Donación simulada con éxito. Revisa el carrusel en el inicio.",
+      "test_btn": "Simular Donación"
     },
     "suggestions": {
       "title": "Buzón de Sugerencias",
@@ -2073,17 +2144,22 @@
         "config_en": "Versión en Inglés",
         "content_es_ph": "Desarrolla la noticia aquí...",
         "title_es_ph": "Escribe un título impactante...",
-        "title_en_ph": "Título atractivo en inglés..."
+        "title_en_ph": "Título atractivo en inglés...",
+        "content_en_ph": "Desarrolla el contenido de la noticia en inglés...",
+        "config_es": "Contenido en Español"
       },
       "no_cover_image": "SIN IMAGEN PORTADA",
-      "upload_image": "Subir imagen"
+      "upload_image": "Subir imagen",
+      "empty_search_desc": "No se han encontrado noticias que coincidan con tu búsqueda o aún no hay entradas.",
+      "upload_content_image": "Subir imagen para el contenido de la noticia"
     },
     "alerts": {
       "error_title": "¡Ups! Algo salió mal",
       "success_title": "¡Éxito!",
       "warning_title": "Atención",
       "confirm_title": "¿Estás seguro?",
-      "accept": "Aceptar"
+      "accept": "Aceptar",
+      "info_title": "Información"
     },
     "users": {
       "title": "Gestión de Usuarios",
@@ -2118,7 +2194,15 @@
       "achievement_noun": "logro",
       "assign_medals": "Asigna medallas especiales a este usuario",
       "medal_noun": "medalla",
-      "subtitle": "Gestiona los permisos y medallas de la comunidad"
+      "subtitle": "Gestiona los permisos y medallas de la comunidad",
+      "achievements_of": "Logros de",
+      "assign_achievements": "Asigna logros especiales manuales",
+      "no_achievements": "No hay logros definidos",
+      "save_achievements": "Guardar Logros",
+      "medals_achievements": "Medallas y Logros",
+      "achievements": "Logros",
+      "select_role": "Rol para {{name}}",
+      "error_update": "Error al actualizar"
     },
     "staff": {
       "manager_title": "Gestión del Staff",
@@ -2149,7 +2233,8 @@
         "bio_ph": "Breve descripción...",
         "save_changes": "Guardar Cambios",
         "cancel": "Cancelar",
-        "mc_nick_label": "Nick MC (Opcional - Para Skin/Status)"
+        "mc_nick_label": "Nick MC (Opcional - Para Skin/Status)",
+        "mc_nick_ph": "Ej: Neroferno (Dejar vacío si es igual al nombre)"
       },
       "confirm_modal": {
         "title": "Confirmar Sincronización",
@@ -2178,7 +2263,8 @@
       "delete_member": "Eliminar a",
       "drag_reorder": "Arrastrar para reordenar",
       "edit_member": "Editar a",
-      "no_description": "Sin descripción"
+      "no_description": "Sin descripción",
+      "avatar_tip": "Usa un Nickname (Premium) o una URL directa al avatar/cabeza."
     },
     "gamification": {
       "medals_tab": "Medallas",
@@ -2201,7 +2287,24 @@
       "translate_btn": "Auto-traducir",
       "translate_title": "Traducir automáticamente (vía MyMemory API)",
       "translating": "Traduciendo...",
-      "version_en": "VERSIÓN INGLÉS"
+      "version_en": "VERSIÓN INGLÉS",
+      "select_icon": "Icono de la medalla",
+      "select_color": "Color de la medalla",
+      "name_es": "Nombre de la medalla en español",
+      "desc_es": "Descripción de la medalla en español",
+      "auto_translate": "Traducir medalla automáticamente al inglés",
+      "name_en": "Nombre de la medalla en inglés",
+      "desc_en": "Descripción de la medalla en inglés",
+      "image_url": "URL manual de imagen de la medalla",
+      "icon_input": "Icono o emoji del logro",
+      "achievement_name_es": "Nombre del logro en español",
+      "criteria_es": "Criterio del logro en español",
+      "achievement_desc_es": "Descripción del logro en español",
+      "auto_translate_achievement": "Traducir logro automáticamente al inglés",
+      "achievement_name_en": "Nombre del logro en inglés",
+      "criteria_en": "Criterio del logro en inglés",
+      "achievement_desc_en": "Descripción del logro en inglés",
+      "tabs": "Secciones de gamificación"
     },
     "settings": {
       "loading": "Cargando configuración...",
@@ -2241,7 +2344,8 @@
         "rules": "Editor de Reglas",
         "donors": "Gestor de Donadores (Carrusel)",
         "donations": "Historial de Donaciones",
-        "console": "Consola Segura (RCON)"
+        "console": "Consola Segura (RCON)",
+        "policies": "Políticas del Sitio"
       },
       "maintenance_label": "MANTENIMIENTO",
       "recruitment": {
@@ -2250,7 +2354,8 @@
         "status_closed": "CERRADO",
         "status_label": "Estado de postulaciones",
         "link_label": "Enlace al Formulario",
-        "link_ph": "https://forms.google.com/..."
+        "link_ph": "https://forms.google.com/...",
+        "toggle": "Alternar estado de reclutamiento"
       },
       "broadcast": {
         "title": "Alertas Globales",
@@ -2279,7 +2384,10 @@
         "save_btn": "Guardar Cambios",
         "cancel_btn": "Cancelar",
         "no_slides": "No hay banners activos.",
-        "delete_confirm": "¿Borrar este slide?"
+        "delete_confirm": "¿Borrar este slide?",
+        "upload_image": "Subir imagen de banner",
+        "upload_image_btn": "Subir imagen de banner desde archivo",
+        "delete_slide": "Eliminar slide: {{title}}"
       },
       "rules": {
         "title": "Reglamento del Servidor",
@@ -2298,7 +2406,34 @@
         "confirm_delete_msg": "¿Estás seguro de que deseas eliminar esta regla?",
         "export_btn": "Exportar",
         "import_btn": "Importar",
-        "new_rule": "Nueva Regla"
+        "new_rule": "Nueva Regla",
+        "title_es": "Título (Español)",
+        "translate_to_en": "Traducir a EN",
+        "title_en": "Título (Inglés)",
+        "translate_to_es": "Traducir a ES",
+        "content_es": "Contenido / Descripción (Español)",
+        "content_en": "Contenido / Descripción (Inglés)",
+        "cancel_btn": "Cancelar",
+        "category_label": "Categoría",
+        "order_label": "Orden (Prioridad)",
+        "color_label": "Color Representativo",
+        "color_hex": "Código hexadecimal del color",
+        "edit_rule": "Editar regla: {{title}}",
+        "delete_rule": "Eliminar regla: {{title}}",
+        "loading": "Cargando reglas del servidor...",
+        "title_editor": "Editor de Reglas del Servidor",
+        "desc_editor": "Gestiona las normativas que se muestran en /reglas",
+        "export_title": "Exportar reglas (JSON)",
+        "import_title": "Importar reglas (JSON)",
+        "no_rules": "No hay reglas definidas. Crea la primera regla.",
+        "translate_error": "Error al traducir",
+        "validation_error": "Por favor completa título y contenido",
+        "save_error": "Error al guardar la regla",
+        "delete_error": "Error al borrar la regla",
+        "import_invalid": "Formato de archivo inválido. Debe ser un array de reglas.",
+        "import_confirm": "¿Importar las reglas del archivo? Total: {{count}}. Se añadirán a las existentes.",
+        "import_success": "Reglas importadas exitosamente",
+        "import_error": "Error al importar las reglas. Verifica el formato del archivo."
       },
       "console": {
         "title": "Secure Command Bridge",
@@ -2309,14 +2444,25 @@
       },
       "maintenance": {
         "desc_off": "El sitio está activo y visible.",
-        "desc_on": "El sitio está inaccesible para usuarios normales."
+        "desc_on": "El sitio está inaccesible para usuarios normales.",
+        "toggle": "Alternar modo mantenimiento"
       },
       "policies": {
         "lang_en": "Inglés (Traducción)",
         "lang_es": "Español (Principal)",
         "live_editing": "EDICIÓN EN VIVO",
-        "markdown_supported": "Markdown Soportado"
-      }
+        "markdown_supported": "Markdown Soportado",
+        "select_title": "Documentos Legales",
+        "warning": "Los cambios se reflejan inmediatamente en la web pública.",
+        "auto_translate": "Traducir con IA",
+        "field_title": "Título del Documento",
+        "field_content": "Contenido (Markdown)",
+        "translate_success": "Traducido con éxito. Revisa el contenido.",
+        "translate_error": "Error al traducir.",
+        "save_success": "Política actualizada con éxito",
+        "save_error": "Error al guardar la política"
+      },
+      "save_recruitment_link": "Guardar enlace de reclutamiento"
     },
     "logs": {
       "search_placeholder": "Buscar usuario, comando...",
@@ -2341,7 +2487,9 @@
       "table_user": "USUARIO",
       "table_source": "FUENTE",
       "table_action": "ACCIÓN",
-      "table_details": "DETALLES"
+      "table_details": "DETALLES",
+      "filter_by_source": "Filtrar por origen",
+      "table_accessible_name": "Tabla de registros de auditoría"
     },
     "notifications": {
       "title": "Notificaciones",
@@ -2425,7 +2573,9 @@
         "translate_btn": "Traducir",
         "description": "Descripción Detallada",
         "info_basic": "Información Básica"
-      }
+      },
+      "empty_subtitle": "Todavía no has programado ningún evento. ¡Empieza creando uno nuevo!",
+      "close_btn": "Cerrar"
     },
     "common": {
       "reset": "Restablecer",
@@ -2443,10 +2593,15 @@
         "saving": "Guardando..."
       },
       "lore_entry": "Entrada de Lore",
-      "protocol_mystery": "Protocolo Misterio"
+      "protocol_mystery": "Protocolo Misterio",
+      "delete_modal": {
+        "title": "Eliminar Registro de Lore",
+        "msg": "¿Estás seguro de que quieres borrar este lugar? La historia asociada se perderá permanentemente."
+      }
     },
     "nav": {
-      "sidebar": "Navegación del panel"
+      "sidebar": "Navegación del panel",
+      "mobile": "Navegación móvil del panel de administración"
     },
     "roadmap": {
       "day_label": "Día",
@@ -2465,9 +2620,13 @@
       "title": "Gestor de Recompensas y Roadmap Mensual (30 Días)",
       "type_achievement": "Logro Único",
       "type_gacha": "Tirada Gacha",
-      "type_killucoins": "KilluCoins"
+      "type_killucoins": "KilluCoins",
+      "subtitle": "Configura los KilluCoins, tiradas de Gacha y el Logro Único Legendario del Día 30 para el Launcher."
     },
-    "verify_2fa": "Verificar 2FA"
+    "verify_2fa": "Verificar 2FA",
+    "sidebar_close": "Cerrar menú lateral",
+    "sidebar_open": "Abrir menú lateral",
+    "menu": "Menú"
   },
   "support": {
     "title": "Centro de Soporte",
@@ -2496,13 +2655,15 @@
       "player": "🚫 Reporte de Jugador",
       "billing": "💰 Facturación/Tienda",
       "unban": "🔓 Solicitud de Unban",
-      "wiki": "Relacionado con Wiki"
+      "wiki": "Relacionado con Wiki",
+      "other": "Otro"
     },
     "priorities": {
       "low": "Baja",
       "normal": "Media",
       "high": "Alta",
-      "urgent": "Urgente"
+      "urgent": "Urgente",
+      "medium": "Media"
     },
     "error_create": "Error al crear el ticket. Por favor, inténtalo de nuevo.",
     "send_message": "Enviar mensaje"
@@ -2563,7 +2724,8 @@
     "discord_join_cta": "Unirme al Discord Oficial",
     "discord_featured_channels": "Canales Destacados en Vivo",
     "discord_channels_group": "Canales de Discord",
-    "select_discord_channel": "Canal {{channel}}"
+    "select_discord_channel": "Canal {{channel}}",
+    "discord_banner_desc": "Forma parte del servidor de Discord de CrystalTides SMP: conversa en vivo con el staff, revisa notas de parches, solicita soporte técnico y comparte tus creaciones artísticas."
   },
   "not_found_page": {
     "title": "404 ¡Te caíste al vacío!",
@@ -2591,7 +2753,8 @@
     "copy_ip_btn": "Copiar IP",
     "platform_val": "Java Edition 1.21+",
     "mode_val": "Survival / SMP",
-    "fetch_error": "No se pudo consultar el estado en tiempo real."
+    "fetch_error": "No se pudo consultar el estado en tiempo real.",
+    "today": "Hoy"
   },
   "calendar": {
     "month": "Mes",
@@ -2619,9 +2782,14 @@
       "author_nick": "Nick del Autor",
       "secret": "¿Secreto?",
       "error_fields": "Por favor completa los campos básicos",
-      "error_save": "Error al guardar"
+      "error_save": "Error al guardar",
+      "remove_author": "Eliminar autor: {{name}}",
+      "author_role": "Rol del autor",
+      "add_author": "Añadir autor"
     },
-    "secret": "¿Secreto?"
+    "secret": "¿Secreto?",
+    "edit_location": "Editar localización: {{title}}",
+    "delete_location": "Eliminar localización: {{title}}"
   },
   "gacha": {
     "hero_title": "Crystal Slot",
@@ -2714,7 +2882,8 @@
     "roll_balance": "Saldo insuficiente para esta tirada.",
     "roll_busy": "Hay una tirada en curso. Espera un momento.",
     "roll_link": "Vincula tu cuenta de Minecraft para recibir premios.",
-    "roll_locked": "Esta máquina aún está bloqueada."
+    "roll_locked": "Esta máquina aún está bloqueada.",
+    "open_history": "Abrir historial"
   },
   "launcher_page": {
     "seo_title": "Launcher Lite | Descarga el launcher oficial de CrystalTides SMP",
@@ -2865,7 +3034,9 @@
     "generic_error": "Error al restablecer la contraseña.",
     "new_password_label": "Nueva Contraseña",
     "saving": "Guardando...",
-    "submit": "Actualizar Contraseña"
+    "submit": "Actualizar Contraseña",
+    "title": "Nueva Contraseña",
+    "subtitle": "Introduce tu nueva clave de acceso"
   },
   "verify": {
     "verifying": "Verificando...",
@@ -3031,5 +3202,34 @@
     "server": "El servidor tuvo un problema. Inténtalo de nuevo en unos minutos.",
     "unavailable": "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
     "generic": "Algo salió mal. Inténtalo de nuevo."
+  },
+  "newspaper": {
+    "default_headline": "Edición Oficial del Servidor",
+    "image_alt": "Imagen del Periódico",
+    "inline_image_alt": "Imagen inline",
+    "edition": "EDICIÓN #{{number}}",
+    "featured_edition": "EDICIÓN DESTACADA #{{number}}",
+    "official_press": "Prensa Oficial",
+    "author": "Staff",
+    "likes": "{{total}} Likes",
+    "read_full": "Leer Artículo Completo",
+    "read_news": "Leer Noticia",
+    "no_archive": "No hay ediciones anteriores archivadas.",
+    "recent_editions": "Ediciones Recientes",
+    "loading_article": "Cargando artículo principal...",
+    "catalog": "Catálogo de Noticias",
+    "tab_news": "Noticias & Artículos",
+    "tab_quests": "Misiones del Gremio ({{total}})",
+    "back_to_cover": "Volver a Portada",
+    "quests": {
+      "target": "Objetivo: {{target}} x{{amount}}",
+      "loading_today": "Cargando misiones del día...",
+      "board_title": "Tablón de Misiones Diarias",
+      "hint_before": "Completa misiones in-game ejecutando",
+      "hint_after": "para reclamar KilluCoins (KC).",
+      "loading": "Cargando misiones...",
+      "empty": "No hay misiones activas por hoy.",
+      "daily": "Misiones Diarias"
+    }
   }
 }
