@@ -1,4 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { AuthApiError, AuthRetryableFetchError, type AuthError } from '@supabase/supabase-js';
 import type { Request, Response, NextFunction } from 'express';
 import {
   authenticateHumanSession,
@@ -185,11 +186,17 @@ describe('Auth Middleware Suite', () => {
       },
       error: null,
     });
-    const expired = {
-      data: { user: null },
-      error: {
-        message: 'token is expired',
-      } as unknown as import('@supabase/supabase-js').AuthError,
+    const failure = (error: AuthError) => ({ data: { user: null }, error });
+    const expired = failure(new AuthApiError('token is expired', 403, 'bad_jwt'));
+    const getUserReturns = (result: ReturnType<typeof sessionOf> | typeof expired) =>
+      vi.spyOn(supabase.auth, 'getUser').mockResolvedValue(result);
+    /** Status the middleware answers with, or 'next' when it lets the request through. */
+    const outcomeOf = async (middleware: typeof authenticateToken) => {
+      const next = vi.fn();
+      const status = vi.fn().mockReturnThis();
+      const res = { status, json: vi.fn().mockReturnThis() } as unknown as Response;
+      await middleware({ ...mockReq, user: undefined } as unknown as Request, res, next);
+      return next.mock.calls.length > 0 ? 'next' : status.mock.calls[0][0];
     };
 
     beforeEach(() => {
@@ -198,6 +205,58 @@ describe('Auth Middleware Suite', () => {
         eq: vi.fn().mockReturnThis(),
         single: vi.fn().mockResolvedValue({ data: null, error: null }),
       } as unknown as ReturnType<typeof supabase.from>);
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('does not extend the cached identity that other routes rely on', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      const start = Date.now();
+      mockReq.headers = { authorization: 'Bearer cached-at-second-0' };
+      getUserReturns(sessionOf('user-uuid-4'));
+      expect(await outcomeOf(authenticateToken)).toBe('next');
+
+      vi.setSystemTime(start + 55_000);
+      expect(await outcomeOf(authenticateHumanSession)).toBe('next');
+      getUserReturns(expired);
+
+      vi.setSystemTime(start + 61_000);
+      expect(await outcomeOf(authenticateToken)).toBe(401);
+    });
+
+    it('does not cache an identity on its own', async () => {
+      mockReq.headers = { authorization: 'Bearer never-cached' };
+      getUserReturns(sessionOf('user-uuid-5'));
+      expect(await outcomeOf(authenticateHumanSession)).toBe('next');
+
+      getUserReturns(expired);
+      expect(await outcomeOf(authenticateToken)).toBe(401);
+    });
+
+    it('drops the cached identity once Supabase rejects the session', async () => {
+      mockReq.headers = { authorization: 'Bearer rejected-while-cached' };
+      getUserReturns(sessionOf('user-uuid-6'));
+      expect(await outcomeOf(authenticateToken)).toBe('next');
+
+      getUserReturns(expired);
+      expect(await outcomeOf(authenticateHumanSession)).toBe(401);
+      expect(await outcomeOf(authenticateToken)).toBe(401);
+    });
+
+    it.each([
+      ['the network fails', new AuthRetryableFetchError('fetch failed', 0)],
+      ['Supabase is down', new AuthRetryableFetchError('HTTP 503', 503)],
+      ['Supabase rate limits us', new AuthApiError('rate limit', 429, 'over_request_rate_limit')],
+    ])('keeps the cached identity for other routes when %s', async (reason, error) => {
+      mockReq.headers = { authorization: `Bearer cached-while ${reason}` };
+      getUserReturns(sessionOf('user-uuid-7'));
+      expect(await outcomeOf(authenticateToken)).toBe('next');
+
+      getUserReturns(failure(error));
+      expect(await outcomeOf(authenticateHumanSession)).toBe(401);
+      expect(await outcomeOf(authenticateToken)).toBe('next');
     });
 
     it('revalidates a cached identity while authenticateToken keeps using the cache', async () => {

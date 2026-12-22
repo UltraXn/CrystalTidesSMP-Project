@@ -122,6 +122,14 @@ function setCachedUser(token: string, user: CachedUser): void {
   });
 }
 
+/**
+ * Supabase also reports outages (5xx, no network) and rate limits as errors. Only these
+ * statuses mean the token itself was refused: expired, revoked or signed out.
+ */
+function isSessionRejected(status: number | undefined): boolean {
+  return status === 400 || status === 401 || status === 403;
+}
+
 async function fetchProfile(userId: string): Promise<ProfileRecord | null> {
   const { data: profile } = await supabase
     .from('profiles')
@@ -201,6 +209,9 @@ const authenticateRequest = async (
 
     if (error || !user) {
       console.error('Auth error:', error);
+      if (isSessionRejected(error?.status)) {
+        tokenCache.delete(token);
+      }
       logSecurityEvent(req, ERROR_MESSAGES.UNAUTHORIZED, false);
       return sendError(res, ERROR_MESSAGES.UNAUTHORIZED, ERROR_CODES.AUTH_ERROR, 401, error);
     }
@@ -209,7 +220,9 @@ const authenticateRequest = async (
     const resolvedUser = buildCachedUser(user as SupabaseAuthUser, profile);
 
     req.user = resolvedUser;
-    setCachedUser(token, resolvedUser);
+    if (useCache) {
+      setCachedUser(token, resolvedUser);
+    }
     next();
   } catch (err: unknown) {
     const errorDetail = err instanceof Error ? err.message : ERROR_MESSAGES.UNKNOWN_ERROR;
@@ -228,6 +241,7 @@ export const authenticateToken = (
 /**
  * For a player's own data: refuses the bot API key and always checks the session with
  * Supabase, because the 60s cache can outlive a token that expired or was revoked.
+ * It never adds or renews a cached identity, but drops one whose session was refused.
  */
 export const authenticateHumanSession = async (
   req: Request,
