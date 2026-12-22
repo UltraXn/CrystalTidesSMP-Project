@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import type { Request, Response, NextFunction } from 'express';
 import {
+  authenticateHumanSession,
   authenticateToken,
   require2FA,
   optionalAuthenticateToken,
@@ -170,6 +171,74 @@ describe('Auth Middleware Suite', () => {
       // Assert
       expect(mockNext).toHaveBeenCalled();
       expect(mockReq.user).toBeUndefined();
+    });
+  });
+
+  describe('authenticateHumanSession', () => {
+    const sessionOf = (id: string) => ({
+      data: {
+        user: {
+          id,
+          user_metadata: {},
+          app_metadata: {},
+        } as unknown as import('@supabase/supabase-js').User,
+      },
+      error: null,
+    });
+    const expired = {
+      data: { user: null },
+      error: {
+        message: 'token is expired',
+      } as unknown as import('@supabase/supabase-js').AuthError,
+    };
+
+    beforeEach(() => {
+      vi.spyOn(supabase, 'from').mockReturnValue({
+        select: vi.fn().mockReturnThis(),
+        eq: vi.fn().mockReturnThis(),
+        single: vi.fn().mockResolvedValue({ data: null, error: null }),
+      } as unknown as ReturnType<typeof supabase.from>);
+    });
+
+    it('revalidates a cached identity while authenticateToken keeps using the cache', async () => {
+      mockReq.headers = { authorization: 'Bearer cached-then-expired' };
+      const getUser = vi
+        .spyOn(supabase.auth, 'getUser')
+        .mockResolvedValueOnce(sessionOf('user-uuid-2'))
+        .mockResolvedValue(expired);
+
+      await authenticateToken(mockReq as Request, mockRes as Response, mockNext);
+      await authenticateToken(mockReq as Request, mockRes as Response, mockNext);
+      expect(getUser).toHaveBeenCalledTimes(1);
+      expect(mockNext).toHaveBeenCalledTimes(2);
+
+      const humanNext = vi.fn();
+      await authenticateHumanSession(mockReq as Request, mockRes as Response, humanNext);
+
+      expect(getUser).toHaveBeenCalledTimes(2);
+      expect(mockRes.status).toHaveBeenCalledWith(401);
+      expect(humanNext).not.toHaveBeenCalled();
+    });
+
+    it('accepts a live session', async () => {
+      mockReq.headers = { authorization: 'Bearer live-human-session' };
+      vi.spyOn(supabase.auth, 'getUser').mockResolvedValue(sessionOf('user-uuid-3'));
+
+      await authenticateHumanSession(mockReq as Request, mockRes as Response, mockNext);
+
+      expect(mockNext).toHaveBeenCalledTimes(1);
+      expect(mockReq.user?.id).toBe('user-uuid-3');
+    });
+
+    it('rejects the bot API key', async () => {
+      process.env.BOT_API_KEY = 'test-bot-key';
+      mockReq.headers = { authorization: 'Bearer test-bot-key' };
+
+      await authenticateHumanSession(mockReq as Request, mockRes as Response, mockNext);
+
+      expect(mockRes.status).toHaveBeenCalledWith(403);
+      expect(mockReq.user).toBeUndefined();
+      expect(mockNext).not.toHaveBeenCalled();
     });
   });
 

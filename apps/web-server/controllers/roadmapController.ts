@@ -3,7 +3,6 @@ import supabase from '../services/supabaseService.js';
 import * as gachaBalanceService from '../services/gachaBalanceService.js';
 import * as logService from '../services/logService.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
-import { ensureString } from '../utils/typeUtils.js';
 import type { UpdateRoadmapConfigPayload } from '@crystaltides/shared';
 
 export interface RoadmapDayConfig {
@@ -291,14 +290,6 @@ const PRESTIGE_ACHIEVEMENTS: Readonly<Record<number, { id: string; title: string
   6: { id: 'prestige_iridium', title: `${CONSTANTS.LOGRO_PREFIX}Prestigio Iridium Mítico` },
 };
 
-/**
- * Streak status is also read by the launcher without a session (`?userId=`);
- * an authenticated caller always reads their own row.
- */
-function resolveStreakUserId(req: Request): string {
-  return req.user?.id ?? ensureString(req.query.userId);
-}
-
 function canClaimStreak(lastClaimAt: string | null | undefined): boolean {
   if (!lastClaimAt) return true;
   const hoursSinceLastClaim = (Date.now() - new Date(lastClaimAt).getTime()) / (1000 * 60 * 60);
@@ -449,13 +440,14 @@ async function fetchDayConfig(day: number): Promise<RoadmapDayConfig> {
 }
 
 async function checkLegendaryAchievement(userId: string): Promise<boolean> {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from(CONSTANTS.TABLE_USER_ACHIEVEMENTS)
     .select('*')
     .eq(CONSTANTS.COL_USER_ID, userId)
     .eq(CONSTANTS.ACHIEVEMENT_ID_COL, CONSTANTS.LEGENDARY_ACHIEVEMENT_ID)
-    .single();
+    .maybeSingle();
 
+  if (error) throw error;
   return Boolean(data);
 }
 
@@ -577,7 +569,8 @@ export const getRoadmapConfig = async (_req: Request, res: Response) => {
 
 export const getUserStreakStatus = async (req: Request, res: Response) => {
   try {
-    const userId = resolveStreakUserId(req);
+    // Only the caller's own streak: a `?userId=` lookup would expose anyone's claims.
+    const userId = req.user?.id;
     if (!userId) {
       return sendError(res, CONSTANTS.MSG_USER_ID_REQUIRED, CONSTANTS.ERROR_UNAUTHORIZED, 401);
     }
@@ -598,15 +591,7 @@ export const getUserStreakStatus = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('[Roadmap] Error fetching streak:', error);
-    return sendSuccess(res, {
-      currentStreak: 1,
-      canClaim: true,
-      lastClaimAt: null,
-      totalClaims: 0,
-      prestigeLevel: 0,
-      streakShields: CONSTANTS.DEFAULT_SHIELDS,
-      hasLegendaryAchievement: false,
-    });
+    return sendError(res, 'Failed to fetch streak', 'STREAK_FETCH_FAILED', 500);
   }
 };
 
