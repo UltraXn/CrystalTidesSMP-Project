@@ -2952,22 +2952,22 @@
       "week1": {
         "label": "Week 1 (Days 1-7)",
         "title": "Week 1: Streak Start",
-        "desc": "Days 1 to 7 • Base x1 KilluCoins plus Bronze Tokens"
+        "desc": "Days 1 to 7 • KilluCoins and Bronze Tokens"
       },
       "week2": {
         "label": "Week 2 (Days 8-14)",
-        "title": "Week 2: x2 Multipliers",
-        "desc": "Days 8 to 14 • x2 KilluCoins plus Silver Tokens"
+        "title": "Week 2: Silver Tier",
+        "desc": "Days 8 to 14 • KilluCoins and Silver Tokens"
       },
       "week3": {
         "label": "Week 3 (Days 15-21)",
-        "title": "Week 3: x5 Multipliers",
-        "desc": "Days 15 to 21 • x5 KilluCoins plus Gold Tokens"
+        "title": "Week 3: Gold Tier",
+        "desc": "Days 15 to 21 • KilluCoins and Gold Tokens"
       },
       "week4": {
         "label": "Week 4 (Days 22-30)",
-        "title": "Week 4: Epic Finale & 👑 Iridium Jackpot (x50)",
-        "desc": "Days 22 to 30 • x10 KilluCoins, Iridium Tokens and Legend Reward"
+        "title": "Week 4: Epic Finale & 👑 Iridium Jackpot",
+        "desc": "Days 22 to 30 • KilluCoins, Iridium Tokens and Legend Reward"
       }
     },
     "jackpot": {
@@ -3005,9 +3005,9 @@
       "title": "KilluCoins",
       "amount": "+{{amount}} KC",
       "copper": "🪙 COPPER",
-      "silver": "🪙 SILVER x2",
-      "gold": "🪙 GOLD x5",
-      "emerald": "💎 EMERALD x10"
+      "silver": "🪙 SILVER",
+      "gold": "🪙 GOLD",
+      "emerald": "💎 EMERALD"
     }
   }
 }

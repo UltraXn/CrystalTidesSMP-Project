@@ -78,6 +78,17 @@ const renderPreview = () =>
     </AuthProvider>,
   );
 
+/** One GET for the calendar that carries nothing able to identify the visitor. */
+function expectOneAnonymousCalendarRequest(calls: typeof fetchMock.mock.calls) {
+  expect(calls.map(([url]) => String(url))).toEqual([CONFIG_URL]);
+  const [, init] = calls[0];
+  expect(init?.credentials).toBe('omit');
+  expect(init?.method ?? 'GET').toBe('GET');
+  expect(init?.body).toBeUndefined();
+  const headers = new Headers(init?.headers);
+  expect(['authorization', 'cookie', 'x-admin-token'].filter((h) => headers.has(h))).toEqual([]);
+}
+
 function expectNoRewardCards() {
   expect(screen.queryByText(/^DÍA \d+$/)).not.toBeInTheDocument();
 }
@@ -133,8 +144,7 @@ describe('Launcher/RewardsPage Component', () => {
     renderPreview();
     await screen.findByText('DÍA 7');
 
-    // No second argument: neither a session header nor a body travels with the request.
-    expect(fetchMock.mock.calls).toEqual([[CONFIG_URL]]);
+    expectOneAnonymousCalendarRequest(fetchMock.mock.calls);
   });
 
   it('never sends a POST, whatever is clicked', async () => {
@@ -274,14 +284,14 @@ describe('Launcher/RewardsPage Component', () => {
 
   it.each([
     { day: 7, value: 175, multiplier: 1, kc: '+175 KC', badge: '🪙 COBRE', coin: 'cobre' },
-    { day: 14, value: 350, multiplier: 2, kc: '+700 KC', badge: '🪙 PLATA x2', coin: 'plata' },
-    { day: 21, value: 550, multiplier: 5, kc: '+2750 KC', badge: '🪙 ORO x5', coin: 'oro' },
+    { day: 14, value: 350, multiplier: 2, kc: '+700 KC', badge: '🪙 PLATA', coin: 'plata' },
+    { day: 21, value: 550, multiplier: 5, kc: '+2750 KC', badge: '🪙 ORO', coin: 'oro' },
     {
       day: 28,
       value: 750,
       multiplier: 10,
       kc: '+7500 KC',
-      badge: '💎 ESMERALDA x10',
+      badge: '💎 ESMERALDA',
       coin: 'esmeralda',
     },
     {
@@ -289,7 +299,7 @@ describe('Launcher/RewardsPage Component', () => {
       value: 100,
       multiplier: 10,
       kc: '+1000 KC',
-      badge: '💎 ESMERALDA x10',
+      badge: '💎 ESMERALDA',
       coin: 'esmeralda',
     },
   ])(
@@ -330,16 +340,36 @@ describe('Launcher/RewardsPage Component', () => {
     const en = enLocale.rewards_preview.weeks;
 
     expect(es.all.desc).toContain('multiplicadores de KilluCoins y ganar Fichas de Gacha');
-    expect(es.week2.desc).toContain('KilluCoins x2');
-    expect(es.week3.desc).toContain('KilluCoins x5');
-    expect(es.week4.desc).toContain('KilluCoins x10');
     expect(en.all.desc).toContain('KilluCoins multipliers and earn Gacha Tokens');
-    expect(en.week2.desc).toContain('x2 KilluCoins');
-    expect(en.week3.desc).toContain('x5 KilluCoins');
-    expect(en.week4.desc).toContain('x10 KilluCoins');
     expect(JSON.stringify([es, en])).not.toMatch(
       /todas las recompensas|recompensas quintuplicadas|all rewards|rewards multiplied/i,
     );
+  });
+
+  it.each([
+    ['es', esLocale.rewards_preview],
+    ['en', enLocale.rewards_preview],
+  ])('leaves every multiplier figure to the calendar data (%s)', (_language, texts) => {
+    expect(JSON.stringify(texts)).not.toMatch(/x\s?\d|\d\s?x/i);
+  });
+
+  it('only shows the multiplier an admin configured', async () => {
+    const user = userEvent.setup();
+    publishDays(
+      { day: 14, reward_type: 'killucoins', reward_value: 350, multiplier: 3 },
+      { day: 30, reward_type: 'achievement', reward_value: 100, multiplier: 4 },
+    );
+    const { container } = renderPreview();
+    const figures = () => container.textContent?.match(/x\d+/gi);
+
+    await user.click(screen.getByRole('tab', { name: 'Semana 2 (Días 8-14)' }));
+    expect(await screen.findByText('+1050 KC')).toBeInTheDocument();
+    expect(screen.getByText('🪙 PLATA')).toBeInTheDocument();
+    expect(figures()).toEqual(['x3']);
+
+    await user.click(screen.getByRole('tab', { name: 'Semana 4 (Días 22-30)' }));
+    expect(screen.getByText('Logro Mítico + 400 KC base + bono de prestigio')).toBeInTheDocument();
+    expect(figures() ?? []).toEqual([]);
   });
 
   it.each([
@@ -391,8 +421,9 @@ describe('Launcher/RewardsPage Component', () => {
     await screen.findByText('DÍA 7');
     fireEvent.click(screen.getByRole('button', { name: 'Vista previa: canje desactivado' }));
 
-    const roadmapCalls = fetchMock.mock.calls.filter(([url]) => String(url).includes('/roadmap/'));
-    expect(roadmapCalls).toEqual([[CONFIG_URL]]);
+    expectOneAnonymousCalendarRequest(
+      fetchMock.mock.calls.filter(([url]) => String(url).includes('/roadmap/')),
+    );
     expectNoPersonalStreak();
   });
 
