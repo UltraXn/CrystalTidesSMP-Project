@@ -34,7 +34,7 @@ export const sendSuccess = <T>(
 };
 
 /** A logged text that quotes the request must not look like another entry. */
-const toSingleLine = (text: string): string => text.replace(/\n|\r/g, '');
+const toSingleLine = (text: string): string => text.replace(/[\n\r]/g, '');
 
 export const sendError = (
   res: Response,
