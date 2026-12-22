@@ -42,9 +42,11 @@ export const sendError = (
 ) => {
   if (statusCode >= 500) {
     const requestId = getRequestId(res) ?? 'unknown';
+    const cause = details ?? message;
     console.error(
       `[Server Error ${statusCode}] code=${code} requestId=${requestId}:`,
-      details ?? message,
+      // On one line: a message that quotes the request must not look like another entry.
+      typeof cause === 'string' ? cause.replace(/[\r\n]+/g, ' ') : cause,
     );
   }
 
