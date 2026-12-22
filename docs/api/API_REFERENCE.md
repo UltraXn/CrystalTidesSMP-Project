@@ -56,20 +56,22 @@ pnpm --filter @crystaltides/server run openapi:generate
 Operations marked `x-verified-contract` are checked against real responses in the server
 tests. If this page and `openapi.json` disagree about one of them, `openapi.json` is right.
 
-| Operation                       | Access today                       |
-| ------------------------------- | ---------------------------------- |
-| `POST /api/auth/2fa/verify`     | Session                            |
-| `GET /api/users`                | Session, admin role                |
-| `PATCH /api/users/:id/role`     | Session, admin role, second factor |
-| `GET /api/roadmap/config`       | Public                             |
-| `GET /api/roadmap/streak`       | Own session, no service key        |
-| `POST /api/roadmap/claim`       | Own session, no service key        |
-| `PUT /api/roadmap/admin/config` | Session, admin role, second factor |
-| `PUT /api/settings/:key`        | Session, admin role                |
-| `POST /api/admin/upload-mod`    | Session, admin role                |
+| Operation                       | Access                          |
+| ------------------------------- | ------------------------------- |
+| `POST /api/auth/2fa/verify`     | Own session                     |
+| `GET /api/users`                | `users.read`, second factor     |
+| `PATCH /api/users/:id/role`     | `roles.assign`, second factor   |
+| `GET /api/roadmap/config`       | Public                          |
+| `GET /api/roadmap/streak`       | Own session                     |
+| `POST /api/roadmap/claim`       | Own session                     |
+| `PUT /api/roadmap/admin/config` | `rewards.manage`, second factor |
+| `PUT /api/settings/:key`        | `settings.write`, second factor |
+| `POST /api/admin/upload-mod`    | `settings.write`, second factor |
 
-Where the second factor is required, send the session and also the `admin_2fa_token` cookie
-that `POST /api/auth/2fa/verify` sets, or the `x-admin-token` header.
+Which role holds each permission, and the policy of every other route, is in
+[ACCESS_POLICY.md](./ACCESS_POLICY.md). Where the second factor is required, send the session
+and also the `admin_2fa_token` cookie that `POST /api/auth/2fa/verify` sets, or the
+`x-admin-token` header.
 
 ---
 
@@ -404,11 +406,12 @@ Verify and complete account linking.
 
 ### GET `/api/users`
 
-List all users (admin only). Filter by name or email with `?search=`.
+List all users (`users.read`, requires the second factor). Filter by name or email with `?search=`.
 
 ### PATCH `/api/users/:id/role`
 
-Update user role (admin only, requires the second factor).
+Update user role (`roles.assign`, requires the second factor). Answers with the new role, not
+with the account. Nobody can change their own role.
 
 **Request Body**:
 
