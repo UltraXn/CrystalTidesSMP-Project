@@ -12,3 +12,8 @@ CREATE TABLE linked_accounts (
     discord_tag VARCHAR(64) NULL,
     unlocked_tiers TEXT NULL
 ) ENGINE = InnoDB DEFAULT CHARSET = utf8mb4 COLLATE = utf8mb4_unicode_ci;
+
+CREATE TABLE web_pending_commands (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    command VARCHAR(512) NOT NULL
+) ENGINE = InnoDB;

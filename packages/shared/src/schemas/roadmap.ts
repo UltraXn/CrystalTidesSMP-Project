@@ -13,6 +13,10 @@ export const roadmapDayConfigSchema = z.object({
   is_jackpot: z.boolean().nullable().optional(),
 });
 
+/** Achievements are granted for completing a cycle, so only its last day can offer one. */
+export const isDeliverableRoadmapDay = (config: { day: number; reward_type: string }): boolean =>
+  config.reward_type !== 'achievement' || config.day === ROADMAP_MAX_DAYS;
+
 export const updateRoadmapConfigPayloadSchema = z.object({
   days: z
     .array(roadmapDayConfigSchema)
@@ -20,6 +24,9 @@ export const updateRoadmapConfigPayloadSchema = z.object({
     .max(ROADMAP_MAX_DAYS)
     .refine((days) => new Set(days.map((d) => d.day)).size === days.length, {
       message: 'Each day can only appear once',
+    })
+    .refine((days) => days.every(isDeliverableRoadmapDay), {
+      message: `Only day ${ROADMAP_MAX_DAYS} can reward an achievement`,
     }),
 });
 

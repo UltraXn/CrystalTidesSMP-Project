@@ -35,7 +35,8 @@ export class RoadmapPostgres {
     const psql = ['psql', '-X', '-q', '-At', '-U', 'postgres', '-d', database];
     const result = await this.container.exec([
       ...psql,
-      ...['-v', 'ON_ERROR_STOP=1', '-c', `SET ROLE ${role}`, '-c', sql],
+      ...['-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=verbose'],
+      ...['-c', `SET ROLE ${role}`, '-c', sql],
     ]);
     if (result.exitCode !== 0) throw new Error(result.output);
     return result.stdout.trim();
@@ -79,6 +80,7 @@ const API_GRANTS = [
   'SELECT, INSERT ON roadmap.roadmap_reward_deliveries',
   'SELECT, INSERT, UPDATE ON roadmap.roadmap_spin_balances',
   'SELECT, INSERT ON roadmap.roadmap_spin_redemptions',
+  'SELECT, INSERT ON roadmap.web_pending_commands',
   'EXECUTE ON PROCEDURE roadmap.deliver_roadmap_claim',
   'EXECUTE ON PROCEDURE roadmap.redeem_roadmap_spins',
 ];

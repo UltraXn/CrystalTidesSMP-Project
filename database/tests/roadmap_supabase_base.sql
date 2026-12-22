@@ -18,3 +18,19 @@ CREATE TABLE public.profiles (
     id UUID PRIMARY KEY REFERENCES auth.users (id) ON DELETE CASCADE,
     gacha_balance BIGINT
 );
+
+CREATE TABLE public.gacha_history (
+    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    user_id UUID NOT NULL,
+    reward_id TEXT NOT NULL,
+    reward_name TEXT NOT NULL,
+    rarity TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL
+);
+
+CREATE TABLE public.gacha_free_roll_claims (
+    user_id UUID NOT NULL,
+    tier_id TEXT NOT NULL,
+    claimed_at TIMESTAMPTZ NOT NULL,
+    PRIMARY KEY (user_id, tier_id)
+);

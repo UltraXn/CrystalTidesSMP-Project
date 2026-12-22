@@ -54,6 +54,7 @@ function failReads(table: string) {
   const query = {
     select: () => query,
     eq: () => query,
+    order: async () => failure,
     single: async () => failure,
     maybeSingle: async () => failure,
   };
@@ -82,6 +83,33 @@ function claimAs(userId: string) {
   return claimDailyReward(req, api).then(() => res);
 }
 
+/** What open_roadmap_claim answers; the SQL itself is covered by the integration suites. */
+function answerOpenClaim(overrides: Record<string, unknown> = {}) {
+  vi.mocked(supabase.rpc).mockImplementation((async (
+    _name: string,
+    args: Record<string, unknown>,
+  ) => ({
+    data: {
+      delivery_id: '33333333-3333-4333-8333-333333333333',
+      user_id: args.p_user_id,
+      claim_day: args.p_day,
+      reward_type: args.p_reward_type,
+      coins: 0,
+      spin_tier: null,
+      spin_count: 0,
+      used_shield: args.p_used_shield,
+      streak_shields: 3,
+      prestige_level: 0,
+      unlocked_achievements: [],
+      status: 'completed',
+      balance_after: null,
+      created: true,
+      ...overrides,
+    },
+    error: null,
+  })) as unknown as typeof supabase.rpc);
+}
+
 beforeEach(() => {
   vi.restoreAllMocks();
   db = new FakeSupabase(
@@ -94,7 +122,8 @@ beforeEach(() => {
     { uniqueKeys: { user_daily_streaks: 'user_id', monthly_roadmap_config: 'day' } },
   );
   vi.spyOn(supabase, 'from').mockImplementation(db.from as unknown as typeof supabase.from);
-  vi.spyOn(gachaBalanceService, 'refundGachaBalance').mockResolvedValue(undefined);
+  vi.spyOn(supabase, 'rpc');
+  answerOpenClaim();
   vi.spyOn(gachaBalanceService, 'getGachaBalance').mockResolvedValue(500);
 });
 
@@ -158,6 +187,35 @@ describe('PUT /api/roadmap/admin/config', () => {
     expect(db.rows('monthly_roadmap_config')).toEqual([VALID_DAY]);
   });
 
+  it('accepts the inherited id but never writes it', async () => {
+    authenticateAs(ADMIN_ID, { two_factor_enabled: true });
+
+    const res = await request(app)
+      .put('/api/roadmap/admin/config')
+      .set('Authorization', `Bearer ${nextToken()}`)
+      .set('x-admin-token', signAdminToken(ADMIN_ID, 'admin'))
+      .send({ days: [{ id: 7, ...VALID_DAY }] });
+
+    expect(res.status).toBe(200);
+    expect(db.rows('monthly_roadmap_config')).toEqual([VALID_DAY]);
+  });
+
+  it.each([
+    ['a repeated day', [VALID_DAY, { ...VALID_DAY, title: 'Otra vez' }]],
+    ['an achievement before day 30', [{ ...VALID_DAY, reward_type: 'achievement' }]],
+  ])('rejects %s', async (_case, days) => {
+    authenticateAs(ADMIN_ID, { two_factor_enabled: true });
+
+    const res = await request(app)
+      .put('/api/roadmap/admin/config')
+      .set('Authorization', `Bearer ${nextToken()}`)
+      .set('x-admin-token', signAdminToken(ADMIN_ID, 'admin'))
+      .send({ days });
+
+    expect(res.status).toBe(400);
+    expect(db.rows('monthly_roadmap_config')).toHaveLength(0);
+  });
+
   it('reports a failure instead of success when the database rejects the write', async () => {
     authenticateAs(ADMIN_ID, { two_factor_enabled: true });
     db.failWrites('monthly_roadmap_config');
@@ -186,22 +244,60 @@ describe('claimDailyReward', () => {
     });
   };
 
-  it('credits the reward exactly once when two claims race', async () => {
+  it('opens the next claim with the reward of the stored calendar', async () => {
     seedStreak();
+    db.rows('monthly_roadmap_config').push({ ...VALID_DAY, day: 4, reward_value: 7 });
 
-    const results = await Promise.all([claimAs(USER_ID), claimAs(USER_ID)]);
-
-    expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409]);
-    expect(gachaBalanceService.refundGachaBalance).toHaveBeenCalledTimes(1);
-    expect(db.rows('user_daily_streaks')[0].total_claims).toBe(4);
+    expect((await claimAs(USER_ID)).statusCode).toBe(200);
+    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('open_roadmap_claim', {
+      p_user_id: USER_ID,
+      p_claim_number: 4,
+      p_day: 4,
+      p_used_shield: false,
+      p_reward_type: 'killucoins',
+      p_coins: 7,
+      p_spin_tier: null,
+      p_spin_count: 0,
+    });
   });
 
-  it('credits a first-ever claim exactly once under concurrency', async () => {
-    const results = await Promise.all([claimAs(USER_ID), claimAs(USER_ID)]);
+  it.each([
+    ['uses a shield after 48 hours', 2, { p_day: 4, p_used_shield: true }],
+    ['starts over without shields', 0, { p_day: 1, p_used_shield: false }],
+  ])('%s', async (_case, shields, expected) => {
+    seedStreak({
+      streak_shields: shields,
+      last_claim_at: new Date(Date.now() - 49 * HOUR_MS).toISOString(),
+    });
 
-    expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409]);
-    expect(gachaBalanceService.refundGachaBalance).toHaveBeenCalledTimes(1);
-    expect(db.rows('user_daily_streaks')).toHaveLength(1);
+    await claimAs(USER_ID);
+
+    expect(supabase.rpc).toHaveBeenCalledWith(
+      'open_roadmap_claim',
+      expect.objectContaining(expected),
+    );
+  });
+
+  it('answers 409 when another request opened the claim first', async () => {
+    seedStreak();
+    answerOpenClaim({ created: false });
+    expect((await claimAs(USER_ID)).statusCode).toBe(409);
+
+    vi.mocked(supabase.rpc).mockResolvedValue({
+      data: null,
+      error: { code: 'PT409', message: 'ROADMAP_STALE_CLAIM' },
+    } as never);
+    expect((await claimAs(USER_ID)).statusCode).toBe(409);
+  });
+
+  it('reports a delivered reward even if the balance cannot be read', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(gachaBalanceService.getGachaBalance).mockRejectedValue(new Error('offline'));
+
+    const result = await claimAs(USER_ID);
+
+    expect(result.statusCode).toBe(200);
+    expect(result.body).toMatchObject({ data: { claimedDay: 1, newBalance: null } });
   });
 
   it('keeps the cooldown between claims', async () => {
@@ -210,18 +306,7 @@ describe('claimDailyReward', () => {
     const result = await claimAs(USER_ID);
 
     expect(result.statusCode).toBe(400);
-    expect(gachaBalanceService.refundGachaBalance).not.toHaveBeenCalled();
-  });
-
-  it('rolls the claim back when the reward cannot be credited', async () => {
-    seedStreak();
-    const before = { ...db.rows('user_daily_streaks')[0] };
-    vi.mocked(gachaBalanceService.refundGachaBalance).mockRejectedValueOnce(new Error('db down'));
-
-    const result = await claimAs(USER_ID);
-
-    expect(result.statusCode).toBe(500);
-    expect(db.rows('user_daily_streaks')[0]).toEqual(before);
+    expect(supabase.rpc).not.toHaveBeenCalled();
   });
 });
 
@@ -276,7 +361,7 @@ describe('GET /api/roadmap/streak', () => {
     expect(res.body.data).toMatchObject({ currentStreak: 1, canClaim: true, totalClaims: 0 });
   });
 
-  it.each(['user_daily_streaks', 'user_achievements'])(
+  it.each(['user_daily_streaks', 'user_achievements', 'roadmap_reward_claims'])(
     'fails without streak data when %s cannot be read',
     async (table) => {
       authenticateAs(USER_ID);
@@ -307,7 +392,7 @@ describe('personal roadmap operations require a live human session', () => {
 
   function expectNothingClaimed() {
     expect(db.rows('user_daily_streaks')).toHaveLength(0);
-    expect(gachaBalanceService.refundGachaBalance).not.toHaveBeenCalled();
+    expect(supabase.rpc).not.toHaveBeenCalled();
   }
 
   afterEach(() => {
@@ -368,7 +453,9 @@ describe('personal roadmap operations require a live human session', () => {
       .send({ userId: ADMIN_ID });
 
     expect(res.status).toBe(200);
-    expect(db.rows('user_daily_streaks').map((row) => row.user_id)).toEqual([USER_ID]);
+    expect(vi.mocked(supabase.rpc).mock.calls.map(([, args]) => args)).toEqual([
+      expect.objectContaining({ p_user_id: USER_ID }),
+    ]);
   });
 
   it('POST /claim does not pay when the streak cannot be read', async () => {

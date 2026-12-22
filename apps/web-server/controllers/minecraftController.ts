@@ -7,6 +7,7 @@ import * as skinService from '../services/skinService.js';
 import { encodeQueueCommand } from '../services/commandService.js';
 import pool from '../config/database.js';
 import { setSupabaseBalance } from '../services/gachaBalanceService.js';
+import { withTransaction } from '../utils/mysqlTransaction.js';
 import { ensureString } from '../utils/typeUtils.js';
 import type { PoolConnection, ResultSetHeader } from 'mysql2/promise';
 
@@ -253,42 +254,19 @@ export function planMinecraftLink(
   return statements;
 }
 
-// Two users linking each other's accounts lock the same two rows in opposite
-// order, and MySQL aborts one transaction as the deadlock victim. The whole
-// transaction is safe to replay: the Supabase balance it saves is absolute.
-const MYSQL_DEADLOCK_ERRNO = 1213;
-const LINK_ATTEMPTS = 3;
-
-const isDeadlock = (error: unknown): boolean =>
-  (error as { errno?: number } | null)?.errno === MYSQL_DEADLOCK_ERRNO;
-
 export async function syncMinecraftLink(
   sourceId: string,
   playerName: string,
   targetUserId: string,
 ): Promise<void> {
-  await withLinkTransaction((conn) =>
+  await withTransaction((conn) =>
     syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId),
   );
 }
 
-async function withLinkTransaction<T>(run: (conn: PoolConnection) => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt += 1) {
-    const conn = await pool.getConnection();
-    try {
-      await conn.beginTransaction();
-      const result = await run(conn);
-      await conn.commit();
-      return result;
-    } catch (error) {
-      await conn.rollback().catch(() => {});
-      if (!isDeadlock(error) || attempt >= LINK_ATTEMPTS) throw error;
-    } finally {
-      conn.release();
-    }
-  }
-}
-
+// Two users linking each other's accounts lock the same two rows in opposite
+// order, and MySQL aborts one transaction as the deadlock victim. The whole
+// transaction is safe to replay: the Supabase balance it saves is absolute.
 async function syncMinecraftLinkOnConnection(
   conn: PoolConnection,
   sourceId: string,
@@ -331,7 +309,7 @@ async function syncDatabaseLink(
       playerName,
       targetUserId,
     ]);
-    // Throw inside withLinkTransaction so the old Discord owner and code survive.
+    // Throw inside withTransaction so the old Discord owner and code survive.
     if (result.affectedRows !== 1) throw new DiscordLinkConflict();
   }
 }
@@ -566,7 +544,7 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
     }
 
     const upperCode = req.body.code.toUpperCase();
-    const result = await withLinkTransaction(async (conn) => {
+    const result = await withTransaction(async (conn) => {
       const [rows] = await conn.execute<UniversalLinkRecord[]>(
         `${SQL.SELECT_UNIVERSAL_LINK} FOR UPDATE`,
         [upperCode],
