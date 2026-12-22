@@ -49,7 +49,7 @@ export const DEFAULT_ROADMAP: readonly RoadmapDayConfigPayload[] = [
   },
   {
     day: 7,
-    title: 'Día 7: Botín de Cobre',
+    title: 'Día 7: Primera Semana en KC',
     reward_type: 'killucoins',
     reward_value: 175,
     multiplier: 1,
@@ -99,7 +99,7 @@ export const DEFAULT_ROADMAP: readonly RoadmapDayConfigPayload[] = [
   },
   {
     day: 14,
-    title: 'Día 14: Botín de Hierro',
+    title: 'Día 14: Dos Semanas en KC',
     reward_type: 'killucoins',
     reward_value: 350,
     multiplier: 2,
@@ -149,7 +149,7 @@ export const DEFAULT_ROADMAP: readonly RoadmapDayConfigPayload[] = [
   },
   {
     day: 21,
-    title: 'Día 21: Bloque de Oro',
+    title: 'Día 21: Tres Semanas en KC',
     reward_type: 'killucoins',
     reward_value: 550,
     multiplier: 5,
@@ -199,14 +199,14 @@ export const DEFAULT_ROADMAP: readonly RoadmapDayConfigPayload[] = [
   },
   {
     day: 28,
-    title: 'Día 28: Bloque Esmeralda',
+    title: 'Día 28: Cuatro Semanas en KC',
     reward_type: 'killucoins',
     reward_value: 750,
     multiplier: 10,
   },
   {
     day: 29,
-    title: 'Día 29: Estrella del Nether',
+    title: 'Día 29: Doble Giro Gacha Mítico',
     reward_type: 'gacha_spin',
     reward_value: 2,
     multiplier: 10,

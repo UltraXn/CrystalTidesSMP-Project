@@ -470,10 +470,51 @@ describe('personal roadmap operations require a live human session', () => {
 });
 
 describe('GET /api/roadmap/config', () => {
-  it('stays public', async () => {
+  it('stays public and offers the default calendar while none is stored', async () => {
     const res = await request(app).get('/api/roadmap/config');
 
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveLength(30);
+  });
+
+  it('returns the stored calendar', async () => {
+    db.rows('monthly_roadmap_config').push(VALID_DAY);
+
+    const res = await request(app).get('/api/roadmap/config');
+
+    expect(res.body.data).toEqual([VALID_DAY]);
+  });
+
+  it.each([
+    ['an error', () => failReads('monthly_roadmap_config')],
+    [
+      'an exception',
+      () =>
+        vi.mocked(supabase.from).mockImplementation(() => {
+          throw new Error('forced read failure');
+        }),
+    ],
+  ])('never passes the default calendar off as real after %s', async (_case, breakReads) => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    breakReads();
+
+    const res = await request(app).get('/api/roadmap/config');
+
+    expect(res.status).toBe(500);
+    expect(res.body).toMatchObject({ success: false, error: { code: 'CONFIG_FETCH_FAILED' } });
+    expect(res.body.data).toBeUndefined();
+    expect(JSON.stringify(res.body)).not.toContain('forced read failure');
+  });
+
+  it('only announces coins and spins in the default titles', async () => {
+    const { body } = await request(app).get('/api/roadmap/config');
+    const titles = (body.data as { day: number; title: string }[])
+      .filter(({ day }) => [7, 14, 21, 28, 29].includes(day))
+      .map(({ title }) => title);
+
+    expect(titles).toHaveLength(5);
+    for (const title of titles.slice(0, 4)) expect(title).toMatch(/KC$/);
+    expect(titles[4]).toMatch(/Giro Gacha/);
+    expect(titles.join()).not.toMatch(/Botín|Bloque|Estrella/);
   });
 });

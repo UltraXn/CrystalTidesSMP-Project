@@ -73,14 +73,14 @@ export const getRoadmapConfig = async (_req: Request, res: Response) => {
       .select('*')
       .order(CONSTANTS.COL_DAY, { ascending: true });
 
-    if (error || !data || data.length === 0) {
-      return sendSuccess(res, DEFAULT_ROADMAP);
-    }
+    if (error) throw error;
 
-    return sendSuccess(res, data);
+    // Only a calendar confirmed empty is the default one. After a failed read, clients
+    // would cache it as real and the admin panel could save it over the stored one.
+    return sendSuccess(res, data.length > 0 ? data : DEFAULT_ROADMAP);
   } catch (error) {
     console.error('[Roadmap] Error fetching config:', error);
-    return sendSuccess(res, DEFAULT_ROADMAP);
+    return sendError(res, 'Failed to fetch roadmap config', 'CONFIG_FETCH_FAILED', 500);
   }
 };
 
