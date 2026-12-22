@@ -2937,6 +2937,9 @@
     "title": "Daily Rewards & Monthly Roadmap",
     "subtitle": "Sign in to the Launcher every day to unlock KilluCoins, Gacha Spins and the Day 30 Mythic Loot.",
     "claim_disabled": "Preview: claiming is disabled",
+    "loading": "Loading the rewards calendar…",
+    "load_error": "The rewards calendar could not be loaded. Please try again later.",
+    "empty_week": "No rewards have been published for this week yet.",
     "tabs_aria": "Filter rewards by week",
     "day": "DAY {{day}}",
     "multiplier": "x{{multiplier}} MULTIPLIER",
@@ -2944,78 +2947,59 @@
       "all": {
         "label": "Full Month (30 Days)",
         "title": "Full Monthly Calendar (30 Days)",
-        "desc": "Progress every week to raise your KilluCoins and Gacha Token multipliers"
+        "desc": "Progress every week to raise your KilluCoins multipliers and earn Gacha Tokens"
       },
       "week1": {
         "label": "Week 1 (Days 1-7)",
-        "title": "Week 1: Streak Start & Copper Loot",
-        "desc": "Days 1 to 7 • Base x1 earnings and Copper Loot at the end"
+        "title": "Week 1: Streak Start",
+        "desc": "Days 1 to 7 • Base x1 KilluCoins plus Bronze Tokens"
       },
       "week2": {
         "label": "Week 2 (Days 8-14)",
-        "title": "Week 2: x2 Multipliers & Iron Loot",
-        "desc": "Days 8 to 14 • All rewards doubled plus Silver Tokens"
+        "title": "Week 2: x2 Multipliers",
+        "desc": "Days 8 to 14 • x2 KilluCoins plus Silver Tokens"
       },
       "week3": {
         "label": "Week 3 (Days 15-21)",
-        "title": "Week 3: x5 Multipliers & Gold Block",
-        "desc": "Days 15 to 21 • Rewards multiplied by five and a Gold Block"
+        "title": "Week 3: x5 Multipliers",
+        "desc": "Days 15 to 21 • x5 KilluCoins plus Gold Tokens"
       },
       "week4": {
         "label": "Week 4 (Days 22-30)",
         "title": "Week 4: Epic Finale & 👑 Iridium Jackpot (x50)",
-        "desc": "Days 22 to 30 • x10 multipliers, Nether Star and Legend Reward"
+        "desc": "Days 22 to 30 • x10 KilluCoins, Iridium Tokens and Legend Reward"
       }
     },
     "jackpot": {
       "title": "Iridium Jackpot",
-      "subtext": "Mythic Achievement + 125K KC",
+      "subtext": "Mythic Achievement + {{amount}} base KC + prestige bonus",
       "badge": "👑 IRIDIUM"
     },
     "gacha": {
       "bronze": {
         "title": "Bronze Gacha Spin",
-        "subtext": "1x Bronze Token",
+        "subtext_one": "{{count}}x Bronze Token",
+        "subtext_other": "{{count}}x Bronze Tokens",
         "badge": "🎰 BRONZE GACHA"
       },
       "silver": {
         "title": "Silver Gacha Spin",
-        "subtext": "1x Silver Token",
+        "subtext_one": "{{count}}x Silver Token",
+        "subtext_other": "{{count}}x Silver Tokens",
         "badge": "🎰 SILVER GACHA"
       },
       "gold": {
         "title": "Gold Gacha Spin",
-        "subtext": "1x Gold Token",
+        "subtext_one": "{{count}}x Gold Token",
+        "subtext_other": "{{count}}x Gold Tokens",
         "badge": "🎰 GOLD GACHA"
       },
       "mythic": {
         "title": "Mythic Gacha Spin",
-        "subtext": "1x Iridium Token",
+        "subtext_one": "{{count}}x Iridium Token",
+        "subtext_other": "{{count}}x Iridium Tokens",
         "badge": "🎰 MYTHIC GACHA"
       }
-    },
-    "loot": {
-      "copper_ingots": {
-        "title": "Copper Ingots",
-        "badge": "📦 WEEK 1 LOOT"
-      },
-      "iron_ingot": {
-        "title": "Iron Ingot",
-        "badge": "📦 WEEK 2 LOOT"
-      },
-      "gold_block": {
-        "title": "Gold Block",
-        "badge": "📦 WEEK 3 LOOT"
-      },
-      "emerald_block": {
-        "title": "Emerald Block",
-        "badge": "💎 EPIC LOOT"
-      },
-      "nether_star": {
-        "title": "Nether Star",
-        "badge": "⭐ JACKPOT EVE"
-      },
-      "jackpot_eve": "Jackpot Eve"
     },
     "coins": {
       "title": "KilluCoins",
