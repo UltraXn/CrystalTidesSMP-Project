@@ -55,6 +55,42 @@ async function lockHandoff(
   return rows[0];
 }
 
+/**
+ * Leaves the coins of a web user who loses their row for settleBalance to store in
+ * their profile. The caller empties the row in the same transaction.
+ */
+export async function handOffBalance(
+  conn: PoolConnection,
+  userId: string,
+  balance: number,
+): Promise<void> {
+  await conn.execute(
+    'INSERT INTO web_balance_handoffs (web_user_id, balance, include_profile) VALUES (?, ?, FALSE) ON DUPLICATE KEY UPDATE balance = balance + ?',
+    [userId, balance, balance],
+  );
+}
+
+/**
+ * First row of a web user, just written by the caller: takes the coins still handed
+ * off and leaves those of the profile for settleBalance, which can reach PostgreSQL.
+ */
+export async function collectBalance(conn: PoolConnection, userId: string): Promise<void> {
+  // Without a previous handoff all their coins are in the profile.
+  await conn.execute(
+    'INSERT INTO web_balance_handoffs (web_user_id, balance, include_profile) VALUES (?, 0, TRUE) ON DUPLICATE KEY UPDATE balance = balance',
+    [userId],
+  );
+  await conn.execute(
+    'UPDATE linked_accounts SET gacha_balance = COALESCE(gacha_balance, 0) + (SELECT balance FROM web_balance_handoffs WHERE web_user_id = ?) WHERE web_user_id = ?',
+    [userId, userId],
+  );
+  await conn.execute('UPDATE web_balance_handoffs SET balance = 0 WHERE web_user_id = ?', [userId]);
+  await conn.execute(
+    'DELETE FROM web_balance_handoffs WHERE web_user_id = ? AND NOT include_profile',
+    [userId],
+  );
+}
+
 /** Everything the profile holds; NULL or no profile at all means no coins. */
 async function readWholeProfile(conn: PoolConnection, userId: string): Promise<number> {
   await payProfileClaims(conn, userId);
@@ -147,7 +183,7 @@ export async function syncSupabaseBalance(userId: string): Promise<void> {
 }
 
 /** Writes `balance` to the Supabase ledger and fails if it does not land. */
-export async function setSupabaseBalance(userId: string, balance: number): Promise<void> {
+async function setSupabaseBalance(userId: string, balance: number): Promise<void> {
   const { data, error } = await supabase
     .from('profiles')
     .update({ gacha_balance: balance })
