@@ -40,9 +40,9 @@ describe('Server Status Routes (/api/server/status)', () => {
     expect(res.body.motd).toBe('CrystalTides SMP');
   });
 
-  it('GET /api/server/status/live returns fallback offline status gracefully when ping fails', async () => {
+  it('GET /api/server/status/live returns fallback offline status without leaking error details when ping fails', async () => {
     // Arrange
-    mockStatus.mockRejectedValueOnce(new Error('Connection timed out'));
+    mockStatus.mockRejectedValueOnce(new Error('connect ECONNREFUSED 192.0.2.10:25570'));
 
     // Act
     const res = await request(app).get('/api/server/status/live');
@@ -52,5 +52,7 @@ describe('Server Status Routes (/api/server/status)', () => {
     expect(res.body.online).toBe(false);
     expect(res.body.motd).toBe('Server Unreachable');
     expect(res.body.players.online).toBe(0);
+    expect(res.body.error).toBeUndefined();
+    expect(res.text).not.toContain('192.0.2.10');
   });
 });
