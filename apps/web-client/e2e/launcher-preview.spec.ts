@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './support/test';
 import AxeBuilder from '@axe-core/playwright';
 
 test.describe('Golden Path 2: Launcher Showcase & Simulator', () => {
