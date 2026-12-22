@@ -56,10 +56,10 @@ beforeEach(() => {
     '/admin/access': () => granted('owner', PERMISSIONS),
     '/tickets/stats': () => json({ success: true, data: { open: 7, urgent: 2 } }),
     '/donations/stats': () =>
-      json({ success: true, data: { currentMonth: '41.50', percentChange: 5 } }),
-    '/server/resources': () => json({ status: 'running' }),
+      json({ currentMonth: '41.50', percentChange: 5, count: 3, currency: 'USD' }),
+    '/server/resources': () => json({ success: true, data: { cpu: null, memory: null } }),
     '/server/status/live': () => json({ online: true, players: { online: 3, max: 50 } }),
-    '/server/staff': () => json([]),
+    '/server/staff': () => json({ success: true, data: { members: null } }),
     '/users': () => json({ success: true, data: [] }),
     '/settings': () => json({}),
     '/auth/2fa/status': () => json({ success: true, data: { enabled: false } }),

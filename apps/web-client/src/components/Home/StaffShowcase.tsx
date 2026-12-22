@@ -9,6 +9,11 @@ import type { StaffMember } from './Staff/staffData';
 import { FALLBACK_STAFF } from './Staff/staffData';
 import { StaffCard } from './Staff/StaffCard';
 import { StaffDiscordBanner } from './Staff/StaffDiscordBanner';
+import {
+  fetchStaffPresence,
+  toStatusByNick,
+  type StaffStatusByNick,
+} from '../../services/staffPresence';
 import '../../styles/widgets/staff_showcase.css';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
@@ -65,22 +70,9 @@ export default function StaffShowcase({
     link: settingsData?.recruitment_link || '',
   };
 
-  const { data: onlineStaff = {} } = useQuery<Record<string, { mc: string; discord: string }>>({
+  const { data: onlineStaff = {} } = useQuery<StaffStatusByNick>({
     queryKey: ['staffOnlineStatus'],
-    queryFn: async () => {
-      const res = await fetch(`${API_URL}/server/staff`);
-      if (!res.ok) return {};
-      const data = await res.json();
-      if (!Array.isArray(data)) return {};
-      const statusMap: Record<string, { mc: string; discord: string }> = {};
-      data.forEach((u: { username: string; mc_status?: string; discord_status?: string }) => {
-        statusMap[u.username.toLowerCase()] = {
-          mc: u.mc_status ?? 'offline',
-          discord: u.discord_status ?? 'offline',
-        };
-      });
-      return statusMap;
-    },
+    queryFn: async ({ signal }) => toStatusByNick(await fetchStaffPresence(signal)),
     enabled: !mockStaff,
     refetchInterval: 30000,
     initialData: mockOnlineStatus,

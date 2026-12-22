@@ -55,7 +55,7 @@ describe("Admin/StaffCardsManager", () => {
     } as unknown as ReturnType<typeof adminDataHooks.useUpdateSiteSetting>);
 
     vi.mocked(adminDataHooks.useStaffOnlineStatus).mockReturnValue({
-      data: { Neroferno: { mc: "online", discord: "online" } },
+      data: { members: [{ username: "Neroferno", mc_status: "online", discord_status: "online" }] },
     } as unknown as ReturnType<typeof adminDataHooks.useStaffOnlineStatus>);
   });
 
@@ -64,6 +64,14 @@ describe("Admin/StaffCardsManager", () => {
 
     expect(screen.getByText("Neroferno")).toBeInTheDocument();
     expect(screen.getByText("TestMod")).toBeInTheDocument();
+  });
+
+  it("shows who the presence source says is connected", () => {
+    renderWithProviders(<StaffCardsManager />);
+
+    // One title per card, in the order of the cards.
+    const statuses = screen.getAllByTitle(/^MC: /).map((element) => element.title);
+    expect(statuses).toEqual(["MC: online", "MC: offline"]);
   });
 
   it("renders manager title from i18n key", () => {

@@ -1,9 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import StaffShowcase from "@/components/Home/StaffShowcase";
 import { renderWithProviders } from "@/utils/test-utils";
 
 describe("StaffShowcase", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   const sampleStaff = [
     {
       id: "killu",
@@ -36,6 +40,46 @@ describe("StaffShowcase", () => {
 
     expect(screen.getByText("KillubysmaliVT")).toBeInTheDocument();
     expect(screen.getByText("Neroferno ultranix")).toBeInTheDocument();
+  });
+
+  const showWithPresence = async (presence: unknown) => {
+    vi.stubGlobal("fetch", async (url: string) => {
+      const body = url.includes("/server/staff") ? presence : { staff_cards: sampleStaff };
+      return new Response(JSON.stringify(body));
+    });
+    renderWithProviders(<StaffShowcase />);
+    await screen.findByText("Neroferno ultranix");
+  };
+
+  it("marks who the presence source says is playing", async () => {
+    await showWithPresence({
+      success: true,
+      data: {
+        members: [
+          {
+            username: "NEROFERNO",
+            avatar: "Neroferno",
+            role: "owner",
+            login_time: null,
+            mc_status: "online",
+            discord_status: "dnd",
+          },
+        ],
+      },
+    });
+
+    expect(await screen.findAllByTitle("Jugando en Minecraft")).toHaveLength(1);
+    expect(screen.getByTitle("Discord: DND")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["the contract without a source", { success: true, data: { members: null } }],
+    ["the fixed list of an older API", []],
+  ])("shows the team with %s", async (_case, presence) => {
+    await showWithPresence(presence);
+
+    expect(screen.getByText("KillubysmaliVT")).toBeInTheDocument();
+    expect(screen.queryByTitle("Jugando en Minecraft")).not.toBeInTheDocument();
   });
 
   it("renders staff roles and descriptions", () => {

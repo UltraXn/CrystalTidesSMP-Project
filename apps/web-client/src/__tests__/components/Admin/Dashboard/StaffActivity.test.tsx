@@ -44,7 +44,7 @@ describe("StaffActivity", () => {
   it("renders offline message when server is offline and no staff are online", () => {
     // Arrange & Act
     renderWithProviders(
-      <StaffActivity staffOnline={[]} serverOnline={false} />,
+      <StaffActivity staff={{ state: "ready", value: [] }} serverOnline={false} />,
     );
 
     // Assert
@@ -55,7 +55,9 @@ describe("StaffActivity", () => {
 
   it("renders no staff message when server is online but staff list is empty", () => {
     // Arrange & Act
-    renderWithProviders(<StaffActivity staffOnline={[]} serverOnline={true} />);
+    renderWithProviders(
+      <StaffActivity staff={{ state: "ready", value: [] }} serverOnline={true} />,
+    );
 
     // Assert
     expect(
@@ -63,10 +65,23 @@ describe("StaffActivity", () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ["unavailable", "admin.dashboard.staff.unavailable"],
+    ["error", "admin.dashboard.staff.load_error"],
+  ] as const)("does not say that nobody is connected when the reading is %s", (state, text) => {
+    // Arrange & Act
+    renderWithProviders(<StaffActivity staff={{ state }} serverOnline={false} />);
+
+    // Assert
+    expect(screen.getByText(text)).toBeInTheDocument();
+    expect(screen.queryByText("admin.dashboard.staff.no_staff")).not.toBeInTheDocument();
+    expect(screen.queryByText("admin.dashboard.staff.offline_msg")).not.toBeInTheDocument();
+  });
+
   it("renders online staff count badge and staff members when staff are present", () => {
     // Arrange & Act
     renderWithProviders(
-      <StaffActivity staffOnline={sampleStaff} serverOnline={true} />,
+      <StaffActivity staff={{ state: "ready", value: sampleStaff }} serverOnline={true} />,
     );
 
     // Assert
@@ -80,7 +95,7 @@ describe("StaffActivity", () => {
   it("renders session duration when login_time is present and mc_status is online", () => {
     // Arrange & Act
     renderWithProviders(
-      <StaffActivity staffOnline={sampleStaff} serverOnline={true} />,
+      <StaffActivity staff={{ state: "ready", value: sampleStaff }} serverOnline={true} />,
     );
 
     // Assert: 2 hours ago -> should contain "2h"

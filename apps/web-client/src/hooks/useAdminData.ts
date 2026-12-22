@@ -1,16 +1,22 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { z } from 'zod';
 import {
   adminUserListResponseSchema,
+  donationStatsSchema,
+  serverResourcesResponseSchema,
+  ticketStatsResponseSchema,
   updateSettingResponseSchema,
   updateUserRoleResponseSchema,
   verify2FAResponseSchema,
   type AdminUser,
+  type ServerResources,
 } from '@crystaltides/shared';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest, requestJson } from '../services/apiClient';
 import { readApiError } from '../services/apiError';
 import { ADMIN_QUERY_META } from '../services/queryClient';
+import { fetchStaffPresence } from '../services/staffPresence';
 import { API_URL } from '../utils/apiConfig';
 import { UserDefinition } from '../components/Admin/Users/types';
 
@@ -327,8 +333,11 @@ export const useTicketStats = () => {
     ...scope,
     queryKey: scopedKey(QUERY_KEYS.TICKETS, QUERY_KEYS.STATS),
     queryFn: async ({ signal }) => {
-      const data = await getAdminJson(`/tickets/stats`, 'Failed to fetch ticket stats', signal);
-      return unwrapDataField(data);
+      const { data } = await apiRequest('/tickets/stats', ticketStatsResponseSchema, {
+        auth: 'admin',
+        signal,
+      });
+      return data;
     },
     refetchInterval: TIME_CONSTANTS.THIRTY_SECONDS,
   });
@@ -741,10 +750,8 @@ export const useDonationStats = ({ enabled }: { enabled: boolean }) => {
     ...scope,
     enabled: scope.enabled && enabled,
     queryKey: scopedKey(QUERY_KEYS.DONATIONS, QUERY_KEYS.STATS),
-    queryFn: async ({ signal }) => {
-      const data = await getAdminJson(`/donations/stats`, 'Failed to fetch donation stats', signal);
-      return unwrapDataField(data);
-    },
+    queryFn: ({ signal }) =>
+      apiRequest('/donations/stats', donationStatsSchema, { auth: 'admin', signal }),
     refetchInterval: TIME_CONSTANTS.ONE_MINUTE,
   });
 };
@@ -811,14 +818,7 @@ export const useDeleteEvent = () => {
 export const useStaffOnlineStatus = () => {
   return useQuery({
     queryKey: [QUERY_KEYS.ADMIN, QUERY_KEYS.STAFF_ONLINE],
-    queryFn: async () => {
-      const res = await fetch(`${API_URL}/server/staff`);
-      if (!res.ok) {
-        throw await readApiError(res, 'Staff online status fetch failed');
-      }
-      const data = await res.json();
-      return unwrapArrayField(data);
-    },
+    queryFn: ({ signal }) => fetchStaffPresence(signal),
     refetchInterval: TIME_CONSTANTS.ONE_MINUTE,
   });
 };
@@ -837,19 +837,25 @@ export const useAuditLogs = (page: number, limit: number, search: string, source
 
 // --- Dashboard & Server Stats ---
 
+const serverResourcesBodySchema = z.union([
+  serverResourcesResponseSchema.transform(({ data }) => data),
+  // An API from before the contract always says "offline" and zeros, which measures nothing.
+  z.object({ status: z.string() }).transform((): ServerResources => ({ cpu: null, memory: null })),
+]);
+
+/** What the panel reads of the probe. */
+const liveStatusSchema = z.object({
+  online: z.boolean(),
+  players: z.object({ online: z.number(), max: z.number() }),
+});
+
 export const useServerResources = () => {
   const { scopedKey, scope } = useAdminQueryScope();
   return useQuery({
     ...scope,
     queryKey: scopedKey(QUERY_KEYS.SERVER, QUERY_KEYS.RESOURCES),
-    queryFn: async ({ signal }) => {
-      const data = await getAdminJson(
-        `/server/resources`,
-        'Failed to fetch server resources',
-        signal,
-      );
-      return unwrapDataField(data);
-    },
+    queryFn: ({ signal }) =>
+      apiRequest('/server/resources', serverResourcesBodySchema, { auth: 'admin', signal }),
     refetchInterval: TIME_CONSTANTS.TEN_SECONDS,
   });
 };
@@ -857,14 +863,8 @@ export const useServerResources = () => {
 export const useServerLiveStatus = () => {
   return useQuery({
     queryKey: [QUERY_KEYS.ADMIN, QUERY_KEYS.SERVER, QUERY_KEYS.STATUS, QUERY_KEYS.LIVE],
-    queryFn: async () => {
-      const res = await fetch(`${API_URL}/server/status/live`);
-      if (!res.ok) {
-        throw await readApiError(res, 'Failed to fetch live status');
-      }
-      const data = await res.json();
-      return unwrapDataField(data);
-    },
+    queryFn: ({ signal }) =>
+      apiRequest('/server/status/live', liveStatusSchema, { auth: 'public', signal }),
     refetchInterval: TIME_CONSTANTS.TEN_SECONDS,
   });
 };

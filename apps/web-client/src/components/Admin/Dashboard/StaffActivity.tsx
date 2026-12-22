@@ -1,25 +1,20 @@
 import { useState, useEffect } from 'react';
+import type { StaffPresenceMember } from '@crystaltides/shared';
 import { Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { StaffMemberRow } from './StaffMemberRow';
+import type { Reading } from './reading';
 
-export interface StaffMember {
-  username: string;
-  avatar: string;
-  role: string;
-  role_image?: string;
-  login_time: number | null;
-  mc_status: string;
-  discord_status: string;
-}
+export type StaffMember = StaffPresenceMember;
 
 interface StaffActivityProps {
-  staffOnline: StaffMember[];
+  staff: Reading<StaffMember[]>;
   serverOnline: boolean;
 }
 
-export default function StaffActivity({ staffOnline, serverOnline }: Readonly<StaffActivityProps>) {
+export default function StaffActivity({ staff, serverOnline }: Readonly<StaffActivityProps>) {
   const { t } = useTranslation();
+  const staffOnline = staff.state === 'ready' ? staff.value : [];
   const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
@@ -27,6 +22,13 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
     const interval = setInterval(() => setNow(Date.now()), 60000);
     return () => clearInterval(interval);
   }, []);
+
+  const getNotice = () => {
+    if (staff.state === 'unavailable') return t('admin.dashboard.staff.unavailable');
+    if (staff.state === 'error') return t('admin.dashboard.staff.load_error');
+    return serverOnline || staffOnline.length > 0 ? null : t('admin.dashboard.staff.offline_msg');
+  };
+  const notice = getNotice();
 
   return (
     <div
@@ -78,7 +80,7 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
       </h3>
 
       <div style={{ flex: 1 }}>
-        {serverOnline || staffOnline.length > 0 ? (
+        {notice === null ? (
           <div
             style={{
               maxHeight: '350px',
@@ -143,7 +145,7 @@ export default function StaffActivity({ staffOnline, serverOnline }: Readonly<St
             }}
           >
             <p style={{ color: 'rgba(255,255,255,0.72)', textAlign: 'center', fontWeight: '500' }}>
-              {t('admin.dashboard.staff.offline_msg')}
+              {notice}
             </p>
           </div>
         )}

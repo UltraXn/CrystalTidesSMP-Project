@@ -9,11 +9,13 @@ vi.mock('react-i18next', () => ({
     }),
 }));
 
+const ready = <T,>(value: T) => ({ state: 'ready' as const, value });
+
 describe('ResourceUsage', () => {
     it('renders resources header and labels', () => {
         // Arrange & Act
         renderWithProviders(
-            <ResourceUsage cpu={45} memory={{ current: 4096, limit: 8192 }} />
+            <ResourceUsage cpu={ready(45)} memory={ready({ current: 4096, limit: 8192 })} />
         );
 
         // Assert
@@ -26,7 +28,7 @@ describe('ResourceUsage', () => {
     it('displays CPU usage percentage and formats bar', () => {
         // Arrange & Act
         const { container } = renderWithProviders(
-            <ResourceUsage cpu={78} memory={{ current: 2048, limit: 4096 }} />
+            <ResourceUsage cpu={ready(78)} memory={ready({ current: 2048, limit: 4096 })} />
         );
 
         // Assert
@@ -38,7 +40,7 @@ describe('ResourceUsage', () => {
     it('displays memory usage and calculates usage percentage', () => {
         // Arrange & Act
         const { container } = renderWithProviders(
-            <ResourceUsage cpu={20} memory={{ current: 6144, limit: 8192 }} />
+            <ResourceUsage cpu={ready(20)} memory={ready({ current: 6144, limit: 8192 })} />
         );
 
         // Assert: 6144 / 8192 = 75%
@@ -51,11 +53,21 @@ describe('ResourceUsage', () => {
     it('handles zero memory limit safely without division by zero', () => {
         // Arrange & Act
         const { container } = renderWithProviders(
-            <ResourceUsage cpu={10} memory={{ current: 0, limit: 0 }} />
+            <ResourceUsage cpu={ready(10)} memory={ready({ current: 0, limit: 0 })} />
         );
 
         // Assert
         const ramBar = container.querySelector('div[style*="width: 0%"]');
         expect(ramBar).toBeInTheDocument();
+    });
+
+    it.each(['unavailable', 'error'] as const)('draws no bar for a reading that is %s', (state) => {
+        // Arrange & Act
+        renderWithProviders(<ResourceUsage cpu={{ state }} memory={{ state }} />);
+
+        // Assert
+        expect(screen.getAllByText(`admin.dashboard.reading.${state}`)).toHaveLength(2);
+        expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+        expect(screen.queryByText('admin.dashboard.resources.updated_now')).not.toBeInTheDocument();
     });
 });
