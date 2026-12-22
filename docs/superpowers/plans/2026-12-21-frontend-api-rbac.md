@@ -506,7 +506,7 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | Fase | Responsable | Estado | Pruebas | Revisión | Bloqueos |
 | --- | --- | --- | --- | --- | --- |
 | 00 · Diagnóstico | Codex | COMPLETADO | 19/19 pruebas, tipos de cliente y servidor, 4/4 ensayos SQL | Codex independiente reprodujo 19/19 en `bb0f12f` | Ninguno |
-| 01A · Privacidad y demostración | Opus 5.6 / Codex | EN REVISIÓN | `54babb1`: cliente 1004/1004, tipos, lint y compilación repetidos por coordinación. Servidor 420/420 en `a6bc40e`, sin cambios posteriores en servidor | Cuatro hallazgos de la demo corregidos y diff revisado por coordinación. Codex pendiente | Cuota de Codex hasta las 00:36, CI pendiente, sin comprobación en navegador |
+| 01A · Privacidad y demostración | Opus 5.6 / Codex | CORRECCIONES | `54babb1`: cliente 1004/1004, servidor 420/420 en `a6bc40e`. Codex repitió 42/42 y 41/41 | Codex pide cambios. Un bloqueo, un hallazgo importante y uno menor en ronda 2. Otro preexistente pasa a 01B | CI pendiente, sin comprobación en navegador |
 | 01B · Integridad de premios | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | SQL `25de345`: 41/41 en ambos motores, repetido por coordinación | Ronda 1 corregida. Codex pendiente sobre `25de345` | Servicios en curso. CrystalCore [#3](https://github.com/UltraXn/Crystalcore/pull/3) en borrador, se publica después de la web |
 | 02 · Contratos HTTP | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01B |
 | 03 · Permisos efectivos | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 y política de negocio |
@@ -557,3 +557,9 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 - Verificación de coordinación en un árbol separado, sobre los SHA exactos. En `25de345` pasaron las 41 pruebas de integración con PostgreSQL y MySQL. Con el SQL anterior de `b0cb12e` falla solo la regresión del titular, 1 de 15, por lo que la prueba detecta el defecto. En `a6bc40e` pasaron 420 de 420 en servidor, 12 de 12 en RewardsPage y los tipos de ambos paquetes.
 - El responsable autorizó corregir CrystalCore. PR #3 en borrador, `f3dbf17`, 37 de 37 pruebas locales, 17 contra MySQL 8. El plugin deja de reescribir el saldo, la Bolsa opera sobre el valor guardado y `/link` y `/unlink` anotan en `web_balance_handoffs` lo que la web debe mover. Orden obligatorio, primero la web con la liquidación de esa tabla y después el plugin. La liquidación está encargada al autor de 01B. Implementó la sesión coordinadora, por lo que también necesita revisión independiente.
 - CrystalCore #3, `f3dbf17`. CI correcto con 37 de 37 pruebas y ninguna omitida.
+
+#### Revisiones independientes del 22 de diciembre
+
+- 01A, `54babb1`, Codex xhigh en sesión nueva. La validación humana renovaba 60 segundos la caché que usan las demás rutas, de modo que una sesión caducada seguía aceptándose allí. La demostración podía enviar cookies. Quedaban multiplicadores fijos en las traducciones. Vuelven al autor. La lectura fallida de `/config` se presenta como éxito desde antes de este cambio y la corrige 01B.
+- CrystalCore #3. La primera sesión de Codex se interrumpió por un filtro de su proveedor, sin veredicto. Antes reprodujo que un reembolso o una venta en espera pagaban al nuevo titular de la cuenta. Corregido en `e662a0e`, 42 de 42 pruebas en MySQL 8.0 y MariaDB 11.4. Segunda revisión en curso.
+- Economía única. El responsable quiere el mismo dinero en el juego y en la web. Banco 1.1.1 guarda monedas físicas y CrystalCore no lee su base, porque busca columnas inexistentes. Propuesta, registrar el saldo web como almacén de Banco en una PR posterior a 01B. Pendiente la decisión sobre las monedas físicas.
