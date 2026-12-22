@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { RewardsPage } from '@/components/Launcher/RewardsPage';
 import { AuthProvider } from '@/components/Launcher/mockLauncherState';
 import AboutRedesign from '@/pages/AboutRedesign';
@@ -51,6 +51,25 @@ const fetchMock = vi.fn<(url: FetchInput, init?: RequestInit) => Promise<Respons
 const jsonResponse = (body: unknown, status = 200) =>
   Promise.resolve(new Response(JSON.stringify(body), { status }));
 
+const LOAD_ERROR = 'No se pudo cargar el calendario de recompensas. Inténtalo de nuevo más tarde.';
+
+interface ApiDay {
+  day: number;
+  reward_type: 'killucoins' | 'gacha_spin' | 'achievement';
+  reward_value: number;
+  multiplier: number;
+  is_jackpot?: boolean;
+}
+
+/** The API publishes only these days, so every reward text on screen belongs to them. */
+const publishDays = (...days: ApiDay[]) =>
+  fetchMock.mockImplementation(() =>
+    jsonResponse({
+      success: true,
+      data: days.map((day) => ({ title: `Día ${day.day}`, ...day })),
+    }),
+  );
+
 // The page is only mounted inside the simulated launcher, which has a signed-in demo account.
 const renderPreview = () =>
   renderWithProviders(
@@ -58,6 +77,10 @@ const renderPreview = () =>
       <RewardsPage />
     </AuthProvider>,
   );
+
+function expectNoRewardCards() {
+  expect(screen.queryByText(/^DÍA \d+$/)).not.toBeInTheDocument();
+}
 
 function expectNoPersonalStreak() {
   expect(screen.queryByText(/Racha: Día/)).not.toBeInTheDocument();
@@ -79,6 +102,7 @@ describe('Launcher/RewardsPage Component', () => {
 
   afterEach(async () => {
     vi.unstubAllGlobals();
+    onlineManager.setOnline(true);
     await i18n.changeLanguage('es');
   });
 
@@ -129,7 +153,7 @@ describe('Launcher/RewardsPage Component', () => {
   it('keeps the server calendar without inventing a streak when there is no session', async () => {
     renderPreview();
 
-    // Server config has days 1, 7, 14 and 30; the offline fallback has all 30.
+    // The server publishes days 1, 7, 14 and 30, and only those are shown.
     expect(await screen.findByText('DÍA 7')).toBeInTheDocument();
     expect(screen.queryByText('DÍA 2')).not.toBeInTheDocument();
     expectNoPersonalStreak();
@@ -142,19 +166,54 @@ describe('Launcher/RewardsPage Component', () => {
       'the calendar breaks the contract',
       () => jsonResponse({ success: true, data: [{ day: 'uno', reward_type: 'unknown' }] }),
     ],
-  ])('falls back to the preview days when %s', async (_case, respond) => {
+  ])('reports an error instead of inventing rewards when %s', async (_case, respond) => {
+    const user = userEvent.setup();
     fetchMock.mockImplementation(respond);
     renderPreview();
 
-    await waitFor(() => {
-      expect(screen.getByText('DÍA 2')).toBeInTheDocument();
-    });
-    expect(screen.getByText('Calendario Mensual Completo (30 Días)')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent(LOAD_ERROR);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expectNoRewardCards();
+
+    await user.click(screen.getByRole('tab', { name: 'Semana 2 (Días 8-14)' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(LOAD_ERROR);
+    expectNoRewardCards();
     expectNoPersonalStreak();
     expect(screen.getByRole('button', { name: 'Vista previa: canje desactivado' })).toBeDisabled();
   });
 
-  it('asks for the calendar again after a failure instead of caching the preview days', async () => {
+  it('reports the error when the browser is offline instead of loading forever', async () => {
+    onlineManager.setOnline(false);
+    renderPreview();
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(LOAD_ERROR);
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+  });
+
+  it('announces that the calendar is loading', () => {
+    fetchMock.mockImplementation(() => new Promise<Response>(() => undefined));
+    renderPreview();
+
+    expect(screen.getByRole('status')).toHaveTextContent('Cargando el calendario de recompensas…');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    expectNoRewardCards();
+  });
+
+  it('says so when the published calendar has no days for the selected week', async () => {
+    const user = userEvent.setup();
+    renderPreview();
+    await screen.findByText('DÍA 7');
+
+    await user.click(screen.getByRole('tab', { name: 'Semana 3 (Días 15-21)' }));
+
+    expect(
+      screen.getByText('Todavía no hay recompensas publicadas para esta semana.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it('asks for the calendar again after a failure instead of caching it', async () => {
     const client = new QueryClient({
       defaultOptions: { queries: { retry: false, staleTime: 5 * 60 * 1000 } },
     });
@@ -165,15 +224,108 @@ describe('Launcher/RewardsPage Component', () => {
     );
     fetchMock.mockRejectedValueOnce(new Error('Offline'));
     const { unmount } = renderWithProviders(page);
-    expect(await screen.findByText('DÍA 2')).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
     unmount();
 
     renderWithProviders(page);
 
-    await waitFor(() => {
-      expect(screen.getByText('DÍA 7')).toBeInTheDocument();
-      expect(screen.queryByText('DÍA 2')).not.toBeInTheDocument();
+    expect(await screen.findByText('DÍA 7')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { day: 3, count: 1, es: '1x Ficha de Bronce', en: '1x Bronze Token' },
+    { day: 3, count: 2, es: '2x Fichas de Bronce', en: '2x Bronze Tokens' },
+    { day: 10, count: 1, es: '1x Ficha de Plata', en: '1x Silver Token' },
+    { day: 10, count: 3, es: '3x Fichas de Plata', en: '3x Silver Tokens' },
+    { day: 17, count: 1, es: '1x Ficha Dorada', en: '1x Gold Token' },
+    { day: 17, count: 2, es: '2x Fichas Doradas', en: '2x Gold Tokens' },
+    { day: 24, count: 1, es: '1x Ficha Iridium', en: '1x Iridium Token' },
+    { day: 29, count: 2, es: '2x Fichas Iridium', en: '2x Iridium Tokens' },
+  ])('shows "$es" for the $count tokens of day $day', async ({ day, count, es, en }) => {
+    publishDays({ day, reward_type: 'gacha_spin', reward_value: count, multiplier: 1 });
+    renderPreview();
+
+    expect(await screen.findByText(es)).toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage('en'));
+    expect(screen.getByText(en)).toBeInTheDocument();
+  });
+
+  it.each([
+    { day: 10, multiplier: 2 },
+    { day: 17, multiplier: 5 },
+    { day: 24, multiplier: 10 },
+  ])('never multiplies tokens: day $day with x$multiplier', async ({ day, multiplier }) => {
+    publishDays({ day, reward_type: 'gacha_spin', reward_value: 1, multiplier });
+    renderPreview();
+
+    expect(await screen.findByText(/^1x Ficha/)).toBeInTheDocument();
+    expect(screen.queryByText(/MULTIPLICADOR$/)).not.toBeInTheDocument();
+  });
+
+  it('keeps showing the multiplier of a KilluCoins day', async () => {
+    publishDays({ day: 8, reward_type: 'killucoins', reward_value: 200, multiplier: 2 });
+    renderPreview();
+
+    expect(await screen.findByText('+400 KC')).toBeInTheDocument();
+    expect(screen.getByText('x2 MULTIPLICADOR')).toBeInTheDocument();
+  });
+
+  it('only promises multipliers for KilluCoins', () => {
+    const es = esLocale.rewards_preview.weeks;
+    const en = enLocale.rewards_preview.weeks;
+
+    expect(es.all.desc).toContain('multiplicadores de KilluCoins y ganar Fichas de Gacha');
+    expect(es.week2.desc).toContain('KilluCoins x2');
+    expect(es.week3.desc).toContain('KilluCoins x5');
+    expect(en.all.desc).toContain('KilluCoins multipliers and earn Gacha Tokens');
+    expect(en.week2.desc).toContain('x2 KilluCoins');
+    expect(en.week3.desc).toContain('x5 KilluCoins');
+    expect(JSON.stringify([es, en])).not.toMatch(
+      /todas las recompensas|recompensas quintuplicadas|all rewards|rewards multiplied/i,
+    );
+  });
+
+  it.each([
+    { reward_value: 2500, es: '125.000', en: '125,000' },
+    { reward_value: 750, es: '37.500', en: '37,500' },
+  ])('works out the day 30 base from $reward_value KC', async ({ reward_value, es, en }) => {
+    publishDays({ day: 30, reward_type: 'achievement', reward_value, multiplier: 50 });
+    renderPreview();
+
+    expect(await screen.findByText('Jackpot Iridium')).toBeInTheDocument();
+    expect(
+      screen.getByText(`Logro Mítico + ${es} KC base + bono de prestigio`),
+    ).toBeInTheDocument();
+
+    await act(() => i18n.changeLanguage('en'));
+    expect(
+      screen.getByText(`Mythic Achievement + ${en} base KC + prestige bonus`),
+    ).toBeInTheDocument();
+  });
+
+  it('keeps the final prize for day 30 even if another day is flagged as jackpot', async () => {
+    publishDays({
+      day: 12,
+      reward_type: 'killucoins',
+      reward_value: 300,
+      multiplier: 2,
+      is_jackpot: true,
     });
+    renderPreview();
+
+    expect(await screen.findByText('+600 KC')).toBeInTheDocument();
+    expect(screen.getByText('x2 MULTIPLICADOR')).toBeInTheDocument();
+    expect(screen.queryByText('Jackpot Iridium')).not.toBeInTheDocument();
+  });
+
+  it('does not turn day 30 tokens into KilluCoins', async () => {
+    publishDays({ day: 30, reward_type: 'gacha_spin', reward_value: 5, multiplier: 50 });
+    renderPreview();
+
+    expect(await screen.findByText('5x Fichas Iridium')).toBeInTheDocument();
+    expect(screen.queryByText(/ KC/)).not.toBeInTheDocument();
   });
 
   it('stays public and claim-free when opened from the /about-redesign demo', async () => {
@@ -196,6 +348,25 @@ describe('Launcher/RewardsPage Component', () => {
     expect(await screen.findByText('DAY 7')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Preview: claiming is disabled' })).toBeDisabled();
     expect(container.textContent).not.toMatch(/[áéíóúñ¡¿]|Semana|Giro|Recompensa/i);
+  });
+
+  it('translates the loading, empty and error messages', async () => {
+    await i18n.changeLanguage('en');
+    const user = userEvent.setup();
+    const { unmount } = renderPreview();
+    expect(screen.getByRole('status')).toHaveTextContent('Loading the rewards calendar…');
+    await screen.findByText('DAY 7');
+    await user.click(screen.getByRole('tab', { name: 'Week 3 (Days 15-21)' }));
+    expect(
+      screen.getByText('No rewards have been published for this week yet.'),
+    ).toBeInTheDocument();
+    unmount();
+
+    fetchMock.mockRejectedValue(new Error('Offline'));
+    renderPreview();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The rewards calendar could not be loaded. Please try again later.',
+    );
   });
 
   it('has the same keys and interpolations in both locales', () => {

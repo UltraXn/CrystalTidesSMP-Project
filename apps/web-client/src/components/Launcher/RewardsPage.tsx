@@ -18,7 +18,6 @@ export interface RoadmapDay {
   reward_type: 'killucoins' | 'gacha_spin' | 'achievement';
   reward_value: number;
   multiplier: number;
-  is_jackpot: boolean;
 }
 
 interface RewardVisualInfo {
@@ -60,9 +59,20 @@ const WEEKS = [
   { id: 4, key: 'week4', icon: '👑' },
 ] as const;
 
-const getJackpotRewardInfo = (t: TFunction): RewardVisualInfo => ({
+// Only day 30 raises prestige, so `is_jackpot` on any other day is not the final prize.
+const isFinalPrize = (day: RoadmapDay): boolean =>
+  day.day === 30 && day.reward_type !== 'gacha_spin';
+
+const formatBaseCoins = (day: RoadmapDay, language: string): string =>
+  (day.reward_value * day.multiplier).toLocaleString(language);
+
+const getJackpotRewardInfo = (
+  day: RoadmapDay,
+  t: TFunction,
+  language: string,
+): RewardVisualInfo => ({
   itemTitle: t('rewards_preview.jackpot.title'),
-  subtext: t('rewards_preview.jackpot.subtext'),
+  subtext: t('rewards_preview.jackpot.subtext', { amount: formatBaseCoins(day, language) }),
   color: COLORS.IRIDIUM,
   badge: t('rewards_preview.jackpot.badge'),
   imageSrc: IMAGES.COIN_IRIDIUM,
@@ -95,12 +105,13 @@ const GACHA_TIERS = [
   },
 ];
 
-const getGachaRewardInfo = (dayNumber: number, t: TFunction): RewardVisualInfo => {
-  const tier = GACHA_TIERS.find((t) => dayNumber <= t.maxDay);
+const getGachaRewardInfo = (day: RoadmapDay, t: TFunction): RewardVisualInfo => {
+  const count = day.reward_value;
+  const tier = GACHA_TIERS.find(({ maxDay }) => day.day <= maxDay);
   if (tier) {
     return {
       itemTitle: t(`rewards_preview.gacha.${tier.key}.title`),
-      subtext: t(`rewards_preview.gacha.${tier.key}.subtext`),
+      subtext: t(`rewards_preview.gacha.${tier.key}.subtext`, { count }),
       color: tier.color,
       badge: t(`rewards_preview.gacha.${tier.key}.badge`),
       imageSrc: tier.image,
@@ -112,7 +123,7 @@ const getGachaRewardInfo = (dayNumber: number, t: TFunction): RewardVisualInfo =
 
   return {
     itemTitle: t('rewards_preview.gacha.mythic.title'),
-    subtext: t('rewards_preview.gacha.mythic.subtext'),
+    subtext: t('rewards_preview.gacha.mythic.subtext', { count }),
     color: COLORS.IRIDIUM,
     badge: t('rewards_preview.gacha.mythic.badge'),
     imageSrc: IMAGES.COIN_IRIDIUM,
@@ -167,9 +178,7 @@ const SPECIAL_LOOTS: Record<
 };
 
 const formatCoins = (day: RoadmapDay, t: TFunction, language: string): string =>
-  t('rewards_preview.coins.amount', {
-    amount: (day.reward_value * day.multiplier).toLocaleString(language),
-  });
+  t('rewards_preview.coins.amount', { amount: formatBaseCoins(day, language) });
 
 const getSpecialLootRewardInfo = (
   day: RoadmapDay,
@@ -229,11 +238,11 @@ const getCoinRewardInfo = (day: RoadmapDay, t: TFunction, language: string): Rew
 };
 
 const getRewardInfo = (day: RoadmapDay, t: TFunction, language: string): RewardVisualInfo => {
-  if (day.is_jackpot || day.day === 30) {
-    return getJackpotRewardInfo(t);
+  if (isFinalPrize(day)) {
+    return getJackpotRewardInfo(day, t, language);
   }
   if (day.reward_type === 'gacha_spin') {
-    return getGachaRewardInfo(day.day, t);
+    return getGachaRewardInfo(day, t);
   }
   const specialLoot = getSpecialLootRewardInfo(day, t, language);
   if (specialLoot) {
@@ -250,34 +259,6 @@ const filterDaysByTab = (days: RoadmapDay[], tabId: number): RoadmapDay[] => {
   return days;
 };
 
-const getFallbackMultiplier = (day: number): number => {
-  if (day < 8) return 1;
-  if (day < 15) return 2;
-  if (day < 22) return 5;
-  if (day < 30) return 10;
-  return 50;
-};
-
-const createOfflineFallbackDays = (): RoadmapDay[] => {
-  return Array.from({ length: 30 }, (_, i) => {
-    const day = i + 1;
-    let rewardType: RoadmapDay['reward_type'] = 'killucoins';
-    if (day === 30) {
-      rewardType = 'achievement';
-    } else if (day % 3 === 0) {
-      rewardType = 'gacha_spin';
-    }
-
-    return {
-      day,
-      reward_type: rewardType,
-      reward_value: day * 25,
-      multiplier: getFallbackMultiplier(day),
-      is_jackpot: day === 30,
-    };
-  });
-};
-
 async function fetchPublicCalendar(): Promise<RoadmapDay[]> {
   const res = await fetch(`${API_URL}/roadmap/config`);
   if (!res.ok) throw new Error('Failed to fetch roadmap config');
@@ -287,7 +268,6 @@ async function fetchPublicCalendar(): Promise<RoadmapDay[]> {
     reward_type: day.reward_type,
     reward_value: day.reward_value,
     multiplier: day.multiplier ?? 1,
-    is_jackpot: day.is_jackpot ?? false,
   }));
 }
 
@@ -403,6 +383,10 @@ function WeekTabs({ activeTab, onSelectTab }: Readonly<WeekTabsProps>) {
   );
 }
 
+// Multipliers only apply to KilluCoins; the final prize already includes its own.
+const showsMultiplier = (day: RoadmapDay): boolean =>
+  day.multiplier > 1 && day.reward_type !== 'gacha_spin' && !isFinalPrize(day);
+
 function RewardCard({ day }: Readonly<{ day: RoadmapDay }>) {
   const { t, i18n } = useTranslation();
   const reward = getRewardInfo(day, t, i18n.language);
@@ -414,7 +398,7 @@ function RewardCard({ day }: Readonly<{ day: RoadmapDay }>) {
         padding: 14,
         background: reward.boxGradient,
         border: `1.5px solid ${reward.borderColor}`,
-        boxShadow: day.is_jackpot ? '0 0 24px rgba(232, 121, 249, 0.35)' : 'none',
+        boxShadow: isFinalPrize(day) ? '0 0 24px rgba(232, 121, 249, 0.35)' : 'none',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
@@ -484,7 +468,7 @@ function RewardCard({ day }: Readonly<{ day: RoadmapDay }>) {
         {reward.subtext}
       </div>
 
-      {day.multiplier > 1 && !day.is_jackpot && (
+      {showsMultiplier(day) && (
         <span
           style={{
             marginTop: 6,
@@ -503,6 +487,55 @@ function RewardCard({ day }: Readonly<{ day: RoadmapDay }>) {
   );
 }
 
+interface RewardsCalendarProps {
+  days: RoadmapDay[] | undefined;
+  failed: boolean;
+}
+
+const CALENDAR_MESSAGE_STYLE = {
+  display: 'block',
+  margin: 0,
+  padding: '32px 16px',
+  borderRadius: 16,
+  border: '1px solid rgba(255,255,255,0.12)',
+  background: 'rgba(15, 23, 42, 0.55)',
+  color: 'rgba(255,255,255,0.8)',
+  fontSize: 14,
+  textAlign: 'center',
+} as const;
+
+function RewardsCalendar({ days, failed }: Readonly<RewardsCalendarProps>) {
+  const { t } = useTranslation();
+
+  if (!days) {
+    return failed ? (
+      <p role="alert" style={CALENDAR_MESSAGE_STYLE}>
+        {t('rewards_preview.load_error')}
+      </p>
+    ) : (
+      <output style={CALENDAR_MESSAGE_STYLE}>{t('rewards_preview.loading')}</output>
+    );
+  }
+
+  if (days.length === 0) {
+    return <p style={CALENDAR_MESSAGE_STYLE}>{t('rewards_preview.empty_week')}</p>;
+  }
+
+  return (
+    <div
+      style={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
+        gap: 14,
+      }}
+    >
+      {days.map((day) => (
+        <RewardCard key={day.day} day={day} />
+      ))}
+    </div>
+  );
+}
+
 /**
  * Part of the simulated launcher shown on the website, whose accounts are fake: it only
  * reads the public calendar and never touches a player's streak or claims.
@@ -511,14 +544,13 @@ export function RewardsPage() {
   const { t } = useTranslation();
   const [activeTab, setActiveTab] = useState<number>(0);
 
-  const { data, isError } = useQuery({
+  // Offline, the query waits as paused instead of failing.
+  const { data, isError, isPaused } = useQuery({
     queryKey: ['roadmapPublicCalendar'],
     queryFn: fetchPublicCalendar,
   });
-  const config = data ?? (isError ? createOfflineFallbackDays() : []);
 
   const activeWeek = WEEKS[activeTab];
-  const displayedDays = filterDaysByTab(config, activeTab);
 
   return (
     <div
@@ -554,17 +586,10 @@ export function RewardsPage() {
         </p>
       </div>
 
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-          gap: 14,
-        }}
-      >
-        {displayedDays.map((day) => (
-          <RewardCard key={day.day} day={day} />
-        ))}
-      </div>
+      <RewardsCalendar
+        days={data && filterDaysByTab(data, activeTab)}
+        failed={isError || isPaused}
+      />
     </div>
   );
 }

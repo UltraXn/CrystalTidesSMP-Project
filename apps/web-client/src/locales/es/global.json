@@ -2937,6 +2937,9 @@
     "title": "Recompensas Diarias & Roadmap Mensual",
     "subtitle": "Inicia sesión cada día en el Launcher para desbloquear KilluCoins, Tiradas de Gacha y el Botín Mítico del Día 30.",
     "claim_disabled": "Vista previa: canje desactivado",
+    "loading": "Cargando el calendario de recompensas…",
+    "load_error": "No se pudo cargar el calendario de recompensas. Inténtalo de nuevo más tarde.",
+    "empty_week": "Todavía no hay recompensas publicadas para esta semana.",
     "tabs_aria": "Filtrar recompensas por semana",
     "day": "DÍA {{day}}",
     "multiplier": "x{{multiplier}} MULTIPLICADOR",
@@ -2944,7 +2947,7 @@
       "all": {
         "label": "Todo el Mes (30 Días)",
         "title": "Calendario Mensual Completo (30 Días)",
-        "desc": "Avanza cada semana para aumentar tus multiplicadores de KilluCoins y Fichas de Gacha"
+        "desc": "Avanza cada semana para aumentar tus multiplicadores de KilluCoins y ganar Fichas de Gacha"
       },
       "week1": {
         "label": "Semana 1 (Días 1-7)",
@@ -2954,12 +2957,12 @@
       "week2": {
         "label": "Semana 2 (Días 8-14)",
         "title": "Semana 2: Multiplicadores x2 & Botín de Hierro",
-        "desc": "Días 8 al 14 • Todas las recompensas duplicadas y Fichas de Plata"
+        "desc": "Días 8 al 14 • KilluCoins x2 y Fichas de Plata"
       },
       "week3": {
         "label": "Semana 3 (Días 15-21)",
         "title": "Semana 3: Multiplicadores x5 & Bloque de Oro",
-        "desc": "Días 15 al 21 • Recompensas quintuplicadas y Bloque de Oro"
+        "desc": "Días 15 al 21 • KilluCoins x5 y Bloque de Oro"
       },
       "week4": {
         "label": "Semana 4 (Días 22-30)",
@@ -2969,28 +2972,32 @@
     },
     "jackpot": {
       "title": "Jackpot Iridium",
-      "subtext": "Logro Mítico + 125K KC",
+      "subtext": "Logro Mítico + {{amount}} KC base + bono de prestigio",
       "badge": "👑 IRIDIUM"
     },
     "gacha": {
       "bronze": {
         "title": "Giro Gacha Bronce",
-        "subtext": "1x Ficha de Bronce",
+        "subtext_one": "{{count}}x Ficha de Bronce",
+        "subtext_other": "{{count}}x Fichas de Bronce",
         "badge": "🎰 GACHA BRONCE"
       },
       "silver": {
         "title": "Giro Gacha Plata",
-        "subtext": "1x Ficha de Plata",
+        "subtext_one": "{{count}}x Ficha de Plata",
+        "subtext_other": "{{count}}x Fichas de Plata",
         "badge": "🎰 GACHA PLATA"
       },
       "gold": {
         "title": "Giro Gacha Oro",
-        "subtext": "1x Ficha Dorada",
+        "subtext_one": "{{count}}x Ficha Dorada",
+        "subtext_other": "{{count}}x Fichas Doradas",
         "badge": "🎰 GACHA ORO"
       },
       "mythic": {
         "title": "Giro Gacha Mítico",
-        "subtext": "1x Ficha Iridium",
+        "subtext_one": "{{count}}x Ficha Iridium",
+        "subtext_other": "{{count}}x Fichas Iridium",
         "badge": "🎰 GACHA MÍTICO"
       }
     },
