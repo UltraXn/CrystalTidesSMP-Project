@@ -21,6 +21,7 @@
     "lint": "eslint .",
     "lint:fast": "oxlint .",
     "openapi:generate": "tsx scripts/generateOpenapi.ts",
+    "openapi:compare": "tsx scripts/compareOpenapi.ts",
     "sync:models": "tsx scripts/syncModelsToCDN.ts"
   },
   "keywords": [],
