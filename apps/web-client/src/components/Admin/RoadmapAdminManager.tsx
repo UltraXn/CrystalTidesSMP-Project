@@ -1,34 +1,41 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import { Gift, Save, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '../../services/supabaseClient';
-import { getAuthHeaders } from '../../services/adminAuth';
+import {
+  roadmapConfigResponseSchema,
+  updateRoadmapConfigResponseSchema,
+  type RoadmapConfigResponse,
+} from '@crystaltides/shared';
+import { apiRequest } from '../../services/apiClient';
+import { API_ERROR_CODES, ApiError, getApiErrorMessage } from '../../services/apiError';
 import { RoadmapDayCard } from './Roadmap/RoadmapDayCard';
 
-export interface RoadmapDayConfig {
-  day: number;
-  title: string;
-  reward_type: 'killucoins' | 'gacha_spin' | 'achievement';
-  reward_value: number;
-  multiplier: number;
-  is_jackpot?: boolean;
-}
+export type RoadmapDayConfig = RoadmapConfigResponse['data'][number];
 
-const API_URL = import.meta.env.VITE_API_URL || '/api';
+const saveRoadmapConfig = (days: RoadmapDayConfig[]) =>
+  apiRequest('/roadmap/admin/config', updateRoadmapConfigResponseSchema, {
+    auth: 'admin',
+    method: 'PUT',
+    body: JSON.stringify({ days }),
+  });
 
 export default function RoadmapAdminManager() {
   const { t } = useTranslation();
-  const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
-  const { data: daysData = [], isLoading: loading } = useQuery<RoadmapDayConfig[]>({
+  const {
+    data: daysData = [],
+    isLoading: loading,
+    error: loadError,
+  } = useQuery<RoadmapDayConfig[]>({
     queryKey: ['roadmapAdminConfig'],
-    queryFn: async () => {
-      const res = await fetch(`${API_URL}/roadmap/config`);
-      if (!res.ok) throw new Error('Failed to load roadmap config');
-      const data = await res.json();
-      return data.success && Array.isArray(data.data) ? data.data : [];
+    queryFn: async ({ signal }) => {
+      const { data } = await apiRequest('/roadmap/config', roadmapConfigResponseSchema, {
+        auth: 'public',
+        signal,
+      });
+      return data;
     },
     staleTime: 60_000,
   });
@@ -46,39 +53,28 @@ export default function RoadmapAdminManager() {
     setDaysOverride(updated);
   };
 
-  const handleSave = async () => {
-    setSaving(true);
+  const { mutate: save, isPending: saving } = useMutation({ mutationFn: saveRoadmapConfig });
+
+  const describeSaveError = (error: Error): string => {
+    if (error instanceof ApiError && error.code === API_ERROR_CODES.NETWORK) {
+      return t('admin.roadmap.save_conn_error', '❌ Error de conexión al guardar.');
+    }
+    const title = t('admin.roadmap.save_error', '❌ Error guardando configuración.');
+    return `${title} ${getApiErrorMessage(t, error)}`;
+  };
+
+  const handleSave = () => {
     setMsg(null);
-    try {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      const res = await fetch(`${API_URL}/roadmap/admin/config`, {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          ...getAuthHeaders(session?.access_token ?? null),
-        },
-        body: JSON.stringify({ days }),
-      });
-      if (!res.ok) {
-        setMsg(t('admin.roadmap.save_error', '❌ Error guardando configuración.'));
-        return;
-      }
-      const data = await res.json();
-      if (data.success) {
+    save(days, {
+      onSuccess: () =>
         setMsg(
           t('admin.roadmap.save_success', '✅ Configuración de Roadmap actualizada correctamente.'),
-        );
-      } else {
-        setMsg(t('admin.roadmap.save_error', '❌ Error guardando configuración.'));
-      }
-    } catch (err) {
-      console.error('Save error:', err);
-      setMsg(t('admin.roadmap.save_conn_error', '❌ Error de conexión al guardar.'));
-    } finally {
-      setSaving(false);
-    }
+        ),
+      onError: (error) => {
+        console.error('Save error:', error);
+        setMsg(describeSaveError(error));
+      },
+    });
   };
 
   if (loading) {
@@ -91,6 +87,15 @@ export default function RoadmapAdminManager() {
           aria-hidden="true"
         />
         {t('admin.roadmap.loading', 'Cargando Gestor de Recompensas del Roadmap...')}
+      </div>
+    );
+  }
+
+  // Without the stored calendar there is nothing to edit, and saving would send an empty one.
+  if (loadError && days.length === 0) {
+    return (
+      <div role="alert" style={{ padding: 40, textAlign: 'center', color: '#fca5a5' }}>
+        {getApiErrorMessage(t, loadError)}
       </div>
     );
   }

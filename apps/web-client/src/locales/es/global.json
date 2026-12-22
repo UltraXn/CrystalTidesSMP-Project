@@ -3009,5 +3009,27 @@
       "gold": "🪙 ORO",
       "emerald": "💎 ESMERALDA"
     }
+  },
+  "api_errors": {
+    "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
+    "invalid_response": "El servidor respondió algo inesperado. Recarga la página e inténtalo de nuevo.",
+    "session_changed": "La sesión cambió mientras se cargaba. Inténtalo de nuevo.",
+    "unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
+    "insufficient_permissions": "Tu cuenta no tiene permiso para hacer esto.",
+    "forbidden": "No puedes realizar esta acción.",
+    "second_factor_required": "Verifica tu segundo factor (2FA) para continuar. Si aún no lo tienes, actívalo en tu cuenta.",
+    "second_factor_not_enabled": "Tu cuenta no tiene activado el segundo factor (2FA).",
+    "second_factor_already_enabled": "El segundo factor (2FA) ya está activado. Desactívalo antes de configurarlo de nuevo.",
+    "second_factor_setup_required": "Empieza la configuración del 2FA antes de activarlo.",
+    "second_factor_unavailable": "El 2FA no está disponible en este momento. Inténtalo más tarde.",
+    "too_many_attempts": "Demasiados códigos incorrectos. Espera unos minutos antes de volver a intentarlo.",
+    "invalid_code": "Código incorrecto. Inténtalo de nuevo.",
+    "invalid_request": "Hay datos que no son válidos. Revísalos e inténtalo de nuevo.",
+    "not_found": "No se encontró lo que buscabas.",
+    "conflict": "Alguien cambió esto antes que tú. Recarga e inténtalo de nuevo.",
+    "too_many_requests": "Demasiadas solicitudes. Espera un momento e inténtalo de nuevo.",
+    "server": "El servidor tuvo un problema. Inténtalo de nuevo en unos minutos.",
+    "unavailable": "El servicio no está disponible en este momento. Inténtalo de nuevo en unos minutos.",
+    "generic": "Algo salió mal. Inténtalo de nuevo."
   }
 }

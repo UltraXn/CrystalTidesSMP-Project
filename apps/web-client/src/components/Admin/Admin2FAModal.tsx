@@ -1,8 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useQueryClient } from '@tanstack/react-query';
 import { Shield, Unlock, X } from 'lucide-react';
 import { useVerifyAdmin2FA } from '../../hooks/useAdminData';
 import { setAdminToken } from '../../services/adminAuth';
+import { ApiError, getApiErrorMessage } from '../../services/apiError';
+import { refreshAdminData } from '../../services/queryClient';
 import Loader from '../UI/Loader';
 import { useAdminDialog } from './useAdminDialog';
 import '../../styles/admin/admin2fa_modal.css';
@@ -19,6 +22,7 @@ export default function Admin2FAModal({
   onClose,
 }: Readonly<Admin2FAModalProps>) {
   const { t } = useTranslation();
+  const queryClient = useQueryClient();
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -37,11 +41,18 @@ export default function Admin2FAModal({
     verifyAdmin(code, {
       onSuccess: (data) => {
         setAdminToken(data.adminToken);
+        void refreshAdminData(queryClient);
         onVerified();
       },
       onError: (err: Error) => {
         setCode('');
-        setError(t('admin.2fa.error_retry', 'Código incorrecto. Inténtalo de nuevo.'));
+        // A network failure or a used-up budget is not a wrong code.
+        const isWrongCode = !(err instanceof ApiError) || err.code === 'INVALID_TOKEN';
+        setError(
+          isWrongCode
+            ? t('admin.2fa.error_retry', 'Código incorrecto. Inténtalo de nuevo.')
+            : getApiErrorMessage(t, err),
+        );
         console.error(err);
       },
     });

@@ -135,7 +135,9 @@ export function RoadmapDayCard({
           >
             <option value="killucoins">{t('admin.roadmap.type_killucoins', 'KilluCoins')}</option>
             <option value="gacha_spin">{t('admin.roadmap.type_gacha', 'Tirada Gacha')}</option>
-            <option value="achievement">{t('admin.roadmap.type_achievement', 'Logro Único')}</option>
+            <option value="achievement">
+              {t('admin.roadmap.type_achievement', 'Logro Único')}
+            </option>
           </select>
         </div>
 
@@ -192,7 +194,7 @@ export function RoadmapDayCard({
           <input
             id={`roadmap-day-${day.day}-multiplier`}
             type="number"
-            value={day.multiplier}
+            value={day.multiplier ?? 1}
             onChange={(e) =>
               handleChange(idx, 'multiplier', e.target.value ? Number(e.target.value) : 1)
             }

@@ -1,6 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../services/supabaseClient';
 import type { UserIdentity } from '@supabase/supabase-js';
+import { useAuth } from '../context/AuthContext';
+import { requestJson } from '../services/apiClient';
+import { readApiError } from '../services/apiError';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -54,18 +57,6 @@ async function getRequiredSessionToken(errorMessage = 'No session'): Promise<str
   const token = await getSessionToken();
   if (!token) throw new Error(errorMessage);
   return token;
-}
-
-async function parseErrorMessage(res: Response, fallbackMessage: string): Promise<string> {
-  try {
-    const errorData = await res.json();
-    if (errorData.details) {
-      return `${errorData.error}: ${errorData.details}`;
-    }
-    return errorData.error || fallbackMessage;
-  } catch {
-    return fallbackMessage;
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -197,10 +188,7 @@ export const useGenerateLinkCode = () => {
         },
         body: JSON.stringify({ userId }),
       });
-      if (!res.ok) {
-        const message = await parseErrorMessage(res, 'Failed to generate code');
-        throw new Error(message);
-      }
+      if (!res.ok) throw await readApiError(res, 'Failed to generate code');
       const data = await res.json();
       return data.code;
     },
@@ -223,10 +211,7 @@ export const useVerifyLinkCode = () => {
         },
         body: JSON.stringify({ userId, code }),
       });
-      if (!res.ok) {
-        const message = await parseErrorMessage(res, 'Invalid code');
-        throw new Error(message);
-      }
+      if (!res.ok) throw await readApiError(res, 'Invalid code');
       const data = await res.json();
       if (!data.linked && !data.success) {
         const errorMsg = data.details
@@ -347,18 +332,18 @@ export const useUpdatePassword = () => {
 };
 
 export const use2FAStatus = () => {
+  const userId = useAuth()?.user?.id;
   return useQuery({
-    queryKey: [QUERY_KEYS.TWO_FACTOR_STATUS],
-    queryFn: async () => {
-      const accessToken = await getSessionToken();
-      if (!accessToken) return { enabled: false };
-      const res = await fetch(`${API_URL}/auth/2fa/status`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-      });
-      if (!res.ok) throw new Error('Failed to fetch 2FA status');
-      const data = await res.json();
-      return data.data;
+    queryKey: [QUERY_KEYS.TWO_FACTOR_STATUS, userId],
+    queryFn: async ({ signal }) => {
+      const body = await requestJson(
+        '/auth/2fa/status',
+        { auth: 'session', signal },
+        'Failed to fetch 2FA status',
+      );
+      return (body as { data: { enabled: boolean } }).data;
     },
+    enabled: Boolean(userId),
   });
 };
 
@@ -371,10 +356,7 @@ export const useSetup2FA = () => {
         method: 'POST',
         headers: { Authorization: `Bearer ${accessToken}` },
       });
-      if (!res.ok) {
-        const message = await parseErrorMessage(res, 'Setup failed');
-        throw new Error(message);
-      }
+      if (!res.ok) throw await readApiError(res, 'Setup failed');
       const data = await res.json();
       return data.data;
     },
@@ -397,10 +379,7 @@ export const useEnable2FA = () => {
         },
         body: JSON.stringify({ token, secret }),
       });
-      if (!res.ok) {
-        const message = await parseErrorMessage(res, 'Verification failed');
-        throw new Error(message);
-      }
+      if (!res.ok) throw await readApiError(res, 'Verification failed');
       return res.json();
     },
     onSuccess: () => {
@@ -422,10 +401,7 @@ export const useDisable2FA = () => {
         },
         body: JSON.stringify({ token }),
       });
-      if (!res.ok) {
-        const message = await parseErrorMessage(res, 'Failed to disable 2FA');
-        throw new Error(message);
-      }
+      if (!res.ok) throw await readApiError(res, 'Failed to disable 2FA');
       return { success: true };
     },
     onSuccess: () => {

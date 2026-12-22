@@ -1,7 +1,18 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useState, useContext, useEffect, useMemo, useCallback } from 'react';
+import {
+  createContext,
+  useState,
+  useContext,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useCallback,
+  useRef,
+} from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../services/supabaseClient';
 import { clearAdminToken } from '../services/adminAuth';
+import { markSessionChanged } from '../services/sessionScope';
 import { API_URL } from '../utils/apiConfig';
 import { User, Provider, AuthResponse, OAuthResponse } from '@supabase/supabase-js';
 
@@ -66,15 +77,43 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<TrustedProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
+  const currentUserId = useRef<string | null>(null);
+
+  /**
+   * Every change of `user` goes through here. When one account replaces another, or
+   * signs out, nothing it loaded may stay: not the cache, the 2FA token or the profile.
+   * Supabase repeats SIGNED_IN on tab focus and refreshes tokens; the id tells those apart.
+   */
+  const applyUser = useCallback(
+    (nextUser: User | null) => {
+      const previousId = currentUserId.current;
+      const nextId = nextUser?.id ?? null;
+      currentUserId.current = nextId;
+      if (previousId !== null && previousId !== nextId) {
+        markSessionChanged();
+        clearAdminToken();
+        queryClient.clear();
+        setProfile(null);
+      }
+      setUser(nextUser);
+    },
+    [queryClient],
+  );
+
+  /** Loads the profile, and drops it if the account changed in the meantime. */
+  const loadProfile = useCallback(async (userId: string) => {
+    const prof = await fetchTrustedProfile(userId);
+    if (currentUserId.current === userId) setProfile(prof);
+  }, []);
 
   const refreshProfile = useCallback(async () => {
     if (!user) {
       setProfile(null);
       return;
     }
-    const prof = await fetchTrustedProfile(user.id);
-    setProfile(prof);
-  }, [user]);
+    await loadProfile(user.id);
+  }, [user, loadProfile]);
 
   useEffect(() => {
     let mounted = true;
@@ -85,13 +124,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       .then(async ({ data: { session } }) => {
         if (!mounted) return;
         const initialUser = session?.user ?? null;
-        setUser(initialUser);
+        applyUser(initialUser);
         if (initialUser) {
-          const prof = await fetchTrustedProfile(initialUser.id);
-          if (mounted) {
-            setProfile(prof);
-            setLoading(false);
-          }
+          await loadProfile(initialUser.id);
+          if (mounted) setLoading(false);
         } else {
           setProfile(null);
           setLoading(false);
@@ -107,15 +143,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
       const nextUser = session?.user ?? null;
-      setUser(nextUser);
+      applyUser(nextUser);
       if (nextUser) {
         setTimeout(async () => {
           if (!mounted) return;
-          const prof = await fetchTrustedProfile(nextUser.id);
-          if (mounted) {
-            setProfile(prof);
-            setLoading(false);
-          }
+          await loadProfile(nextUser.id);
+          if (mounted) setLoading(false);
         }, 0);
       } else {
         setProfile(null);
@@ -127,33 +160,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [applyUser, loadProfile]);
 
   // 3. Revalidación Inteligente (Móvil/Tab Focus)
   // Cuando el usuario vuelve a la pestaña, verificamos si sus permisos cambiaron en el servidor.
-  useEffect(() => {
-    const handleFocus = async () => {
-      if (document.visibilityState === 'visible') {
-        try {
-          const {
-            data: { user: freshUser },
-          } = await supabase.auth.getUser();
-          if (freshUser) {
-            setUser(freshUser);
-            const prof = await fetchTrustedProfile(freshUser.id);
-            setProfile(prof);
-          }
-        } catch (error) {
-          console.warn('Error revalidando sesión en foco:', error);
+  const handleFocus = useEffectEvent(async () => {
+    if (document.visibilityState === 'visible') {
+      const userIdAtFocus = currentUserId.current;
+      try {
+        const {
+          data: { user: freshUser },
+        } = await supabase.auth.getUser();
+        // An answer that arrives after signing out must not bring the account back.
+        if (freshUser && currentUserId.current === userIdAtFocus) {
+          applyUser(freshUser);
+          await loadProfile(freshUser.id);
         }
+      } catch (error) {
+        console.warn('Error revalidando sesión en foco:', error);
       }
-    };
+    }
+  });
 
-    window.addEventListener('visibilitychange', handleFocus);
-    window.addEventListener('focus', handleFocus);
+  useEffect(() => {
+    const onFocus = () => void handleFocus();
+    window.addEventListener('visibilitychange', onFocus);
+    window.addEventListener('focus', onFocus);
     return () => {
-      window.removeEventListener('visibilitychange', handleFocus);
-      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('visibilitychange', onFocus);
+      window.removeEventListener('focus', onFocus);
     };
   }, []);
 
@@ -195,10 +230,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       console.error('Error signing out:', error);
     } finally {
       clearAdminToken();
-      setUser(null);
+      applyUser(null);
       setProfile(null);
     }
-  }, []);
+  }, [applyUser]);
 
   // Función extra: Registro (Opcional, pero útil tenerla lista)
   const register = useCallback(
@@ -256,11 +291,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (error) throw error;
       // Solo actualizamos el estado si tenemos un usuario válido de vuelta
       if (updatedUser) {
-        setUser(updatedUser);
+        if (updatedUser.id === currentUserId.current) applyUser(updatedUser);
         return updatedUser;
       }
     },
-    [],
+    [applyUser],
   );
 
   const value = useMemo(
