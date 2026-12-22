@@ -226,10 +226,12 @@ export const signAdminToken = ({ userId, role, sessionId, factorId }: AdminSessi
   );
 
 /** The session inside `token`, or null when it is expired, forged or from an older format. */
-export const verifyAdminToken = (token: string): (AdminSession & { expiresAt: string }) | null => {
+export const verifyAdminToken = (
+  token: string | null,
+): (AdminSession & { expiresAt: string }) | null => {
   try {
     const claims = adminClaimsSchema.parse(
-      jwt.verify(token, ADMIN_JWT_SECRET, { algorithms: ['HS256'] }),
+      jwt.verify(token ?? '', ADMIN_JWT_SECRET, { algorithms: ['HS256'] }),
     );
     return {
       userId: claims.sub,

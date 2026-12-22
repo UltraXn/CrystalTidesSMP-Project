@@ -641,8 +641,8 @@ export const initWebLink = async (req: Request, res: Response) => {
     const requestedId: unknown = req.body?.userId;
     let userId = authUserId;
     // Only whoever moderates may start the link of another account. The rest get their own.
+    const delegation = await authorize(req, 'moderation.manage');
     if (typeof requestedId === 'string' && requestedId && requestedId !== authUserId) {
-      const delegation = await authorize(req, 'moderation.manage');
       const missing = missingFactor(delegation);
       if (missing) return sendAccessDenied(res, missing);
       if (delegation.granted) userId = requestedId;

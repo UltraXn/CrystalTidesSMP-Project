@@ -78,8 +78,7 @@ export async function authorize(req: Request, permission: Permission): Promise<A
   const factorId = await getActiveFactorId(user.id);
   if (!factorId) return denied('2FA_ENROLLMENT_REQUIRED');
 
-  const token = readAdminToken(req);
-  const session = token ? verifyAdminToken(token) : null;
+  const session = verifyAdminToken(readAdminToken(req));
   const isCurrent =
     session?.userId === user.id &&
     session.role === normalizeRole(user.role) &&

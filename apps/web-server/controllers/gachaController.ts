@@ -268,10 +268,11 @@ export const roll = async (req: Request, res: Response): Promise<Response> => {
     const body = req.body as RollGachaPayload;
     // Playing is never privileged: whoever manages rewards pays like the rest unless they
     // ask for a test roll. The options of anyone else are ignored.
-    const test = asksForTestRoll(user.id, body) ? await authorize(req, REWARDS_PERMISSION) : null;
-    const missing = test && missingFactor(test);
-    if (missing) return sendAccessDenied(res, missing);
-    const isAdmin = test?.granted ?? false;
+    const access = await authorize(req, REWARDS_PERMISSION);
+    const isTest = asksForTestRoll(user.id, body);
+    const missing = missingFactor(access);
+    if (isTest && missing) return sendAccessDenied(res, missing);
+    const isAdmin = isTest && access.granted;
     const params = resolveRollParams(user, isAdmin, body);
 
     const reward = await gachaService.rollGacha(
