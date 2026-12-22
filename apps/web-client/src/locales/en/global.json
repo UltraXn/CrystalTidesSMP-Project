@@ -42,7 +42,7 @@
     },
     "status": {
       "title": "Live server status | CrystalTides SMP",
-      "description": "Check player count, latency and availability for mc.crystaltidessmp.net on Minecraft Java 1.21+.",
+      "description": "Check player count, latency and availability for {{serverAddress}} on Minecraft Java {{serverVersion}}.",
       "keywords": "Minecraft server status, players online, CrystalTides IP"
     },
     "stories": {
@@ -725,7 +725,7 @@
       "twitter_btn": "Follow Killubysmali's tweets!"
     },
     "faq": {
-      "join_a": "You can join directly from your Minecraft Java 1.21+ client using the IP mc.crystaltidessmp.net. You can also download our Official Launcher for automatic performance optimizations, proximity voice chat, and 3D resource packs in 1 click.",
+      "join_a": "You can join directly from your Minecraft Java {{serverVersion}} client using the IP {{serverAddress}}. You can also download our Official Launcher for automatic performance optimizations, proximity voice chat, and 3D resource packs in 1 click.",
       "bedrock_q": "Which Minecraft version and edition do I need to play?",
       "bedrock_a": "CrystalTides SMP is exclusive to Minecraft Java Edition 1.21+ (PC: Windows, macOS, and Linux). Bedrock Edition is not supported to ensure full compatibility with our custom 3D models, bosses, and gameplay mechanics.",
       "footer_q": "Do you have any other questions?",
@@ -2722,6 +2722,7 @@
     "players": "Players",
     "online": "ONLINE",
     "offline": "OFFLINE",
+    "unknown": "NO DATA",
     "online_players": "Connected Players",
     "tech_info": "Technical Information",
     "more": "more",
@@ -2734,7 +2735,7 @@
     "offline_desc": "The server appears to be offline or under maintenance. Please check our Discord for more information.",
     "fetch_error": "Could not fetch real-time server status.",
     "mode_val": "Survival / SMP",
-    "platform_val": "Java Edition 1.21+",
+    "platform_val": "Java Edition {{serverVersion}}",
     "refresh_btn": "Refresh Status",
     "copy_ip_btn": "Copy IP",
     "today": "Today"

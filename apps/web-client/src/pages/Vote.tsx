@@ -3,27 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Vote as VoteIcon, ExternalLink, Copy, Check, Trophy } from 'lucide-react';
 import Section from '../components/Layout/Section';
+import { SERVER_ADDRESS, VOTE_PORTALS } from '../config/server';
 import { useSEO } from '../hooks/useSEO';
-
-interface VotePortal {
-  readonly id: string;
-  readonly name: string;
-  readonly url: string;
-  readonly rewardKey: string;
-  readonly cooldown: string;
-}
-
-const SERVER_IP = 'mc.crystaltidessmp.net';
-
-const VOTE_PORTALS: readonly VotePortal[] = [
-  {
-    id: 'namemc',
-    name: 'NameMC',
-    url: `https://namemc.com/server/${SERVER_IP}`,
-    rewardKey: 'vote.reward_namemc',
-    cooldown: '1x',
-  },
-];
 
 export default function Vote() {
   const { t } = useTranslation();
@@ -44,13 +25,13 @@ export default function Vote() {
 
           <div className="mt-6 inline-flex flex-wrap items-center justify-center gap-3 rounded-2xl border border-[#89d9d1]/30 bg-black/50 px-5 py-3 backdrop-blur-md">
             <span className="text-xs font-black uppercase tracking-widest text-[#89d9d1]">
-              Java 1.21+
+              {t('status.platform_val')}
             </span>
-            <code className="font-mono text-sm font-bold text-white">{SERVER_IP}</code>
+            <code className="font-mono text-sm font-bold text-white">{SERVER_ADDRESS}</code>
             <button
               type="button"
               aria-live="polite"
-              onClick={() => void copy(SERVER_IP)}
+              onClick={() => void copy(SERVER_ADDRESS)}
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#89d9d1] px-3 py-1.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-[#72cac2]"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
