@@ -33,6 +33,9 @@ export const sendSuccess = <T>(
   });
 };
 
+/** A logged text that quotes the request must not look like another entry. */
+const toSingleLine = (text: string): string => text.replace(/\n|\r/g, '');
+
 export const sendError = (
   res: Response,
   message: string,
@@ -42,11 +45,9 @@ export const sendError = (
 ) => {
   if (statusCode >= 500) {
     const requestId = getRequestId(res) ?? 'unknown';
-    const cause = details ?? message;
     console.error(
       `[Server Error ${statusCode}] code=${code} requestId=${requestId}:`,
-      // On one line: a message that quotes the request must not look like another entry.
-      typeof cause === 'string' ? cause.replace(/[\r\n]+/g, ' ') : cause,
+      typeof details === 'string' ? toSingleLine(details) : (details ?? toSingleLine(message)),
     );
   }
 
