@@ -1,14 +1,16 @@
 import { useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
 import { m as motion } from 'framer-motion';
+import { z } from 'zod';
 import Section from '../components/Layout/Section';
 import EmblaCarousel from '../components/UI/EmblaCarousel';
+import LoadError from '../components/UI/LoadError';
+import Loader from '../components/UI/Loader';
 import { KoFiButton } from '../components/Widgets/KoFi';
 import DonationFeed from '../components/Widgets/DonationFeed';
+import { useSiteSettings } from '../hooks/useAdminData';
 import { useSEO } from '../hooks/useSEO';
 
-const API_URL = import.meta.env.VITE_API_URL || '/api';
 const CAROUSEL_OPTIONS = { loop: true };
 
 const RANK_BADGE_CONTAINER_STYLE: CSSProperties = {
@@ -39,81 +41,16 @@ export interface DonorProfile {
   description: string;
 }
 
-interface RawDonorDefinition {
-  name: string;
-  ranks: readonly string[];
-  image: string;
-  descKey: string;
-}
-
-interface DynamicDonorEntry {
-  name: string;
-  skinUrl?: string;
-  description?: string;
-  description_en?: string;
-  ranks?: string[];
-}
-
-interface SettingsResponse {
-  donors_list?: string | DynamicDonorEntry[];
-}
-
-const HARDCODED_DONOR_DEFINITIONS: readonly RawDonorDefinition[] = [
-  {
-    name: 'Killu Bysmali',
-    ranks: ['killu'],
-    image: '/skins/killu.png?v=fixed',
-    descKey: 'donors.profiles.killu',
-  },
-  {
-    name: 'Neroferno Ultranix',
-    ranks: ['neroferno'],
-    image: 'https://minotar.net/skin/344af588-8a7e-4053-9f03-92d68d96b86c',
-    descKey: 'donors.profiles.neroferno',
-  },
-  {
-    name: 'Lawchihuahua',
-    ranks: ['fundador'],
-    image: '/skins/law.png',
-    descKey: 'donors.profiles.law',
-  },
-  {
-    name: 'pixiesixer',
-    ranks: ['fundador'],
-    image: 'https://minotar.net/skin/b47ee72ad3474abe9a081ab32f47153a',
-    descKey: 'donors.profiles.pixie',
-  },
-  {
-    name: 'Zeta',
-    ranks: ['fundador'],
-    image: '/skins/zeta.png',
-    descKey: 'donors.profiles.zeta',
-  },
-  {
-    name: 'SendPles',
-    ranks: ['fundador'],
-    image: 'https://minotar.net/skin/5bec40ab-e459-474b-b96c-21ee1eae7d29',
-    descKey: 'donors.profiles.sendples',
-  },
-  {
-    name: 'ZenXeone',
-    ranks: ['donador'],
-    image: 'https://minotar.net/skin/eacfb70c-c83a-4e0b-8465-ee4b0b86e041',
-    descKey: 'donors.profiles.zen',
-  },
-  {
-    name: 'Churly',
-    ranks: ['donador', 'developer'],
-    image: '/skins/churly.png',
-    descKey: 'donors.profiles.churly',
-  },
-  {
-    name: 'Nana Fubuki',
-    ranks: ['donador'],
-    image: '/skins/nana-fubuki.png',
-    descKey: 'donors.profiles.nana',
-  },
-] as const;
+const savedDonorsSchema = z.array(
+  z.object({
+    name: z.string().min(1),
+    skinUrl: z.string().nullish(),
+    description: z.string().nullish(),
+    description_en: z.string().nullish(),
+    ranks: z.array(z.string()).nullish(),
+  }),
+);
+type SavedDonor = z.infer<typeof savedDonorsSchema>[number];
 
 function RankBadgeGroup({ ranks, t }: Readonly<{ ranks: readonly string[]; t: TranslateFn }>) {
   const validRanks = ranks.filter((rank) => Boolean(RANK_IMAGES[rank]));
@@ -139,38 +76,20 @@ function RankBadgeGroup({ ranks, t }: Readonly<{ ranks: readonly string[]; t: Tr
   );
 }
 
-function parseDynamicDonors(raw: unknown): DynamicDonorEntry[] | null {
-  if (!raw) return null;
+/** `null` when the saved list cannot be read, which is not the same as having no donors. */
+function readSavedDonors(saved: unknown): SavedDonor[] | null {
+  if (!saved) return [];
   try {
-    const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw;
-    return Array.isArray(parsed) && parsed.length > 0 ? (parsed as DynamicDonorEntry[]) : null;
-  } catch (error) {
-    console.error('Error parsing dynamic donors', error);
+    const list: unknown = typeof saved === 'string' ? JSON.parse(saved) : saved;
+    return savedDonorsSchema.safeParse(list).data ?? null;
+  } catch {
     return null;
   }
 }
 
-function resolveDonorDescription(
-  donor: DynamicDonorEntry,
-  hardcodedDescriptions: Record<string, string>,
-  language: string,
-): string {
-  const hardcodedDesc = hardcodedDescriptions[donor.name.toLowerCase()];
-  if (hardcodedDesc) {
-    return hardcodedDesc;
-  }
-  if (language === 'en' && donor.description_en) {
-    return donor.description_en;
-  }
+function resolveDonorDescription(donor: SavedDonor, isEn: boolean): string {
+  if (isEn && donor.description_en) return donor.description_en;
   return donor.description ?? '';
-}
-
-async function fetchSettings(): Promise<SettingsResponse> {
-  const res = await fetch(`${API_URL}/settings`);
-  if (!res.ok) {
-    throw new Error(`HTTP error ${res.status}`);
-  }
-  return res.json();
 }
 
 function DonorsSectionTitle({ title }: Readonly<{ title: string }>) {
@@ -215,20 +134,35 @@ function RecentPerkLedger({ title }: Readonly<RecentPerkLedgerProps>) {
 }
 
 interface DonorTierShowcaseProps {
-  donors: DonorProfile[];
-  buttonText: string;
+  /** `null` when the list could not be loaded. */
+  donors: DonorProfile[] | null;
+  isLoading: boolean;
+  onRetry: () => void;
 }
 
-function DonorTierShowcase({ donors, buttonText }: Readonly<DonorTierShowcaseProps>) {
+function DonorList({ donors, isLoading, onRetry }: Readonly<DonorTierShowcaseProps>) {
+  const { t } = useTranslation();
+
+  if (isLoading) return <Loader minimal text={t('donors.loading')} />;
+  if (!donors) return <LoadError message={t('donors.load_error')} onRetry={onRetry} />;
+  if (donors.length === 0) {
+    return <p className="text-pretty text-center text-slate-300">{t('donors.empty')}</p>;
+  }
+  return <EmblaCarousel slides={donors} options={CAROUSEL_OPTIONS} />;
+}
+
+function DonorTierShowcase(props: Readonly<DonorTierShowcaseProps>) {
+  const { t } = useTranslation();
+
   return (
     <div className="relative mb-24">
       <div className="mb-12 flex w-full justify-center">
         <div className="transform transition-transform hover:scale-105 active:scale-95">
-          <KoFiButton text={buttonText} />
+          <KoFiButton text={t('hero.kofi_text')} />
         </div>
       </div>
       <div className="max-w-350 mx-auto w-full">
-        <EmblaCarousel slides={donors} options={CAROUSEL_OPTIONS} />
+        <DonorList {...props} />
       </div>
     </div>
   );
@@ -245,41 +179,20 @@ export default function Donors({ embedded = false }: Readonly<{ embedded?: boole
     enabled: !embedded,
   });
 
-  const hardcodedDonors: DonorProfile[] = useMemo(() => {
-    return HARDCODED_DONOR_DEFINITIONS.map((def) => ({
-      name: def.name,
-      rank: <RankBadgeGroup ranks={def.ranks} t={t} />,
-      image: def.image,
-      description: t(def.descKey),
-    }));
-  }, [t]);
+  const { data: settings, isPending, refetch } = useSiteSettings();
 
-  const hardcodedDescriptions = useMemo(() => {
-    return hardcodedDonors.reduce<Record<string, string>>((acc, curr) => {
-      acc[curr.name.toLowerCase()] = curr.description;
-      return acc;
-    }, {});
-  }, [hardcodedDonors]);
+  const donors = useMemo(() => {
+    const saved = settings ? readSavedDonors(settings.donors_list) : null;
+    if (!saved) return null;
 
-  const { data: settingsData } = useQuery({
-    queryKey: ['settingsDonorsList'],
-    queryFn: fetchSettings,
-    staleTime: 60_000,
-  });
-
-  const finalDonors: DonorProfile[] = useMemo(() => {
-    const dynamicList = parseDynamicDonors(settingsData?.donors_list);
-    if (!dynamicList) {
-      return hardcodedDonors;
-    }
-
-    return dynamicList.map((donor) => ({
+    const isEn = i18n.language.startsWith('en');
+    return saved.map((donor) => ({
       name: donor.name,
       image: donor.skinUrl ?? `https://mc-heads.net/avatar/${donor.name}/128`,
-      description: resolveDonorDescription(donor, hardcodedDescriptions, i18n.language),
+      description: resolveDonorDescription(donor, isEn),
       rank: <RankBadgeGroup ranks={donor.ranks ?? []} t={t} />,
     }));
-  }, [settingsData, hardcodedDonors, hardcodedDescriptions, i18n.language, t]);
+  }, [settings, i18n.language, t]);
 
   return (
     <div className="min-h-dvh pt-24">
@@ -290,7 +203,7 @@ export default function Donors({ embedded = false }: Readonly<{ embedded?: boole
 
         <RecentPerkLedger title={t('donors.latest_title')} />
 
-        <DonorTierShowcase donors={finalDonors} buttonText={t('hero.kofi_text')} />
+        <DonorTierShowcase donors={donors} isLoading={isPending} onRetry={() => void refetch()} />
       </Section>
     </div>
   );

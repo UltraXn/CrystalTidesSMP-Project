@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Crown, Plus, CheckCircle, AlertCircle, X } from 'lucide-react';
 import { DropResult } from '@hello-pangea/dnd';
+import LoadError from '../UI/LoadError';
 import Loader from '../UI/Loader';
 import DonorFormModal, { Donor } from './Donors/DonorFormModal';
 import DonorsList from './Donors/DonorsList';
@@ -16,10 +17,10 @@ const ALERT_BORDER_COLORS: Record<string, string> = {
 };
 
 export default function DonorsManager() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
 
   // TanStack Query Hooks
-  const { data: adminSettings, isLoading: loading } = useAdminSettings();
+  const { data: adminSettings, isLoading: loading, isLoadingError, refetch } = useAdminSettings();
   const updateSettingMutation = useUpdateSiteSetting();
 
   const donors = adminSettings?.donors || [];
@@ -67,12 +68,17 @@ export default function DonorsManager() {
     setConfirmModal({ isOpen: true, type: 'import' });
   };
 
+  const restoreDefaults = async () => {
+    await i18n.loadLanguages('en');
+    await handleUpdateDonors(getDefaultDonors(i18n.getFixedT('es'), i18n.getFixedT('en')));
+  };
+
   const confirmAction = () => {
     if (confirmModal.type === 'delete' && confirmModal.payload) {
       const newList = donors.filter((d: Donor) => d.id !== confirmModal.payload);
       handleUpdateDonors(newList);
     } else if (confirmModal.type === 'import') {
-      handleUpdateDonors(getDefaultDonors(t));
+      void restoreDefaults();
     }
     setConfirmModal({ isOpen: false, type: null });
   };
@@ -139,6 +145,10 @@ export default function DonorsManager() {
         <Loader />
       </div>
     );
+
+  // Without the saved list, any change would replace it with a shorter one.
+  if (isLoadingError)
+    return <LoadError message={t('admin.donors.load_error')} onRetry={() => void refetch()} />;
 
   return (
     <div className="donor-manager-container">

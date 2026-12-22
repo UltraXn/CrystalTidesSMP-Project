@@ -962,6 +962,9 @@
       "churly": "Boop Bip Boop! 🤖",
       "nana": "She is just a girl~~~! 💕"
     },
+    "loading": "Cargando donadores...",
+    "load_error": "No se pudo cargar la lista de donadores.",
+    "empty": "Todavía no hay donadores en la lista.",
     "loading_donations": "Cargando donaciones...",
     "no_donations": "Aún no hay donaciones recientes. ¡Sé el primero en apoyar!",
     "ranks": {
@@ -2036,7 +2039,8 @@
       "manager_title": "Gestor de Donadores",
       "manager_desc": "Administra la lista de honor y personaliza el perfil de cada donador.",
       "add_btn": "Añadir Donador",
-      "empty_msg": "La lista está vacía. Se usarán los donadores predeterminados en la página pública.",
+      "empty_msg": "La lista está vacía y la página pública no muestra donadores.",
+      "load_error": "No se pudo cargar la lista guardada. Para no sobrescribirla, no se puede editar hasta recuperarla.",
       "import_btn": "Importar Donadores Originales",
       "new_title": "Nuevo Donador",
       "edit_title": "Editar Donador",

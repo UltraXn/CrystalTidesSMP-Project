@@ -962,6 +962,9 @@
       "churly": "Boop Bip Boop! 🤖",
       "nana": "She is just a girl~~~! 💕"
     },
+    "loading": "Loading donors...",
+    "load_error": "The donor list could not be loaded.",
+    "empty": "There are no donors on the list yet.",
     "loading_donations": "Loading donations...",
     "no_donations": "There are no recent donations yet. Be the first to support!",
     "ranks": {
@@ -2027,7 +2030,8 @@
       "manager_title": "Donors Manager",
       "manager_desc": "Manage the honor list and customize each donor's profile.",
       "add_btn": "Add Donor",
-      "empty_msg": "The list is empty. Default donors will be used on the public page.",
+      "empty_msg": "The list is empty and the public page shows no donors.",
+      "load_error": "The saved list could not be loaded. To avoid overwriting it, it cannot be edited until it loads.",
       "import_btn": "Import Original Donors",
       "new_title": "New Donor",
       "edit_title": "Edit Donor",
