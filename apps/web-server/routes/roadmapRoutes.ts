@@ -10,16 +10,22 @@ import {
   authenticateToken,
   require2FA,
 } from '../middleware/authMiddleware.js';
+import { sendError } from '../utils/responseHandler.js';
 import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
 import { validate } from '../middleware/validateResource.js';
 import { updateRoadmapConfigSchema } from '@crystaltides/shared';
 
 const router = Router();
 
-// Old launchers still open this without a session: the controller answers 401
-// without adding an entry to the security log for every visit.
-const authenticateStreakOwner: RequestHandler = (req, res, next) =>
-  req.headers.authorization ? authenticateHumanSession(req, res, next) : next();
+// Old launchers still open this without a session: refuse them here, without adding
+// an entry to the security log for every visit.
+const authenticateStreakOwner: RequestHandler = (req, res, next) => {
+  if (!req.headers.authorization) {
+    sendError(res, 'User ID required', 'UNAUTHORIZED', 401);
+    return;
+  }
+  return authenticateHumanSession(req, res, next);
+};
 
 // Public / User Routes
 router.get('/config', getRoadmapConfig);
