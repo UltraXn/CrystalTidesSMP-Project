@@ -36,58 +36,6 @@ export const serverStatusResponseSchema = z
 export type ServerStatusResponse = z.infer<typeof serverStatusResponseSchema>;
 
 /**
- * 2. Server Resources & Telemetry Contract
- */
-export const serverResourcesResponseSchema = z
-  .object({
-    cpu: z.number().optional(),
-    memory: z
-      .object({
-        used: z.number().optional(),
-        total: z.number().optional(),
-        current: z.number().optional(),
-        limit: z.number().optional(),
-      })
-      .strict()
-      .optional(),
-    disk: z
-      .union([z.number(), z.object({ used: z.number(), total: z.number() }).strict()])
-      .optional(),
-    playersOnline: z.number().optional(),
-    uptime: z.number().optional(),
-    status: z.string().optional(),
-    total_players: z.number().optional(),
-    new_players: z.number().optional(),
-    total_playtime_hours: z.number().optional(),
-    message: z.string().optional(),
-  })
-  .strict();
-export type ServerResourcesResponse = z.infer<typeof serverResourcesResponseSchema>;
-
-/**
- * 3. Staff Member & Staff List Contract
- */
-export const staffMemberSchema = z
-  .object({
-    id: z.string(),
-    name: z.string(),
-    role: z.string(),
-    avatar: z.string().optional(),
-  })
-  .strict();
-
-export const staffListResponseSchema = z.union([
-  z.array(staffMemberSchema),
-  z
-    .object({
-      data: z.array(staffMemberSchema),
-    })
-    .strict(),
-]);
-export type StaffMember = z.infer<typeof staffMemberSchema>;
-export type StaffListResponse = z.infer<typeof staffListResponseSchema>;
-
-/**
  * 4. Admin Tasks Contract
  */
 export const taskItemContractSchema = z

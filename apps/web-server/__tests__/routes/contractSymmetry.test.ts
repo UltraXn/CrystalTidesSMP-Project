@@ -3,10 +3,14 @@ import request from 'supertest';
 import app from '../../app.js';
 import {
   adminAccessResponseSchema,
+  apiErrorResponseSchema,
+  donationStatsSchema,
   launcherVersionsResponseSchema,
-  staffListResponseSchema,
+  serverResourcesResponseSchema,
+  staffPresenceResponseSchema,
   gachaTierContractSchema,
   taskListResponseSchema,
+  ticketStatsResponseSchema,
 } from '@crystaltides/shared';
 import type { User } from '@supabase/supabase-js';
 import supabase from '../../config/supabaseClient.js';
@@ -35,12 +39,72 @@ describe('Zero-Cost Contract Symmetry Routes Suite', () => {
   });
 
   describe('GET /api/server/staff', () => {
-    it('returns 200 and matches staffListResponseSchema strictly', async () => {
+    it('says that nothing measures the presence, instead of an empty list', async () => {
       const res = await request(app).get('/api/server/staff');
 
       expect(res.status).toBe(200);
-      expect(() => staffListResponseSchema.parse(res.body)).not.toThrow();
-      expect(Array.isArray(res.body)).toBe(true);
+      expect(staffPresenceResponseSchema.parse(res.body)).toEqual(res.body);
+      expect(res.body.data).toEqual({ members: null });
+    });
+  });
+
+  describe('GET /api/server/resources', () => {
+    it('matches its contract for the staff, and denies everybody else', async () => {
+      const staff = signInAs('helper');
+      const res = await request(app).get('/api/server/resources').set(staff.headers);
+
+      expect(res.status).toBe(200);
+      expect(serverResourcesResponseSchema.parse(res.body)).toEqual(res.body);
+
+      const player = signInAs('user');
+      const denied = await request(app).get('/api/server/resources').set(player.headers);
+
+      expect(denied.status).toBe(403);
+      expect(apiErrorResponseSchema.parse(denied.body)).toEqual(denied.body);
+    });
+  });
+
+  describe('GET /api/tickets/stats', () => {
+    it('counts zero tickets as a number', async () => {
+      const { headers } = signInAs('helper');
+      const res = await request(app).get('/api/tickets/stats').set(headers);
+
+      expect(res.status).toBe(200);
+      expect(ticketStatsResponseSchema.parse(res.body)).toEqual(res.body);
+      expect(res.body.data).toEqual({ open: 0, urgent: 0 });
+    });
+  });
+
+  describe('GET /api/donations/stats', () => {
+    const readStats = async (rows: { amount: number; created_at: string; currency: string }[]) => {
+      const { headers, db } = signInAs('owner');
+      const donations = {
+        select: () => ({
+          order: () => ({
+            range: async () => ({ data: rows, error: null, count: rows.length }),
+          }),
+        }),
+      } as unknown as ReturnType<typeof supabase.from>;
+      vi.spyOn(supabase, 'from').mockImplementation(((table: string) =>
+        table === 'donations' ? donations : db.from(table)) as typeof supabase.from);
+
+      const res = await request(app).get('/api/donations/stats').set(headers);
+      expect(res.status).toBe(200);
+      return donationStatsSchema.parse(res.body);
+    };
+
+    it('compares with the previous month only when it had income', async () => {
+      const today = { amount: 10, created_at: new Date().toISOString(), currency: 'USD' };
+
+      expect(await readStats([today])).toEqual({
+        currentMonth: '10.00',
+        percentChange: null,
+        count: 1,
+      });
+    });
+
+    it('answers an empty register with a count of zero and nothing to compare', async () => {
+      expect(await readStats([])).toEqual({ currentMonth: '0.00', percentChange: null, count: 0 });
     });
   });
 

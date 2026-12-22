@@ -2,7 +2,7 @@ import { http } from 'msw';
 import {
   serverResourcesResponseSchema,
   serverStatusResponseSchema,
-  staffListResponseSchema,
+  staffPresenceResponseSchema,
   taskListResponseSchema,
   newsListResponseSchema,
   locationListResponseSchema,
@@ -14,11 +14,8 @@ export const handlers = [
   // Server resources & telemetry
   http.get('*/api/server/resources', () => {
     return contractJson(serverResourcesResponseSchema, {
-      cpu: 24.5,
-      memory: { used: 4096, total: 16384 },
-      disk: { used: 120, total: 500 },
-      playersOnline: 42,
-      uptime: 128400,
+      success: true,
+      data: { cpu: 24.5, memory: { current: 4096, limit: 16384 } },
     });
   }),
 
@@ -33,23 +30,22 @@ export const handlers = [
     });
   }),
 
-  // Staff listing
-  http.get('*/api/staff', () => {
-    return contractJson(staffListResponseSchema, {
-      data: [
-        {
-          id: '1',
-          name: 'NachoDev',
-          role: 'Administrador',
-          avatar: 'https://mc-heads.net/avatar/NachoDev',
-        },
-        {
-          id: '2',
-          name: 'AuraKeeper',
-          role: 'Moderador',
-          avatar: 'https://mc-heads.net/avatar/AuraKeeper',
-        },
-      ],
+  // Staff presence
+  http.get('*/api/server/staff', () => {
+    return contractJson(staffPresenceResponseSchema, {
+      success: true,
+      data: {
+        members: [
+          {
+            username: 'AuraKeeper',
+            avatar: 'AuraKeeper',
+            role: 'moderator',
+            login_time: null,
+            mc_status: 'offline',
+            discord_status: 'online',
+          },
+        ],
+      },
     });
   }),
 

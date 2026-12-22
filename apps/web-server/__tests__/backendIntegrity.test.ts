@@ -95,6 +95,19 @@ describe('donation integrity', () => {
     expect(stats.USD.monthlyStats).toHaveLength(3);
     expect(stats.CLP.totalAmount).toBe(500);
   });
+
+  it('does not compare with a month that had no income', () => {
+    const change = (rows: { created_at: string; amount: number }[]) =>
+      processDonationStats(rows, new Date('2026-03-31')).USD.percentChange;
+    const march = { created_at: '2026-03-01', amount: 3 };
+    const february = { created_at: '2026-02-01', amount: 3 };
+
+    expect(change([march])).toBeNull();
+    expect(change([{ ...march, created_at: '2025-03-01' }])).toBeNull();
+    // Zero this month, or the same as before, are results.
+    expect(change([february])).toBe(-100);
+    expect(change([march, february])).toBe(0);
+  });
 });
 
 it('keeps option labels and closing dates in poll edits', () => {

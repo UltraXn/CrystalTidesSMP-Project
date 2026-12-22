@@ -67,6 +67,11 @@ export class FakeQuery implements PromiseLike<QueryResult> {
     return this;
   }
 
+  neq(column: string, value: unknown): this {
+    this.filters.push((row) => row[column] !== value);
+    return this;
+  }
+
   is(column: string, value: null): this {
     this.filters.push((row) => (row[column] ?? null) === value);
     return this;

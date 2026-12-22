@@ -54,7 +54,7 @@ export const processDonationStats = (data: DonationRecord[], now = new Date()) =
           count,
           totalAmount: total,
           currentMonth: value.toFixed(2),
-          percentChange: prior ? Math.round((100 * (value - prior)) / prior) : value ? 100 : 0,
+          percentChange: prior ? Math.round((100 * (value - prior)) / prior) : null,
           monthlyStats: Array.from(months.keys())
             .sort()
             .map((month) => ({ month, amount: months.get(month) })),
@@ -244,7 +244,7 @@ export const getDonationStats = async (req: Request, res: Response) => {
     const usd = byCurrency[DEFAULT_CURRENCY] ?? {
       totalAmount: 0,
       currentMonth: '0.00',
-      percentChange: 0,
+      percentChange: null,
       monthlyStats: [],
     };
     res.json({ ...usd, currency: DEFAULT_CURRENCY, count: data.length, byCurrency });
