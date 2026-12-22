@@ -59,6 +59,7 @@ tests. If this page and `openapi.json` disagree about one of them, `openapi.json
 | Operation                       | Access                          |
 | ------------------------------- | ------------------------------- |
 | `POST /api/auth/2fa/verify`     | Own session                     |
+| `GET /api/admin/access`         | `panel.access`, second factor   |
 | `GET /api/users`                | `users.read`, second factor     |
 | `PATCH /api/users/:id/role`     | `roles.assign`, second factor   |
 | `GET /api/roadmap/config`       | Public                          |

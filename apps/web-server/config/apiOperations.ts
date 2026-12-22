@@ -1,5 +1,6 @@
 import type { ZodType } from 'zod';
 import {
+  adminAccessResponseSchema,
   adminUserListResponseSchema,
   apiErrorResponseSchema,
   messageErrorResponseSchema,
@@ -79,6 +80,21 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
       200: [verify2FAResponseSchema],
       400: INVALID_BODY,
       403: FORBIDDEN,
+    },
+  },
+  {
+    method: 'get',
+    path: '/api/admin/access',
+    tag: 'Administración',
+    summary: 'Acceso al panel de quien pregunta',
+    description:
+      'Rol, permisos y caducidad del segundo factor. Si falta algo, el código del 403 dice qué: `INSUFFICIENT_PERMISSIONS`, `2FA_ENROLLMENT_REQUIRED` o `2FA_REQUIRED`. Nunca se guarda en caché.',
+    auth: HUMAN_SESSION,
+    permission: 'panel.access',
+    responses: {
+      ...WITH_SESSION,
+      200: [adminAccessResponseSchema],
+      403: [apiErrorResponseSchema],
     },
   },
   {

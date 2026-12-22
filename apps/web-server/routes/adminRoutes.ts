@@ -1,10 +1,11 @@
-import express, { type Router } from 'express';
+import express, { type RequestHandler, type Router } from 'express';
 import multer from 'multer';
 import * as adminController from '../controllers/adminController.js';
-import { adminOperation } from '../middleware/authMiddleware.js';
-import { uploadLimiter } from '../middleware/rateLimitMiddleware.js';
+import { adminOperation, authenticateHumanSession } from '../middleware/authMiddleware.js';
+import { adminAccessLimiter, uploadLimiter } from '../middleware/rateLimitMiddleware.js';
 
 const ADMIN_ROUTES = {
+  ACCESS: '/access',
   UPLOAD_MOD: '/upload-mod',
 } as const;
 
@@ -49,6 +50,21 @@ const upload = multer({
 });
 
 const router: Router = express.Router();
+
+// First, so the refusals of the authentication are not stored either
+const neverStore: RequestHandler = (_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+};
+
+// GET /api/admin/access: the only question the panel may ask before it opens
+router.get(
+  ADMIN_ROUTES.ACCESS,
+  neverStore,
+  authenticateHumanSession,
+  adminAccessLimiter,
+  adminController.getAccess,
+);
 
 // POST /api/admin/upload-mod
 router.post(

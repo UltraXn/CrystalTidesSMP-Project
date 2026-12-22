@@ -135,6 +135,17 @@ export const adminCommandLimiter = createLimiter({
 });
 
 /**
+ * Admin Access Limiter - 60 checks per 10 minutes per account. The panel asks on opening,
+ * after the second factor and when it expires, so it must not share the upload budget.
+ */
+export const adminAccessLimiter = createLimiter({
+  windowMs: WINDOW_MS.TEN_MINUTES,
+  max: 60,
+  errorCode: ERROR_CODES.RATE_LIMIT_EXCEEDED,
+  errorMessage: 'Too many access checks. Please try again later.',
+});
+
+/**
  * Admin Upload Limiter - 20 requests per hour
  */
 export const uploadLimiter = createLimiter({

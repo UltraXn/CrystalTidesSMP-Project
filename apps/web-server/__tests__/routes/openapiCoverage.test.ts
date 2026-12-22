@@ -81,8 +81,8 @@ describe('OpenAPI coverage of the registered operations', () => {
     }
   });
 
-  it('does not publish the access route before it exists', () => {
-    expect(buildOpenApiDocument().paths).not.toHaveProperty('/admin/access');
+  it('publishes the access route', () => {
+    expect(buildOpenApiDocument().paths).toHaveProperty('/admin/access');
   });
 });
 

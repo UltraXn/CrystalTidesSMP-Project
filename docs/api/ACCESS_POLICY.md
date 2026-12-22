@@ -52,6 +52,7 @@ confirmar.
 
 | Ruta                                                                       | Antes                 | Ahora                            |
 | -------------------------------------------------------------------------- | --------------------- | -------------------------------- |
+| `GET /api/admin/access`                                                    | no existía            | `panel.access`                   |
 | `POST /api/admin/upload-mod` †                                             | admin                 | `settings.write`                 |
 | `GET /api/users`                                                           | admin                 | `users.read`                     |
 | `GET /api/users/staff`                                                     | personal              | `users.read`                     |

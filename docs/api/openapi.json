@@ -701,6 +701,128 @@
         }
       }
     },
+    "/admin/access": {
+      "get": {
+        "tags": ["Administración"],
+        "summary": "Acceso al panel de quien pregunta",
+        "description": "Rol, permisos y caducidad del segundo factor. Si falta algo, el código del 403 dice qué: `INSUFFICIENT_PERMISSIONS`, `2FA_ENROLLMENT_REQUIRED` o `2FA_REQUIRED`. Nunca se guarda en caché.",
+        "x-verified-contract": true,
+        "x-auth": "human-session",
+        "x-required-permission": "panel.access",
+        "security": [
+          { "bearerAuth": [], "adminCookie": [] },
+          { "bearerAuth": [], "adminHeader": [] }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "donor",
+                            "founder",
+                            "helper",
+                            "staff",
+                            "mod",
+                            "moderator",
+                            "developer",
+                            "admin",
+                            "killuwu",
+                            "neroferno",
+                            "owner"
+                          ]
+                        },
+                        "permissions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "panel.access",
+                              "tickets.manage",
+                              "moderation.manage",
+                              "news.manage",
+                              "users.read",
+                              "rewards.manage",
+                              "donations.manage",
+                              "audit.read",
+                              "settings.write",
+                              "console.execute",
+                              "roles.assign"
+                            ]
+                          }
+                        },
+                        "mfaVerified": { "type": "boolean", "const": true },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        }
+                      },
+                      "required": ["role", "permissions", "mfaVerified", "expiresAt"],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": ["Usuarios"],

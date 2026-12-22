@@ -187,6 +187,19 @@ describe('Contracts of the registered operations', () => {
     });
   });
 
+  describe('GET /api/admin/access', () => {
+    const name = 'GET /api/admin/access';
+    const access = (headers: Record<string, string> = {}) =>
+      request(app).get('/api/admin/access').set(headers);
+
+    it('answers with the access, and describes each step that may be missing', async () => {
+      const { headers, session } = signInAs('helper');
+      expectContract(name, await access(headers), 200);
+      expectContract(name, await access(session), 403);
+      expectContract(name, await access(), 401);
+    });
+  });
+
   describe('GET /api/users', () => {
     const name = 'GET /api/users';
 
@@ -404,7 +417,7 @@ describe('Request id', () => {
   });
 });
 
-describe('Access contract reserved for the admin panel', () => {
+describe('Access contract of the admin panel', () => {
   const access = {
     role: 'admin',
     permissions: ['panel.access'],

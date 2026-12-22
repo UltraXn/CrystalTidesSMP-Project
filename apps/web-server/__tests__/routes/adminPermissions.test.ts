@@ -40,6 +40,7 @@ const MATRIX: Record<string, readonly Permission[]> = {
 
 /** Routes only the panel may use. Every one also needs the second factor. */
 const ADMIN_ROUTES: readonly (readonly [RouteName, Permission])[] = [
+  ['GET /api/admin/access', 'panel.access'],
   ['POST /api/admin/upload-mod', 'settings.write'],
   ['GET /api/ai/ops-report', 'audit.read'],
   ['POST /api/ai/generate-newspaper', 'news.manage'],
