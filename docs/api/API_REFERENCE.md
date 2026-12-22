@@ -46,11 +46,30 @@ The Swagger UI provides:
 
 ### OpenAPI Spec
 
-Download the OpenAPI 3.0 specification:
+The OpenAPI 3.1 document is committed as [`openapi.json`](./openapi.json). It is generated
+from `apps/web-server/config/apiOperations.ts` and the route comments:
 
+```bash
+pnpm --filter @crystaltides/server run openapi:generate
 ```
-http://localhost:3001/api/docs/swagger.json
-```
+
+Operations marked `x-verified-contract` are checked against real responses in the server
+tests. If this page and `openapi.json` disagree about one of them, `openapi.json` is right.
+
+| Operation                       | Access today                       |
+| ------------------------------- | ---------------------------------- |
+| `POST /api/auth/2fa/verify`     | Session                            |
+| `GET /api/users`                | Session, admin role                |
+| `PATCH /api/users/:id/role`     | Session, admin role, second factor |
+| `GET /api/roadmap/config`       | Public                             |
+| `GET /api/roadmap/streak`       | Own session, no service key        |
+| `POST /api/roadmap/claim`       | Own session, no service key        |
+| `PUT /api/roadmap/admin/config` | Session, admin role, second factor |
+| `PUT /api/settings/:key`        | Session, admin role                |
+| `POST /api/admin/upload-mod`    | Session, admin role                |
+
+Where the second factor is required, send the session and also the `admin_2fa_token` cookie
+that `POST /api/auth/2fa/verify` sets, or the `x-admin-token` header.
 
 ---
 
@@ -383,13 +402,13 @@ Verify and complete account linking.
 
 ## ⚙️ Admin Endpoints
 
-### GET `/api/admin/users`
+### GET `/api/users`
 
-List all users (admin only).
+List all users (admin only). Filter by name or email with `?search=`.
 
-### PATCH `/api/admin/users/:id/role`
+### PATCH `/api/users/:id/role`
 
-Update user role.
+Update user role (admin only, requires the second factor).
 
 **Request Body**:
 
@@ -470,11 +489,15 @@ ws.send('ping');
 
 ```json
 {
-  "error": "Error message",
-  "code": "ERROR_CODE",
-  "details": {}
+  "success": false,
+  "error": { "code": "ERROR_CODE", "message": "Error message" },
+  "meta": { "requestId": "uuid" }
 }
 ```
+
+Every response carries the same id in the `X-Request-Id` header, and the server logs it with
+each 5xx error. The role check, request validation, settings and mod uploads still answer with
+older shapes (`{ "error": "text" }` or `{ "message": "text" }`); `openapi.json` lists which.
 
 ### Common Error Codes
 
@@ -555,7 +578,7 @@ curl http://localhost:3001/api/users/me \
 
 ### Using Postman
 
-1. Import the OpenAPI spec from `/api/docs/swagger.json`
+1. Import the OpenAPI spec from `docs/api/openapi.json`
 2. Set up environment variables for `base_url` and `token`
 3. Use the pre-configured requests
 

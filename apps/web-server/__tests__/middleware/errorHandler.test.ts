@@ -19,6 +19,7 @@ describe('Global Error & 404 Handlers', () => {
         code: 'INVALID_JSON',
         message: 'JSON inválido',
       },
+      meta: { requestId: res.headers['x-request-id'] },
     });
   });
 

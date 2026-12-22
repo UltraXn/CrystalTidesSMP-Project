@@ -3,6 +3,7 @@ import * as logService from '../services/logService.js';
 import { translateText } from '../services/translationService.js';
 import { Request, Response } from 'express';
 import { ensureString } from '../utils/typeUtils.js';
+import { getRequestId } from '../middleware/requestId.js';
 
 // Table and Locales Constants
 export const SETTINGS_TABLE = 'site_settings';
@@ -310,7 +311,10 @@ export const updateSetting = async (req: Request, res: Response) => {
     const updatedRecord = Array.isArray(data) && data.length > 0 ? data[0] : null;
     return res.json(updatedRecord);
   } catch (error: unknown) {
-    console.error('[Settings Controller updateSetting error]:', error);
+    console.error(
+      `[Settings Controller updateSetting error] requestId=${getRequestId(res)}:`,
+      error,
+    );
     return res.status(500).json({ error: 'Internal server error' });
   }
 };

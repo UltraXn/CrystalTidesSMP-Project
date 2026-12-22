@@ -1,0 +1,1630 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "CrystalTides SMP API",
+    "version": "1.0.0",
+    "description": "API oficial para la gestión del sitio web, panel de administración y servicios de juego de CrystalTides SMP.\n\nLas operaciones con `x-verified-contract` se comprueban contra respuestas reales; el resto procede de anotaciones. Las que exigen segundo factor necesitan la sesión y, además, la cookie `admin_2fa_token` o la cabecera `x-admin-token`.",
+    "contact": { "name": "Soporte CrystalTides", "url": "https://crystaltidessmp.net/support" }
+  },
+  "servers": [
+    { "url": "http://localhost:3001/api", "description": "Servidor de Desarrollo" },
+    { "url": "https://api.crystaltidessmp.net/api", "description": "Servidor de Producción" }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": { "type": "http", "scheme": "bearer", "bearerFormat": "JWT" },
+      "adminCookie": { "type": "apiKey", "in": "cookie", "name": "admin_2fa_token" },
+      "adminHeader": { "type": "apiKey", "in": "header", "name": "x-admin-token" }
+    },
+    "schemas": {
+      "ApiError": {
+        "type": "object",
+        "properties": {
+          "success": { "type": "boolean", "const": false },
+          "error": {
+            "type": "object",
+            "properties": {
+              "code": { "type": "string" },
+              "message": { "type": "string" },
+              "details": {}
+            },
+            "required": ["code", "message"],
+            "additionalProperties": false
+          },
+          "meta": {
+            "type": "object",
+            "properties": {
+              "requestId": { "type": "string" },
+              "page": { "type": "number" },
+              "limit": { "type": "number" },
+              "total": { "type": "number" },
+              "totalPages": { "type": "number" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["success", "error"],
+        "additionalProperties": false
+      },
+      "TextError": {
+        "type": "object",
+        "properties": { "error": { "type": "string" } },
+        "required": ["error"],
+        "additionalProperties": false
+      },
+      "ValidationError": {
+        "type": "object",
+        "properties": {
+          "error": { "type": "string" },
+          "details": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "field": { "type": "string" }, "message": { "type": "string" } },
+              "required": ["field", "message"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["error", "details"],
+        "additionalProperties": false
+      },
+      "MessageError": {
+        "type": "object",
+        "properties": { "message": { "type": "string" } },
+        "required": ["message"],
+        "additionalProperties": false
+      },
+      "WikiArticle": {
+        "type": "object",
+        "required": ["title", "content", "category", "slug"],
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "title_en": { "type": "string" },
+          "content": { "type": "string" },
+          "content_en": { "type": "string" },
+          "description": { "type": "string" },
+          "description_en": { "type": "string" },
+          "category": { "type": "string" },
+          "slug": { "type": "string" },
+          "icon": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Ticket": {
+        "type": "object",
+        "required": ["subject", "description", "priority"],
+        "properties": {
+          "id": { "type": "integer" },
+          "user_id": { "type": "string" },
+          "subject": { "type": "string" },
+          "description": { "type": "string" },
+          "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+          "status": { "type": "string", "enum": ["open", "pending", "resolved", "closed"] },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Suggestion": {
+        "type": "object",
+        "required": ["type", "nickname", "message"],
+        "properties": {
+          "id": { "type": "integer" },
+          "type": { "type": "string" },
+          "nickname": { "type": "string" },
+          "message": { "type": "string" },
+          "status": {
+            "type": "string",
+            "enum": ["pending", "approved", "rejected", "implemented"]
+          },
+          "votes": { "type": "integer" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      },
+      "Poll": {
+        "type": "object",
+        "required": ["title", "question", "options", "closes_at"],
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "question": { "type": "string" },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "label": { "type": "string" }, "votes": { "type": "integer" } }
+            }
+          },
+          "closes_at": { "type": "string", "format": "date-time" },
+          "is_active": { "type": "boolean" }
+        }
+      },
+      "Event": {
+        "type": "object",
+        "required": ["title", "description", "start_date"],
+        "properties": {
+          "id": { "type": "integer" },
+          "title": { "type": "string" },
+          "description": { "type": "string" },
+          "start_date": { "type": "string", "format": "date-time" },
+          "end_date": { "type": "string", "format": "date-time" },
+          "location": { "type": "string" },
+          "image_url": { "type": "string" },
+          "max_participants": { "type": "integer" }
+        }
+      },
+      "Donation": {
+        "type": "object",
+        "required": ["donor_name", "amount", "currency", "source"],
+        "properties": {
+          "id": { "type": "integer" },
+          "donor_name": { "type": "string" },
+          "amount": { "type": "number" },
+          "currency": { "type": "string" },
+          "message": { "type": "string" },
+          "source": { "type": "string" },
+          "status": { "type": "string" },
+          "created_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    }
+  },
+  "security": [{ "bearerAuth": [] }],
+  "paths": {
+    "/wiki": {
+      "get": {
+        "summary": "Obtener todos los artículos de la wiki",
+        "tags": ["Wiki"],
+        "responses": { "200": { "description": "Lista de artículos" } }
+      },
+      "post": {
+        "summary": "Crear un nuevo artículo (Staff)",
+        "tags": ["Wiki"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/wiki/{slug}": {
+      "get": {
+        "summary": "Obtener un artículo por slug",
+        "tags": ["Wiki"],
+        "parameters": [
+          { "in": "path", "name": "slug", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": { "200": { "description": "Artículo encontrado" } }
+      }
+    },
+    "/wiki/{id}": {
+      "put": {
+        "summary": "Actualizar un artículo (Staff)",
+        "tags": ["Wiki"],
+        "security": [{ "bearerAuth": [] }]
+      },
+      "delete": {
+        "summary": "Eliminar un artículo (Staff)",
+        "tags": ["Wiki"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/users/profile/{username}": {
+      "get": {
+        "summary": "Obtener perfil público de un usuario",
+        "tags": ["Usuarios"],
+        "parameters": [
+          { "in": "path", "name": "username", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Datos del perfil público (skin, medallas, stats)" },
+          "404": { "description": "Usuario no encontrado" }
+        }
+      }
+    },
+    "/users/profile/{username}/full": {
+      "get": {
+        "summary": "Obtener perfil completo (Stats + Eco + Foro)",
+        "tags": ["Usuarios"],
+        "parameters": [
+          { "in": "path", "name": "username", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Perfil completo unificado" },
+          "404": { "description": "Usuario no encontrado" }
+        }
+      }
+    },
+    "/tickets": {
+      "get": {
+        "summary": "Obtener todos los tickets (Staff)",
+        "tags": ["Tickets"],
+        "security": [{ "bearerAuth": [] }]
+      },
+      "post": {
+        "summary": "Crear un nuevo ticket",
+        "tags": ["Tickets"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/tickets/stats": {
+      "get": {
+        "summary": "Obtener estadísticas de tickets (Staff)",
+        "tags": ["Tickets"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/tickets/{id}/status": {
+      "patch": {
+        "summary": "Actualizar estado de un ticket",
+        "tags": ["Tickets"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/tickets/{id}": {
+      "delete": {
+        "summary": "Eliminar un ticket (Admin)",
+        "tags": ["Tickets"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/tickets/{id}/messages": {
+      "get": {
+        "summary": "Obtener mensajes de un ticket",
+        "tags": ["Tickets"],
+        "security": [{ "bearerAuth": [] }]
+      },
+      "post": {
+        "summary": "Añadir mensaje a un ticket",
+        "tags": ["Tickets"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/tickets/ban": {
+      "post": {
+        "summary": "Banear usuario del sistema de tickets (Admin)",
+        "tags": ["Tickets"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/suggestions": {
+      "get": {
+        "summary": "Obtener todas las sugerencias (Público)",
+        "tags": ["Suggestions"],
+        "responses": { "200": { "description": "Lista de sugerencias" } }
+      },
+      "post": {
+        "summary": "Crear una nueva sugerencia",
+        "tags": ["Suggestions"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": { "schema": { "$ref": "#/components/schemas/Suggestion" } }
+          }
+        }
+      }
+    },
+    "/suggestions/{id}/status": {
+      "patch": {
+        "summary": "Actualizar estado de una sugerencia (Staff)",
+        "tags": ["Suggestions"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/suggestions/{id}": {
+      "delete": {
+        "summary": "Eliminar una sugerencia (Staff)",
+        "tags": ["Suggestions"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/rules": {
+      "get": {
+        "summary": "Obtener todas las reglas",
+        "tags": ["Rules"],
+        "responses": { "200": { "description": "Lista de reglas ordenadas" } }
+      }
+    },
+    "/polls": {
+      "get": {
+        "summary": "Obtener historial de encuestas",
+        "tags": ["Polls"],
+        "responses": { "200": { "description": "Lista de encuestas" } }
+      }
+    },
+    "/polls/active": {
+      "get": {
+        "summary": "Obtener encuesta activa actual",
+        "tags": ["Polls"],
+        "responses": { "200": { "description": "Encuesta activa" } }
+      }
+    },
+    "/polls/vote": {
+      "post": {
+        "summary": "Votar en la encuesta activa",
+        "tags": ["Polls"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "optionIndex": { "type": "integer" } } }
+            }
+          }
+        },
+        "responses": { "200": { "description": "Voto registrado" } }
+      }
+    },
+    "/polls/create": {
+      "post": {
+        "summary": "Crear nueva encuesta (Admin)",
+        "tags": ["Polls"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/polls/update/{id}": {
+      "put": {
+        "summary": "Actualizar encuesta (Admin)",
+        "tags": ["Polls"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/polls/close/{id}": {
+      "post": {
+        "summary": "Cerrar encuesta manualmente (Admin)",
+        "tags": ["Polls"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/polls/{id}": {
+      "delete": {
+        "summary": "Eliminar encuesta (Admin)",
+        "tags": ["Polls"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/player-stats/{username}": {
+      "get": {
+        "summary": "Obtener estadísticas completas de un jugador (Minecraft + Web)",
+        "tags": ["Stats & Rankings"],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "username",
+            "required": true,
+            "schema": { "type": "string" },
+            "description": "Nombre de usuario o UUID"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stats recuperadas",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "example": true },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "playtime": { "type": "string", "example": "12h 30m" },
+                        "kills": { "type": "number" },
+                        "money": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": { "description": "Jugador no encontrado" }
+        }
+      }
+    },
+    "/news": {
+      "get": {
+        "summary": "Obtener todas las noticias",
+        "tags": ["Noticias"],
+        "responses": { "200": { "description": "Lista de noticias" } }
+      },
+      "post": {
+        "summary": "Crear una nueva noticia (Admin)",
+        "tags": ["Noticias"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["title", "content"],
+                "properties": {
+                  "title": { "type": "string" },
+                  "content": { "type": "string" },
+                  "category": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "201": { "description": "Noticia creada" } }
+      }
+    },
+    "/logs": {
+      "get": {
+        "summary": "Obtener logs del panel web (DB)",
+        "tags": ["Logs"],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "page",
+            "schema": { "type": "integer" },
+            "description": "Número de página"
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": { "type": "integer" },
+            "description": "Cantidad por página"
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": { "type": "string", "enum": ["web", "game"] },
+            "description": "Fuente del log"
+          }
+        ],
+        "responses": { "200": { "description": "Lista de logs recuperada exitosamente" } }
+      }
+    },
+    "/logs/commands": {
+      "get": {
+        "summary": "Obtener logs de comandos del juego (CoreProtect)",
+        "tags": ["Logs"],
+        "responses": { "200": { "description": "Lista de comandos ejecutados por jugadores" } }
+      }
+    },
+    "/launcher/crash-report": {
+      "post": {
+        "summary": "Ingesta de reporte de crash sanitizado desde el launcher",
+        "tags": ["Launcher"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["crashType", "title"],
+                "properties": { "crashType": { "type": "string" }, "title": { "type": "string" } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Reporte recibido y procesado" },
+          "400": { "description": "Payload inválido" }
+        }
+      }
+    },
+    "/launcher/versions": {
+      "get": {
+        "summary": "Obtener versiones compatibles del launcher",
+        "tags": ["Launcher"],
+        "responses": { "200": { "description": "Lista de versiones soportadas" } }
+      }
+    },
+    "/events": {
+      "get": {
+        "summary": "Obtener todos los eventos programados",
+        "tags": ["Events"],
+        "responses": { "200": { "description": "Lista de eventos" } }
+      },
+      "post": {
+        "summary": "Crear un nuevo evento (Admin)",
+        "tags": ["Events"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/events/my-registrations": {
+      "get": {
+        "summary": "Obtener registros del usuario actual",
+        "tags": ["Events"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/events/{id}/registrations": {
+      "get": {
+        "summary": "Obtener lista de registros para un evento (Staff)",
+        "tags": ["Events"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/events/{id}": {
+      "put": {
+        "summary": "Actualizar un evento (Admin)",
+        "tags": ["Events"],
+        "security": [{ "bearerAuth": [] }]
+      },
+      "delete": {
+        "summary": "Eliminar un evento (Admin)",
+        "tags": ["Events"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/events/{id}/register": {
+      "post": {
+        "summary": "Registrarse para un evento",
+        "tags": ["Events"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/donations/test": {
+      "post": {
+        "summary": "Probar trigger de donación (Admin)",
+        "tags": ["Donations"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/donations": {
+      "get": {
+        "summary": "Obtener historial de donaciones (Staff)",
+        "tags": ["Donations"],
+        "security": [{ "bearerAuth": [] }]
+      },
+      "post": {
+        "summary": "Registrar una nueva donación manualmente (Staff)",
+        "tags": ["Donations"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/donations/stats": {
+      "get": {
+        "summary": "Obtener estadísticas de donaciones (Staff)",
+        "tags": ["Donations"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/donations/{id}": {
+      "put": {
+        "summary": "Actualizar registro de donación (Staff)",
+        "tags": ["Donations"],
+        "security": [{ "bearerAuth": [] }]
+      },
+      "delete": {
+        "summary": "Eliminar registro de donación (Staff)",
+        "tags": ["Donations"],
+        "security": [{ "bearerAuth": [] }]
+      }
+    },
+    "/auth/2fa/verify": {
+      "post": {
+        "tags": ["Autenticación"],
+        "summary": "Verificar el segundo factor",
+        "description": "Comprueba un código del titular de la sesión y abre una sesión administrativa de 15 minutos en la cookie firmada `admin_2fa_token`. Máximo 5 códigos cada 15 minutos.",
+        "x-verified-contract": true,
+        "x-auth": "session",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": { "type": "string", "minLength": 6, "maxLength": 6, "pattern": "^\\d+$" }
+                },
+                "required": ["token"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "adminToken": { "type": "string" } },
+                      "required": ["adminToken"],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/ValidationError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/TextError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
+    "/users": {
+      "get": {
+        "tags": ["Usuarios"],
+        "summary": "Listar todos los usuarios",
+        "x-verified-contract": true,
+        "x-auth": "session",
+        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "search",
+            "description": "Buscar por nombre o email",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": "string" },
+                          "email": { "type": "string" },
+                          "username": { "type": "string" },
+                          "role": { "type": "string" },
+                          "medals": { "type": "array", "items": {} },
+                          "avatar_url": { "type": "string" },
+                          "discord": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": { "type": "string" },
+                                  "username": { "type": "string" }
+                                },
+                                "required": ["id", "username"],
+                                "additionalProperties": false
+                              },
+                              { "type": "null" }
+                            ]
+                          },
+                          "twitch": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "id": { "type": "string" },
+                                  "username": { "type": "string" }
+                                },
+                                "required": ["id", "username"],
+                                "additionalProperties": false
+                              },
+                              { "type": "null" }
+                            ]
+                          },
+                          "created_at": { "type": "string" },
+                          "last_sign_in": { "type": "string" }
+                        },
+                        "required": [
+                          "id",
+                          "username",
+                          "role",
+                          "medals",
+                          "discord",
+                          "twitch",
+                          "created_at"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TextError" } }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
+    "/users/{id}/role": {
+      "patch": {
+        "tags": ["Usuarios"],
+        "summary": "Actualizar rol de usuario",
+        "description": "Nadie puede asignar un rango superior al suyo ni modificar a alguien de igual o mayor autoridad.",
+        "x-verified-contract": true,
+        "x-auth": "session",
+        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
+        "security": [
+          { "bearerAuth": [], "adminCookie": [] },
+          { "bearerAuth": [], "adminHeader": [] }
+        ],
+        "parameters": [
+          { "in": "path", "name": "id", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "user",
+                      "donor",
+                      "founder",
+                      "helper",
+                      "staff",
+                      "mod",
+                      "moderator",
+                      "developer",
+                      "admin",
+                      "killu",
+                      "killuwu",
+                      "neroferno",
+                      "owner"
+                    ]
+                  }
+                },
+                "required": ["role"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "anyOf": [
+                        {
+                          "type": "object",
+                          "properties": { "id": { "type": "string" } },
+                          "required": ["id"],
+                          "additionalProperties": {}
+                        },
+                        { "type": "null" }
+                      ]
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/ValidationError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/TextError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No encontrado",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
+    "/roadmap/config": {
+      "get": {
+        "tags": ["Roadmap"],
+        "summary": "Calendario de recompensas diarias",
+        "description": "Devuelve el calendario inicial solo si el guardado está vacío.",
+        "x-verified-contract": true,
+        "x-auth": "public",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": { "type": ["number", "string"] },
+                          "day": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "title": { "type": "string" },
+                          "reward_type": {
+                            "type": "string",
+                            "enum": ["killucoins", "gacha_spin", "achievement"]
+                          },
+                          "reward_value": { "type": "number" },
+                          "multiplier": { "type": ["number", "null"] },
+                          "is_jackpot": { "type": ["boolean", "null"] }
+                        },
+                        "required": ["day", "title", "reward_type", "reward_value"],
+                        "additionalProperties": false
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
+    "/roadmap/streak": {
+      "get": {
+        "tags": ["Roadmap"],
+        "summary": "Racha del titular de la sesión",
+        "description": "Solo la racha propia: no admite consultar la de otra persona.",
+        "x-verified-contract": true,
+        "x-auth": "human-session",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "currentStreak": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "canClaim": { "type": "boolean" },
+                        "pendingClaim": { "type": "boolean" },
+                        "lastClaimAt": { "type": ["string", "null"] },
+                        "totalClaims": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "prestigeLevel": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "streakShields": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "hasLegendaryAchievement": { "type": "boolean" }
+                      },
+                      "required": [
+                        "currentStreak",
+                        "canClaim",
+                        "pendingClaim",
+                        "lastClaimAt",
+                        "totalClaims",
+                        "prestigeLevel",
+                        "streakShields",
+                        "hasLegendaryAchievement"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
+    "/roadmap/claim": {
+      "post": {
+        "tags": ["Roadmap"],
+        "summary": "Reclamar la recompensa del día",
+        "description": "Solo para el titular de la sesión. Repetirla termina una entrega interrumpida sin abonarla dos veces.",
+        "x-verified-contract": true,
+        "x-auth": "human-session",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "claimedDay": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "rewardAmount": { "type": "number" },
+                        "rewardTier": { "type": ["string", "null"] },
+                        "prestigeLevel": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "achievementTitle": { "type": "string" },
+                        "streakShields": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991
+                        },
+                        "usedShield": { "type": "boolean" },
+                        "rewardType": { "type": "string" },
+                        "newBalance": { "type": ["number", "null"] },
+                        "unlockedAchievement": { "type": "boolean" },
+                        "unlockedAchievements": { "type": "array", "items": { "type": "string" } },
+                        "recovered": { "type": "boolean" },
+                        "message": { "type": "string" }
+                      },
+                      "required": [
+                        "claimedDay",
+                        "rewardAmount",
+                        "rewardTier",
+                        "prestigeLevel",
+                        "achievementTitle",
+                        "streakShields",
+                        "usedShield",
+                        "rewardType",
+                        "newBalance",
+                        "unlockedAchievement",
+                        "unlockedAchievements",
+                        "recovered",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/TextError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto con el estado actual",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
+    "/roadmap/admin/config": {
+      "put": {
+        "tags": ["Roadmap"],
+        "summary": "Guardar el calendario de recompensas",
+        "x-verified-contract": true,
+        "x-auth": "session",
+        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
+        "security": [
+          { "bearerAuth": [], "adminCookie": [] },
+          { "bearerAuth": [], "adminHeader": [] }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "days": {
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "anyOf": [
+                            {
+                              "type": "integer",
+                              "exclusiveMinimum": 0,
+                              "maximum": 9007199254740991
+                            },
+                            {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          ]
+                        },
+                        "day": { "type": "integer", "minimum": 1, "maximum": 30 },
+                        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+                        "reward_type": {
+                          "type": "string",
+                          "enum": ["killucoins", "gacha_spin", "achievement"]
+                        },
+                        "reward_value": { "type": "integer", "minimum": 0, "maximum": 10000 },
+                        "multiplier": {
+                          "anyOf": [
+                            { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+                            { "type": "null" }
+                          ]
+                        },
+                        "is_jackpot": { "type": ["boolean", "null"] }
+                      },
+                      "required": ["day", "title", "reward_type", "reward_value"]
+                    }
+                  }
+                },
+                "required": ["days"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": { "message": { "type": "string" } },
+                      "required": ["message"],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/ValidationError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/TextError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
+    "/settings/{key}": {
+      "put": {
+        "tags": ["Configuración"],
+        "summary": "Actualizar un ajuste del sitio",
+        "x-verified-contract": true,
+        "x-auth": "session",
+        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          { "in": "path", "name": "key", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "type": "object", "properties": { "value": {} }, "required": ["value"] }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "key": { "type": "string" },
+                        "value": {},
+                        "updated_at": { "type": ["string", "null"] },
+                        "updated_by": { "type": ["string", "null"] }
+                      },
+                      "required": ["key", "value"],
+                      "additionalProperties": false
+                    },
+                    { "type": "null" }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/ValidationError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TextError" } }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TextError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
+    "/admin/upload-mod": {
+      "post": {
+        "tags": ["Administración"],
+        "summary": "Subir un mod (.jar, máximo 50 MB)",
+        "x-verified-contract": true,
+        "x-auth": "session",
+        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": { "type": "string", "contentMediaType": "application/java-archive" }
+                },
+                "required": ["file"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": { "type": "string" },
+                    "url": { "type": "string" },
+                    "fileName": { "type": "string" }
+                  },
+                  "required": ["message", "url", "fileName"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/MessageError" } }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/TextError" } }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/MessageError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    { "name": "Usuarios", "description": "Gestión de usuarios web" },
+    { "name": "Rules", "description": "Normativas del servidor (Interactive Rules)" },
+    { "name": "Stats & Rankings", "description": "Estadísticas de juego y rankings globales" },
+    { "name": "Noticias", "description": "Gestión de noticias y anuncios" },
+    { "name": "Logs", "description": "Auditoría y registros del sistema y juego" }
+  ]
+}

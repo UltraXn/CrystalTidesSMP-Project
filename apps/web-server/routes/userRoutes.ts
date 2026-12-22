@@ -37,22 +37,6 @@ const requireAdminWith2FA = [authenticateToken, checkRole(ADMIN_ROLES), require2
  *   description: Gestión de usuarios web
  */
 
-/**
- * @swagger
- * /users:
- *   get:
- *     summary: Listar todos los usuarios
- *     tags: [Usuarios]
- *     parameters:
- *       - in: query
- *         name: search
- *         schema:
- *           type: string
- *         description: Buscar por nombre o email
- *     responses:
- *       200:
- *         description: Lista de usuarios
- */
 router.get(ROUTES.ROOT, authenticateToken, checkRole(ADMIN_ROLES), userController.getAllUsers);
 
 router.get(ROUTES.STAFF, authenticateToken, checkRole(STAFF_ROLES), userController.getStaffUsers);
@@ -103,32 +87,6 @@ router.get(
   userController.getFullProfile,
 );
 
-/**
- * @swagger
- * /users/{id}/role:
- *   patch:
- *     summary: Actualizar rol de usuario
- *     tags: [Usuarios]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               role:
- *                 type: string
- *                 enum: [user, admin, developer, moderator]
- *     responses:
- *       200:
- *         description: Rol actualizado
- */
 router.patch(
   ROUTES.ROLE,
   ...requireAdminWith2FA,
