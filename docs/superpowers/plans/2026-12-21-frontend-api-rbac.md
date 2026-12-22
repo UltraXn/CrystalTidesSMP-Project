@@ -506,7 +506,7 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 | Fase | Responsable | Estado | Pruebas | Revisión | Bloqueos |
 | --- | --- | --- | --- | --- | --- |
 | 00 · Diagnóstico | Codex | COMPLETADO | 19/19 pruebas, tipos de cliente y servidor, 4/4 ensayos SQL | Codex independiente reprodujo 19/19 en `bb0f12f` | Ninguno |
-| 01A · Privacidad y demostración | Opus 5.6 / Codex | CORRECCIONES | `a6bc40e`: servidor 420/420, RewardsPage 12/12 y tipos repetidos por coordinación. Cliente completo 975/975 solo del autor | Servidor aceptado por coordinación. Demo con cuatro hallazgos. Codex pendiente | Cuota de Codex hasta las 00:36, CI pendiente |
+| 01A · Privacidad y demostración | Opus 5.6 / Codex | EN REVISIÓN | `54babb1`: cliente 1004/1004, tipos, lint y compilación repetidos por coordinación. Servidor 420/420 en `a6bc40e`, sin cambios posteriores en servidor | Cuatro hallazgos de la demo corregidos y diff revisado por coordinación. Codex pendiente | Cuota de Codex hasta las 00:36, CI pendiente, sin comprobación en navegador |
 | 01B · Integridad de premios | Opus 5.6 / Codex | EN IMPLEMENTACIÓN | SQL `25de345`: 41/41 en ambos motores, repetido por coordinación | Ronda 1 corregida. Codex pendiente sobre `25de345` | Servicios en curso. CrystalCore [#3](https://github.com/UltraXn/Crystalcore/pull/3) en borrador, se publica después de la web |
 | 02 · Contratos HTTP | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 01B |
 | 03 · Permisos efectivos | Opus 5.6 / Codex | PENDIENTE | Pendientes | Pendiente | 02 y política de negocio |
@@ -556,3 +556,4 @@ Actualizar al terminar cada bloque. Incluir referencias reproducibles y omitir d
 - Decisión del responsable. Los días 7, 14, 21 y 28 anuncian KC, sin objetos. Añadido a la ronda de 01A.
 - Verificación de coordinación en un árbol separado, sobre los SHA exactos. En `25de345` pasaron las 41 pruebas de integración con PostgreSQL y MySQL. Con el SQL anterior de `b0cb12e` falla solo la regresión del titular, 1 de 15, por lo que la prueba detecta el defecto. En `a6bc40e` pasaron 420 de 420 en servidor, 12 de 12 en RewardsPage y los tipos de ambos paquetes.
 - El responsable autorizó corregir CrystalCore. PR #3 en borrador, `f3dbf17`, 37 de 37 pruebas locales, 17 contra MySQL 8. El plugin deja de reescribir el saldo, la Bolsa opera sobre el valor guardado y `/link` y `/unlink` anotan en `web_balance_handoffs` lo que la web debe mover. Orden obligatorio, primero la web con la liquidación de esa tabla y después el plugin. La liquidación está encargada al autor de 01B. Implementó la sesión coordinadora, por lo que también necesita revisión independiente.
+- CrystalCore #3, `f3dbf17`. CI correcto con 37 de 37 pruebas y ninguna omitida.
