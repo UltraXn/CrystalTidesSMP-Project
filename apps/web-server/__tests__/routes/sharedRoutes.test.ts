@@ -305,6 +305,21 @@ describe('gacha of other people', () => {
     expect(isAdmin).toBe(false);
   });
 
+  it.each([true, false])(
+    'lets the staff play without a second factor (enrolled: %s)',
+    async (enrolled) => {
+      const { session, userId } = signInAs('admin', { enrolled });
+      const rollGacha = spyRoll();
+
+      expect((await roll(session)).status).toBe(200);
+      expect((await roll(session, { userId })).status).toBe(200);
+      expect(rollGacha.mock.calls.map((call) => [call[1], call[4]])).toEqual([
+        [userId, false],
+        [userId, false],
+      ]);
+    },
+  );
+
   it.each([{ userId: STRANGER_ID }, { testResult: 'win' }, { forceDeduction: false }])(
     'a test roll with %j needs rewards.manage and the second factor',
     async (overrides) => {
@@ -369,6 +384,20 @@ describe('POST /api/minecraft/link/init for another account', () => {
     expect(codeOf(await init(session))).toBe('2FA_REQUIRED');
     expect(execute).not.toHaveBeenCalled();
   });
+
+  it.each([true, false])(
+    'lets a moderator link their own account without a second factor (enrolled: %s)',
+    async (enrolled) => {
+      const { session, userId } = signInAs('moderator', { enrolled });
+      const execute = spyInsert();
+      const initOwn = (body: object) =>
+        request(app).post('/api/minecraft/link/init').set(session).send(body);
+
+      expect((await initOwn({})).status).toBe(200);
+      expect((await initOwn({ userId })).status).toBe(200);
+      expect(execute.mock.calls.map((call) => (call[1] as unknown[])[2])).toEqual([userId, userId]);
+    },
+  );
 });
 
 describe('POST /api/uploads/image', () => {
