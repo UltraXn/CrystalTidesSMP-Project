@@ -45,7 +45,13 @@ crystaltidessmp.net, www.crystaltidessmp.net {
     import cloudflare_origin_tls
     import cloudflare_only
     import anti_fuzzing
-    reverse_proxy crystaltides-web:8080
+    @api path /api /api/*
+    handle @api {
+        reverse_proxy crystaltides-api:3001
+    }
+    handle {
+        reverse_proxy crystaltides-web:8080
+    }
 }
 
 # 🌊 API CrystalTides (Express) — incluye el WebSocket /ws del plugin CrystalCore.
