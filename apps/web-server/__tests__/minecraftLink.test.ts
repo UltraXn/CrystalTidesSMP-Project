@@ -9,7 +9,6 @@ import {
   syncMinecraftLink,
   type LinkRow,
 } from '../controllers/minecraftController.js';
-import { FakeSupabase } from './helpers/fakeSupabase.js';
 import { signInAs } from './helpers/signInAs.js';
 
 const USER = 'web-user-a';
@@ -196,17 +195,19 @@ describe('syncMinecraftLink', () => {
 
   // A connection whose two locking SELECTs return the given rows and that records what runs on it.
   const connectionWith = (current: LinkRow | undefined, account: LinkRow | undefined) => {
-    const writes: string[] = [];
+    const writes: [string, unknown[]][] = [];
     const events: string[] = [];
-    const execute = async (sql: string) => {
+    const execute = async (sql: string, params: unknown[]) => {
       if (sql.includes('WHERE web_user_id = ? FOR UPDATE')) return [current ? [current] : [], []];
       if (sql.includes('WHERE minecraft_uuid = ? FOR UPDATE'))
         return [account ? [account] : [], []];
-      writes.push(sql);
+      writes.push([sql, params]);
       return [{ affectedRows: 1 }, []];
     };
     vi.spyOn(pool, 'getConnection').mockResolvedValue({
       execute,
+      query: async (sql: string, params: unknown[]) =>
+        sql.startsWith('SET ') ? [[], []] : execute(sql, params),
       beginTransaction: async () => void events.push('begin'),
       commit: async () => void events.push('commit'),
       rollback: async () => void events.push('rollback'),
@@ -218,29 +219,20 @@ describe('syncMinecraftLink', () => {
   const otherUsersRow = () =>
     row({ minecraft_uuid: UUID_X, web_user_id: OTHER_USER, gacha_balance: 900 });
 
-  it("saves the previous owner's coins to their Supabase balance before claiming their row", async () => {
-    const db = new FakeSupabase({ profiles: [{ id: OTHER_USER, gacha_balance: 100 }] });
-    vi.spyOn(supabase, 'from').mockImplementation(db.from as unknown as typeof supabase.from);
+  it("hands the previous owner's coins off in the transaction that claims their row", async () => {
+    const from = vi.spyOn(supabase, 'from');
     const { writes, events } = connectionWith(undefined, otherUsersRow());
 
     await syncMinecraftLink(UUID_X, 'Steve', USER);
 
-    expect(db.rows('profiles')[0]).toMatchObject({ id: OTHER_USER, gacha_balance: 900 });
-    expect(writes).toHaveLength(1);
-    expect(writes[0]).toContain('SET minecraft_name = ?, web_user_id = ?');
+    expect(writes[0]).toEqual([
+      expect.stringContaining('INSERT INTO web_balance_handoffs'),
+      [OTHER_USER, 900, 900],
+    ]);
+    expect(writes[1][0]).toContain('SET minecraft_name = ?, web_user_id = ?');
     expect(events).toEqual(['begin', 'commit', 'release']);
-  });
-
-  it("leaves the row alone when the previous owner's coins cannot be saved", async () => {
-    const db = new FakeSupabase({ profiles: [{ id: OTHER_USER, gacha_balance: 100 }] });
-    db.failWrites('profiles');
-    vi.spyOn(supabase, 'from').mockImplementation(db.from as unknown as typeof supabase.from);
-    const { writes, events } = connectionWith(undefined, otherUsersRow());
-
-    await expect(syncMinecraftLink(UUID_X, 'Steve', USER)).rejects.toBeDefined();
-
-    expect(writes).toEqual([]);
-    expect(events).toEqual(['begin', 'rollback', 'release']);
+    // Nothing here depends on PostgreSQL, so an outage cannot leave the link half done.
+    expect(from).not.toHaveBeenCalled();
   });
 
   // Two users linking each other's accounts lock the same two rows in opposite
@@ -258,6 +250,7 @@ describe('syncMinecraftLink', () => {
     };
     vi.spyOn(pool, 'getConnection').mockResolvedValue({
       execute,
+      query: async () => [[], []],
       beginTransaction: async () => void events.push('begin'),
       commit: async () => void events.push('commit'),
       rollback: async () => void events.push('rollback'),
@@ -342,6 +335,7 @@ describe('POST /api/minecraft/link', () => {
   it('rolls back the Discord release and code when the authenticated user has no row', async () => {
     const { headers, userId } = signInAs('moderator');
     const connection = {
+      query: vi.fn(),
       beginTransaction: vi.fn(),
       execute: vi
         .fn()
@@ -397,6 +391,7 @@ describe('POST /api/minecraft/link', () => {
     const events: string[] = [];
     const linkedUserIds: unknown[] = [];
     const connection = (writeError: Error) => ({
+      query: async () => [[], []],
       beginTransaction: async () => void events.push('begin'),
       commit: async () => void events.push('commit'),
       rollback: async () => void events.push('rollback'),

@@ -110,7 +110,11 @@ describe('linked balance and delivery', () => {
       commit: vi.fn(),
       release: vi.fn(),
       execute: vi.fn().mockResolvedValue([{ affectedRows: 1 }]),
-      query: vi.fn().mockResolvedValueOnce([[{ gacha_balance: 10 }]]),
+      // The first query sets the isolation level.
+      query: vi
+        .fn()
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([[{ gacha_balance: 10 }]]),
     };
     vi.spyOn(pool, 'getConnection').mockResolvedValue(conn as never);
     const profile = vi.spyOn(supabase, 'from').mockImplementation(() => {

@@ -6,7 +6,14 @@ import * as minecraftService from '../services/minecraftService.js';
 import * as skinService from '../services/skinService.js';
 import { encodeQueueCommand } from '../services/commandService.js';
 import pool from '../config/database.js';
-import { setSupabaseBalance } from '../services/gachaBalanceService.js';
+import {
+  collectBalance,
+  handOffBalance,
+  lockAccount,
+  settleBalance,
+  type LinkedAccountRow,
+} from '../services/gachaBalanceService.js';
+import { MYSQL_DEADLOCK, MYSQL_DUPLICATE_KEY, withTransaction } from '../utils/mysqlTransaction.js';
 import { ensureString } from '../utils/typeUtils.js';
 import type { PoolConnection, ResultSetHeader } from 'mysql2/promise';
 
@@ -54,7 +61,6 @@ const SQL = {
   UPDATE_DISCORD_BY_WEB_ID:
     'UPDATE linked_accounts SET discord_id = ?, discord_tag = ? WHERE web_user_id = ?',
   DELETE_UNIVERSAL_CODE: 'DELETE FROM universal_links WHERE code = ?',
-  LOCK_LINK_BY_WEB_ID: 'SELECT * FROM linked_accounts WHERE web_user_id = ? FOR UPDATE',
   LOCK_LINK_BY_MINECRAFT_UUID: 'SELECT * FROM linked_accounts WHERE minecraft_uuid = ? FOR UPDATE',
   RENAME_MINECRAFT_ACCOUNT:
     'UPDATE linked_accounts SET minecraft_name = ? WHERE minecraft_uuid = ?',
@@ -71,9 +77,9 @@ const SQL = {
     'SELECT source, source_id, player_name, avatar_url, expires_at FROM universal_links WHERE code = ?',
   INSERT_OR_UPDATE_UNIVERSAL_LINK:
     'INSERT INTO universal_links (code, source, source_id, expires_at) VALUES (?, ?, ?, ?) ON DUPLICATE KEY UPDATE expires_at = ?',
-  SELECT_MC_NAME: 'SELECT minecraft_name FROM linked_accounts WHERE web_user_id = ?',
-  CLEAR_MC_BY_WEB_ID:
-    'UPDATE linked_accounts SET minecraft_uuid = NULL, minecraft_name = NULL WHERE web_user_id = ?',
+  // The row is keyed by its Minecraft account, which keeps it with its stats and Discord link.
+  RELEASE_MINECRAFT_ROW:
+    'UPDATE linked_accounts SET web_user_id = NULL, gacha_balance = 0, unlocked_tiers = NULL WHERE web_user_id = ?',
   CLEAR_DISCORD_BY_WEB_ID:
     'UPDATE linked_accounts SET discord_id = NULL, discord_tag = NULL WHERE web_user_id = ?',
   INSERT_PENDING_COMMAND: 'INSERT INTO web_pending_commands (command) VALUES (?)',
@@ -97,24 +103,17 @@ if (supabaseUrl && supabaseKey) {
 // --- INTERFACES & TYPES ---
 type AuthenticatedRequest = Request;
 
+/** MySQL returns a BIGINT as a string when it does not fit in a number. */
+type StoredBalance = number | string | null;
+
 interface MetadataSync {
   minecraft_uuid?: string | null;
   minecraft_nick?: string | null;
   discord_id?: string | null;
   discord_tag?: string | null;
   discord_avatar?: string | null;
-  gacha_balance?: number | string | null;
+  gacha_balance?: StoredBalance;
   social_discord?: string | null;
-}
-
-interface LinkedAccountRecord extends RowDataPacket {
-  minecraft_uuid: string | null;
-  minecraft_name: string | null;
-  web_user_id: string;
-  discord_id: string | null;
-  discord_tag: string | null;
-  gacha_balance: number | null;
-  unlocked_tiers: string | null;
 }
 
 interface UniversalLinkRecord extends RowDataPacket {
@@ -178,7 +177,7 @@ export interface LinkRow {
   web_user_id: string | null;
   discord_id: string | null;
   discord_tag: string | null;
-  gacha_balance: number | null;
+  gacha_balance: StoredBalance;
   unlocked_tiers?: string | null;
 }
 
@@ -210,6 +209,10 @@ function mergeUnlockedTiers(a?: string | null, b?: string | null): string | null
   return tiers.length > 0 ? JSON.stringify([...new Set(tiers)]) : null;
 }
 
+/** The database ignores letter case when it compares identifiers, so this has to as well. */
+const isOwnedBy = (account: LinkRow | undefined, userId: string): boolean =>
+  account?.web_user_id?.toLowerCase() === userId.toLowerCase();
+
 export function planMinecraftLink(
   current: LinkRow | undefined,
   account: LinkRow | undefined,
@@ -217,13 +220,13 @@ export function planMinecraftLink(
   playerName: string,
   targetUserId: string,
 ): LinkStatement[] {
-  if (account?.web_user_id === targetUserId) {
+  if (isOwnedBy(account, targetUserId)) {
     return [{ sql: SQL.RENAME_MINECRAFT_ACCOUNT, params: [playerName, sourceId] }];
   }
 
   // A row nobody owns on the web belongs to the Minecraft account being linked.
   // A row owned by another web user does not: their coins and Discord link stay
-  // theirs (syncMinecraftLink saves that balance before the row is claimed).
+  // theirs (syncMinecraftLink hands that balance off before the row is claimed).
   const inherited = account && !account.web_user_id ? account : undefined;
   const balance = Number(current?.gacha_balance ?? 0) + Number(inherited?.gacha_balance ?? 0);
   const discordId = current?.discord_id ?? inherited?.discord_id ?? null;
@@ -253,41 +256,21 @@ export function planMinecraftLink(
   return statements;
 }
 
-// Two users linking each other's accounts lock the same two rows in opposite
-// order, and MySQL aborts one transaction as the deadlock victim. The whole
-// transaction is safe to replay: the Supabase balance it saves is absolute.
-const MYSQL_DEADLOCK_ERRNO = 1213;
-const LINK_ATTEMPTS = 3;
-
-const isDeadlock = (error: unknown): boolean =>
-  (error as { errno?: number } | null)?.errno === MYSQL_DEADLOCK_ERRNO;
-
 export async function syncMinecraftLink(
   sourceId: string,
   playerName: string,
   targetUserId: string,
 ): Promise<void> {
-  await withLinkTransaction((conn) =>
-    syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId),
+  await withTransaction(
+    (conn) => syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId),
+    LINK_RETRIES,
   );
 }
 
-async function withLinkTransaction<T>(run: (conn: PoolConnection) => Promise<T>): Promise<T> {
-  for (let attempt = 1; ; attempt += 1) {
-    const conn = await pool.getConnection();
-    try {
-      await conn.beginTransaction();
-      const result = await run(conn);
-      await conn.commit();
-      return result;
-    } catch (error) {
-      await conn.rollback().catch(() => {});
-      if (!isDeadlock(error) || attempt >= LINK_ATTEMPTS) throw error;
-    } finally {
-      conn.release();
-    }
-  }
-}
+// Two users linking each other's accounts lock the same two rows in opposite order, and
+// MySQL aborts one as the deadlock victim. A link that commits between two searches can
+// also leave a duplicate key. The transaction is safe to replay: it only touches MySQL.
+const LINK_RETRIES = [MYSQL_DEADLOCK, MYSQL_DUPLICATE_KEY];
 
 async function syncMinecraftLinkOnConnection(
   conn: PoolConnection,
@@ -295,25 +278,51 @@ async function syncMinecraftLinkOnConnection(
   playerName: string,
   targetUserId: string,
 ): Promise<void> {
-  const [current] = await conn.execute<LinkedAccountRecord[]>(SQL.LOCK_LINK_BY_WEB_ID, [
-    targetUserId,
-  ]);
-  const [account] = await conn.execute<LinkedAccountRecord[]>(SQL.LOCK_LINK_BY_MINECRAFT_UUID, [
+  const current = await lockAccount(conn, targetUserId);
+  const [[account]] = await conn.execute<LinkedAccountRow[]>(SQL.LOCK_LINK_BY_MINECRAFT_UUID, [
     sourceId,
   ]);
 
-  // Claiming a row another web user owns overwrites its balance. Their coins go
-  // to the Supabase ledger first, the one a user without a linked row is paid from.
-  const previousOwner = account[0]?.web_user_id;
-  if (previousOwner && previousOwner !== targetUserId) {
-    await setSupabaseBalance(previousOwner, Number(account[0].gacha_balance ?? 0));
+  // Claiming a row another web user owns overwrites its balance: those coins stay theirs.
+  const isTheirs = isOwnedBy(account, targetUserId);
+  if (account?.web_user_id && !isTheirs) {
+    await handOffBalance(conn, account.web_user_id, Number(account.gacha_balance ?? 0));
   }
 
-  const plan = planMinecraftLink(current[0], account[0], sourceId, playerName, targetUserId);
+  const plan = planMinecraftLink(current, account, sourceId, playerName, targetUserId);
   for (const { sql, params } of plan) {
     await conn.execute(sql, params);
   }
+  if (!current && !isTheirs) await collectBalance(conn, targetUserId);
 }
+
+/** The link already changed: whatever is not settled now is settled by the next balance read. */
+async function settleAfterLinkChange(userId: string): Promise<void> {
+  await settleBalance(userId).catch((error: unknown) => {
+    console.error('[Link] Balance left to settle later:', error);
+  });
+}
+
+/** Unlinks the Minecraft account and returns its name, or null if there was none. */
+const releaseMinecraftAccount = (userId: string): Promise<string | null> =>
+  withTransaction(async (conn) => {
+    const row = await lockAccount(conn, userId);
+    if (!row?.minecraft_uuid) return null;
+    await handOffBalance(conn, userId, Number(row.gacha_balance ?? 0));
+    await conn.execute(SQL.RELEASE_MINECRAFT_ROW, [userId]);
+    return row.minecraft_name;
+  });
+
+const releaseDiscordAccount = (userId: string): Promise<void> =>
+  withTransaction(async (conn) => {
+    const row = await lockAccount(conn, userId);
+    if (!row) return;
+    await conn.execute(SQL.CLEAR_DISCORD_BY_WEB_ID, [userId]);
+    if (row.minecraft_uuid !== null) return;
+    // Older databases allow rows without a Minecraft account, and this one is now empty.
+    await handOffBalance(conn, userId, Number(row.gacha_balance ?? 0));
+    await conn.execute(SQL.CLEANUP_EMPTY_LINKS, [userId]);
+  });
 
 class DiscordLinkConflict extends Error {}
 
@@ -331,7 +340,7 @@ async function syncDatabaseLink(
       playerName,
       targetUserId,
     ]);
-    // Throw inside withLinkTransaction so the old Discord owner and code survive.
+    // Throw inside withTransaction so the old Discord owner and code survive.
     if (result.affectedRows !== 1) throw new DiscordLinkConflict();
   }
 }
@@ -566,7 +575,7 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
     }
 
     const upperCode = req.body.code.toUpperCase();
-    const result = await withLinkTransaction(async (conn) => {
+    const result = await withTransaction(async (conn) => {
       const [rows] = await conn.execute<UniversalLinkRecord[]>(
         `${SQL.SELECT_UNIVERSAL_LINK} FOR UPDATE`,
         [upperCode],
@@ -591,7 +600,7 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
 
       await syncDatabaseLink(conn, verification, targetUserId);
       return { verification };
-    });
+    }, LINK_RETRIES);
 
     if (!result.verification) {
       return res.status(result.status).json({ error: result.error });
@@ -606,6 +615,7 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
 
     const token = extractAuthToken(req);
     if (source === SOURCES.MINECRAFT) {
+      await settleAfterLinkChange(targetUserId);
       await syncSupabaseMetadata(targetUserId, token, {
         minecraft_uuid: sourceId,
         minecraft_nick: playerName,
@@ -672,6 +682,7 @@ export const checkLinkStatus = async (req: Request, res: Response) => {
       return res.status(503).json({ error: 'Supabase not configured' });
     }
 
+    await settleBalance(userId);
     const [rows] = await pool.execute<RowDataPacket[]>(SQL.SELECT_LINK_BY_WEB_ID, [userId]);
     const token = extractAuthToken(req);
 
@@ -723,11 +734,8 @@ export const unlinkAccount = async (req: Request, res: Response) => {
       return res.status(401).json({ error: ERRORS.UNAUTHORIZED });
     }
 
-    const [rows] = await pool.execute<RowDataPacket[]>(SQL.SELECT_MC_NAME, [userId]);
-    const minecraftName = (rows[0]?.minecraft_name as string) || null;
-
-    await pool.execute(SQL.CLEAR_MC_BY_WEB_ID, [userId]);
-    await pool.execute(SQL.CLEANUP_EMPTY_LINKS, [userId]);
+    const minecraftName = await releaseMinecraftAccount(userId);
+    await settleAfterLinkChange(userId);
 
     try {
       await clearSupabaseMetadata(userId, token, {
@@ -772,8 +780,8 @@ export const unlinkDiscord = async (req: Request, res: Response) => {
       return res.status(401).json({ error: ERRORS.UNAUTHORIZED });
     }
 
-    await pool.execute(SQL.CLEAR_DISCORD_BY_WEB_ID, [userId]);
-    await pool.execute(SQL.CLEANUP_EMPTY_LINKS, [userId]);
+    await releaseDiscordAccount(userId);
+    await settleAfterLinkChange(userId);
 
     try {
       await clearSupabaseMetadata(userId, token, {

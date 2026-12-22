@@ -1,21 +1,183 @@
 import pool from '../config/database.js';
 import supabase from '../config/supabaseClient.js';
-import type { RowDataPacket, ResultSetHeader, PoolConnection } from 'mysql2/promise';
+import type { PoolConnection, RowDataPacket } from 'mysql2/promise';
+import { withTransaction } from '../utils/mysqlTransaction.js';
+import { payProfileClaims } from './roadmapReceiptService.js';
 
 export interface LinkedAccountRow extends RowDataPacket {
   gacha_balance: number | string | null;
   unlocked_tiers: string | null;
   minecraft_name: string | null;
   minecraft_uuid: string | null;
+  web_user_id: string | null;
+  discord_id: string | null;
+  discord_tag: string | null;
 }
 
-export async function syncSupabaseBalance(userId: string, balance: number): Promise<void> {
+/** Coins that a change of link left to move (web_balance_handoffs). */
+interface BalanceHandoffRow extends RowDataPacket {
+  balance: number | string;
+  include_profile: number;
+}
+
+/**
+ * Locks the user's row, or its absence. A search that had to wait for a change of
+ * account can come back empty because the row it was waiting for moved to another
+ * account, so only a second search, which has nothing to wait for, proves it.
+ */
+export async function lockAccount(
+  conn: PoolConnection,
+  userId: string,
+): Promise<LinkedAccountRow | undefined> {
+  const search = async () => {
+    const [rows] = await conn.query<LinkedAccountRow[]>(
+      'SELECT * FROM linked_accounts WHERE web_user_id = ? FOR UPDATE',
+      [userId],
+    );
+    if (rows.length > 1) throw new Error('AMBIGUOUS_ACCOUNT');
+    return rows[0];
+  };
+  const found = await search();
+  if (found) return found;
+  return search();
+}
+
+/**
+ * Always after the linked_accounts row: CrystalCore locks in that order too. Its
+ * absence is locked as well, so nobody hands off coins while they are being used.
+ */
+async function lockHandoff(
+  conn: PoolConnection,
+  userId: string,
+): Promise<BalanceHandoffRow | undefined> {
+  const [rows] = await conn.execute<BalanceHandoffRow[]>(
+    'SELECT balance, include_profile FROM web_balance_handoffs WHERE web_user_id = ? FOR UPDATE',
+    [userId],
+  );
+  return rows[0];
+}
+
+/**
+ * Leaves the coins of a web user who loses their row for settleBalance to store in
+ * their profile. The caller empties the row in the same transaction.
+ */
+export async function handOffBalance(
+  conn: PoolConnection,
+  userId: string,
+  balance: number,
+): Promise<void> {
+  await conn.execute(
+    'INSERT INTO web_balance_handoffs (web_user_id, balance, include_profile) VALUES (?, ?, FALSE) ON DUPLICATE KEY UPDATE balance = balance + ?',
+    [userId, balance, balance],
+  );
+}
+
+/**
+ * First row of a web user, just written by the caller: takes the coins still handed
+ * off and leaves those of the profile for settleBalance, which can reach PostgreSQL.
+ */
+export async function collectBalance(conn: PoolConnection, userId: string): Promise<void> {
+  // Without a previous handoff all their coins are in the profile.
+  await conn.execute(
+    'INSERT INTO web_balance_handoffs (web_user_id, balance, include_profile) VALUES (?, 0, TRUE) ON DUPLICATE KEY UPDATE balance = balance',
+    [userId],
+  );
+  await conn.execute(
+    'UPDATE linked_accounts SET gacha_balance = COALESCE(gacha_balance, 0) + (SELECT balance FROM web_balance_handoffs WHERE web_user_id = ?) WHERE web_user_id = ?',
+    [userId, userId],
+  );
+  await conn.execute('UPDATE web_balance_handoffs SET balance = 0 WHERE web_user_id = ?', [userId]);
+  await conn.execute(
+    'DELETE FROM web_balance_handoffs WHERE web_user_id = ? AND NOT include_profile',
+    [userId],
+  );
+}
+
+/** Everything the profile holds; NULL or no profile at all means no coins. */
+async function readWholeProfile(conn: PoolConnection, userId: string): Promise<number> {
+  await payProfileClaims(conn, userId);
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('gacha_balance')
+    .eq('id', userId)
+    .maybeSingle();
+  if (error) throw error;
+  return Number(data?.gacha_balance ?? 0);
+}
+
+/**
+ * One MySQL transaction towards settling a handoff; false if another one is needed.
+ * Each commit leaves the coins counted exactly once, so any step can be repeated.
+ */
+async function advanceHandoff(conn: PoolConnection, userId: string): Promise<boolean> {
+  const account = await lockAccount(conn, userId);
+  const handoff = await lockHandoff(conn, userId);
+  if (!handoff) return true;
+
+  const fromProfile = handoff.include_profile ? await readWholeProfile(conn, userId) : 0;
+  const balance = Number(handoff.balance) + fromProfile;
+  if (account) {
+    await conn.execute(
+      'UPDATE linked_accounts SET gacha_balance = COALESCE(gacha_balance, 0) + ? WHERE web_user_id = ?',
+      [balance, userId],
+    );
+  } else if (handoff.include_profile) {
+    // Adding to the profile could not be repeated: commit the total before writing it there.
+    await conn.execute(
+      'UPDATE web_balance_handoffs SET balance = ?, include_profile = FALSE WHERE web_user_id = ?',
+      [balance, userId],
+    );
+    return false;
+  } else {
+    await setSupabaseBalance(userId, balance);
+  }
+  await conn.execute('DELETE FROM web_balance_handoffs WHERE web_user_id = ?', [userId]);
+  return true;
+}
+
+async function settleHandoff(userId: string): Promise<void> {
+  while (!(await withTransaction((conn) => advanceHandoff(conn, userId))));
+}
+
+/** Moves the coins that a change of link left pending, if any. True if there were some. */
+export async function settleBalance(userId: string): Promise<boolean> {
+  const [rows] = await pool.execute<BalanceHandoffRow[]>(
+    'SELECT balance, include_profile FROM web_balance_handoffs WHERE web_user_id = ?',
+    [userId],
+  );
+  if (!rows[0]) return false;
+  await settleHandoff(userId);
+  return true;
+}
+
+/**
+ * Runs `run` in a transaction that holds the user's linked_accounts row, or its
+ * absence, with nothing left to settle: no link can change until it commits.
+ */
+export async function withLockedAccount<T>(
+  userId: string,
+  run: (conn: PoolConnection, account: LinkedAccountRow | undefined) => Promise<T>,
+): Promise<T> {
+  for (;;) {
+    const outcome = await withTransaction(async (conn) => {
+      const account = await lockAccount(conn, userId);
+      if (await lockHandoff(conn, userId)) return null;
+      return { value: await run(conn, account) };
+    });
+    if (outcome) return outcome.value;
+    await settleHandoff(userId);
+  }
+}
+
+/**
+ * Copies the MySQL balance to the profile while holding the row, so a slow copy
+ * can never overwrite what an unlink or a later credit writes there.
+ */
+export async function syncSupabaseBalance(userId: string): Promise<void> {
   try {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ gacha_balance: balance })
-      .eq('id', userId);
-    if (error) throw error;
+    await withLockedAccount(userId, async (_conn, account) => {
+      if (account) await setSupabaseBalance(userId, Number(account.gacha_balance ?? 0));
+    });
   } catch (error) {
     // MySQL has committed. A failed mirror must never cause a second debit.
     console.error('[GachaBalance] Profile sync failed', error);
@@ -23,12 +185,14 @@ export async function syncSupabaseBalance(userId: string, balance: number): Prom
 }
 
 /** Writes `balance` to the Supabase ledger and fails if it does not land. */
-export async function setSupabaseBalance(userId: string, balance: number): Promise<void> {
-  const { error } = await supabase
+async function setSupabaseBalance(userId: string, balance: number): Promise<void> {
+  const { data, error } = await supabase
     .from('profiles')
     .update({ gacha_balance: balance })
-    .eq('id', userId);
+    .eq('id', userId)
+    .select('id');
   if (error) throw error;
+  if (data?.length !== 1) throw new Error('PROFILE_NOT_FOUND');
 }
 
 async function getSupabaseRawBalance(
@@ -45,13 +209,37 @@ async function getSupabaseRawBalance(
   return { raw, numeric: Number(raw ?? 0) };
 }
 
-export async function getGachaBalance(userId: string): Promise<number> {
+const readLinkedBalance = async (userId: string): Promise<LinkedAccountRow | undefined> => {
   const [rows] = await pool.execute<LinkedAccountRow[]>(
     'SELECT gacha_balance FROM linked_accounts WHERE web_user_id = ? LIMIT 1',
     [userId],
   );
-  if (rows.length) return Number(rows[0].gacha_balance ?? 0);
+  return rows[0];
+};
+
+export async function getGachaBalance(userId: string): Promise<number> {
+  // The row first: if the player unlinks in between, its coins show up as a handoff.
+  let account = await readLinkedBalance(userId);
+  if (await settleBalance(userId)) account = await readLinkedBalance(userId);
+  if (account) return Number(account.gacha_balance ?? 0);
   return (await getSupabaseRawBalance(userId)).numeric;
+}
+
+async function changeLinkedBalance(
+  conn: PoolConnection,
+  userId: string,
+  account: LinkedAccountRow,
+  delta: number,
+): Promise<number> {
+  const balance = Number(account.gacha_balance ?? 0) + delta;
+  if (balance < 0) throw new Error('INSUFFICIENT_BALANCE');
+  if (delta) {
+    await conn.execute('UPDATE linked_accounts SET gacha_balance = ? WHERE web_user_id = ?', [
+      balance,
+      userId,
+    ]);
+  }
+  return balance;
 }
 
 // Only a confirmed absent link permits using the profile balance.
@@ -60,49 +248,29 @@ export async function changeBalance(
   delta: number,
   enqueue?: (conn: PoolConnection) => Promise<void>,
 ): Promise<number> {
-  const conn = await pool.getConnection();
   let linked = false;
   let profileChanged = false;
-  let balance = 0;
+  let balance: number;
   try {
-    await conn.beginTransaction();
-    const [rows] = await conn.query<LinkedAccountRow[]>(
-      'SELECT gacha_balance FROM linked_accounts WHERE web_user_id = ? FOR UPDATE',
-      [userId],
-    );
-    if (rows.length > 1) throw new Error('AMBIGUOUS_ACCOUNT');
-    linked = rows.length === 1;
-    if (linked) {
-      balance = Number(rows[0].gacha_balance ?? 0) + delta;
-      if (balance < 0) throw new Error('INSUFFICIENT_BALANCE');
-      if (delta) {
-        const [result] = await conn.execute<ResultSetHeader>(
-          'UPDATE linked_accounts SET gacha_balance = ? WHERE web_user_id = ?',
-          [balance, userId],
-        );
-        if (result.affectedRows !== 1) throw new Error('BALANCE_WRITE_FAILED');
-      }
-    }
-    if (enqueue) await enqueue(conn);
-    if (!linked) {
-      balance = delta
-        ? await changeProfileBalance(userId, delta)
-        : (await getSupabaseRawBalance(userId)).numeric;
-      profileChanged = delta !== 0;
-    }
-    await conn.commit();
+    balance = await withLockedAccount(userId, async (conn, account) => {
+      linked = account !== undefined;
+      const linkedBalance = account && (await changeLinkedBalance(conn, userId, account, delta));
+      if (enqueue) await enqueue(conn);
+      if (linkedBalance !== undefined) return linkedBalance;
+      if (!delta) return (await getSupabaseRawBalance(userId)).numeric;
+      const profileBalance = await changeProfileBalance(userId, delta);
+      profileChanged = true;
+      return profileBalance;
+    });
   } catch (error) {
-    await conn.rollback().catch(() => {});
     if (profileChanged) {
       await changeProfileBalance(userId, -delta).catch((err) =>
         console.error('[GachaBalance] Profile compensation failed', err),
       );
     }
     throw error;
-  } finally {
-    conn.release();
   }
-  if (linked && delta) await syncSupabaseBalance(userId, balance);
+  if (linked && delta) await syncSupabaseBalance(userId);
   return balance;
 }
 
