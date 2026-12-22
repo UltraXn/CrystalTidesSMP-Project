@@ -5,7 +5,8 @@ import {
 } from '@crystaltides/shared';
 import supabase from '../config/supabaseClient.js';
 
-const SPIN_TIERS = ['bronze', 'silver', 'gold', 'iridium'] as const;
+/** Tiers whose rolls the daily streak can give, in the order of the weeks. */
+export const SPIN_TIERS = ['bronze', 'silver', 'gold', 'iridium'] as const;
 const PRESTIGE_BONUS_PERCENT = 15;
 /** Multipliers are decimals: scaling them to integers keeps 100 x 1.15 at 115, not 114. */
 const MULTIPLIER_SCALE = 1_000_000;

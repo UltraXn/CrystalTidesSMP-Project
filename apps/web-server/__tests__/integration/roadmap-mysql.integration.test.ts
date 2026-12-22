@@ -328,6 +328,25 @@ describe('spins', () => {
     expect(await readSpins(db, owner)).toEqual({ gold: 3 });
   });
 
+  it('leaves no redemption behind an error, even if the caller commits', async () => {
+    const user = randomUUID();
+    await linkAccount(my.admin, user);
+    await deliverOnce(spinDelivery(user, 'gold', 3));
+    const request = randomUUID();
+    const outcomes = await inTransaction(db, async (conn) => {
+      await conn.execute(
+        'INSERT INTO gacha_roll_receipts (actor_id, request_id, request_params) VALUES (?, ?, ?)',
+        [user, request, JSON.stringify([user, 'gold', 5, false, null, false])],
+      );
+      const attempt = (spins: number) =>
+        redeem(conn, request, user, 'gold', spins).catch((error: Error) => error.message);
+      return [await attempt(5), await attempt(2), await attempt(1)];
+    });
+    expect(outcomes).toEqual(['ROADMAP_INSUFFICIENT_SPINS', 1, 'ROADMAP_ROLL_NOT_OPEN']);
+    expect(await readSpins(db, user)).toEqual({ gold: 1 });
+    expect(await countRows('roadmap_spin_redemptions', request)).toBe(1);
+  });
+
   it('never lets an admin roll for someone else spend their spins', async () => {
     const [admin, owner] = [randomUUID(), randomUUID()];
     await linkAccount(my.admin, admin);

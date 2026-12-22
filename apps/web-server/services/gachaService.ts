@@ -21,6 +21,7 @@ import {
   withLockedAccount,
   type LinkedAccountRow,
 } from './gachaBalanceService.js';
+import { fetchSpins, spendSpins } from './roadmapSpinService.js';
 
 validateGachaTierWeights();
 
@@ -136,6 +137,9 @@ const checkCooldown = async (userId: string, tierId: string, hours: number): Pro
   return !data || data.length === 0;
 };
 
+const isCooldownOver = (claimedAt: unknown, hours: number): boolean =>
+  Date.now() - new Date(String(claimedAt)).getTime() >= hours * 60 * 60 * 1000;
+
 const resolveHasFreeRoll = async (userId: string, tierKey: string): Promise<boolean> => {
   if (EVENT_ONLY_TIERS.has(tierKey)) return false;
 
@@ -149,11 +153,9 @@ const resolveHasFreeRoll = async (userId: string, tierKey: string): Promise<bool
     .eq('tier_id', tierKey)
     .maybeSingle();
 
+  // The claim has its own clock: rolls paid with spins or coins do not postpone it.
   if (!claimError && claimRow?.claimed_at) {
-    const elapsedMs = Date.now() - new Date(String(claimRow.claimed_at)).getTime();
-    if (elapsedMs < cooldownHours * 60 * 60 * 1000) {
-      return false;
-    }
+    return isCooldownOver(claimRow.claimed_at, cooldownHours);
   }
 
   const prefix = TIER_PREFIXES[tierKey] ?? CONSTANTS.DEFAULT_PREFIX;
@@ -177,69 +179,36 @@ interface FreeRollClaimHandle {
 
 const NOOP_CLAIM: FreeRollClaimHandle = { claimed: false, rollback: async () => {} };
 
-const claimFreeRoll = async (userId: string, tierKey: string): Promise<FreeRollClaimHandle> => {
-  if (EVENT_ONLY_TIERS.has(tierKey)) return NOOP_CLAIM;
-
-  const cooldownHours = TIER_COOLDOWNS[tierKey] ?? CONSTANTS.DEFAULT_COOLDOWN_HOURS;
-  if (cooldownHours <= 0) return NOOP_CLAIM;
-
+const insertFreeRoll = async (userId: string, tierKey: string): Promise<FreeRollClaimHandle> => {
   const nowIso = new Date().toISOString();
-  const { data: existingClaim, error: selectError } = await supabase
+  const { data: inserted, error } = await supabase
     .from(CONSTANTS.TABLE_FREE_ROLL_CLAIMS)
+    .insert({ user_id: userId, tier_id: tierKey, claimed_at: nowIso })
     .select('claimed_at')
-    .eq(CONSTANTS.COL_USER_ID, userId)
-    .eq('tier_id', tierKey)
     .maybeSingle();
 
-  if (selectError) {
-    if (isMissingClaimsTableError(selectError)) {
-      const legacyAllowed = await resolveHasFreeRoll(userId, tierKey);
-      return { claimed: legacyAllowed, rollback: async () => {} };
-    }
-    return NOOP_CLAIM;
-  }
+  if (isMissingClaimsTableError(error)) return { claimed: true, rollback: async () => {} };
+  if (error || !inserted) return NOOP_CLAIM;
+  return {
+    claimed: true,
+    rollback: async () => {
+      await supabase
+        .from(CONSTANTS.TABLE_FREE_ROLL_CLAIMS)
+        .delete()
+        .eq(CONSTANTS.COL_USER_ID, userId)
+        .eq('tier_id', tierKey)
+        .eq('claimed_at', nowIso);
+    },
+  };
+};
 
-  if (!existingClaim) {
-    const allowed = await resolveHasFreeRoll(userId, tierKey);
-    if (!allowed) return NOOP_CLAIM;
-
-    const { data: inserted, error: insertError } = await supabase
-      .from(CONSTANTS.TABLE_FREE_ROLL_CLAIMS)
-      .insert({ user_id: userId, tier_id: tierKey, claimed_at: nowIso })
-      .select('claimed_at')
-      .maybeSingle();
-
-    if (insertError) {
-      if (isMissingClaimsTableError(insertError)) {
-        return { claimed: true, rollback: async () => {} };
-      }
-      return NOOP_CLAIM;
-    }
-
-    if (!inserted) return NOOP_CLAIM;
-    return {
-      claimed: true,
-      rollback: async () => {
-        await supabase
-          .from(CONSTANTS.TABLE_FREE_ROLL_CLAIMS)
-          .delete()
-          .eq(CONSTANTS.COL_USER_ID, userId)
-          .eq('tier_id', tierKey)
-          .eq('claimed_at', nowIso);
-      },
-    };
-  }
-
-  const previousClaimedAt = String(existingClaim.claimed_at);
-  const elapsedMs = Date.now() - new Date(previousClaimedAt).getTime();
-  if (elapsedMs < cooldownHours * 60 * 60 * 1000) {
-    return NOOP_CLAIM;
-  }
-
-  const historyOk = await checkCooldown(userId, tierKey, cooldownHours);
-  if (!historyOk) return NOOP_CLAIM;
-
-  const { data: updated, error: updateError } = await supabase
+const renewFreeRoll = async (
+  userId: string,
+  tierKey: string,
+  previousClaimedAt: string,
+): Promise<FreeRollClaimHandle> => {
+  const nowIso = new Date().toISOString();
+  const { data: updated, error } = await supabase
     .from(CONSTANTS.TABLE_FREE_ROLL_CLAIMS)
     .update({ claimed_at: nowIso })
     .eq(CONSTANTS.COL_USER_ID, userId)
@@ -248,8 +217,7 @@ const claimFreeRoll = async (userId: string, tierKey: string): Promise<FreeRollC
     .select('claimed_at')
     .maybeSingle();
 
-  if (updateError || !updated) return NOOP_CLAIM;
-
+  if (error || !updated) return NOOP_CLAIM;
   return {
     claimed: true,
     rollback: async () => {
@@ -261,6 +229,31 @@ const claimFreeRoll = async (userId: string, tierKey: string): Promise<FreeRollC
         .eq('claimed_at', nowIso);
     },
   };
+};
+
+const claimFreeRoll = async (userId: string, tierKey: string): Promise<FreeRollClaimHandle> => {
+  if (EVENT_ONLY_TIERS.has(tierKey)) return NOOP_CLAIM;
+
+  const cooldownHours = TIER_COOLDOWNS[tierKey] ?? CONSTANTS.DEFAULT_COOLDOWN_HOURS;
+  if (cooldownHours <= 0) return NOOP_CLAIM;
+
+  const { data: existingClaim, error } = await supabase
+    .from(CONSTANTS.TABLE_FREE_ROLL_CLAIMS)
+    .select('claimed_at')
+    .eq(CONSTANTS.COL_USER_ID, userId)
+    .eq('tier_id', tierKey)
+    .maybeSingle();
+
+  if (error) {
+    if (!isMissingClaimsTableError(error)) return NOOP_CLAIM;
+    return { claimed: await resolveHasFreeRoll(userId, tierKey), rollback: async () => {} };
+  }
+  if (existingClaim) {
+    return isCooldownOver(existingClaim.claimed_at, cooldownHours)
+      ? renewFreeRoll(userId, tierKey, String(existingClaim.claimed_at))
+      : NOOP_CLAIM;
+  }
+  return (await resolveHasFreeRoll(userId, tierKey)) ? insertFreeRoll(userId, tierKey) : NOOP_CLAIM;
 };
 
 const resolveLossReward = (
@@ -353,9 +346,10 @@ const recordHistory = async (rows: GachaHistoryInsertRow[]) => {
 };
 
 export const getGachaStatus = async (userId: string) => {
-  const [balance, unlockedTiers] = await Promise.all([
+  const [balance, unlockedTiers, spins] = await Promise.all([
     getGachaBalance(userId),
     getUnlockedTiers(userId),
+    fetchSpins(userId),
   ]);
 
   const tierStatus: Record<string, { hasFreeRoll: boolean; cooldownHours: number }> = {};
@@ -369,10 +363,15 @@ export const getGachaStatus = async (userId: string) => {
     }),
   );
 
-  return { balance, unlockedTiers, tiers: tierStatus };
+  return { balance, unlockedTiers, tiers: tierStatus, spins };
 };
 
-type RollResult = GachaRewardConfig & { results: GachaRewardConfig[]; newBalance: number };
+type RollResult = GachaRewardConfig & {
+  results: GachaRewardConfig[];
+  newBalance: number;
+  /** Rolls paid with streak spins. Receipts stored before they existed do not have it. */
+  spinsUsed?: number;
+};
 
 interface RollReceiptRow extends RowDataPacket {
   request_params: string;
@@ -485,10 +484,20 @@ const performRoll = async (
   if (isEventTier) await spendEventTier(conn, linked, roll);
   const freeRoll = isEventTier || isFree ? NOOP_CLAIM : await claimFreeRoll(userId, tierKey);
   try {
-    const charge = isFree ? 0 : tier.cost * (quantity - Number(freeRoll.claimed));
+    // The free roll goes first, then the spins of the tier, and coins pay for the rest.
+    const toPay = isFree ? 0 : quantity - Number(freeRoll.claimed);
+    const spinsUsed = isEventTier
+      ? 0
+      : await spendSpins(conn, roll.receiptKey, userId, tierKey, toPay);
+    const charge = tier.cost * (toPay - spinsUsed);
     const newBalance = await chargeRoll(conn, linked, userId, charge);
     const plan = executeRolls(tier, tierKey, quantity, userId, isAdmin, testResult);
-    const result: RollResult = { ...plan.allResults[0], results: plan.allResults, newBalance };
+    const result: RollResult = {
+      ...plan.allResults[0],
+      results: plan.allResults,
+      newBalance,
+      spinsUsed,
+    };
     // The pinned CrystalCore WebBridge consumes this queue. Commit it with the debit and receipt.
     const commands = buildRewardCommands(plan.allResults, player);
     await commandService.enqueueBatch(conn, commands);

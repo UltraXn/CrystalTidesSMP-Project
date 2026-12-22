@@ -188,8 +188,11 @@ BEGIN
   END IF;
 
   -- request_params is the array rollGacha stores: [userId, tier, quantity, ...].
+  -- A receipt pays once: asking again in the same transaction finds its redemption.
   SELECT COUNT(*) INTO v_matches FROM gacha_roll_receipts
     WHERE actor_id = p_actor_id AND request_id = p_request_id AND response IS NULL
+      AND NOT EXISTS (SELECT 1 FROM roadmap_spin_redemptions AS redemption
+        WHERE redemption.actor_id = p_actor_id AND redemption.request_id = p_request_id)
       AND JSON_UNQUOTE(JSON_EXTRACT(request_params, '$[0]')) = p_web_user_id
       AND JSON_UNQUOTE(JSON_EXTRACT(request_params, '$[1]')) = p_tier
       AND CAST(JSON_UNQUOTE(JSON_EXTRACT(request_params, '$[2]')) AS UNSIGNED) >= p_spins
@@ -205,13 +208,13 @@ BEGIN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ACCOUNT_NOT_LINKED';
   END IF;
 
-  INSERT INTO roadmap_spin_redemptions (actor_id, request_id, web_user_id, tier, spins)
-    VALUES (p_actor_id, p_request_id, p_web_user_id, p_tier, p_spins);
   UPDATE roadmap_spin_balances SET available = available - p_spins
     WHERE web_user_id = p_web_user_id AND tier = p_tier AND available >= p_spins;
   IF ROW_COUNT() <> 1 THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'ROADMAP_INSUFFICIENT_SPINS';
   END IF;
+  INSERT INTO roadmap_spin_redemptions (actor_id, request_id, web_user_id, tier, spins)
+    VALUES (p_actor_id, p_request_id, p_web_user_id, p_tier, p_spins);
 
   SELECT available AS remaining FROM roadmap_spin_balances
     WHERE web_user_id = p_web_user_id AND tier = p_tier;

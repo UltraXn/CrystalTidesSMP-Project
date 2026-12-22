@@ -54,6 +54,9 @@ beforeAll(async () => {
     'CREATE TABLE web_balance_handoffs (web_user_id VARCHAR(100) PRIMARY KEY, balance BIGINT NOT NULL, include_profile BOOLEAN NOT NULL) ENGINE=InnoDB',
   );
   await db.query(
+    'CREATE TABLE roadmap_spin_balances (web_user_id CHAR(36), tier VARCHAR(16), available INT, PRIMARY KEY (web_user_id, tier)) ENGINE=InnoDB',
+  );
+  await db.query(
     await readFile(
       new URL(
         '../../../../database/minecraft/migrations/20261218_gacha_roll_receipts.sql',
