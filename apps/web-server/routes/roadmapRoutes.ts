@@ -1,4 +1,4 @@
-import { Router } from 'express';
+import { Router, type RequestHandler } from 'express';
 import {
   getRoadmapConfig,
   getUserStreakStatus,
@@ -6,8 +6,8 @@ import {
   updateRoadmapAdminConfig,
 } from '../controllers/roadmapController.js';
 import {
+  authenticateHumanSession,
   authenticateToken,
-  optionalAuthenticateToken,
   require2FA,
 } from '../middleware/authMiddleware.js';
 import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
@@ -16,10 +16,15 @@ import { updateRoadmapConfigSchema } from '@crystaltides/shared';
 
 const router = Router();
 
+// Old launchers still open this without a session: the controller answers 401
+// without adding an entry to the security log for every visit.
+const authenticateStreakOwner: RequestHandler = (req, res, next) =>
+  req.headers.authorization ? authenticateHumanSession(req, res, next) : next();
+
 // Public / User Routes
 router.get('/config', getRoadmapConfig);
-router.get('/streak', optionalAuthenticateToken, getUserStreakStatus);
-router.post('/claim', authenticateToken, claimDailyReward);
+router.get('/streak', authenticateStreakOwner, getUserStreakStatus);
+router.post('/claim', authenticateHumanSession, claimDailyReward);
 
 // Admin Management Route: rewards feed the gacha economy, so it needs admin + 2FA.
 router.put(

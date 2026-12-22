@@ -40,6 +40,7 @@ const ERROR_MESSAGES = {
   UNAUTHORIZED: 'Unauthorized',
   AUTH_FAILED: 'Auth failed',
   AUTH_REQUIRED: 'Authentication required',
+  HUMAN_SESSION_REQUIRED: 'A player session is required',
   TWO_FA_REQUIRED: '2FA Verification Required',
   TWO_FA_INVALID: 'Invalid or Expired 2FA Session',
   SECURITY_LOG_FAILED: 'Failed to log security event:',
@@ -50,6 +51,7 @@ const ERROR_CODES = {
   AUTH_ERROR: 'AUTH_ERROR',
   AUTH_UNEXPECTED: 'AUTH_UNEXPECTED',
   AUTH_REQUIRED: 'AUTH_REQUIRED',
+  HUMAN_SESSION_REQUIRED: 'HUMAN_SESSION_REQUIRED',
   TWO_FA_REQUIRED: '2FA_REQUIRED',
 } as const;
 
@@ -167,10 +169,11 @@ function extractAdminToken(req: Request): string | null {
   return null;
 }
 
-export const authenticateToken = async (
+const authenticateRequest = async (
   req: Request,
   res: Response,
   next: NextFunction,
+  useCache: boolean,
 ): Promise<void | Response> => {
   const token = extractBearerToken(req);
 
@@ -185,7 +188,7 @@ export const authenticateToken = async (
       return next();
     }
 
-    const cachedUser = getCachedUser(token);
+    const cachedUser = useCache ? getCachedUser(token) : null;
     if (cachedUser) {
       req.user = cachedUser;
       return next();
@@ -214,6 +217,35 @@ export const authenticateToken = async (
     logSecurityEvent(req, ERROR_MESSAGES.AUTH_FAILED, true);
     return sendError(res, ERROR_MESSAGES.AUTH_FAILED, ERROR_CODES.AUTH_UNEXPECTED, 503, err);
   }
+};
+
+export const authenticateToken = (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void | Response> => authenticateRequest(req, res, next, true);
+
+/**
+ * For a player's own data: refuses the bot API key and always checks the session with
+ * Supabase, because the 60s cache can outlive a token that expired or was revoked.
+ */
+export const authenticateHumanSession = async (
+  req: Request,
+  res: Response,
+  next: NextFunction,
+): Promise<void | Response> => {
+  const token = extractBearerToken(req);
+  if (token && isBotApiKey(token)) {
+    logSecurityEvent(req, ERROR_MESSAGES.HUMAN_SESSION_REQUIRED, true);
+    return sendError(
+      res,
+      ERROR_MESSAGES.HUMAN_SESSION_REQUIRED,
+      ERROR_CODES.HUMAN_SESSION_REQUIRED,
+      403,
+    );
+  }
+
+  return authenticateRequest(req, res, next, false);
 };
 
 export const require2FA = async (
