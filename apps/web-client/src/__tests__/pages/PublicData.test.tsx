@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import type { User } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DonorsManager from '@/components/Admin/DonorsManager';
+import Blog from '@/pages/Blog';
 import Contests from '@/pages/Contests';
 import Donors from '@/pages/Donors';
 import { supabase } from '@/services/supabaseClient';
@@ -299,5 +300,104 @@ describe('Contests', () => {
 
     expect(await screen.findByText('Torneo de construcción')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+});
+
+describe('Blog', () => {
+  const ARTICLE = {
+    id: 101,
+    title: 'Parche de otoño',
+    title_en: 'Autumn patch',
+    content: 'Contenido del parche.',
+    content_en: null,
+    category: 'Sistema',
+    image: null,
+    slug: 'parche-de-otono',
+    status: 'Published',
+    created_at: '2025-03-09T23:30:00.000Z',
+    likes_count: 0,
+    replies: 2,
+  };
+
+  const TEXTS = {
+    es: {
+      empty: 'No hay anuncios recientes',
+      error: 'No se pudieron cargar las noticias.',
+      title: ARTICLE.title,
+      date: '9/3/2025',
+      all: 'Todas',
+    },
+    en: {
+      empty: 'No recent announcements',
+      error: 'The news could not be loaded.',
+      title: ARTICLE.title_en,
+      date: '3/9/2025',
+      all: 'All',
+    },
+  };
+
+  const answer = (respond: () => Response) => fetchMock.mockImplementation(async () => respond());
+
+  describe.each(['es', 'en'] as const)('in %s', (language) => {
+    const texts = TEXTS[language];
+
+    beforeEach(async () => {
+      await i18n.changeLanguage(language);
+    });
+
+    it.each([
+      ['no news', []],
+      ['only drafts', [{ ...ARTICLE, status: 'Draft' }]],
+    ])('says there is nothing published with %s', async (_case, news) => {
+      answer(() => Response.json(news));
+      renderWithProviders(<Blog />);
+
+      expect(await screen.findByText(texts.empty)).toBeInTheDocument();
+      expect(screen.queryByRole('article')).not.toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('offers a retry after an outage and recovers', async () => {
+      answer(unavailable);
+      renderWithProviders(<Blog />);
+
+      expect(await screen.findByRole('alert')).toHaveTextContent(texts.error);
+      expect(screen.queryByRole('article')).not.toBeInTheDocument();
+      expect(screen.queryByText(texts.empty)).not.toBeInTheDocument();
+
+      answer(() => Response.json([ARTICLE]));
+      await retry();
+
+      expect(await screen.findByRole('heading', { name: texts.title })).toBeInTheDocument();
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    });
+
+    it('keeps the original date of the article', async () => {
+      answer(() => Response.json([ARTICLE]));
+      renderWithProviders(<Blog />);
+
+      expect(await screen.findByText(texts.date)).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: texts.all })).toBeInTheDocument();
+    });
+  });
+
+  it.each([
+    ['is not a list', () => Response.json({ message: 'ok' })],
+    ['is not JSON', () => new Response('<html></html>')],
+    ['has articles without a date', () => Response.json([{ ...ARTICLE, created_at: null }])],
+  ])('treats an answer that %s as an error', async (_case, respond) => {
+    answer(respond);
+    renderWithProviders(<Blog />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(TEXTS.es.error);
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+  });
+
+  it('shows no article while the news load', () => {
+    fetchMock.mockReturnValue(new Promise<Response>(() => {}));
+    renderWithProviders(<Blog />);
+
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
+    expect(screen.queryByText(TEXTS.es.empty)).not.toBeInTheDocument();
   });
 });

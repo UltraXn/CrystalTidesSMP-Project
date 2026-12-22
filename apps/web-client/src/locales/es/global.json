@@ -1024,6 +1024,8 @@
   },
   "blog": {
     "title": "Noticias y Anuncios",
+    "load_error": "No se pudieron cargar las noticias.",
+    "all_categories": "Todas",
     "loading": "Cargando noticias...",
     "view_all": "Ver noticias y anuncios",
     "read_more": "Leer más",

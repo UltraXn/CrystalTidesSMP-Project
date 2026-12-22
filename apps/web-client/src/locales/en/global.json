@@ -1024,6 +1024,8 @@
   },
   "blog": {
     "title": "News and Announcements",
+    "load_error": "The news could not be loaded.",
+    "all_categories": "All",
     "loading": "Loading news...",
     "view_all": "View news and announcements",
     "read_more": "Read more",
