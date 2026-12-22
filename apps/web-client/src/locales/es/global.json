@@ -2951,23 +2951,23 @@
       },
       "week1": {
         "label": "Semana 1 (Días 1-7)",
-        "title": "Semana 1: Inicio de Racha & Botín de Cobre",
-        "desc": "Días 1 al 7 • Ganancia base x1 y Botín de Cobre al final"
+        "title": "Semana 1: Inicio de Racha",
+        "desc": "Días 1 al 7 • KilluCoins base x1 y Fichas de Bronce"
       },
       "week2": {
         "label": "Semana 2 (Días 8-14)",
-        "title": "Semana 2: Multiplicadores x2 & Botín de Hierro",
+        "title": "Semana 2: Multiplicadores x2",
         "desc": "Días 8 al 14 • KilluCoins x2 y Fichas de Plata"
       },
       "week3": {
         "label": "Semana 3 (Días 15-21)",
-        "title": "Semana 3: Multiplicadores x5 & Bloque de Oro",
-        "desc": "Días 15 al 21 • KilluCoins x5 y Bloque de Oro"
+        "title": "Semana 3: Multiplicadores x5",
+        "desc": "Días 15 al 21 • KilluCoins x5 y Fichas Doradas"
       },
       "week4": {
         "label": "Semana 4 (Días 22-30)",
         "title": "Semana 4: Épico Final & 👑 Jackpot Iridium (x50)",
-        "desc": "Días 22 al 30 • Multiplicadores x10, Estrella del Nether y Recompensa Leyenda"
+        "desc": "Días 22 al 30 • KilluCoins x10, Fichas Iridium y Recompensa Leyenda"
       }
     },
     "jackpot": {
@@ -3000,29 +3000,6 @@
         "subtext_other": "{{count}}x Fichas Iridium",
         "badge": "🎰 GACHA MÍTICO"
       }
-    },
-    "loot": {
-      "copper_ingots": {
-        "title": "Lingotes de Cobre",
-        "badge": "📦 BOTÍN SEMANA 1"
-      },
-      "iron_ingot": {
-        "title": "Lingote de Hierro",
-        "badge": "📦 BOTÍN SEMANA 2"
-      },
-      "gold_block": {
-        "title": "Bloque de Oro",
-        "badge": "📦 BOTÍN SEMANA 3"
-      },
-      "emerald_block": {
-        "title": "Bloque Esmeralda",
-        "badge": "💎 BOTÍN ÉPICO"
-      },
-      "nether_star": {
-        "title": "Estrella del Nether",
-        "badge": "⭐ VÍSPERA JACKPOT"
-      },
-      "jackpot_eve": "Víspera de Jackpot"
     },
     "coins": {
       "title": "KilluCoins",

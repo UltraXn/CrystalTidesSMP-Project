@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Gift, Trophy, Sparkles, Coins, Package, Layers } from 'lucide-react';
+import { Gift, Trophy, Sparkles, Coins, Layers } from 'lucide-react';
 import { roadmapDayConfigSchema } from '@crystaltides/shared';
 import { z } from 'zod';
 
@@ -38,7 +38,6 @@ const COLORS = {
   GOLD: '#F59E0B',
   EMERALD: '#10B981',
   IRIDIUM: '#E879F9',
-  ROSE: '#F43F5E',
   TRANSITION_BASE:
     'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease',
 } as const;
@@ -134,82 +133,6 @@ const getGachaRewardInfo = (day: RoadmapDay, t: TFunction): RewardVisualInfo => 
   };
 };
 
-const SPECIAL_LOOTS: Record<
-  number,
-  {
-    key: string;
-    color: string;
-    imageSrc: string;
-    gradient: string;
-    isCustomSubtext?: boolean;
-  }
-> = {
-  7: {
-    key: 'copper_ingots',
-    color: COLORS.COPPER,
-    imageSrc: '/images/items/Raw_Copper_JE3_BE2.png',
-    gradient: 'linear-gradient(135deg, rgba(205, 127, 50, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%)',
-  },
-  14: {
-    key: 'iron_ingot',
-    color: COLORS.SILVER,
-    imageSrc: '/images/items/Iron_Ingot_JE3_BE2.png',
-    gradient: 'linear-gradient(135deg, rgba(56, 189, 248, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%)',
-  },
-  21: {
-    key: 'gold_block',
-    color: COLORS.GOLD,
-    imageSrc: '/images/items/Gold_block.webp',
-    gradient: 'linear-gradient(135deg, rgba(245, 158, 11, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%)',
-  },
-  28: {
-    key: 'emerald_block',
-    color: COLORS.EMERALD,
-    imageSrc: '/images/items/Bloque_Esmeralda.webp',
-    gradient: 'linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%)',
-  },
-  29: {
-    key: 'nether_star',
-    color: COLORS.ROSE,
-    imageSrc: '/images/items/Nether_Star.webp',
-    gradient: 'linear-gradient(135deg, rgba(244, 63, 94, 0.25) 0%, rgba(15, 23, 42, 0.85) 100%)',
-    isCustomSubtext: true,
-  },
-};
-
-const formatCoins = (day: RoadmapDay, t: TFunction, language: string): string =>
-  t('rewards_preview.coins.amount', { amount: formatBaseCoins(day, language) });
-
-const getSpecialLootRewardInfo = (
-  day: RoadmapDay,
-  t: TFunction,
-  language: string,
-): RewardVisualInfo | null => {
-  const config = SPECIAL_LOOTS[day.day];
-  if (!config) return null;
-
-  const subtext = config.isCustomSubtext
-    ? t('rewards_preview.loot.jackpot_eve')
-    : formatCoins(day, t, language);
-
-  const fallbackIcon = config.isCustomSubtext ? (
-    <Sparkles size={26} color={config.color} />
-  ) : (
-    <Package size={26} color={config.color} />
-  );
-
-  return {
-    itemTitle: t(`rewards_preview.loot.${config.key}.title`),
-    subtext,
-    color: config.color,
-    badge: t(`rewards_preview.loot.${config.key}.badge`),
-    imageSrc: config.imageSrc,
-    fallbackIcon,
-    boxGradient: config.gradient,
-    borderColor: config.color,
-  };
-};
-
 const getKilluCoinTier = (day: RoadmapDay) => {
   if (day.multiplier >= 10 || day.day >= 22) {
     return { texture: IMAGES.COIN_EMERALD, key: 'emerald', color: COLORS.EMERALD };
@@ -227,7 +150,7 @@ const getCoinRewardInfo = (day: RoadmapDay, t: TFunction, language: string): Rew
   const tier = getKilluCoinTier(day);
   return {
     itemTitle: t('rewards_preview.coins.title'),
-    subtext: formatCoins(day, t, language),
+    subtext: t('rewards_preview.coins.amount', { amount: formatBaseCoins(day, language) }),
     color: tier.color,
     badge: t(`rewards_preview.coins.${tier.key}`),
     imageSrc: tier.texture,
@@ -243,10 +166,6 @@ const getRewardInfo = (day: RoadmapDay, t: TFunction, language: string): RewardV
   }
   if (day.reward_type === 'gacha_spin') {
     return getGachaRewardInfo(day, t);
-  }
-  const specialLoot = getSpecialLootRewardInfo(day, t, language);
-  if (specialLoot) {
-    return specialLoot;
   }
   return getCoinRewardInfo(day, t, language);
 };

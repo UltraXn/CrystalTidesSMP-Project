@@ -103,7 +103,7 @@ describe('Launcher/RewardsPage Component', () => {
   afterEach(async () => {
     vi.unstubAllGlobals();
     onlineManager.setOnline(true);
-    await i18n.changeLanguage('es');
+    await act(() => i18n.changeLanguage('es'));
   });
 
   it('renders the header and the public calendar', async () => {
@@ -125,7 +125,7 @@ describe('Launcher/RewardsPage Component', () => {
 
     await user.click(screen.getByText('Semana 1 (Días 1-7)'));
 
-    expect(screen.getByText(/Inicio de Racha & Botín de Cobre/)).toBeInTheDocument();
+    expect(screen.getByText('Semana 1: Inicio de Racha')).toBeInTheDocument();
     expect(screen.queryByText('DÍA 14')).not.toBeInTheDocument();
   });
 
@@ -272,6 +272,59 @@ describe('Launcher/RewardsPage Component', () => {
     expect(screen.getByText('x2 MULTIPLICADOR')).toBeInTheDocument();
   });
 
+  it.each([
+    { day: 7, value: 175, multiplier: 1, kc: '+175 KC', badge: '🪙 COBRE', coin: 'cobre' },
+    { day: 14, value: 350, multiplier: 2, kc: '+700 KC', badge: '🪙 PLATA x2', coin: 'plata' },
+    { day: 21, value: 550, multiplier: 5, kc: '+2750 KC', badge: '🪙 ORO x5', coin: 'oro' },
+    {
+      day: 28,
+      value: 750,
+      multiplier: 10,
+      kc: '+7500 KC',
+      badge: '💎 ESMERALDA x10',
+      coin: 'esmeralda',
+    },
+    {
+      day: 29,
+      value: 100,
+      multiplier: 10,
+      kc: '+1000 KC',
+      badge: '💎 ESMERALDA x10',
+      coin: 'esmeralda',
+    },
+  ])(
+    'announces the KilluCoins of day $day instead of an item',
+    async ({ day, value, multiplier, kc, badge, coin }) => {
+      publishDays({ day, reward_type: 'killucoins', reward_value: value, multiplier });
+      renderPreview();
+
+      expect(await screen.findByText(kc)).toBeInTheDocument();
+      expect(screen.getByText('KilluCoins')).toBeInTheDocument();
+      expect(screen.getByText(badge)).toBeInTheDocument();
+      expect(screen.getByRole('img', { name: 'KilluCoins' })).toHaveAttribute(
+        'src',
+        `/images/killucoins/coin_${coin}.webp`,
+      );
+    },
+  );
+
+  it('announces day 29 as a spin of two Iridium tokens', async () => {
+    publishDays({ day: 29, reward_type: 'gacha_spin', reward_value: 2, multiplier: 10 });
+    renderPreview();
+
+    expect(await screen.findByText('Giro Gacha Mítico')).toBeInTheDocument();
+    expect(screen.getByText('2x Fichas Iridium')).toBeInTheDocument();
+  });
+
+  it.each([
+    ['es', esLocale.rewards_preview],
+    ['en', enLocale.rewards_preview],
+  ])('does not promise items that are never delivered (%s)', (_language, texts) => {
+    expect(JSON.stringify(texts)).not.toMatch(
+      /lingote|\bbloque|botín de|estrella del nether|ingot|block|(copper|iron|gold) loot|nether star/i,
+    );
+  });
+
   it('only promises multipliers for KilluCoins', () => {
     const es = esLocale.rewards_preview.weeks;
     const en = enLocale.rewards_preview.weeks;
@@ -279,9 +332,11 @@ describe('Launcher/RewardsPage Component', () => {
     expect(es.all.desc).toContain('multiplicadores de KilluCoins y ganar Fichas de Gacha');
     expect(es.week2.desc).toContain('KilluCoins x2');
     expect(es.week3.desc).toContain('KilluCoins x5');
+    expect(es.week4.desc).toContain('KilluCoins x10');
     expect(en.all.desc).toContain('KilluCoins multipliers and earn Gacha Tokens');
     expect(en.week2.desc).toContain('x2 KilluCoins');
     expect(en.week3.desc).toContain('x5 KilluCoins');
+    expect(en.week4.desc).toContain('x10 KilluCoins');
     expect(JSON.stringify([es, en])).not.toMatch(
       /todas las recompensas|recompensas quintuplicadas|all rewards|rewards multiplied/i,
     );
