@@ -1017,6 +1017,9 @@
     "ends_in": "Finaliza en:",
     "view_podium_clean": "Ver Podio",
     "podium_congrats": "¡Felicidades a los campeones de esta edición!",
+    "results_pending": "Los resultados todavía no están confirmados.",
+    "place_pending": "Por confirmar",
+    "load_error": "No se pudieron cargar los concursos.",
     "loading_events": "Cargando eventos..."
   },
   "blog": {

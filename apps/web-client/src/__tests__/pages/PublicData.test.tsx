@@ -1,10 +1,11 @@
 import i18n from '@/i18n';
 import { Link, Route, Routes } from 'react-router';
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { User } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import DonorsManager from '@/components/Admin/DonorsManager';
+import Contests from '@/pages/Contests';
 import Donors from '@/pages/Donors';
 import { supabase } from '@/services/supabaseClient';
 import { renderWithProviders } from '@/utils/test-utils';
@@ -193,5 +194,110 @@ describe('Donors', () => {
       await userEvent.click(screen.getByText('public page'));
       expect((await screen.findAllByText('Killu Bysmali')).length).toBeGreaterThan(0);
     });
+  });
+});
+
+describe('Contests', () => {
+  const finishedContest = (winners?: unknown) => ({
+    id: 7,
+    title: 'Torneo de construcción',
+    title_en: 'Building tournament',
+    description: 'Construye bajo una temática sorpresa.',
+    description_en: null,
+    type: 'hammer',
+    status: 'finished',
+    image_url: null,
+    winners,
+  });
+
+  const openPodium = async (winners?: unknown) => {
+    fetchMock.mockImplementation(async () => Response.json([finishedContest(winners)]));
+    renderWithProviders(<Contests />);
+    await userEvent.click(
+      await screen.findByRole('button', { name: i18n.t('contests.view_podium_clean') as string }),
+    );
+    return screen.findByRole('dialog');
+  };
+
+  const PENDING = { es: 'Por confirmar', en: 'To be confirmed' };
+
+  it.each([
+    ['no result', undefined, []],
+    ['an empty result', [], []],
+    ['one confirmed place', ['Alex'], ['Alex']],
+    ['two confirmed places', ['Alex', 'Steve'], ['Alex', 'Steve']],
+    ['three confirmed places', ['Alex', 'Steve', 'Efe'], ['Alex', 'Steve', 'Efe']],
+    ['a second place without a first', [null, 'Steve'], ['Steve']],
+    ['a blank name', [' ', 'Steve', 'Efe'], ['Steve', 'Efe']],
+  ])('names only the confirmed winners with %s', async (_case, winners, confirmed) => {
+    const podium = within(await openPodium(winners));
+
+    expect(
+      podium
+        .queryAllByRole('img')
+        .map((img) => img.getAttribute('alt'))
+        .sort(),
+    ).toEqual([...confirmed].sort());
+    expect(podium.queryAllByText(PENDING.es)).toHaveLength(3 - confirmed.length);
+  });
+
+  it.each([
+    ['es', 'Los resultados todavía no están confirmados.', /Felicidades/],
+    ['en', 'The results are not confirmed yet.', /Congratulations/],
+  ] as const)(
+    'congratulates nobody while there are no winners (%s)',
+    async (language, message, cheer) => {
+      await i18n.changeLanguage(language);
+      const podium = within(await openPodium([]));
+
+      expect(podium.getByText(message)).toBeInTheDocument();
+      expect(podium.queryByText(cheer)).not.toBeInTheDocument();
+      expect(podium.getAllByText(PENDING[language])).toHaveLength(3);
+    },
+  );
+
+  it.each([
+    ['active', 'end_date', 'Finaliza en:'],
+    ['soon', 'start_date', 'Comienza en:'],
+  ])('counts down an %s contest only to its real date', async (status, dateField, label) => {
+    const dateless = { ...finishedContest(), id: 1, title: 'Sin fecha', status };
+    const dated = { ...dateless, id: 2, title: 'Con fecha', [dateField]: '2099-01-01T00:00:00Z' };
+    const broken = { ...dateless, id: 3, title: 'Fecha ilegible', [dateField]: 'pronto' };
+    fetchMock.mockImplementation(async () => Response.json([dateless, dated, broken]));
+    renderWithProviders(<Contests />);
+
+    const cardOf = async (title: string) =>
+      within((await screen.findByText(title)).closest('article') as HTMLElement);
+    expect((await cardOf('Con fecha')).getByText(label)).toBeInTheDocument();
+    expect((await cardOf('Sin fecha')).queryByText(label)).not.toBeInTheDocument();
+    expect((await cardOf('Fecha ilegible')).queryByText(label)).not.toBeInTheDocument();
+  });
+
+  it('says there are no contests only when the API confirms it', async () => {
+    fetchMock.mockImplementation(async () => Response.json([]));
+    renderWithProviders(<Contests />);
+
+    expect(await screen.findByText('No hay eventos activos por el momento.')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+  });
+
+  it.each([
+    ['an outage', unavailable],
+    ['an answer that is not a list', () => Response.json({ message: 'ok' })],
+    ['contests without a title', () => Response.json([{ id: 1 }])],
+  ])('offers a retry after %s and recovers', async (_case, failure) => {
+    fetchMock.mockImplementation(async () => failure());
+    renderWithProviders(<Contests />);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'No se pudieron cargar los concursos.',
+    );
+    expect(screen.queryByText('No hay eventos activos por el momento.')).not.toBeInTheDocument();
+
+    fetchMock.mockImplementation(async () => Response.json([finishedContest(['Alex'])]));
+    await retry();
+
+    expect(await screen.findByText('Torneo de construcción')).toBeInTheDocument();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });
