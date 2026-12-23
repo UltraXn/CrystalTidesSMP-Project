@@ -8,7 +8,9 @@ import HeroBackgroundCarousel from './Carousel';
 import HeroParticles from './Particles';
 import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
+import { z } from 'zod';
 import { SERVER_ADDRESS } from '../../config/server';
+import { apiRequest } from '../../services/apiClient';
 import { API_URL } from '../../utils/apiConfig';
 
 const HowToPlayModal = lazy(() => import('./HowToPlayModal'));
@@ -49,11 +51,10 @@ async function loadHeroSettings(apiUrl: string) {
   return res.json();
 }
 
-async function loadServerStatus(apiUrl: string) {
-  const res = await fetch(`${apiUrl}/status`);
-  if (!res.ok) throw new Error('HTTP error ' + res.status);
-  return res.json();
-}
+const serverStatusSchema = z.object({
+  online: z.boolean(),
+  players: z.object({ online: z.number() }),
+});
 
 export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: HeroProps = {}) {
   const { t } = useTranslation();
@@ -89,13 +90,14 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
 
   const { data: serverStatus } = useQuery({
     queryKey: ['serverStatus', API_URL],
-    queryFn: () => loadServerStatus(API_URL),
+    queryFn: ({ signal }) =>
+      apiRequest('/server/status/live', serverStatusSchema, { auth: 'public', signal }),
     enabled: mockIsOnline === undefined || mockPlayerCount === undefined,
     staleTime: 30_000,
   });
 
   const isOnline = mockIsOnline ?? serverStatus?.online;
-  const playerCount = mockPlayerCount ?? serverStatus?.players?.online ?? 0;
+  const playerCount = mockPlayerCount ?? serverStatus?.players.online ?? 0;
 
   useEffect(() => {
     if (reduced) return;
