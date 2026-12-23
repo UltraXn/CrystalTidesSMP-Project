@@ -17,14 +17,17 @@ const directives = new Map(
 );
 
 describe('Content-Security-Policy of the site', () => {
-  it('runs no inline code and no script of another host', () => {
+  it('runs no inline code and no script of another host but the one of Cloudflare', () => {
     const scripts = directives.get('script-src') ?? [];
 
     expect(scripts).toContain("'self'");
     expect(scripts).not.toContain("'unsafe-inline'");
     expect(scripts).not.toContain("'unsafe-eval'");
     // Hosts with JSONP or old libraries, like www.google.com, let an injected tag run anything.
-    expect(scripts.filter((source) => source.includes('//'))).toEqual([]);
+    // This one only serves the Web Analytics that Cloudflare adds to our HTML.
+    expect(scripts.filter((source) => source.includes('//'))).toEqual([
+      'https://static.cloudflareinsights.com',
+    ]);
   });
 
   it('blocks nothing the static pages need, such as the one Microsoft sends players back to', () => {
