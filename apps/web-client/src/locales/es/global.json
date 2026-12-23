@@ -1,16 +1,16 @@
 {
   "seo": {
-    "title": "CrystalTides SMP | Servidor de Minecraft Survival Java 1.21+",
-    "description": "CrystalTides SMP: Servidor exclusivo de Minecraft Java Edition 1.21+ Survival RPG con jefes 3D, economía KilluCoins, rankings globales, eventos en vivo y launcher oficial 1-Click.",
-    "keywords": "Servidor Minecraft Java 1.21+, Minecraft Survival RPG, CrystalTides SMP, Servidor Minecraft Español, Modded Survival SMP",
+    "title": "CrystalTides SMP | Servidor de Minecraft Survival Java {{serverVersion}}",
+    "description": "CrystalTides SMP: Servidor exclusivo de Minecraft Java Edition {{serverVersion}} Survival RPG con jefes 3D, economía KilluCoins, rankings globales, eventos en vivo y launcher oficial 1-Click.",
+    "keywords": "Servidor Minecraft Java {{serverVersion}}, Minecraft Survival RPG, CrystalTides SMP, Servidor Minecraft Español, Modded Survival SMP",
     "blog": {
-      "title": "Noticias y Notas de Parche Java 1.21+ | CrystalTides SMP",
-      "description": "Entérate de las últimas novedades, parches, eventos y actualizaciones del servidor CrystalTides SMP Java 1.21+.",
+      "title": "Noticias y Notas de Parche Java {{serverVersion}} | CrystalTides SMP",
+      "description": "Entérate de las últimas novedades, parches, eventos y actualizaciones del servidor CrystalTides SMP Java {{serverVersion}}.",
       "keywords": "noticias minecraft, parches smp, actualizaciones servidor minecraft, eventos minecraft"
     },
     "contests": {
       "title": "Concursos y Eventos en Vivo | CrystalTides SMP",
-      "description": "Participa en torneos de construcción, eventos semanales y desafíos comunitarios en CrystalTides SMP Java 1.21+.",
+      "description": "Participa en torneos de construcción, eventos semanales y desafíos comunitarios en CrystalTides SMP Java {{serverVersion}}.",
       "keywords": "eventos minecraft, concursos minecraft, torneos smp, crystaltides eventos"
     },
     "donors": {
@@ -28,8 +28,8 @@
     },
     "rankings": {
       "title": "Rankings Globales de Jugadores | CrystalTides SMP",
-      "description": "Consulta los leaderboards oficiales de CrystalTides SMP (Minecraft Java 1.21+): Top tiempo jugado, economía, PvP y caza de monstruos.",
-      "keywords": "rankings minecraft, leaderboard smp, top jugadores crystaltides, estadisticas minecraft java 1.21"
+      "description": "Consulta los leaderboards oficiales de CrystalTides SMP (Minecraft Java {{serverVersion}}): Top tiempo jugado, economía, PvP y caza de monstruos.",
+      "keywords": "rankings minecraft, leaderboard smp, top jugadores crystaltides, estadisticas minecraft java {{serverVersion}}"
     },
     "register": {
       "title": "Crear Cuenta | CrystalTides SMP",
@@ -37,22 +37,22 @@
     },
     "rules": {
       "title": "Reglamento Oficial y Normas de Convivencia | CrystalTides SMP",
-      "description": "Consulta el reglamento oficial de CrystalTides SMP Java 1.21+. Normas sobre PvP, construcciones, fair play y convivencia comunitaria.",
+      "description": "Consulta el reglamento oficial de CrystalTides SMP Java {{serverVersion}}. Normas sobre PvP, construcciones, fair play y convivencia comunitaria.",
       "keywords": "reglas minecraft, reglamento smp, normas servidor minecraft, fair play minecraft, pvp reglas"
     },
     "status": {
       "title": "Estado del Servidor en Tiempo Real | CrystalTides SMP",
       "description": "Consulta en tiempo real los jugadores conectados, latencia y estado online de CrystalTides SMP ({{serverAddress}} — Minecraft Java {{serverVersion}}).",
-      "keywords": "estado servidor minecraft, players online crystaltides, ip crystaltides, minecraft java 1.21"
+      "keywords": "estado servidor minecraft, players online crystaltides, ip crystaltides, minecraft java {{serverVersion}}"
     },
     "stories": {
       "title": "Historias, Lore y Coordenadas del Mundo | CrystalTides SMP",
-      "description": "Descubre las crónicas, biomas abisales, monumentos y coordenadas /tp del mundo de CrystalTides SMP Java 1.21+.",
+      "description": "Descubre las crónicas, biomas abisales, monumentos y coordenadas /tp del mundo de CrystalTides SMP Java {{serverVersion}}.",
       "keywords": "lore minecraft, historias smp, coordenadas minecraft, crystaltides mundo"
     },
     "suggestions": {
       "title": "Sugerencias y Encuestas de la Comunidad | CrystalTides SMP",
-      "description": "Comparte tus ideas y vota en las encuestas activas para mejorar CrystalTides SMP (Minecraft Java 1.21+).",
+      "description": "Comparte tus ideas y vota en las encuestas activas para mejorar CrystalTides SMP (Minecraft Java {{serverVersion}}).",
       "keywords": "sugerencias minecraft, encuestas servidor minecraft, comunidad crystaltides"
     },
     "support": {
@@ -71,10 +71,10 @@
     "policy_title": "Políticas y Términos | CrystalTides SMP",
     "policy_desc": "Políticas de privacidad, términos de servicio y avisos legales de CrystalTides SMP.",
     "wiki_title": "Guía de Juego, Bestiario y Comandos (Wiki)",
-    "wiki_desc": "Manual completo del jugador para CrystalTides SMP 1.21+. Tutoriales, Bestiario con Tarjetas 3D Interactivas, protecciones y economía.",
+    "wiki_desc": "Manual completo del jugador para CrystalTides SMP {{serverVersion}}. Tutoriales, Bestiario con Tarjetas 3D Interactivas, protecciones y economía.",
     "wiki_keywords": "wiki minecraft, bestiario minecraft, comandos smp, guia minecraft, protecciones minecraft, economia minecraft",
     "thread_title": "Hilo del Foro | CrystalTides SMP",
-    "thread_desc": "Discusión de la comunidad de CrystalTides SMP (Minecraft Java 1.21+).",
+    "thread_desc": "Discusión de la comunidad de CrystalTides SMP (Minecraft Java {{serverVersion}}).",
     "forum_title": "{{title}} | Foro CrystalTides SMP",
     "forum_desc": "Explora los temas de {{title}} en el foro oficial de CrystalTides SMP.",
     "profile_title": "{{name}} | Perfil de jugador — CrystalTides SMP",
@@ -3088,7 +3088,7 @@
   "news_article": {
     "not_found_title": "Noticia no encontrada",
     "not_found_desc": "El artículo que buscas no existe o fue retirado.",
-    "default_desc": "Noticias y parches oficiales de CrystalTides SMP Java 1.21+.",
+    "default_desc": "Noticias y parches oficiales de CrystalTides SMP Java {{serverVersion}}.",
     "back_to_news": "Volver a Noticias",
     "discuss_prompt": "¿Quieres comentar esta actualización con la comunidad?",
     "open_forum_thread": "Ver hilo en el Foro",
@@ -3254,5 +3254,10 @@
       "empty": "No hay misiones activas por hoy.",
       "daily": "Misiones Diarias"
     }
+  },
+  "player_stats": {
+    "no_data": "Sin datos",
+    "unavailable_title": "Estadísticas no disponibles",
+    "unavailable_desc": "No se pudieron cargar tus estadísticas. Comprueba tu conexión e inténtalo de nuevo en unos minutos."
   }
 }

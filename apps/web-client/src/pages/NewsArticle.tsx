@@ -127,7 +127,7 @@ export default function NewsArticle() {
       ? localizedContent.replace(/[#*_`>[\]]/g, '').slice(0, 155)
       : t(
           'news_article.default_desc',
-          'Noticias y parches oficiales de CrystalTides SMP Java 1.21+.',
+          'Noticias y parches oficiales de CrystalTides SMP Java {{serverVersion}}.',
         ),
     canonical: canonicalUrl,
     ogType: 'article',

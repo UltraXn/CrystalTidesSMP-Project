@@ -1,16 +1,16 @@
 {
   "seo": {
-    "title": "CrystalTides SMP | Minecraft Survival RPG Java 1.21+ Server",
-    "description": "CrystalTides SMP: Exclusive Minecraft Java Edition 1.21+ Survival RPG server featuring 3D bosses, KilluCoins economy, global leaderboards, live events and 1-Click official launcher.",
-    "keywords": "Minecraft Java 1.21+ Server, Minecraft Survival RPG, CrystalTides SMP, Modded Survival SMP, Best Minecraft 1.21 Server",
+    "title": "CrystalTides SMP | Minecraft Survival RPG Java {{serverVersion}} Server",
+    "description": "CrystalTides SMP: Exclusive Minecraft Java Edition {{serverVersion}} Survival RPG server featuring 3D bosses, KilluCoins economy, global leaderboards, live events and 1-Click official launcher.",
+    "keywords": "Minecraft Java {{serverVersion}} Server, Minecraft Survival RPG, CrystalTides SMP, Modded Survival SMP, Best Minecraft {{serverVersion}} Server",
     "blog": {
-      "title": "News and patch notes | CrystalTides SMP",
-      "description": "Read the latest news, patches and events for CrystalTides SMP Java 1.21+.",
+      "title": "Java {{serverVersion}} news and patch notes | CrystalTides SMP",
+      "description": "Read the latest news, patches and events for CrystalTides SMP Java {{serverVersion}}.",
       "keywords": "Minecraft news, SMP updates, server events"
     },
     "contests": {
       "title": "Contests and live events | CrystalTides SMP",
-      "description": "Join building tournaments, weekly events and community challenges.",
+      "description": "Join building tournaments, weekly events and community challenges on CrystalTides SMP Java {{serverVersion}}.",
       "keywords": "Minecraft events, contests, SMP tournaments"
     },
     "donors": {
@@ -28,8 +28,8 @@
     },
     "rankings": {
       "title": "Global player rankings | CrystalTides SMP",
-      "description": "See who leads CrystalTides SMP in playtime, wealth, PvP and mob kills.",
-      "keywords": "Minecraft rankings, SMP leaderboards, player stats"
+      "description": "See who leads CrystalTides SMP (Minecraft Java {{serverVersion}}) in playtime, wealth, PvP and mob kills.",
+      "keywords": "Minecraft rankings, SMP leaderboards, player stats, Minecraft Java {{serverVersion}}"
     },
     "register": {
       "title": "Create an account | CrystalTides SMP",
@@ -37,22 +37,22 @@
     },
     "rules": {
       "title": "Official server rules | CrystalTides SMP",
-      "description": "Read the rules for PvP, building, fair play and community conduct.",
+      "description": "Read the CrystalTides SMP Java {{serverVersion}} rules for PvP, building, fair play and community conduct.",
       "keywords": "Minecraft rules, SMP rules, fair play, PvP rules"
     },
     "status": {
       "title": "Live server status | CrystalTides SMP",
       "description": "Check player count, latency and availability for {{serverAddress}} on Minecraft Java {{serverVersion}}.",
-      "keywords": "Minecraft server status, players online, CrystalTides IP"
+      "keywords": "Minecraft server status, players online, CrystalTides IP, Minecraft Java {{serverVersion}}"
     },
     "stories": {
       "title": "Stories, lore and world coordinates | CrystalTides SMP",
-      "description": "Explore the stories, biomes, landmarks and teleport coordinates of CrystalTides SMP.",
+      "description": "Explore the stories, biomes, landmarks and teleport coordinates of CrystalTides SMP Java {{serverVersion}}.",
       "keywords": "Minecraft lore, SMP stories, world coordinates"
     },
     "suggestions": {
       "title": "Community feedback and polls | CrystalTides SMP",
-      "description": "Share ideas and vote in polls to improve CrystalTides SMP.",
+      "description": "Share ideas and vote in polls to improve CrystalTides SMP (Minecraft Java {{serverVersion}}).",
       "keywords": "Minecraft suggestions, server polls, CrystalTides community"
     },
     "support": {
@@ -71,10 +71,10 @@
     "policy_title": "Policies and terms | CrystalTides SMP",
     "policy_desc": "Privacy policies, terms of service and legal notices for CrystalTides SMP.",
     "wiki_title": "Game guide, bestiary and commands (Wiki)",
-    "wiki_desc": "CrystalTides SMP player guide with tutorials, an interactive 3D bestiary, land protection and the economy.",
+    "wiki_desc": "CrystalTides SMP {{serverVersion}} player guide with tutorials, an interactive 3D bestiary, land protection and the economy.",
     "wiki_keywords": "Minecraft wiki, bestiary, SMP commands, player guide, economy",
     "thread_title": "Forum thread | CrystalTides SMP",
-    "thread_desc": "Community discussion on CrystalTides SMP (Minecraft Java 1.21+).",
+    "thread_desc": "Community discussion on CrystalTides SMP (Minecraft Java {{serverVersion}}).",
     "forum_title": "{{title}} | CrystalTides SMP forum",
     "forum_desc": "Browse discussions in {{title}} on the official CrystalTides SMP forum.",
     "profile_title": "{{name}} | Player profile — CrystalTides SMP",
@@ -3088,7 +3088,7 @@
   "news_article": {
     "not_found_title": "Article not found",
     "not_found_desc": "The article you are looking for does not exist or has been removed.",
-    "default_desc": "Official news and patch notes for CrystalTides SMP Java 1.21+.",
+    "default_desc": "Official news and patch notes for CrystalTides SMP Java {{serverVersion}}.",
     "back_to_news": "Back to News",
     "discuss_prompt": "Want to discuss this update with the community?",
     "open_forum_thread": "View Forum Thread",
@@ -3254,5 +3254,10 @@
       "empty": "There are no active quests today.",
       "daily": "Daily Quests"
     }
+  },
+  "player_stats": {
+    "no_data": "No data",
+    "unavailable_title": "Stats unavailable",
+    "unavailable_desc": "We could not load your stats. Check your connection and try again in a few minutes."
   }
 }

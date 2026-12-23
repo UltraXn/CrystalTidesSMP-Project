@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { SERVER_VERSION } from '../config/server';
+
 export interface SEOProps {
   title: string;
   description?: string;
@@ -30,7 +32,7 @@ const ATTRS = {
 } as const;
 
 const SEO_CONSTANTS = {
-  DEFAULT_TITLE: 'CrystalTides SMP | Servidor de Minecraft Survival Java 1.21+',
+  DEFAULT_TITLE: `CrystalTides SMP | Servidor de Minecraft Survival Java ${SERVER_VERSION}`,
   DEFAULT_LANG: 'es',
   DEFAULT_URL: 'https://crystaltidessmp.net/',
   DEFAULT_OG_IMAGE: 'https://crystaltidessmp.net/images/og-default.jpg',

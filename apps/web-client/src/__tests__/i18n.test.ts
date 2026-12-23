@@ -2,6 +2,7 @@ import path from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { ADMIN_TAB_GROUPS, ADMIN_TABS } from '../components/Admin/adminTabs';
 import { ROLE_INFO } from '../components/Admin/Users/userRoles';
+import { SERVER_VERSION } from '../config/server';
 import i18n from '../i18n';
 import english from '../locales/en/global.json';
 import spanish from '../locales/es/global.json';
@@ -22,6 +23,12 @@ describe('i18n dynamic loading', () => {
     await i18n.changeLanguage('es');
     expect(i18n.language).toBe('es');
     expect(i18n.t('about.roles.radar.builder')).toBe('Constructor');
+  });
+
+  it('fills in the server version without passing it', () => {
+    expect(i18n.t('seo.title')).toBe(
+      `CrystalTides SMP | Servidor de Minecraft Survival Java ${SERVER_VERSION}`,
+    );
   });
 });
 

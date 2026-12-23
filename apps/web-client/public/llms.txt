@@ -21,14 +21,14 @@ No. CrystalTides SMP es exclusivo para Minecraft Java Edition 1.21+ para garanti
 ### ¿Cuáles son las mecánicas destacadas del servidor?
 - Supervivencia RPG mejorada con jefes 3D, profesiones y habilidades exclusivas.
 - Sistema de economía de KilluCoins y minijuego Gacha de recompensas cosméticas (Anti-P2W).
-- Rankings globales de jugadores, sistema de votación con recompensas, foro comunitario y soporte por tickets.
+- Rankings globales de jugadores, sistema de votación, foro comunitario y soporte por tickets.
 
 ## Secciones Principales y Enlaces Directos
 
 - [Launcher Oficial CrystalTides](https://crystaltidessmp.net/launcher): Cliente personalizado de entrada rápida en 1-Click con auto-instalación de optimizaciones y recursos.
 - [Wiki & Bestiario 3D](https://crystaltidessmp.net/wiki): Guías completas de comandos, bestiario 3D, mecánicas RPG y tutoriales.
 - [Rankings Globales](https://crystaltidessmp.net/rankings): Clasificación de jugadores por tiempo jugado, KilluCoins y logros.
-- [Votar por el Servidor](https://crystaltidessmp.net/vote): Portales de votación diarios con recompensas en KilluCoins y tiradas Gacha.
+- [Votar por el Servidor](https://crystaltidessmp.net/vote): Portales de votación diarios para apoyar y dar visibilidad al servidor.
 - [Noticias y Actualizaciones](https://crystaltidessmp.net/news): Notas de parches, anuncios oficiales y novedades de temporada.
 - [Foro de la Comunidad](https://crystaltidessmp.net/forum): Foro de debate, historias de jugadores y discusiones generales.
 - [Reglamento Oficial](https://crystaltidessmp.net/rules): Normas de convivencia, sanciones y reglamento del servidor.

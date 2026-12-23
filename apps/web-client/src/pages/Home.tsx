@@ -1,6 +1,7 @@
 import { lazy, useEffect } from 'react';
 import { m as motion, Variants } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { SERVER_VERSION } from '../config/server';
 import Hero from '../components/Hero';
 import SectionDivider from '../components/Layout/SectionDivider';
 import LazyWrapper from '../components/Utils/LazyWrapper';
@@ -64,7 +65,7 @@ const SECTION_CONFIG = [
   {
     id: 'hero',
     titleKey: 'seo.title',
-    defaultTitle: 'CrystalTides SMP | Servidor de Minecraft Survival 1.21+',
+    defaultTitle: `CrystalTides SMP | Servidor de Minecraft Survival ${SERVER_VERSION}`,
   },
   { id: 'history', titleKey: 'history_section.title', defaultTitle: 'Historia | CrystalTides SMP' },
   {
@@ -114,14 +115,17 @@ export default function Home() {
   const { t } = useTranslation();
 
   useSEO({
-    title: t('seo.title', 'CrystalTides SMP | Servidor de Minecraft Survival Java 1.21+'),
+    title: t(
+      'seo.title',
+      `CrystalTides SMP | Servidor de Minecraft Survival Java ${SERVER_VERSION}`,
+    ),
     description: t(
       'seo.description',
-      'CrystalTides SMP: Servidor de Minecraft Java Edition 1.21+ Survival Modded con mecánicas personalizadas, comunidad activa y experiencia única.',
+      `CrystalTides SMP: Servidor de Minecraft Java Edition ${SERVER_VERSION} Survival Modded con mecánicas personalizadas, comunidad activa y experiencia única.`,
     ),
     keywords: t(
       'seo.keywords',
-      'Minecraft Survival Java 1.21+, Modded Survival SMP, Servidor Minecraft Java 1.21, CrystalTides SMP',
+      `Minecraft Survival Java ${SERVER_VERSION}, Modded Survival SMP, Servidor Minecraft Java ${SERVER_VERSION}, CrystalTides SMP`,
     ),
     canonical: 'https://crystaltidessmp.net/',
   });
@@ -130,7 +134,10 @@ export default function Home() {
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY < 200) {
-        document.title = t('seo.title', 'CrystalTides SMP | Servidor de Minecraft Survival 1.21+');
+        document.title = t(
+          'seo.title',
+          `CrystalTides SMP | Servidor de Minecraft Survival ${SERVER_VERSION}`,
+        );
       }
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
