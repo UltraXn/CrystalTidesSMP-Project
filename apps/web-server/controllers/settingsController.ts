@@ -240,20 +240,8 @@ export const getSettings = async (req: Request, res: Response) => {
 export const getSetting = async (req: Request, res: Response) => {
   try {
     const key = ensureString(req.params.key);
-    const { data, error } = await supabase
-      .from(SETTINGS_TABLE)
-      .select('*')
-      .eq('key', key)
-      .maybeSingle();
 
-    if (error) {
-      throw error;
-    }
-
-    if (!data) {
-      return res.json(null);
-    }
-
+    // Before looking for it: the answer must not tell which private settings exist.
     if (!PUBLIC_SETTINGS_WHITELIST.has(key)) {
       const access = await authorize(req, READ_PERMISSIONS.get(key) ?? SETTINGS_PERMISSION);
       if (!access.granted) {
@@ -264,7 +252,17 @@ export const getSetting = async (req: Request, res: Response) => {
       }
     }
 
-    return res.json(data);
+    const { data, error } = await supabase
+      .from(SETTINGS_TABLE)
+      .select('*')
+      .eq('key', key)
+      .maybeSingle();
+
+    if (error) {
+      throw error;
+    }
+
+    return res.json(data ?? null);
   } catch (error: unknown) {
     console.error('[Settings Controller getSetting error]:', error);
     return res.status(500).json({ error: 'Internal server error' });
