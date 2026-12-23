@@ -5,6 +5,7 @@ import app from '../../app.js';
 import supabase from '../../config/supabaseClient.js';
 import pool from '../../config/database.js';
 import { FakeSupabase, FakeQuery } from '../helpers/fakeSupabase.js';
+import { signInAs } from '../helpers/signInAs.js';
 
 const USER_55_ID = '55555555-5555-4555-8555-555555555555';
 const USER_MC_ID = '66666666-6666-4666-8666-666666666666';
@@ -163,5 +164,41 @@ describe('User Public Profile (Phase 2 - Fix 15: 50+ users & linked accounts)', 
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
     expect(listUsersSpy).not.toHaveBeenCalled();
+  });
+
+  it('ignores the medals an account writes in its own metadata', async () => {
+    db.setRows('profiles', [
+      { id: USER_55_ID, username: 'PlayerFiftyFive', role: 'user', medals: [3] },
+    ]);
+    // What supabase.auth.updateUser({ data }) lets anybody do from the browser.
+    vi.spyOn(supabase.auth.admin, 'getUserById').mockResolvedValue({
+      data: { user: mockUser(USER_55_ID, { medals: [1, 2, 99] }) },
+      error: null,
+    });
+
+    const res = await request(app).get('/api/users/profile/PlayerFiftyFive');
+
+    expect(res.body.data.medals).toEqual([3]);
+  });
+
+  it('shows the medals granted from the panel, there and in the public profile', async () => {
+    const saveMetadata = vi.spyOn(supabase.auth.admin, 'updateUserById');
+    vi.spyOn(supabase.auth.admin, 'listUsers').mockResolvedValue({
+      data: { users: [mockUser(USER_55_ID)], aud: 'authenticated' },
+      error: null,
+    } as unknown as Awaited<ReturnType<typeof supabase.auth.admin.listUsers>>);
+    const { headers } = signInAs('admin', { db });
+
+    const granted = await request(app)
+      .patch(`/api/users/${USER_55_ID}/metadata`)
+      .set(headers)
+      .send({ metadata: { medals: [1, 2] } });
+    const profile = await request(app).get('/api/users/profile/PlayerFiftyFive');
+    const users = await request(app).get('/api/users').set(headers);
+
+    expect(granted.status).toBe(200);
+    expect(profile.body.data.medals).toEqual([1, 2]);
+    expect(users.body.data[0].medals).toEqual([1, 2]);
+    expect(saveMetadata).not.toHaveBeenCalled();
   });
 });

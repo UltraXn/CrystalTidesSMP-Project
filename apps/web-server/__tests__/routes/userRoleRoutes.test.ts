@@ -169,12 +169,15 @@ describe('PATCH /api/users/:id/metadata', () => {
     const res = await request(app)
       .patch(`/api/users/${TARGET_ID}/metadata`)
       .set(headers)
-      .send({ metadata: { medals: [1], role: 'owner' } });
+      .send({ metadata: { medals: [1], achievements: ['first'], role: 'owner' } });
 
     expect(res.status).toBe(200);
-    expect(res.body.data).toEqual({ id: TARGET_ID, user_metadata: { medals: [1] } });
+    const user_metadata = { medals: [1], achievements: ['first'] };
+    expect(res.body.data).toEqual({ id: TARGET_ID, user_metadata });
+    // Medals are public: they go to the column their owner cannot write.
+    expect(db.rows('profiles').find(({ id }) => id === TARGET_ID)?.medals).toEqual([1]);
     expect(supabase.auth.admin.updateUserById).toHaveBeenCalledWith(TARGET_ID, {
-      user_metadata: { medals: [1] },
+      user_metadata: { achievements: ['first'] },
     });
   });
 });
