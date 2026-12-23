@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import { newsListResponseSchema } from '@crystaltides/shared';
 import app from '../../app.js';
+import { signInAs } from '../helpers/signInAs.js';
 import supabase from '../../config/supabaseClient.js';
-import type { UserResponse } from '@supabase/supabase-js';
 
 describe('News Routes (/api/news)', () => {
   beforeEach(() => {
@@ -124,37 +124,13 @@ describe('News Routes (/api/news)', () => {
 
     it('returns 403 when user is authenticated but not an admin', async () => {
       // Arrange
-      vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-        data: {
-          user: {
-            id: 'regular-user-id',
-            email: 'player@crystaltides.net',
-            user_metadata: { role: 'user' },
-            app_metadata: { role: 'user' },
-            aud: 'authenticated',
-            created_at: '2026-01-01T00:00:00Z',
-          },
-        },
-        error: null,
-      } as unknown as UserResponse);
-
-      vi.spyOn(supabase, 'from').mockReturnValueOnce({
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockReturnThis(),
-        single: vi.fn().mockResolvedValueOnce({
-          data: { username: 'RegularUser', role: 'user' },
-          error: null,
-        }),
-      } as unknown as ReturnType<typeof supabase.from>);
+      const { headers } = signInAs('user');
 
       // Act
-      const res = await request(app)
-        .post('/api/news')
-        .set('Authorization', 'Bearer user-token')
-        .send({
-          title: 'Intento de Noticia',
-          content: 'Este usuario no tiene rango suficiente.',
-        });
+      const res = await request(app).post('/api/news').set(headers).send({
+        title: 'Intento de Noticia',
+        content: 'Este usuario no tiene rango suficiente.',
+      });
 
       // Assert
       expect(res.status).toBe(403);
@@ -162,37 +138,13 @@ describe('News Routes (/api/news)', () => {
 
     it('returns 400 when body fails validation (title too short)', async () => {
       // Arrange
-      vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-        data: {
-          user: {
-            id: 'admin-user-id',
-            email: 'admin@crystaltides.net',
-            user_metadata: { role: 'admin' },
-            app_metadata: { role: 'admin' },
-            aud: 'authenticated',
-            created_at: '2026-01-01T00:00:00Z',
-          },
-        },
-        error: null,
-      } as unknown as UserResponse);
-
-      vi.spyOn(supabase, 'from').mockReturnValueOnce({
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockReturnThis(),
-        single: vi.fn().mockResolvedValueOnce({
-          data: { username: 'AdminMaster', role: 'admin' },
-          error: null,
-        }),
-      } as unknown as ReturnType<typeof supabase.from>);
+      const { headers } = signInAs('admin');
 
       // Act
-      const res = await request(app)
-        .post('/api/news')
-        .set('Authorization', 'Bearer admin-token')
-        .send({
-          title: 'ABC', // too short (< 5)
-          content: 'Contenido suficientemente largo',
-        });
+      const res = await request(app).post('/api/news').set(headers).send({
+        title: 'ABC', // too short (< 5)
+        content: 'Contenido suficientemente largo',
+      });
 
       // Assert
       expect(res.status).toBe(400);
@@ -201,48 +153,15 @@ describe('News Routes (/api/news)', () => {
 
     it('successfully creates news when authorized as admin', async () => {
       // Arrange
-      vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-        data: {
-          user: {
-            id: 'admin-user-id',
-            email: 'admin@crystaltides.net',
-            user_metadata: { role: 'admin' },
-            app_metadata: { role: 'admin' },
-            aud: 'authenticated',
-            created_at: '2026-01-01T00:00:00Z',
-          },
-        },
-        error: null,
-      } as unknown as UserResponse);
-
-      vi.spyOn(supabase, 'from')
-        .mockReturnValueOnce({
-          select: vi.fn().mockReturnThis(),
-          eq: vi.fn().mockReturnThis(),
-          single: vi.fn().mockResolvedValueOnce({
-            data: { username: 'AdminMaster', role: 'admin' },
-            error: null,
-          }),
-        } as unknown as ReturnType<typeof supabase.from>)
-        .mockReturnValueOnce({
-          insert: vi.fn().mockReturnValue({
-            select: vi.fn().mockResolvedValue({
-              data: [{ id: 10, title: 'Gran Evento Abisal', slug: 'gran-evento-abisal' }],
-              error: null,
-            }),
-          }),
-        } as unknown as ReturnType<typeof supabase.from>);
+      const { headers } = signInAs('admin');
 
       // Act
-      const res = await request(app)
-        .post('/api/news')
-        .set('Authorization', 'Bearer admin-token-create')
-        .send({
-          title: 'Gran Evento Abisal',
-          content: 'Detalles sobre el nuevo evento que comenzara este fin de semana.',
-          title_en: 'Abyssal Event',
-          content_en: 'Details about the event',
-        });
+      const res = await request(app).post('/api/news').set(headers).send({
+        title: 'Gran Evento Abisal',
+        content: 'Detalles sobre el nuevo evento que comenzara este fin de semana.',
+        title_en: 'Abyssal Event',
+        content_en: 'Details about the event',
+      });
 
       // Assert
       expect(res.status).toBe(201);

@@ -306,7 +306,7 @@ describe('POST /api/minecraft/link/init', () => {
 
   it.each([
     ['helper', false],
-    ['mod', false],
+    ['mod', true],
     ['moderator', true],
   ])('limits delegation for the %s role', async (role, canDelegate) => {
     const target = crypto.randomUUID();

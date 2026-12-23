@@ -5,9 +5,9 @@ import type { AuthError, User } from '@supabase/supabase-js';
 import app from '../../app.js';
 import supabase from '../../config/supabaseClient.js';
 import * as gachaBalanceService from '../../services/gachaBalanceService.js';
-import { signAdminToken } from '../../services/twoFactorService.js';
 import { claimDailyReward } from '../../controllers/roadmapController.js';
 import { FakeSupabase } from '../helpers/fakeSupabase.js';
+import { signInAs } from '../helpers/signInAs.js';
 
 const USER_ID = '11111111-1111-4111-8111-111111111111';
 const ADMIN_ID = '22222222-2222-4222-8222-222222222222';
@@ -27,14 +27,14 @@ let tokenCounter = 0;
 // The auth middleware caches users per token for 60s, so every request gets its own token.
 const nextToken = () => `roadmap-test-token-${++tokenCounter}`;
 
-function authenticateAs(id: string, appMetadata: Record<string, unknown> = {}) {
+function authenticateAs(id: string) {
   vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({
     data: {
       user: {
         id,
         email: `${id}@test.dev`,
         user_metadata: {},
-        app_metadata: appMetadata,
+        app_metadata: {},
       } as unknown as User,
     },
     error: null,
@@ -114,10 +114,7 @@ beforeEach(() => {
   vi.restoreAllMocks();
   db = new FakeSupabase(
     {
-      profiles: [
-        { id: USER_ID, username: 'Player', role: 'user' },
-        { id: ADMIN_ID, username: 'AdminUser', role: 'admin' },
-      ],
+      profiles: [{ id: USER_ID, username: 'Player', role: 'user' }],
     },
     { uniqueKeys: { user_daily_streaks: 'user_id', monthly_roadmap_config: 'day' } },
   );
@@ -150,24 +147,23 @@ describe('PUT /api/roadmap/admin/config', () => {
   });
 
   it('rejects admins that have not enrolled 2FA', async () => {
-    authenticateAs(ADMIN_ID);
+    const { headers } = signInAs('admin', { db, enrolled: false });
 
     const res = await request(app)
       .put('/api/roadmap/admin/config')
-      .set('Authorization', `Bearer ${nextToken()}`)
+      .set(headers)
       .send({ days: [VALID_DAY] });
 
     expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe('2FA_REQUIRED');
+    expect(res.body.error.code).toBe('2FA_ENROLLMENT_REQUIRED');
   });
 
   it('rejects rewards outside the allowed range', async () => {
-    authenticateAs(ADMIN_ID, { two_factor_enabled: true });
+    const { headers } = signInAs('admin', { db });
 
     const res = await request(app)
       .put('/api/roadmap/admin/config')
-      .set('Authorization', `Bearer ${nextToken()}`)
-      .set('x-admin-token', signAdminToken(ADMIN_ID, 'admin'))
+      .set(headers)
       .send({ days: [{ ...VALID_DAY, reward_value: 999_999 }] });
 
     expect(res.status).toBe(400);
@@ -175,12 +171,11 @@ describe('PUT /api/roadmap/admin/config', () => {
   });
 
   it('persists a valid config for a 2FA-verified admin and strips unknown columns', async () => {
-    authenticateAs(ADMIN_ID, { two_factor_enabled: true });
+    const { headers } = signInAs('admin', { db });
 
     const res = await request(app)
       .put('/api/roadmap/admin/config')
-      .set('Authorization', `Bearer ${nextToken()}`)
-      .set('x-admin-token', signAdminToken(ADMIN_ID, 'admin'))
+      .set(headers)
       .send({ days: [{ ...VALID_DAY, created_at: '2026-01-01T00:00:00Z', injected: true }] });
 
     expect(res.status).toBe(200);
@@ -188,12 +183,11 @@ describe('PUT /api/roadmap/admin/config', () => {
   });
 
   it('accepts the inherited id but never writes it', async () => {
-    authenticateAs(ADMIN_ID, { two_factor_enabled: true });
+    const { headers } = signInAs('admin', { db });
 
     const res = await request(app)
       .put('/api/roadmap/admin/config')
-      .set('Authorization', `Bearer ${nextToken()}`)
-      .set('x-admin-token', signAdminToken(ADMIN_ID, 'admin'))
+      .set(headers)
       .send({ days: [{ id: 7, ...VALID_DAY }] });
 
     expect(res.status).toBe(200);
@@ -204,26 +198,21 @@ describe('PUT /api/roadmap/admin/config', () => {
     ['a repeated day', [VALID_DAY, { ...VALID_DAY, title: 'Otra vez' }]],
     ['an achievement before day 30', [{ ...VALID_DAY, reward_type: 'achievement' }]],
   ])('rejects %s', async (_case, days) => {
-    authenticateAs(ADMIN_ID, { two_factor_enabled: true });
+    const { headers } = signInAs('admin', { db });
 
-    const res = await request(app)
-      .put('/api/roadmap/admin/config')
-      .set('Authorization', `Bearer ${nextToken()}`)
-      .set('x-admin-token', signAdminToken(ADMIN_ID, 'admin'))
-      .send({ days });
+    const res = await request(app).put('/api/roadmap/admin/config').set(headers).send({ days });
 
     expect(res.status).toBe(400);
     expect(db.rows('monthly_roadmap_config')).toHaveLength(0);
   });
 
   it('reports a failure instead of success when the database rejects the write', async () => {
-    authenticateAs(ADMIN_ID, { two_factor_enabled: true });
+    const { headers } = signInAs('admin', { db });
     db.failWrites('monthly_roadmap_config');
 
     const res = await request(app)
       .put('/api/roadmap/admin/config')
-      .set('Authorization', `Bearer ${nextToken()}`)
-      .set('x-admin-token', signAdminToken(ADMIN_ID, 'admin'))
+      .set(headers)
       .send({ days: [VALID_DAY] });
 
     expect(res.status).toBe(500);

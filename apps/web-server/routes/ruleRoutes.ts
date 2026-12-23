@@ -1,7 +1,6 @@
 import express from 'express';
 import * as ruleController from '../controllers/ruleController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, STAFF_ROLES } from '../utils/roleUtils.js';
+import { adminOperation } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -27,21 +26,19 @@ import { ruleSchema, updateRuleSchema } from '@crystaltides/shared';
 
 router.get('/', ruleController.getRules);
 
-// Protected Routes (Admin/Staff only)
+// Edited from the site settings, like the rest of the texts that bind players
 router.post(
   '/',
-  authenticateToken,
-  checkRole(STAFF_ROLES),
+  ...adminOperation('settings.write'),
   validate(ruleSchema),
   ruleController.createRule,
 );
 router.put(
   '/:id',
-  authenticateToken,
-  checkRole(STAFF_ROLES),
+  ...adminOperation('settings.write'),
   validate(updateRuleSchema),
   ruleController.updateRule,
 );
-router.delete('/:id', authenticateToken, checkRole(STAFF_ROLES), ruleController.deleteRule);
+router.delete('/:id', ...adminOperation('settings.write'), ruleController.deleteRule);
 
 export default router;

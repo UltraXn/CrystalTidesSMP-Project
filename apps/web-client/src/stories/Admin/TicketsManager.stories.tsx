@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react';
 import TicketsManager from '../../components/Admin/TicketsManager';
+import { withOwnerAccess } from '../withOwnerAccess';
 
 const meta: Meta<typeof TicketsManager> = {
   title: 'Admin/TicketsManager',
   component: TicketsManager,
+  decorators: [withOwnerAccess],
   parameters: {
     layout: 'fullscreen',
   },
@@ -18,5 +20,5 @@ export const Default: Story = {
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '2rem' }}>
       <TicketsManager />
     </div>
-  )
+  ),
 };

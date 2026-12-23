@@ -10,11 +10,14 @@ import {
   triggerBossPollGeneration,
   triggerInternalSchedulerPipeline,
 } from '../controllers/aiController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import {
+  adminOperation,
+  authenticateToken,
+  requirePermission,
+} from '../middleware/authMiddleware.js';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 import { getOpsReport } from '../services/opsReportService.js';
 import { sendSuccess } from '../utils/responseHandler.js';
-import { checkRole, ADMIN_ROLES, STAFF_ROLES } from '../utils/roleUtils.js';
 
 const router = Router();
 
@@ -24,8 +27,7 @@ router.get(
     res.set('Cache-Control', 'private, no-store');
     next();
   },
-  authenticateToken,
-  checkRole(STAFF_ROLES),
+  ...adminOperation('audit.read'),
   async (_req, res, next) => {
     try {
       sendSuccess(res, await getOpsReport());
@@ -44,30 +46,28 @@ router.get('/quests/daily', getDailyQuests);
 // Rutas de Administración / Trigger Manual (Protegidas)
 router.post(
   '/generate-newspaper',
-  authenticateToken,
+  ...adminOperation('news.manage'),
   sensitiveActionLimiter,
-  checkRole(ADMIN_ROLES),
   triggerNewspaperGeneration,
 );
 router.post(
   '/generate-quests',
-  authenticateToken,
+  ...adminOperation('rewards.manage'),
   sensitiveActionLimiter,
-  checkRole(ADMIN_ROLES),
   triggerQuestsGeneration,
 );
 router.post(
   '/generate-boss-poll',
-  authenticateToken,
+  ...adminOperation('news.manage'),
   sensitiveActionLimiter,
-  checkRole(ADMIN_ROLES),
   triggerBossPollGeneration,
 );
 router.post(
   '/trigger-pipeline',
-  authenticateToken,
+  // Publishes the newspaper and renews the quests, so it needs both permissions.
+  ...adminOperation('news.manage'),
+  requirePermission('rewards.manage'),
   sensitiveActionLimiter,
-  checkRole(ADMIN_ROLES),
   triggerFullPipeline,
 );
 

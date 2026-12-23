@@ -5,8 +5,11 @@ import * as forumService from '../services/forumService.js';
 
 import { Request, Response } from 'express';
 import { z } from 'zod';
+import type { UpdateUserRolePayload } from '@crystaltides/shared';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
-import { getRolePriority, STAFF_ROLES } from '../utils/roleUtils.js';
+import { authorize, roleChangeDenial } from '../services/authorizationService.js';
+import { logSecurityFailure } from '../services/auditService.js';
+import { getRequestId } from '../middleware/requestId.js';
 import supabase from '../config/supabaseClient.js';
 import { ensureString } from '../utils/typeUtils.js';
 
@@ -21,7 +24,6 @@ const profileIdentifierSchema = z
   });
 
 const CONSTANTS = {
-  ADMIN_DEFAULT: 'Admin',
   SOURCE_WEB: 'web',
 } as const;
 
@@ -36,51 +38,22 @@ const handleError = (res: Response, error: unknown) => {
   if (error instanceof userService.InvalidRoleError) {
     return sendError(res, error.message, 'INVALID_ROLE', 400);
   }
+  if (error instanceof userService.LastOwnerError) {
+    return sendError(res, error.message, 'LAST_OWNER', 409);
+  }
   const message = error instanceof Error ? error.message : String(error);
   return sendError(res, message);
 };
 
-const authorizeRoleUpdate = async (
-  requestorRole: string | undefined,
-  newRole: string,
-  targetId: string,
-) => {
-  const requestorPriority = getRolePriority(requestorRole);
-  const newRolePriority = getRolePriority(newRole);
-
-  if (newRolePriority > requestorPriority) {
-    return {
-      error: 'No tienes permiso para asignar un rango superior al tuyo',
-      code: ERRORS.FORBIDDEN.code,
-      status: ERRORS.FORBIDDEN.status,
-    };
-  }
-
+/** The target of a role change with its real role, or null when the account does not exist. */
+const findRoleTarget = async (targetId: string) => {
   const {
-    data: { user: targetUser },
-    error: fetchError,
+    data: { user },
+    error,
   } = await supabase.auth.admin.getUserById(targetId);
-
-  if (fetchError || !targetUser) {
-    return {
-      error: ERRORS.NOT_FOUND.message,
-      code: ERRORS.NOT_FOUND.code,
-      status: ERRORS.NOT_FOUND.status,
-    };
-  }
-
+  if (error || !user) return null;
   // Authoritative role from profiles: user_metadata.role is editable by its owner.
-  const targetPriority = getRolePriority(await userService.getProfileRole(targetUser.id));
-
-  if (targetPriority >= requestorPriority && requestorPriority < 100) {
-    return {
-      error: 'No puedes modificar a un usuario con igual o mayor autoridad',
-      code: ERRORS.FORBIDDEN.code,
-      status: ERRORS.FORBIDDEN.status,
-    };
-  }
-
-  return null;
+  return { id: user.id, role: await userService.getProfileRole(user.id) };
 };
 
 export const getAllUsers = async (req: Request, res: Response) => {
@@ -95,31 +68,36 @@ export const getAllUsers = async (req: Request, res: Response) => {
 
 export const updateUserRole = async (req: Request, res: Response) => {
   try {
-    const id = ensureString(req.params.id);
-    const { role } = req.body;
+    const { role } = req.body as UpdateUserRolePayload;
+    const actor = req.user;
+    if (!actor) return sendError(res, 'Unauthorized', 'UNAUTHORIZED', 401);
 
-    if (!role)
+    const target = await findRoleTarget(ensureString(req.params.id));
+    if (!target) {
       return sendError(
         res,
-        'Role is required',
-        ERRORS.MISSING_FIELD.code,
-        ERRORS.MISSING_FIELD.status,
+        ERRORS.NOT_FOUND.message,
+        ERRORS.NOT_FOUND.code,
+        ERRORS.NOT_FOUND.status,
       );
-
-    const requestorRole = req.user?.role;
-    const authError = await authorizeRoleUpdate(requestorRole, role, id);
-    if (authError) {
-      return sendError(res, authError.error, authError.code, authError.status);
     }
 
-    const updatedUser = await userService.updateUserRole(id, role);
-    const requestorUsername = req.user?.username ?? CONSTANTS.ADMIN_DEFAULT;
+    const denial = roleChangeDenial(actor, target, role);
+    if (denial) {
+      logSecurityFailure(req, `Role change refused for ${target.id}: ${denial}`, true).catch(
+        console.error,
+      );
+      return sendError(res, denial, ERRORS.FORBIDDEN.code, ERRORS.FORBIDDEN.status);
+    }
+
+    const updatedUser = await userService.updateUserRole(target.id, role);
 
     logService
       .createLog({
-        username: requestorUsername,
+        user_id: actor.id,
+        username: actor.username,
         action: 'UPDATE_ROLE',
-        details: `Updated user ${id} role to ${role}`,
+        details: `Updated user ${target.id} role from ${target.role} to ${role} (request ${getRequestId(res)})`,
         source: CONSTANTS.SOURCE_WEB,
       })
       .catch(console.error);
@@ -144,11 +122,11 @@ export const updateUserMetadata = async (req: Request, res: Response) => {
       );
 
     const updatedUser = await userService.updateUserMetadata(id, metadata);
-    const requestorUsername = req.user?.username ?? CONSTANTS.ADMIN_DEFAULT;
 
     logService
       .createLog({
-        username: requestorUsername,
+        user_id: req.user?.id,
+        username: req.user?.username,
         action: 'UPDATE_METADATA',
         details: `Updated user ${id} metadata: ${JSON.stringify(metadata)}`,
         source: CONSTANTS.SOURCE_WEB,
@@ -205,10 +183,8 @@ export const getFullProfile = async (req: Request, res: Response) => {
         ERRORS.USER_NOT_FOUND.status,
       );
 
-    const requesterRole = (req.user?.role ?? '').toLowerCase();
     const isOwner = req.user?.id === profile.id;
-    const isStaff = STAFF_ROLES.includes(requesterRole);
-    const canSeeWallet = isOwner || isStaff;
+    const canSeeWallet = isOwner || (await authorize(req, 'users.read')).granted;
 
     const walletUuid = canSeeWallet ? await userService.getLinkedMinecraftUuid(profile.id) : null;
 

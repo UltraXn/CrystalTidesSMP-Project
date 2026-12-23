@@ -207,18 +207,17 @@ export const useUpdateSiteSetting = () => {
     mutationFn: async ({
       key,
       value,
-      username,
-      userId,
     }: {
       key: string;
       value: unknown;
+      /** Ignored: the server signs the change with the session. */
       username?: string;
       userId?: string;
     }) => {
       return apiRequest(`/settings/${encodeURIComponent(key)}`, updateSettingResponseSchema, {
         auth: 'admin',
         method: HTTP_METHODS.PUT,
-        body: JSON.stringify({ value: String(value), username, userId }),
+        body: JSON.stringify({ value: String(value) }),
       });
     },
     onSuccess: () => {
@@ -736,10 +735,11 @@ export const useDeleteDonation = () => {
   });
 };
 
-export const useDonationStats = () => {
+export const useDonationStats = ({ enabled }: { enabled: boolean }) => {
   const { scopedKey, scope } = useAdminQueryScope();
   return useQuery({
     ...scope,
+    enabled: scope.enabled && enabled,
     queryKey: scopedKey(QUERY_KEYS.DONATIONS, QUERY_KEYS.STATS),
     queryFn: async ({ signal }) => {
       const data = await getAdminJson(`/donations/stats`, 'Failed to fetch donation stats', signal);

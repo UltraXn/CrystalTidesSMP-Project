@@ -1,8 +1,11 @@
+import crypto from 'node:crypto';
 import speakeasy from 'speakeasy';
 import QRCode from 'qrcode';
 import jwt from 'jsonwebtoken';
+import { z } from 'zod';
 import supabase from '../config/supabaseClient.js';
 import { sealSecret, openSecret } from '../utils/secretBox.js';
+import { normalizeRole } from '../utils/roleUtils.js';
 
 const ADMIN_JWT_SECRET = process.env.ADMIN_JWT_SECRET;
 if (!ADMIN_JWT_SECRET) {
@@ -114,10 +117,20 @@ async function setTwoFactorFlag(userId: string, enabled: boolean): Promise<void>
   if (error) throw error;
 }
 
-export async function isEnrolled(userId: string): Promise<boolean> {
+/**
+ * Identifies a factor without revealing it: a hash of its ciphertext, which is different
+ * each time the person enrols.
+ */
+export const factorIdOf = (secretCiphertext: string): string =>
+  crypto.createHash('sha256').update(secretCiphertext).digest('hex');
+
+export async function getActiveFactorId(userId: string): Promise<string | null> {
   const record = await fetchTotpRecord(userId);
-  return Boolean(record?.secret_ciphertext);
+  return record?.secret_ciphertext ? factorIdOf(record.secret_ciphertext) : null;
 }
+
+export const isEnrolled = async (userId: string): Promise<boolean> =>
+  (await getActiveFactorId(userId)) !== null;
 
 /** Keeps a freshly generated secret pending until the user proves they scanned it. */
 export async function savePendingSecret(userId: string, secret: string): Promise<void> {
@@ -184,16 +197,48 @@ export async function removeTotp(userId: string): Promise<void> {
   await setTwoFactorFlag(userId, false);
 }
 
-export const signAdminToken = (userId: string, role: string) => {
-  return jwt.sign({ sub: userId, role, verified: true }, ADMIN_JWT_SECRET, { expiresIn: '15m' });
-};
+/** Lifetime of a verified second factor: the token and its cookie expire together. */
+export const ADMIN_SESSION_SECONDS = 15 * 60;
 
-export const verifyAdminToken = (token: string) => {
+export interface AdminSession {
+  userId: string;
+  role: string;
+  /** Supabase session it was verified in: signing out ends it. */
+  sessionId: string;
+  /** Factor it was verified with: disabling or replacing it ends it. */
+  factorId: string;
+}
+
+const adminClaimsSchema = z.object({
+  sub: z.string(),
+  role: z.string(),
+  sid: z.string(),
+  fid: z.string(),
+  verified: z.literal(true),
+  exp: z.number(),
+});
+
+export const signAdminToken = ({ userId, role, sessionId, factorId }: AdminSession): string =>
+  jwt.sign(
+    { sub: userId, role: normalizeRole(role), sid: sessionId, fid: factorId, verified: true },
+    ADMIN_JWT_SECRET,
+    { expiresIn: ADMIN_SESSION_SECONDS },
+  );
+
+/** The session inside `token`, or null when it is expired, forged or from an older format. */
+export const verifyAdminToken = (
+  token: string | null,
+): (AdminSession & { expiresAt: string }) | null => {
   try {
-    return jwt.verify(token, ADMIN_JWT_SECRET, { algorithms: ['HS256'] }) as {
-      sub: string;
-      role: string;
-      verified: boolean;
+    const claims = adminClaimsSchema.parse(
+      jwt.verify(token ?? '', ADMIN_JWT_SECRET, { algorithms: ['HS256'] }),
+    );
+    return {
+      userId: claims.sub,
+      role: claims.role,
+      sessionId: claims.sid,
+      factorId: claims.fid,
+      expiresAt: new Date(claims.exp * 1000).toISOString(),
     };
   } catch {
     return null;

@@ -1138,10 +1138,12 @@
       "helper": "Helper",
       "donor": "Donor",
       "neroferno": "Neroferno",
-      "killu": "Killu",
       "developer": "Developer",
       "staff": "Staff",
-      "moderator": "Moderator"
+      "moderator": "Moderator",
+      "owner": "Owner",
+      "killuwu": "Killuwu",
+      "mod": "Moderator"
     },
     "nav": {
       "profile": "View Profile",
@@ -1943,7 +1945,8 @@
       "verify": "Verify Access",
       "code_label": "2FA authentication code",
       "error_retry": "Incorrect code. Please try again.",
-      "close": "Close authentication dialog"
+      "close": "Close authentication dialog",
+      "single_use": "Each code works only once. If you have just used one, wait for the next."
     },
     "donations": {
       "title": "Donations Management",
@@ -2202,7 +2205,8 @@
       "medals_achievements": "Medals and Achievements",
       "achievements": "Achievements",
       "select_role": "Role for {{name}}",
-      "error_update": "Error updating"
+      "error_update": "Error updating",
+      "own_role": "You cannot change your own role"
     },
     "staff": {
       "manager_title": "Staff Manager",
@@ -2632,10 +2636,18 @@
       "type_killucoins": "KilluCoins",
       "subtitle": "Set up the KilluCoins, Gacha rolls and the unique Legendary Achievement of Day 30 for the Launcher."
     },
-    "verify_2fa": "Verify 2FA",
     "sidebar_close": "Close sidebar",
     "sidebar_open": "Open sidebar",
-    "menu": "Menu"
+    "menu": "Menu",
+    "access": {
+      "checking": "Checking your access...",
+      "enrol_title": "Set up your second factor",
+      "enrol_text": "The panel requires two-step verification. Set it up with an authenticator app: we will then ask you for a new code to get in.",
+      "session_title": "Your session has expired",
+      "sign_in": "Sign in",
+      "unavailable_title": "We could not check your access",
+      "retry": "Try again"
+    }
   },
   "support": {
     "title": "Support Center",
@@ -3211,7 +3223,8 @@
     "too_many_requests": "Too many requests. Wait a moment and try again.",
     "server": "The server had a problem. Try again in a few minutes.",
     "unavailable": "The service is not available right now. Try again in a few minutes.",
-    "generic": "Something went wrong. Try again."
+    "generic": "Something went wrong. Try again.",
+    "last_owner": "The site needs at least one owner account."
   },
   "newspaper": {
     "default_headline": "Official Server Edition",

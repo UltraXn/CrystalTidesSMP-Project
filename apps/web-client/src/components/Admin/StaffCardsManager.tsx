@@ -110,6 +110,7 @@ export default function StaffCardsManager({
         data: { session },
       } = await supabase.auth.getSession();
       const res = await fetch(`${API_URL}/users/staff`, {
+        credentials: 'include',
         headers: { Authorization: `Bearer ${session?.access_token ?? ''}` },
       });
       if (!res.ok) throw new Error(`Error ${res.status}`);

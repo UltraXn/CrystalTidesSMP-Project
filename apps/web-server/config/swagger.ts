@@ -97,9 +97,9 @@ function toResponseSchema(schemas: readonly ZodType[]): object {
   return converted.length === 1 ? converted[0] : { anyOf: converted };
 }
 
-function toSecurity({ auth: access, requires2FA }: ApiOperation): Record<string, string[]>[] {
+function toSecurity({ auth: access, permission }: ApiOperation): Record<string, string[]>[] {
   if (access === 'public') return [];
-  if (!requires2FA) return [{ bearerAuth: [] }];
+  if (!permission) return [{ bearerAuth: [] }];
   // Within one entry every scheme is required; separate entries are alternatives.
   return [
     { bearerAuth: [], adminCookie: [] },
@@ -146,7 +146,7 @@ function toOperationObject(operation: ApiOperation): object {
     ...(operation.description ? { description: operation.description } : {}),
     'x-verified-contract': true,
     'x-auth': operation.auth,
-    ...(operation.roles ? { 'x-allowed-roles': [...operation.roles] } : {}),
+    ...(operation.permission ? { 'x-required-permission': operation.permission } : {}),
     security: toSecurity(operation),
     ...(parameters.length > 0 ? { parameters } : {}),
     ...(requestBody ? { requestBody } : {}),

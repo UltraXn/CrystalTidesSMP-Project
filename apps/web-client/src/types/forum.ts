@@ -1,5 +1,3 @@
-import { isAdminRole, isStaffRole } from '../utils/roleUtils';
-
 export interface ForumAuthorData {
   username: string;
   full_name: string;
@@ -77,7 +75,7 @@ export const RANK_IMAGES: Record<string, string> = {
   staff: '/ranks/staff.png',
   donador: '/ranks/rank-donador.png',
   fundador: '/ranks/rank-fundador.png',
-  killu: '/ranks/rank-killu.png',
+  killuwu: '/ranks/rank-killu.png',
   neroferno: '/ranks/rank-neroferno.png',
   user: '/ranks/user.png',
 };
@@ -100,18 +98,6 @@ export const getCategorySlug = (categoryId?: number): string => {
     default:
       return 'off-topic';
   }
-};
-
-export const checkIsAdmin = (roleOrProfile?: { role?: string | null } | string | null): boolean => {
-  if (!roleOrProfile) return false;
-  const role = typeof roleOrProfile === 'string' ? roleOrProfile : roleOrProfile.role;
-  return isAdminRole(role);
-};
-
-export const checkIsStaff = (roleOrProfile?: { role?: string | null } | string | null): boolean => {
-  if (!roleOrProfile) return false;
-  const role = typeof roleOrProfile === 'string' ? roleOrProfile : roleOrProfile.role;
-  return isStaffRole(role);
 };
 
 export const compressImage = async (file: File): Promise<Blob> => {

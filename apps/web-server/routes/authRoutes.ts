@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import * as twoFactorController from '../controllers/twoFactorController.js';
 import * as authController from '../controllers/authController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { authenticateHumanSession } from '../middleware/authMiddleware.js';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import { checkFormHoneypot } from '../middleware/honeypotMiddleware.js';
@@ -35,8 +35,9 @@ router.post(
   authController.registerUser,
 );
 
-// Protected 2FA routes (require valid Supabase session token)
-router.use(authenticateToken);
+// Protected 2FA routes. They never ask for the second factor: this is where it is set up.
+// The role is read now because the admin session is signed with it.
+router.use(authenticateHumanSession);
 
 router.get(AUTH_ROUTES.TWO_FACTOR_STATUS, twoFactorController.get2FAStatus);
 router.post(AUTH_ROUTES.TWO_FACTOR_SETUP, sensitiveActionLimiter, twoFactorController.setup2FA);

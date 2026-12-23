@@ -1,5 +1,6 @@
 import type { ZodType } from 'zod';
 import {
+  adminAccessResponseSchema,
   adminUserListResponseSchema,
   apiErrorResponseSchema,
   messageErrorResponseSchema,
@@ -17,10 +18,13 @@ import {
   validationErrorResponseSchema,
   verify2FAPayloadSchema,
   verify2FAResponseSchema,
+  type Permission,
 } from '@crystaltides/shared';
-import { ADMIN_ROLES } from '../utils/roleUtils.js';
 
-/** `human-session` also refuses the bot API key, which `session` accepts. */
+/**
+ * Both kinds of session refuse the bot API key. `session` may reuse an identity for 60 s;
+ * `human-session` checks it with Supabase every time.
+ */
 export type OperationAuth = 'public' | 'session' | 'human-session';
 
 export interface ApiOperation {
@@ -32,9 +36,8 @@ export interface ApiOperation {
   /** Includes the scope: whose data the caller can reach. */
   description?: string;
   auth: OperationAuth;
-  /** Roles accepted by `checkRole`; absent when any account may call it. */
-  roles?: readonly string[];
-  requires2FA?: boolean;
+  /** Needed together with a verified second factor; absent when any account may call it. */
+  permission?: Permission;
   /** Query parameters, by name. */
   query?: Readonly<Record<string, string>>;
   requestBody?: ZodType;
@@ -43,6 +46,8 @@ export interface ApiOperation {
   /** Every shape the operation answers with, per status. */
   responses: Readonly<Record<number, readonly ZodType[]>>;
 }
+
+const HUMAN_SESSION = 'human-session';
 
 /** Answers of the middleware every `/api` route goes through. */
 const COMMON = { 429: [apiErrorResponseSchema], 500: [apiErrorResponseSchema] } as const;
@@ -53,7 +58,7 @@ const WITH_SESSION = {
 } as const;
 /** Invalid fields use the validation shape; malformed JSON, the envelope. */
 const INVALID_BODY = [validationErrorResponseSchema, apiErrorResponseSchema] as const;
-/** The role check and the cross-site guard answer with plain text; everything else, the envelope. */
+/** The cross-site guard, which only looks at writes, answers with plain text. */
 const FORBIDDEN = [textErrorResponseSchema, apiErrorResponseSchema] as const;
 
 /**
@@ -68,7 +73,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     summary: 'Verificar el segundo factor',
     description:
       'Comprueba un código del titular de la sesión y abre una sesión administrativa de 15 minutos en la cookie firmada `admin_2fa_token`. Máximo 5 códigos cada 15 minutos.',
-    auth: 'session',
+    auth: HUMAN_SESSION,
     requestBody: verify2FAPayloadSchema,
     responses: {
       ...WITH_SESSION,
@@ -79,16 +84,31 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
   },
   {
     method: 'get',
+    path: '/api/admin/access',
+    tag: 'Administración',
+    summary: 'Acceso al panel de quien pregunta',
+    description:
+      'Rol, permisos y caducidad del segundo factor. Si falta algo, el código del 403 dice qué: `INSUFFICIENT_PERMISSIONS`, `2FA_ENROLLMENT_REQUIRED` o `2FA_REQUIRED`. Nunca se guarda en caché.',
+    auth: HUMAN_SESSION,
+    permission: 'panel.access',
+    responses: {
+      ...WITH_SESSION,
+      200: [adminAccessResponseSchema],
+      403: [apiErrorResponseSchema],
+    },
+  },
+  {
+    method: 'get',
     path: '/api/users',
     tag: 'Usuarios',
     summary: 'Listar todos los usuarios',
-    auth: 'session',
-    roles: ADMIN_ROLES,
+    auth: HUMAN_SESSION,
+    permission: 'users.read',
     query: { search: 'Buscar por nombre o email' },
     responses: {
       ...WITH_SESSION,
       200: [adminUserListResponseSchema],
-      403: [textErrorResponseSchema],
+      403: [apiErrorResponseSchema],
     },
   },
   {
@@ -97,10 +117,9 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     tag: 'Usuarios',
     summary: 'Actualizar rol de usuario',
     description:
-      'Nadie puede asignar un rango superior al suyo ni modificar a alguien de igual o mayor autoridad.',
-    auth: 'session',
-    roles: ADMIN_ROLES,
-    requires2FA: true,
+      'Nadie puede cambiar su propio rango ni dejar el sitio sin una cuenta propietaria. El cambio vale desde la siguiente petición de la cuenta.',
+    auth: HUMAN_SESSION,
+    permission: 'roles.assign',
     requestBody: updateUserRolePayloadSchema,
     responses: {
       ...WITH_SESSION,
@@ -108,6 +127,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
       400: INVALID_BODY,
       403: FORBIDDEN,
       404: [apiErrorResponseSchema],
+      409: [apiErrorResponseSchema],
     },
   },
   {
@@ -125,7 +145,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     tag: 'Roadmap',
     summary: 'Racha del titular de la sesión',
     description: 'Solo la racha propia: no admite consultar la de otra persona.',
-    auth: 'human-session',
+    auth: HUMAN_SESSION,
     responses: {
       ...WITH_SESSION,
       200: [roadmapStreakResponseSchema],
@@ -139,7 +159,7 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     summary: 'Reclamar la recompensa del día',
     description:
       'Solo para el titular de la sesión. Repetirla termina una entrega interrumpida sin abonarla dos veces.',
-    auth: 'human-session',
+    auth: HUMAN_SESSION,
     responses: {
       ...WITH_SESSION,
       200: [roadmapClaimResponseSchema],
@@ -153,9 +173,8 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     path: '/api/roadmap/admin/config',
     tag: 'Roadmap',
     summary: 'Guardar el calendario de recompensas',
-    auth: 'session',
-    roles: ADMIN_ROLES,
-    requires2FA: true,
+    auth: HUMAN_SESSION,
+    permission: 'rewards.manage',
     requestBody: updateRoadmapConfigPayloadSchema,
     responses: {
       ...WITH_SESSION,
@@ -169,15 +188,15 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     path: '/api/settings/:key',
     tag: 'Configuración',
     summary: 'Actualizar un ajuste del sitio',
-    auth: 'session',
-    roles: ADMIN_ROLES,
+    auth: HUMAN_SESSION,
+    permission: 'settings.write',
     requestBody: updateSettingPayloadSchema,
     responses: {
       ...WITH_SESSION,
       200: [updateSettingResponseSchema],
       400: INVALID_BODY,
-      403: [textErrorResponseSchema],
-      500: [textErrorResponseSchema],
+      403: FORBIDDEN,
+      500: [textErrorResponseSchema, apiErrorResponseSchema],
     },
   },
   {
@@ -185,14 +204,14 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     path: '/api/admin/upload-mod',
     tag: 'Administración',
     summary: 'Subir un mod (.jar, máximo 50 MB)',
-    auth: 'session',
-    roles: ADMIN_ROLES,
+    auth: HUMAN_SESSION,
+    permission: 'settings.write',
     fileField: 'file',
     responses: {
       ...WITH_SESSION,
       200: [uploadModResponseSchema],
       400: [messageErrorResponseSchema],
-      403: [textErrorResponseSchema],
+      403: FORBIDDEN,
       // Files refused before the controller (wrong type, too large) use the envelope.
       500: [messageErrorResponseSchema, apiErrorResponseSchema],
     },

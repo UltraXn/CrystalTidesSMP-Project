@@ -1,11 +1,10 @@
 import type { z } from 'zod';
 import { API_URL } from '../utils/apiConfig';
-import { getAuthHeaders } from './adminAuth';
 import { API_ERROR_CODES, ApiError, readApiError } from './apiError';
 import { getSessionEpoch } from './sessionScope';
 import { supabase } from './supabaseClient';
 
-/** `admin` also sends the second-factor token, when there is one. */
+/** `admin` marks the operations of the panel, which also need the second factor. */
 export type ApiAuth = 'public' | 'session' | 'admin';
 
 export interface ApiRequestOptions extends Omit<RequestInit, 'headers' | 'credentials'> {
@@ -30,7 +29,7 @@ async function getCredentials(access: ApiAuth): Promise<Record<string, string>> 
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;
   if (!token) throw new ApiError(API_ERROR_CODES.UNAUTHORIZED, 401, 'No session');
-  return access === 'admin' ? getAuthHeaders(token) : { Authorization: `Bearer ${token}` };
+  return { Authorization: `Bearer ${token}` };
 }
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -78,7 +77,9 @@ export async function requestJson(
       ...headers,
       ...credentials,
     },
-    ...(auth === 'public' ? { credentials: 'omit' as const } : {}),
+    // The API is on another origin: without this the browser neither stores nor sends the
+    // cookie of the second factor.
+    credentials: auth === 'public' ? 'omit' : 'include',
   });
 
   try {

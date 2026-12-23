@@ -38,7 +38,7 @@ import { checkCanaryToken } from './middleware/honeypotMiddleware.js';
 import { initCleanupJob } from './services/cleanupService.js';
 
 import helmet from 'helmet';
-import { apiLimiter, uploadLimiter } from './middleware/rateLimitMiddleware.js';
+import { apiLimiter } from './middleware/rateLimitMiddleware.js';
 import authRoutes from './routes/authRoutes.js';
 
 import cookieParser from 'cookie-parser';
@@ -119,7 +119,7 @@ app.use(hpp()); // Protect against HTTP Parameter Pollution attacks
 app.use('/', sitemapRoutes); // Dynamic XML sitemap for search engines
 app.use('/', honeypotRoutes); // Stealth honeypot & scanner decoys
 app.use('/api/system', systemRoutes);
-app.use('/api/admin', uploadLimiter, adminRoutes); // Admin Mod Uploads
+app.use('/api/admin', adminRoutes);
 app.use('/api/webhooks', webhookRoutes);
 app.use('/api/news', newsRoutes);
 app.use('/api/minecraft', minecraftRoutes);

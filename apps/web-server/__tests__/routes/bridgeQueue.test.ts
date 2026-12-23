@@ -46,16 +46,16 @@ describe('POST /api/bridge/queue', () => {
       expect(queueCommand).not.toHaveBeenCalled();
     });
 
-    it('no longer passes admin-only routes', async () => {
+    it('does not pass the routes of the panel', async () => {
       const res = await request(app).get('/api/users').set(BOT_AUTH);
 
       expect(res.status).toBe(403);
     });
   });
 
-  describe('admins', () => {
+  describe('developers', () => {
     it('queue moderation commands, normalized and audited', async () => {
-      const { headers, db, userId } = signInAs('admin');
+      const { headers, db, userId } = signInAs('developer');
       const res = await queue(headers, '/kick Griefer spam');
 
       expect(res.status).toBe(200);
@@ -73,7 +73,7 @@ describe('POST /api/bridge/queue', () => {
       'stop',
       'say hi\nop attacker',
     ])('cannot escalate with %j, and the attempt is audited', async (command) => {
-      const { headers, db } = signInAs('admin');
+      const { headers, db } = signInAs('developer');
       const res = await queue(headers, command);
 
       expect(res.status).toBe(403);
@@ -82,7 +82,7 @@ describe('POST /api/bridge/queue', () => {
     });
 
     it('a username matching an owner does not grant owner commands', async () => {
-      const { headers } = signInAs('admin', { username: 'neroferno' });
+      const { headers } = signInAs('developer', { username: 'neroferno' });
       const res = await queue(headers, 'op attacker');
 
       expect(res.status).toBe(403);
@@ -90,7 +90,7 @@ describe('POST /api/bridge/queue', () => {
   });
 
   describe('owners', () => {
-    it.each(['owner', 'neroferno'])('%s keeps full console access', async (role) => {
+    it.each(['owner', 'neroferno', 'killuwu'])('%s keeps full console access', async (role) => {
       const { headers } = signInAs(role);
       const res = await queue(headers, 'op TrustedMod');
 
@@ -99,8 +99,8 @@ describe('POST /api/bridge/queue', () => {
     });
   });
 
-  it('regular users are rejected before the policy runs', async () => {
-    const { headers } = signInAs('user');
+  it.each(['user', 'admin', 'moderator'])('%s has no console at all', async (role) => {
+    const { headers } = signInAs(role);
     const res = await queue(headers, 'say hi');
 
     expect(res.status).toBe(403);

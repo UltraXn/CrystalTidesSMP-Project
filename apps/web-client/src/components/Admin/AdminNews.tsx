@@ -6,7 +6,7 @@ import { formatDate } from '../../utils/date';
 import NewsForm from './NewsForm';
 import { DeleteNewsModal } from './News/DeleteNewsModal';
 import type { NewsFormValues } from '@crystaltides/shared';
-import { User } from '@supabase/supabase-js';
+import { useAuth } from '../../context/AuthContext';
 import {
   useAdminNews,
   useCreateNews,
@@ -20,12 +20,9 @@ interface NewsPost extends NewsFormValues {
   username?: string;
 }
 
-interface AdminNewsProps {
-  user: User | null;
-}
-
-export default function AdminNews({ user }: Readonly<AdminNewsProps>) {
+export default function AdminNews() {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [searchTerm, setSearchTerm] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [currentPost, setCurrentPost] = useState<NewsPost | null>(null);

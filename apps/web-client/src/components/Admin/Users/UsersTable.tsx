@@ -8,7 +8,9 @@ interface UsersTableProps {
   users: UserDefinition[];
   loading: boolean;
   hasSearched: boolean;
+  currentUserId?: string;
   canManageRoles: boolean;
+  canManageRewards: boolean;
   onEditMedals: (user: UserDefinition) => void;
   onEditAchievements: (user: UserDefinition) => void;
   onRoleChange: (userId: string, role: string) => void;
@@ -18,7 +20,9 @@ export default function UsersTable({
   users,
   loading,
   hasSearched,
+  currentUserId,
   canManageRoles,
+  canManageRewards,
   onEditMedals,
   onEditAchievements,
   onRoleChange,
@@ -104,7 +108,9 @@ export default function UsersTable({
             <UserTableRow
               key={u.id}
               user={u}
+              currentUserId={currentUserId}
               canManageRoles={canManageRoles}
+              canManageRewards={canManageRewards}
               onEditMedals={onEditMedals}
               onEditAchievements={onEditAchievements}
               onRoleChange={onRoleChange}

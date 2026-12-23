@@ -1,14 +1,17 @@
 import { useTranslation } from 'react-i18next';
 import { UserDefinition } from './types';
+import { ROLE_INFO } from './userRoles';
 
 const CELL_BORDER = '1px solid rgba(255,255,255,0.05)';
 
 interface UserRoleCellProps {
   user: UserDefinition;
+  /** Nobody changes their own role: the server refuses it too. */
+  isSelf: boolean;
   onRoleChange: (userId: string, role: string) => void;
 }
 
-export function UserRoleCell({ user: u, onRoleChange }: Readonly<UserRoleCellProps>) {
+export function UserRoleCell({ user: u, isSelf, onRoleChange }: Readonly<UserRoleCellProps>) {
   const { t } = useTranslation();
 
   return (
@@ -34,19 +37,16 @@ export function UserRoleCell({ user: u, onRoleChange }: Readonly<UserRoleCellPro
             width: '100%',
             backgroundPosition: 'right 0.8rem center',
           }}
+          disabled={isSelf}
+          title={isSelf ? t('admin.users.own_role') : undefined}
           value={u.role ?? 'user'}
           onChange={(e) => onRoleChange(u.id, e.target.value)}
         >
-          <option value="neroferno">{t('account.roles.neroferno')}</option>
-          <option value="killu">{t('account.roles.killu')}</option>
-          <option value="developer">{t('account.roles.developer')}</option>
-          <option value="admin">{t('account.roles.admin')}</option>
-          <option value="moderator">{t('account.roles.moderator', 'Moderator')}</option>
-          <option value="helper">{t('account.roles.helper')}</option>
-          <option value="staff">{t('account.roles.staff', 'Staff')}</option>
-          <option value="founder">{t('account.roles.founder')}</option>
-          <option value="donor">{t('account.roles.donor')}</option>
-          <option value="user">{t('account.roles.user')}</option>
+          {Object.entries(ROLE_INFO).map(([role, { labelKey }]) => (
+            <option key={role} value={role}>
+              {t(labelKey)}
+            </option>
+          ))}
         </select>
       </div>
     </td>

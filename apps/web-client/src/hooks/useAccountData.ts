@@ -4,6 +4,7 @@ import type { UserIdentity } from '@supabase/supabase-js';
 import { useAuth } from '../context/AuthContext';
 import { requestJson } from '../services/apiClient';
 import { readApiError } from '../services/apiError';
+import { ADMIN_ACCESS_KEY } from '../services/queryClient';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -384,6 +385,7 @@ export const useEnable2FA = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.TWO_FACTOR_STATUS] });
+      queryClient.invalidateQueries({ queryKey: [ADMIN_ACCESS_KEY] });
     },
   });
 };
@@ -395,6 +397,8 @@ export const useDisable2FA = () => {
       const accessToken = await getRequiredSessionToken();
       const res = await fetch(`${API_URL}/auth/2fa/disable`, {
         method: 'POST',
+        // So the browser drops the cookie the answer clears
+        credentials: 'include',
         headers: {
           'Content-Type': HEADERS.CONTENT_TYPE_JSON,
           Authorization: `Bearer ${accessToken}`,
@@ -406,6 +410,7 @@ export const useDisable2FA = () => {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.TWO_FACTOR_STATUS] });
+      queryClient.invalidateQueries({ queryKey: [ADMIN_ACCESS_KEY] });
     },
   });
 };

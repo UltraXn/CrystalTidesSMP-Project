@@ -59,30 +59,11 @@ describe('Zero-Cost Contract Symmetry Routes Suite', () => {
 
   describe('GET /api/staff/tasks', () => {
     it('returns 200 and strictly conforms to taskListResponseSchema when authorized as staff', async () => {
-      // Mock authenticated staff user
-      vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-        data: {
-          user: {
-            id: 'staff-user-id',
-            email: 'staff@crystaltides.net',
-            user_metadata: {},
-            app_metadata: {},
-          } as unknown as import('@supabase/supabase-js').User,
-        },
-        error: null,
-      });
-
-      vi.spyOn(supabase, 'from').mockReturnValueOnce({
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockReturnThis(),
-        single: vi.fn().mockResolvedValueOnce({
-          data: { username: 'StaffKeeper', role: 'admin' },
-          error: null,
-        }),
-      } as unknown as ReturnType<typeof supabase.from>);
+      const { headers, db } = signInAs('helper');
+      const from = db.from as unknown as typeof supabase.from;
 
       // Mock database query for tasks
-      vi.spyOn(supabase, 'from').mockReturnValueOnce({
+      const tasks = {
         select: vi.fn().mockReturnValue({
           order: vi.fn().mockResolvedValue({
             data: [
@@ -99,11 +80,11 @@ describe('Zero-Cost Contract Symmetry Routes Suite', () => {
             error: null,
           }),
         }),
-      } as unknown as ReturnType<typeof supabase.from>);
+      } as unknown as ReturnType<typeof supabase.from>;
+      vi.spyOn(supabase, 'from').mockImplementation(((table: string) =>
+        table === 'staff_tasks' ? tasks : from(table)) as typeof supabase.from);
 
-      const res = await request(app)
-        .get('/api/staff/tasks')
-        .set('Authorization', 'Bearer valid-staff-token');
+      const res = await request(app).get('/api/staff/tasks').set(headers);
 
       expect(res.status).toBe(200);
       expect(() => taskListResponseSchema.parse(res.body)).not.toThrow();
@@ -206,6 +187,19 @@ describe('Contracts of the registered operations', () => {
     });
   });
 
+  describe('GET /api/admin/access', () => {
+    const name = 'GET /api/admin/access';
+    const access = (headers: Record<string, string> = {}) =>
+      request(app).get('/api/admin/access').set(headers);
+
+    it('answers with the access, and describes each step that may be missing', async () => {
+      const { headers, session } = signInAs('helper');
+      expectContract(name, await access(headers), 200);
+      expectContract(name, await access(session), 403);
+      expectContract(name, await access(), 401);
+    });
+  });
+
   describe('GET /api/users', () => {
     const name = 'GET /api/users';
 
@@ -222,7 +216,7 @@ describe('Contracts of the registered operations', () => {
       expect(res.body.data[1]).toMatchObject({ username: 'Sin Nick', medals: [] });
     });
 
-    it('describes the denial of the role check', async () => {
+    it('describes the denial of the permission', async () => {
       const { headers } = signInAs('user');
 
       expectContract(name, await request(app).get('/api/users').set(headers), 403);
@@ -235,7 +229,7 @@ describe('Contracts of the registered operations', () => {
       request(app).patch(`/api/users/${TARGET_ID}/role`).set(headers).send({ role });
 
     it('answers with the updated account', async () => {
-      const { headers, db } = signInAs('admin');
+      const { headers, db } = signInAs('owner');
       db.rows('profiles').push({ id: TARGET_ID, username: 'Target', role: 'user' });
       vi.spyOn(supabase.auth.admin, 'getUserById').mockResolvedValue({
         data: { user: authUser() },
@@ -252,9 +246,14 @@ describe('Contracts of the registered operations', () => {
     it('describes each kind of denial', async () => {
       expectContract(name, await patchRole(signInAs('user').headers), 403);
 
-      const { headers } = signInAs('admin');
-      expectContract(name, await patchRole({ Authorization: headers.Authorization }), 403);
-      expectContract(name, await patchRole(headers, 'owner'), 403);
+      const { headers, session, userId } = signInAs('owner', { id: TARGET_ID });
+      vi.spyOn(supabase.auth.admin, 'getUserById').mockResolvedValue({
+        data: { user: { ...authUser(), id: userId } },
+        error: null,
+      });
+      expectContract(name, await patchRole(session), 403);
+      // Their own role
+      expectContract(name, await patchRole(headers), 403);
       expectContract(name, await patchRole(headers, 'superadmin'), 400);
     });
   });
@@ -350,16 +349,16 @@ describe('Contracts of the registered operations', () => {
       request(app).put('/api/settings/theme').set(headers).send({ value: 'winter' });
 
     it('answers with the stored row', async () => {
-      const res = await save(signInAs('admin').headers);
+      const res = await save(signInAs('developer').headers);
 
       expectContract(name, res, 200);
       expect(res.body).toMatchObject({ key: 'theme', value: 'winter' });
     });
 
-    it('describes the denial of the role check and a failed write', async () => {
+    it('describes the denial of the permission and a failed write', async () => {
       expectContract(name, await save(signInAs('user').headers), 403);
 
-      const { headers, db } = signInAs('admin');
+      const { headers, db } = signInAs('developer');
       db.failWrites('site_settings');
       expectContract(name, await save(headers), 500);
     });
@@ -378,17 +377,17 @@ describe('Contracts of the registered operations', () => {
       });
 
     it('answers with the public address of the file', async () => {
-      const { headers } = signInAs('admin');
+      const { headers } = signInAs('developer');
       vi.spyOn(r2Service, 'uploadFile').mockResolvedValue('https://mods.test/a.jar');
 
       expectContract(name, await upload(headers), 200);
     });
 
-    it('describes the denial of the role check and the refused files', async () => {
+    it('describes the denial of the permission and the refused files', async () => {
       const uploadFile = vi.spyOn(r2Service, 'uploadFile');
 
       expectContract(name, await upload(signInAs('user').headers), 403);
-      const { headers } = signInAs('admin');
+      const { headers } = signInAs('developer');
       expectContract(name, await upload(headers, 'not a zip'), 400);
       expectContract(name, await upload(headers, 'text', 'a.txt'), 500);
       expect(uploadFile).not.toHaveBeenCalled();
@@ -418,7 +417,7 @@ describe('Request id', () => {
   });
 });
 
-describe('Access contract reserved for the admin panel', () => {
+describe('Access contract of the admin panel', () => {
   const access = {
     role: 'admin',
     permissions: ['panel.access'],

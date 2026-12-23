@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import { permissionSchema } from '../permissions.js';
 import { successResponseSchema } from './contracts.js';
-import { USER_ROLES } from './user.js';
+import { userRoleSchema } from './user.js';
 
-/** Reserved for GET /api/admin/access, which is not mounted yet. */
+/** Answer of GET /api/admin/access. */
 export const adminAccessSchema = z.object({
-  role: z.enum(USER_ROLES),
+  role: userRoleSchema,
   permissions: z.array(permissionSchema),
   mfaVerified: z.literal(true),
   /** ISO 8601, UTC. */

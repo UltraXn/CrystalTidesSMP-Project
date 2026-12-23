@@ -5,14 +5,9 @@ import { getRules, createRule, updateRule, deleteRule, Rule } from '../../servic
 import { supabase } from '../../services/supabaseClient';
 import type { ProcessedRule, TranslateFn, TranslationField } from './rulesData';
 import { API_URL, DEFAULT_CATEGORY, LANG_ES, LANG_EN, INITIAL_FORM_DATA } from './rulesData';
-import { isStaffRole } from '../../utils/roleUtils';
-import type { TrustedProfile } from '../../context/AuthContext';
+import { useStaffPermission } from '../../hooks/useAdminAccess';
 
-export function useRulesManagement(
-  user: User | null,
-  t: TranslateFn,
-  profile?: TrustedProfile | { role?: string | null } | null,
-) {
+export function useRulesManagement(user: User | null, t: TranslateFn) {
   const [rules, setRules] = useState<Rule[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<string | null>(null);
@@ -26,8 +21,7 @@ export function useRulesManagement(
   const [formData, setFormData] = useState<Partial<Rule>>(INITIAL_FORM_DATA);
   const [translating, setTranslating] = useState<string | null>(null);
 
-  const userRole = (profile?.role ?? '').toLowerCase();
-  const isStaff = isStaffRole(userRole);
+  const canEdit = useStaffPermission('settings.write');
 
   const fetchRules = useCallback(async () => {
     setLoading(true);
@@ -211,7 +205,7 @@ export function useRulesManagement(
     editRuleId,
     formData,
     translating,
-    isStaff,
+    canEdit,
     filteredRules,
     categories,
     setActiveFilter,

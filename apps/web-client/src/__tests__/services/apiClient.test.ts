@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { z } from 'zod';
 import es from '../../locales/es/global.json';
 import en from '../../locales/en/global.json';
-import { clearAdminToken, setAdminToken } from '../../services/adminAuth';
+import { closeAdminSession } from '../../services/adminAuth';
 import { apiRequest } from '../../services/apiClient';
 import { API_ERROR_KEYS, ApiError, getApiErrorMessage } from '../../services/apiError';
 import { markSessionChanged } from '../../services/sessionScope';
@@ -29,7 +29,6 @@ const sentHeaders = () => fetchMock.mock.calls[0][1]?.headers as Record<string, 
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal('fetch', fetchMock);
-  clearAdminToken();
   getSession.mockResolvedValue({ data: { session: { access_token: 'session-token' } } });
   answer({ value: 1 });
 });
@@ -64,7 +63,6 @@ describe('apiRequest', () => {
   });
 
   it('sends no credentials with a public request', async () => {
-    setAdminToken('admin-token');
     await apiRequest('/roadmap/config', schema, { auth: 'public' });
 
     expect(getSession).not.toHaveBeenCalled();
@@ -72,20 +70,19 @@ describe('apiRequest', () => {
     expect(fetchMock.mock.calls[0][1]?.credentials).toBe('omit');
   });
 
-  it('sends the admin token only with admin requests', async () => {
-    setAdminToken('admin-token');
-    await apiRequest('/a', schema, { auth: 'session' });
-    expect(sentHeaders()).toEqual({ Authorization: 'Bearer session-token' });
+  // `session` too: verifying the second factor is how the browser gets the cookie.
+  it.each(['session', 'admin'] as const)(
+    'lets the browser send and store the cookie of the second factor (%s)',
+    async (auth) => {
+      await apiRequest('/a', schema, { auth, method: 'PUT', body: '{}' });
 
-    fetchMock.mockClear();
-    answer({ value: 1 });
-    await apiRequest('/a', schema, { auth: 'admin', method: 'PUT', body: '{}' });
-    expect(sentHeaders()).toEqual({
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer session-token',
-      'x-admin-token': 'admin-token',
-    });
-  });
+      expect(fetchMock.mock.calls[0][1]?.credentials).toBe('include');
+      expect(sentHeaders()).toEqual({
+        'Content-Type': 'application/json',
+        Authorization: 'Bearer session-token',
+      });
+    },
+  );
 
   it('sends nothing when a private request has no session', async () => {
     getSession.mockResolvedValue({ data: { session: null } });
@@ -132,6 +129,23 @@ describe('apiRequest', () => {
       return new Response(JSON.stringify(body), { status });
     });
     expect(await failure()).toMatchObject({ code: 'SESSION_CHANGED' });
+  });
+});
+
+describe('closeAdminSession', () => {
+  it('asks the server to remove the cookie', async () => {
+    await closeAdminSession();
+
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${API_URL}/auth/2fa/logout`);
+    expect(init).toMatchObject({ method: 'POST', credentials: 'include' });
+  });
+
+  it('never stops a sign out, not even without network', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    await expect(closeAdminSession()).resolves.toBeUndefined();
   });
 });
 

@@ -1,9 +1,9 @@
 import express from 'express';
 import * as userController from '../controllers/userController.js';
 import {
+  adminOperation,
   authenticateToken,
   optionalAuthenticateToken,
-  require2FA,
 } from '../middleware/authMiddleware.js';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
@@ -13,7 +13,6 @@ import {
   voteKarmaSchema,
   profileSchema,
 } from '@crystaltides/shared';
-import { checkRole, ADMIN_ROLES, STAFF_ROLES } from '../utils/roleUtils.js';
 
 const ROUTES = {
   ROOT: '/',
@@ -28,7 +27,6 @@ const ROUTES = {
 const router = express.Router();
 
 const validateProfile = validate(profileSchema);
-const requireAdminWith2FA = [authenticateToken, checkRole(ADMIN_ROLES), require2FA] as const;
 
 /**
  * @swagger
@@ -37,9 +35,9 @@ const requireAdminWith2FA = [authenticateToken, checkRole(ADMIN_ROLES), require2
  *   description: Gestión de usuarios web
  */
 
-router.get(ROUTES.ROOT, authenticateToken, checkRole(ADMIN_ROLES), userController.getAllUsers);
+router.get(ROUTES.ROOT, ...adminOperation('users.read'), userController.getAllUsers);
 
-router.get(ROUTES.STAFF, authenticateToken, checkRole(STAFF_ROLES), userController.getStaffUsers);
+router.get(ROUTES.STAFF, ...adminOperation('users.read'), userController.getStaffUsers);
 
 /**
  * @swagger
@@ -79,7 +77,7 @@ router.get(ROUTES.PROFILE, validateProfile, userController.getPublicProfile);
  *       404:
  *         description: Usuario no encontrado
  */
-// optionalAuthenticateToken: wallet data is only exposed to the owner or staff
+// optionalAuthenticateToken: wallet data is only exposed to the owner or to users.read
 router.get(
   ROUTES.PROFILE_FULL,
   optionalAuthenticateToken,
@@ -89,14 +87,14 @@ router.get(
 
 router.patch(
   ROUTES.ROLE,
-  ...requireAdminWith2FA,
+  ...adminOperation('roles.assign'),
   validate(updateUserRoleSchema),
   userController.updateUserRole,
 );
 
 router.patch(
   ROUTES.METADATA,
-  ...requireAdminWith2FA,
+  ...adminOperation('rewards.manage'),
   validate(updateUserMetadataSchema),
   userController.updateUserMetadata,
 );

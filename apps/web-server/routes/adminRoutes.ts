@@ -1,10 +1,11 @@
-import express, { type Router } from 'express';
+import express, { type RequestHandler, type Router } from 'express';
 import multer from 'multer';
 import * as adminController from '../controllers/adminController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, authenticateHumanSession } from '../middleware/authMiddleware.js';
+import { adminAccessLimiter, uploadLimiter } from '../middleware/rateLimitMiddleware.js';
 
 const ADMIN_ROUTES = {
+  ACCESS: '/access',
   UPLOAD_MOD: '/upload-mod',
 } as const;
 
@@ -24,8 +25,6 @@ const ALLOWED_JAR_MIME_TYPES = new Set<string>([
 const ERROR_MESSAGES = {
   INVALID_FILE_TYPE: 'Invalid file type. Only .jar files are allowed.',
 } as const;
-
-const requireAdminAuth = [authenticateToken, checkRole(ADMIN_ROLES)] as const;
 
 function isJarFile(file: Express.Multer.File): boolean {
   const hasJarExtension = file.originalname.toLowerCase().endsWith(UPLOAD_CONFIG.JAR_EXTENSION);
@@ -52,10 +51,26 @@ const upload = multer({
 
 const router: Router = express.Router();
 
+// First, so the refusals of the authentication are not stored either
+const neverStore: RequestHandler = (_req, res, next) => {
+  res.set('Cache-Control', 'private, no-store');
+  next();
+};
+
+// GET /api/admin/access: the only question the panel may ask before it opens
+router.get(
+  ADMIN_ROUTES.ACCESS,
+  neverStore,
+  authenticateHumanSession,
+  adminAccessLimiter,
+  adminController.getAccess,
+);
+
 // POST /api/admin/upload-mod
 router.post(
   ADMIN_ROUTES.UPLOAD_MOD,
-  ...requireAdminAuth,
+  ...adminOperation('settings.write'),
+  uploadLimiter,
   upload.single(UPLOAD_CONFIG.FIELD_NAME),
   adminController.uploadMod,
 );

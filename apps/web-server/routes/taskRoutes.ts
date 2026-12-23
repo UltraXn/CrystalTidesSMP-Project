@@ -2,16 +2,14 @@ import express from 'express';
 import * as taskController from '../controllers/taskController.js';
 import * as calendarController from '../controllers/calendarController.js';
 import * as notionController from '../controllers/notionController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, STAFF_ROLES } from '../utils/roleUtils.js';
+import { adminOperation } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import { createTaskSchema, updateTaskSchema } from '@crystaltides/shared';
 
 const router = express.Router();
 
-// All staff task routes require authentication and staff role
-router.use(authenticateToken);
-router.use(checkRole(STAFF_ROLES));
+// Shared by the whole staff
+router.use(...adminOperation('panel.access'));
 
 // --- Calendar & External Integrations (Specific paths first) ---
 

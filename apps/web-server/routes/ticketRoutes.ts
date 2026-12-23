@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import * as ticketController from '../controllers/ticketController.js';
-import { authenticateToken, require2FA } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES, STAFF_ROLES } from '../utils/roleUtils.js';
+import { authenticateHumanSession, requirePermission } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import {
   createTicketSchema,
@@ -20,9 +19,8 @@ const TICKET_ROUTES = {
   BAN: '/ban',
 } as const;
 
-// Deduplicated Role Middlewares
-const requireStaff = checkRole(STAFF_ROLES);
-const requireAdmin = checkRole(ADMIN_ROLES);
+const requireSupport = requirePermission('tickets.manage');
+const requireModeration = requirePermission('moderation.manage');
 
 // Deduplicated Validation Middlewares
 const validateCreateTicket = validate(createTicketSchema);
@@ -32,8 +30,8 @@ const validateBanUser = validate(banUserSchema);
 
 const router = Router();
 
-// All ticket routes require authentication
-router.use(authenticateToken);
+// Players reach their own tickets; whoever has tickets.manage, all of them
+router.use(authenticateHumanSession);
 
 /**
  * @swagger
@@ -74,7 +72,7 @@ router.use(authenticateToken);
  *     security:
  *       - bearerAuth: []
  */
-router.get(TICKET_ROUTES.ROOT, requireStaff, ticketController.getAllTickets);
+router.get(TICKET_ROUTES.ROOT, requireSupport, ticketController.getAllTickets);
 
 /**
  * @swagger
@@ -101,7 +99,7 @@ router.post(
  *     security:
  *       - bearerAuth: []
  */
-router.get(TICKET_ROUTES.STATS, requireStaff, ticketController.getStats);
+router.get(TICKET_ROUTES.STATS, requireSupport, ticketController.getStats);
 
 /**
  * @swagger
@@ -123,7 +121,7 @@ router.patch(TICKET_ROUTES.STATUS, validateUpdateStatus, ticketController.update
  *     security:
  *       - bearerAuth: []
  */
-router.delete(TICKET_ROUTES.BY_ID, requireAdmin, ticketController.deleteTicket);
+router.delete(TICKET_ROUTES.BY_ID, requireModeration, ticketController.deleteTicket);
 
 /**
  * @swagger
@@ -161,6 +159,6 @@ router.post(
  *     security:
  *       - bearerAuth: []
  */
-router.post('/ban', requireAdmin, require2FA, validateBanUser, ticketController.banUser);
+router.post('/ban', requireModeration, validateBanUser, ticketController.banUser);
 
 export default router;

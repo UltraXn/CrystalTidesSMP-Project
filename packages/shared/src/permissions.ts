@@ -1,8 +1,8 @@
 import { z } from 'zod';
 
 /**
- * Names of the actions the admin panel protects. Which role holds each one is a
- * pending decision, so this file deliberately has no role mapping.
+ * Names of the actions the admin panel protects. Which role holds each one lives only in
+ * the server (authorizationService.ts): clients ask GET /api/admin/access.
  */
 export const PERMISSIONS = [
   'panel.access',

@@ -5,13 +5,8 @@ import {
   claimDailyReward,
   updateRoadmapAdminConfig,
 } from '../controllers/roadmapController.js';
-import {
-  authenticateHumanSession,
-  authenticateToken,
-  require2FA,
-} from '../middleware/authMiddleware.js';
+import { adminOperation, authenticateHumanSession } from '../middleware/authMiddleware.js';
 import { sendError } from '../utils/responseHandler.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
 import { validate } from '../middleware/validateResource.js';
 import { updateRoadmapConfigSchema } from '@crystaltides/shared';
 
@@ -32,12 +27,10 @@ router.get('/config', getRoadmapConfig);
 router.get('/streak', authenticateStreakOwner, getUserStreakStatus);
 router.post('/claim', authenticateHumanSession, claimDailyReward);
 
-// Admin Management Route: rewards feed the gacha economy, so it needs admin + 2FA.
+// Admin Management Route: rewards feed the gacha economy, so it needs rewards.manage.
 router.put(
   '/admin/config',
-  authenticateToken,
-  checkRole(ADMIN_ROLES),
-  require2FA,
+  ...adminOperation('rewards.manage'),
   validate(updateRoadmapConfigSchema),
   updateRoadmapAdminConfig,
 );

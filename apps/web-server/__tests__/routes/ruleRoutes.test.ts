@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
+import { signInAs } from '../helpers/signInAs.js';
 import * as ruleService from '../../services/ruleService.js';
-import supabase from '../../config/supabaseClient.js';
 
 describe('Rule Routes (/api/rules)', () => {
   beforeEach(() => {
@@ -43,28 +43,9 @@ describe('Rule Routes (/api/rules)', () => {
     expect(res.status).toBe(401);
   });
 
-  it('POST /api/rules creates a rule when user is authenticated with staff role', async () => {
+  it('POST /api/rules creates a rule when user is allowed to change the settings', async () => {
     // Arrange
-    vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: {
-          id: 'staff-user-id',
-          email: 'staff@crystaltides.net',
-          user_metadata: {},
-          app_metadata: {},
-        } as unknown as import('@supabase/supabase-js').User,
-      },
-      error: null,
-    });
-
-    vi.spyOn(supabase, 'from').mockReturnValueOnce({
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      single: vi.fn().mockResolvedValueOnce({
-        data: { username: 'StaffMember', role: 'moderator' },
-        error: null,
-      }),
-    } as unknown as ReturnType<typeof supabase.from>);
+    const { headers } = signInAs('developer');
 
     vi.spyOn(ruleService, 'createRule').mockResolvedValueOnce({
       id: 2,
@@ -77,15 +58,12 @@ describe('Rule Routes (/api/rules)', () => {
     });
 
     // Act
-    const res = await request(app)
-      .post('/api/rules')
-      .set('Authorization', 'Bearer valid-staff-token')
-      .send({
-        category: 'Gameplay',
-        title: 'No Griefing',
-        content: 'No destruir construcciones ajenas.',
-        sort_order: 2,
-      });
+    const res = await request(app).post('/api/rules').set(headers).send({
+      category: 'Gameplay',
+      title: 'No Griefing',
+      content: 'No destruir construcciones ajenas.',
+      sort_order: 2,
+    });
 
     // Assert
     expect(res.status).toBe(200);

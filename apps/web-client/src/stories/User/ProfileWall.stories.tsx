@@ -12,33 +12,35 @@ const mockComments: ProfileComment[] = [
       username: 'AlexHunter',
       avatar_url: 'https://mc-heads.net/avatar/Alex/100',
       role: 'staff',
-      minecraft_nick: 'AlexHunter'
-    }
+      minecraft_nick: 'AlexHunter',
+    },
   },
   {
     id: 2,
-    content: '¡Tu base en el bioma de cerezos es una obra de arte! Deberías postularla para el tour del servidor.',
+    content:
+      '¡Tu base en el bioma de cerezos es una obra de arte! Deberías postularla para el tour del servidor.',
     created_at: new Date(Date.now() - 86400000).toISOString(),
     author_id: 'usr-steve',
     author: {
       username: 'SteveBuilder',
       avatar_url: 'https://mc-heads.net/avatar/Steve/100',
       role: 'donador',
-      minecraft_nick: 'SteveBuilder'
-    }
+      minecraft_nick: 'SteveBuilder',
+    },
   },
   {
     id: 3,
-    content: 'Felicidades por alcanzar el Prestigio III y el rango de Top 1 en daño del servidor 💎',
+    content:
+      'Felicidades por alcanzar el Prestigio III y el rango de Top 1 en daño del servidor 💎',
     created_at: new Date(Date.now() - 86400000 * 3).toISOString(),
     author_id: 'usr-killu',
     author: {
       username: 'Killu',
       avatar_url: 'https://mc-heads.net/avatar/Killu/100',
-      role: 'killu',
-      minecraft_nick: 'Killu'
-    }
-  }
+      role: 'killuwu',
+      minecraft_nick: 'Killu',
+    },
+  },
 ];
 
 const meta: Meta<typeof ProfileWall> = {
@@ -57,14 +59,14 @@ export const PopulatedWall: Story = {
   args: {
     profileId: 'usr-nero-01',
     isAdmin: true,
-    mockComments: mockComments
-  }
+    mockComments: mockComments,
+  },
 };
 
 export const EmptyWall: Story = {
   args: {
     profileId: 'usr-new-player',
     isAdmin: false,
-    mockComments: []
-  }
+    mockComments: [],
+  },
 };
