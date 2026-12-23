@@ -26,6 +26,7 @@ async function answerFor(page: Page, query: string) {
     (search) =>
       new Promise((resolve) => {
         addEventListener('message', ({ origin, data }) => {
+          if (origin !== location.origin) return;
           if (data?.type?.startsWith('MS_AUTH')) resolve({ origin, data });
         });
         window.open(`/ms-callback.html?${search}`, 'MicrosoftLoginPopup', 'width=520,height=650');

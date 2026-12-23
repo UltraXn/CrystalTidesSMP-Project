@@ -34,7 +34,7 @@ describe('Content-Security-Policy of the site', () => {
     expect(pages).toContain('ms-callback.html');
     for (const page of pages) {
       const html = readFileSync(new URL(page, folder), 'utf8');
-      const scripts = [...html.matchAll(/<script\b([^>]*)>([^<]*)/g)];
+      const scripts = [...html.matchAll(/<script\b([^>]*)>([^<]*)/gi)];
       expect(scripts.length).toBeGreaterThan(0);
       for (const [, attributes, inline] of scripts) {
         expect(attributes).toMatch(/src="\/[^/"]+"/);
