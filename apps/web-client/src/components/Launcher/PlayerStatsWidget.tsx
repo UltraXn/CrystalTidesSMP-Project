@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Shield, Award, HelpCircle, Lock, CheckCircle, Sparkles } from 'lucide-react';
+import { API_URL } from '../../utils/apiConfig';
 
 interface PlayerStatsData {
   username: string;
@@ -144,24 +146,6 @@ const getRadarCoordinates = (index: number, scorePercent: number) => {
   };
 };
 
-const DEFAULT_FALLBACK_STATS: Omit<PlayerStatsData, 'username'> = {
-  rank: 'Aventurero',
-  rank_image: 'user.png',
-  playtime: '142h 30m',
-  weekly_playtime: '8h 45m',
-  kills: 154,
-  weekly_kills: 18,
-  mob_kills: 1420,
-  deaths: 23,
-  weekly_deaths: 3,
-  money: '1,250 KC',
-  weekly_kc_earned: '+350 KC',
-  gacha_spins_weekly: 4,
-  blocks_mined: 38900,
-  blocks_placed: 45210,
-  member_since: '14 de Febrero, 2026',
-};
-
 const SPACE_BETWEEN = 'space-between';
 
 const PRESTIGE_TIER_BASE: Record<
@@ -289,7 +273,7 @@ const PRESTIGE_TABS_CONFIG: Record<ArchetypeKey, { label: string; icon: string }
 };
 
 function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
-  const blocksVal = (stats?.blocks_mined ?? 0) + (stats?.blocks_placed ?? 0) || 63600;
+  const blocksVal = (stats?.blocks_mined ?? 0) + (stats?.blocks_placed ?? 0);
   const scoreConstructor = getTopRelativeScore(
     blocksVal,
     stats?.top1_constructor_score ?? 100000,
@@ -305,7 +289,7 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
     stats?.is_top1_luchador,
   );
 
-  const moneyVal = parseMoneyNum(stats?.money ?? '') ?? 12450;
+  const moneyVal = parseMoneyNum(stats?.money ?? '');
   const merchantLogPoints = Math.round(100 * Math.log10(Math.max(1, moneyVal)));
   const scoreMercader = getTopRelativeScore(
     merchantLogPoints,
@@ -313,7 +297,7 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
     stats?.is_top1_mercader,
   );
 
-  const streakVal = stats?.streak_days ?? 14;
+  const streakVal = stats?.streak_days ?? 0;
   const streakPoints = Math.pow(streakVal, 2);
   const scoreConstancia = getTopRelativeScore(
     streakPoints,
@@ -321,7 +305,7 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
     stats?.is_top1_constancia,
   );
 
-  const playtimeHours = parsePlaytimeHours(stats?.playtime ?? '') ?? 14.2;
+  const playtimeHours = parsePlaytimeHours(stats?.playtime ?? '');
   const kmTraveled = playtimeHours * 35;
   const totalExploradorPts = playtimeHours * 10 + kmTraveled;
   const scoreExplorador = getTopRelativeScore(
@@ -364,7 +348,7 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
     {
       key: 'mercader',
       label: 'Mercader',
-      value: stats?.money ?? '12.4k KC',
+      value: stats?.money ?? '0 KC',
       score: scoreMercader,
       rawPoints: merchantLogPoints,
       icon: (
@@ -410,13 +394,13 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
 }
 
 function buildCareerTracks(stats?: PlayerStatsData): CareerTrack[] {
-  const blocksVal = (stats?.blocks_mined ?? 0) + (stats?.blocks_placed ?? 0) || 63600;
+  const blocksVal = (stats?.blocks_mined ?? 0) + (stats?.blocks_placed ?? 0);
   const killsVal = stats?.kills ?? 0;
   const mobKillsVal = stats?.mob_kills ?? 0;
   const combatPoints = killsVal * 15 + mobKillsVal;
-  const moneyVal = parseMoneyNum(stats?.money ?? '') ?? 12450;
-  const streakVal = stats?.streak_days ?? 14;
-  const playtimeHours = parsePlaytimeHours(stats?.playtime ?? '') ?? 14.2;
+  const moneyVal = parseMoneyNum(stats?.money ?? '');
+  const streakVal = stats?.streak_days ?? 0;
+  const playtimeHours = parsePlaytimeHours(stats?.playtime ?? '');
   const totalExploradorPts = playtimeHours * 10 + playtimeHours * 35;
 
   return [
@@ -1450,30 +1434,59 @@ export function PlayerStatsWidget({ username }: Readonly<PlayerStatsWidgetProps>
   const [prestigeTab, setPrestigeTab] = useState<ArchetypeKey>('constructor');
   const [showAscendModal, setShowAscendModal] = useState(false);
   const [isAscending, setIsAscending] = useState(false);
+  const { t } = useTranslation();
 
   const queryClient = useQueryClient();
-  const { data: stats } = useQuery<PlayerStatsData>({
+  const { data: stats, isError } = useQuery<PlayerStatsData>({
     queryKey: ['playerStats', username],
     queryFn: async () => {
-      try {
-        const res = await fetch(
-          `https://api.crystaltidessmp.net/api/player-stats/${encodeURIComponent(username ?? '')}`,
-        );
-        if (!res.ok) throw new Error('Failed to fetch player stats');
-        const data = await res.json();
-        if (data.success && data.data) return data.data;
-        throw new Error('Invalid response format');
-      } catch {
-        return {
-          username: username ?? '',
-          ...DEFAULT_FALLBACK_STATS,
-        };
-      }
+      const res = await fetch(`${API_URL}/player-stats/${encodeURIComponent(username ?? '')}`);
+      if (!res.ok) throw new Error('Failed to fetch player stats');
+      const data = await res.json();
+      if (data.success && data.data) return data.data;
+      throw new Error('Invalid response format');
     },
     enabled: Boolean(username),
   });
 
   if (!username) return null;
+
+  if (isError) {
+    return (
+      <div
+        style={{
+          padding: 28,
+          borderRadius: 16,
+          background: UI_COLORS.CARD_BG,
+          border: UI_COLORS.CARD_BORDER,
+          textAlign: 'center',
+        }}
+      >
+        <div style={{ fontSize: 28, marginBottom: 8 }}>📉</div>
+        <div
+          style={{
+            fontSize: 14,
+            fontWeight: 900,
+            color: '#FCA5A5',
+            marginBottom: 6,
+          }}
+        >
+          {t('player_stats.unavailable_title')}
+        </div>
+        <div style={{ fontSize: 12, color: UI_COLORS.TEXT_MUTED }}>
+          {t('player_stats.unavailable_desc')}
+        </div>
+      </div>
+    );
+  }
+
+  if (!stats) {
+    return (
+      <div role="status" style={{ padding: 28, textAlign: 'center', color: UI_COLORS.TEXT_MUTED }}>
+        {t('common.loading')}
+      </div>
+    );
+  }
 
   const axes = buildAxes(stats);
   const careerTracks = buildCareerTracks(stats);
