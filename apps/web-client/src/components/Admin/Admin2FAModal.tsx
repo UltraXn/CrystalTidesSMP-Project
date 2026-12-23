@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Shield, Unlock, X } from 'lucide-react';
 import { useVerifyAdmin2FA } from '../../hooks/useAdminData';
+import { rememberAdminSession } from '../../services/adminAuth';
 import { ApiError, getApiErrorMessage } from '../../services/apiError';
 import Loader from '../UI/Loader';
 import { useAdminDialog } from './useAdminDialog';
@@ -35,7 +36,10 @@ export default function Admin2FAModal({
     setError(null);
 
     verifyAdmin(code, {
-      onSuccess: onVerified,
+      onSuccess: () => {
+        rememberAdminSession();
+        onVerified();
+      },
       onError: (err: Error) => {
         setCode('');
         // A network failure or a used-up budget is not a wrong code.

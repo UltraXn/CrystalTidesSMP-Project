@@ -11,7 +11,7 @@ import {
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../services/supabaseClient';
-import { closeAdminSession } from '../services/adminAuth';
+import { closeAdminSession, hasAdminSession } from '../services/adminAuth';
 import { markSessionChanged } from '../services/sessionScope';
 import { API_URL } from '../utils/apiConfig';
 import { isStaff } from '../utils/roleUtils';
@@ -225,7 +225,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const logout = useCallback(async () => {
     try {
       // Before signing out: the server only listens to an open session.
-      if (isStaff(profile)) await closeAdminSession();
+      // Whoever lost the role after verifying still has the cookie.
+      if (isStaff(profile) || hasAdminSession()) await closeAdminSession();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     } catch (error) {

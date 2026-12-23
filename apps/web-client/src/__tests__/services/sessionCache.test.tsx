@@ -9,6 +9,7 @@ import {
   useUpdateUserRole,
   useUsers,
 } from '../../hooks/useAdminData';
+import { hasAdminSession, rememberAdminSession } from '../../services/adminAuth';
 import { ApiError } from '../../services/apiError';
 import { createAppQueryClient } from '../../services/queryClient';
 
@@ -126,6 +127,7 @@ const refetchUsers = () =>
   });
 
 beforeEach(() => {
+  localStorage.clear();
   auth.session = null;
   auth.role = 'admin';
   auth.signOut.mockReset().mockResolvedValue({ error: null });
@@ -247,6 +249,15 @@ describe('signing out', () => {
     await signOutAs('helper');
 
     expect(calls).toEqual(['/auth/2fa/logout', 'supabase sign out']);
+  });
+
+  it('also removes it for someone who verified and then lost the role, even after a reload', async () => {
+    rememberAdminSession();
+
+    await signOutAs('user');
+
+    expect(calls).toEqual(['/auth/2fa/logout']);
+    expect(hasAdminSession()).toBe(false);
   });
 
   it('sends nothing else for a player', async () => {
