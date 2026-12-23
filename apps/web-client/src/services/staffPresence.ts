@@ -4,8 +4,8 @@ import { apiRequest } from './apiClient';
 
 const staffPresenceBodySchema = z.union([
   staffPresenceResponseSchema.transform(({ data }) => data),
-  // An API from before the contract always sends the same list, which measures nothing.
-  z.array(z.unknown()).transform((): StaffPresence => ({ members: null })),
+  // An API from before the contract always sends an empty list, which measures nothing.
+  z.tuple([]).transform((): StaffPresence => ({ members: null })),
 ]);
 
 export const fetchStaffPresence = (signal: AbortSignal): Promise<StaffPresence> =>

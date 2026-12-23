@@ -840,7 +840,9 @@ export const useAuditLogs = (page: number, limit: number, search: string, source
 const serverResourcesBodySchema = z.union([
   serverResourcesResponseSchema.transform(({ data }) => data),
   // An API from before the contract always says "offline" and zeros, which measures nothing.
-  z.object({ status: z.string() }).transform((): ServerResources => ({ cpu: null, memory: null })),
+  z
+    .object({ status: z.literal('offline'), cpu: z.literal(0) })
+    .transform((): ServerResources => ({ cpu: null, memory: null })),
 ]);
 
 /** What the panel reads of the probe. */

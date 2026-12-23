@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { onlineManager } from '@tanstack/react-query';
 import type { User } from '@supabase/supabase-js';
 import type { Permission } from '@crystaltides/shared';
 import '@/i18n';
@@ -322,6 +323,32 @@ describe('loading and retrying', () => {
     expect(await screen.findByText('No hay staff conectado')).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     expect(requested.sort()).toEqual(['/server/staff', '/tickets/stats']);
+  });
+
+  it('asks for everything again when it was opened without a connection', async () => {
+    onlineManager.setOnline(false);
+    try {
+      await openDashboard();
+      expect(requested).toEqual([]);
+      expect(screen.getByRole('alert')).toBeInTheDocument();
+    } finally {
+      // Without the event, so that only the button can ask again.
+      act(() => onlineManager.setOnline(true));
+    }
+    requested = [];
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
+
+    await waitFor(() => expect(requested).toContain('/server/staff'));
+  });
+
+  it.each([
+    ['/server/resources', { status: 'error', message: 'upstream timeout' }],
+    ['/server/staff', ['error']],
+  ])('does not take a broken answer of %s for a lack of source', async (path, body) => {
+    routes[path] = () => json(body);
+    await openDashboard();
+
+    expect(screen.getByRole('alert')).toBeInTheDocument();
   });
 
   it('keeps the rest of the panel while a source that failed is asked again', async () => {
