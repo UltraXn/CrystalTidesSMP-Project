@@ -6,6 +6,7 @@ import { Request, Response } from 'express';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
 import { ensureString } from '../utils/typeUtils.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor } from '../services/authorizationService.js';
 
 interface AuthenticatedRequest extends Request {
@@ -55,13 +56,14 @@ const getErrorMessage = (error: unknown): string => {
 };
 
 /** Its author always reaches a ticket; support, once its second factor is verified. */
-const getTicketAccess = async (req: Request, ticketUserId: string | number) => {
+const getTicketAccess = async (req: Request, res: Response, ticketUserId: string | number) => {
   const support = await authorize(req, 'tickets.manage');
   const isAuthor = String(ticketUserId) === String(req.user?.id);
+  if (!isAuthor && support.granted) auditOperation(req, res, support.permission);
   return {
     isAllowed: isAuthor || support.granted,
     isStaff: support.granted,
-    deny: (res: Response, message: string) => {
+    deny: (message: string) => {
       const code = missingFactor(support);
       return code ? sendAccessDenied(res, code) : res.status(403).json({ error: message });
     },
@@ -128,8 +130,8 @@ export const updateStatus = async (req: Request, res: Response) => {
     if (!ticketInfo) return sendError(res, TICKET_MESSAGES.NOT_FOUND, ERROR_CODES.NOT_FOUND, 404);
 
     // 2. Permission check
-    const access = await getTicketAccess(req, ticketInfo.user_id);
-    if (!access.isAllowed) return access.deny(res, TICKET_MESSAGES.UPDATE_DENIED);
+    const access = await getTicketAccess(req, res, ticketInfo.user_id);
+    if (!access.isAllowed) return access.deny(TICKET_MESSAGES.UPDATE_DENIED);
 
     const ticket = await ticketService.updateTicketStatus(ticketId, status);
     const username = getLogUsername(req);
@@ -177,8 +179,8 @@ export const getMessages = async (req: Request, res: Response) => {
     if (!ticket) return sendError(res, TICKET_MESSAGES.NOT_FOUND, ERROR_CODES.NOT_FOUND, 404);
 
     // 2. Check Permissions
-    const access = await getTicketAccess(req, ticket.user_id);
-    if (!access.isAllowed) return access.deny(res, TICKET_MESSAGES.VIEW_DENIED);
+    const access = await getTicketAccess(req, res, ticket.user_id);
+    if (!access.isAllowed) return access.deny(TICKET_MESSAGES.VIEW_DENIED);
 
     const messages = await ticketService.getTicketMessages(ticketId);
     return sendSuccess(res, messages);
@@ -202,8 +204,8 @@ export const addMessage = async (req: Request, res: Response) => {
     if (!ticket) return sendError(res, TICKET_MESSAGES.NOT_FOUND, ERROR_CODES.NOT_FOUND, 404);
 
     // 2. Permission check
-    const access = await getTicketAccess(req, ticket.user_id);
-    if (!access.isAllowed) return access.deny(res, TICKET_MESSAGES.POST_DENIED);
+    const access = await getTicketAccess(req, res, ticket.user_id);
+    if (!access.isAllowed) return access.deny(TICKET_MESSAGES.POST_DENIED);
 
     // 3. Post with server-verified IDs
     const { isStaff } = access;

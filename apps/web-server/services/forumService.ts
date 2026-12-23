@@ -7,6 +7,8 @@ interface Requestor {
   id: string;
   /** Whether they may also act on content of other people. */
   moderation: AccessDecision;
+  /** Called when that is what lets them act. */
+  onModerate: () => void;
 }
 
 export interface ForumThread {
@@ -156,10 +158,12 @@ const formatDate = (isoDate: string): string => new Date(isoDate).toLocaleDateSt
 
 const assertCanModify = (
   authorId: string,
-  { id, moderation }: Requestor,
+  { id, moderation, onModerate }: Requestor,
   errorMessage: string,
 ): void => {
-  if (authorId !== id && !moderation.granted) throw new NotOwnerError(errorMessage, moderation);
+  if (authorId === id) return;
+  if (!moderation.granted) throw new NotOwnerError(errorMessage, moderation);
+  onModerate();
 };
 
 const mapThreadReplyCount = (thread: ThreadWithCountRelation): ForumThread => {

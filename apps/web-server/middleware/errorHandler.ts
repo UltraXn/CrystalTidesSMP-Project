@@ -45,7 +45,8 @@ export const errorHandler = (
   const errorCode = statusCode >= 500 ? 'INTERNAL_ERROR' : (err.code ?? 'BAD_REQUEST');
   const message = err.message || 'Error interno del servidor';
 
-  return sendError(res, message, errorCode, statusCode, err);
+  // Below 500 the details reach the client, and the error describes the parser.
+  return sendError(res, message, errorCode, statusCode, statusCode >= 500 ? err : undefined);
 };
 
 /**

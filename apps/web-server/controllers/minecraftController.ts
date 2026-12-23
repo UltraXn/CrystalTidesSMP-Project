@@ -16,6 +16,7 @@ import {
 import { MYSQL_DEADLOCK, MYSQL_DUPLICATE_KEY, withTransaction } from '../utils/mysqlTransaction.js';
 import { ensureString } from '../utils/typeUtils.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor } from '../services/authorizationService.js';
 import type { PoolConnection, ResultSetHeader } from 'mysql2/promise';
 
@@ -645,7 +646,10 @@ export const initWebLink = async (req: Request, res: Response) => {
     if (typeof requestedId === 'string' && requestedId && requestedId !== authUserId) {
       const missing = missingFactor(delegation);
       if (missing) return sendAccessDenied(res, missing);
-      if (delegation.granted) userId = requestedId;
+      if (delegation.granted) {
+        auditOperation(req, res, delegation.permission);
+        userId = requestedId;
+      }
     }
     if (!userId) {
       return res.status(400).json({ error: ERRORS.USER_ID_REQUIRED });
@@ -724,8 +728,7 @@ export const checkLinkStatus = async (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('Check Link Status Error:', error);
-    const message = error instanceof Error ? error.message : String(error);
-    res.status(500).json({ error: message });
+    res.status(500).json({ error: 'Error al consultar la vinculación.' });
   }
 };
 

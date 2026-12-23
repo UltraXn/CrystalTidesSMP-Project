@@ -23,6 +23,15 @@ describe('Global Error & 404 Handlers', () => {
     });
   });
 
+  it('refuses a body that is too large without describing the parser', async () => {
+    const res = await request(app)
+      .post('/api/auth/register')
+      .send({ username: 'a'.repeat(200_000) });
+
+    expect(res.status).toBe(413);
+    expect(Object.keys(res.body.error)).toEqual(['code', 'message']);
+  });
+
   it('returns 404 JSON for unmapped routes', async () => {
     const res = await request(app).get('/api/non-existent-route-xyz');
 

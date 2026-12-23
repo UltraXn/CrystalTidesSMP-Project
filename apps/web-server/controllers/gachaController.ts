@@ -3,6 +3,7 @@ import * as gachaService from '../services/gachaService.js';
 import { refundGachaBalance } from '../services/gachaBalanceService.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor, type AccessDecision } from '../services/authorizationService.js';
 import { ensureString } from '../utils/typeUtils.js';
 import {
@@ -273,6 +274,7 @@ export const roll = async (req: Request, res: Response): Promise<Response> => {
     const missing = missingFactor(access);
     if (isTest && missing) return sendAccessDenied(res, missing);
     const isAdmin = isTest && access.granted;
+    if (isAdmin) auditOperation(req, res, REWARDS_PERMISSION);
     const params = resolveRollParams(user, isAdmin, body);
 
     const reward = await gachaService.rollGacha(

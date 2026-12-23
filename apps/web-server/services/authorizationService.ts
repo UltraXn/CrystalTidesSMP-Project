@@ -50,7 +50,7 @@ export const permissionsFor = (role?: string | null): readonly Permission[] =>
 export type AccessDenial = 'INSUFFICIENT_PERMISSIONS' | '2FA_ENROLLMENT_REQUIRED' | '2FA_REQUIRED';
 
 export type AccessDecision =
-  | { granted: true; expiresAt: string }
+  | { granted: true; permission: Permission; expiresAt: string }
   | { granted: false; code: AccessDenial };
 
 const denied = (code: AccessDenial): AccessDecision => ({ granted: false, code });
@@ -85,7 +85,9 @@ export async function authorize(req: Request, permission: Permission): Promise<A
     session.sessionId === user.session_id &&
     session.factorId === factorId;
 
-  return isCurrent ? { granted: true, expiresAt: session.expiresAt } : denied('2FA_REQUIRED');
+  return isCurrent
+    ? { granted: true, permission, expiresAt: session.expiresAt }
+    : denied('2FA_REQUIRED');
 }
 
 /** Like `authorize`, for actions that several permissions allow. */

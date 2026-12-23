@@ -5,6 +5,8 @@ interface Requestor {
   id: string;
   /** Whether they may also act on content of other people. */
   moderation: AccessDecision;
+  /** Called when that is what lets them act. */
+  onModerate: () => void;
 }
 
 export const getCommentsByProfile = async (profileId: string) => {
@@ -84,11 +86,14 @@ export const deleteComment = async (commentId: number, requestor: Requestor) => 
   const isAuthor = comment.author_id === requestor.id;
   const isProfileOwner = comment.profile_id === requestor.id;
 
-  if (!isAuthor && !isProfileOwner && !requestor.moderation.granted) {
-    throw new NotOwnerError(
-      'Forbidden: You do not have permission to delete this comment',
-      requestor.moderation,
-    );
+  if (!isAuthor && !isProfileOwner) {
+    if (!requestor.moderation.granted) {
+      throw new NotOwnerError(
+        'Forbidden: You do not have permission to delete this comment',
+        requestor.moderation,
+      );
+    }
+    requestor.onModerate();
   }
 
   const { error } = await supabase.from('profile_comments').delete().eq('id', commentId);
