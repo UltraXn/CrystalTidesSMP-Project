@@ -1263,6 +1263,7 @@
       "job": "Trabajo",
       "mined": "Bloques Minados",
       "placed": "Bloques Colocados",
+      "no_data": "Sin datos",
       "mob_kills": "Mobs Eliminados",
       "member_since": "Miembro Desde"
     },
@@ -1335,6 +1336,8 @@
       "get_code": "Obtener Código",
       "generating": "Generando...",
       "type_in_server": "Escribe en el servidor:",
+      "ms_refused": "Microsoft no completó el inicio de sesión. Inténtalo de nuevo.",
+      "ms_popup_blocked": "El navegador bloqueó la ventana de Microsoft. Permite las ventanas emergentes e inténtalo de nuevo.",
       "waiting": "Sincronizando...",
       "unlink": "Desvincular",
       "connect_discord": "Conectar Discord",
@@ -3031,7 +3034,7 @@
     "title": "Mapa en Tiempo Real",
     "iframe_title": "Mapa interactivo en vivo de CrystalTides SMP",
     "description": "Explora cada rincón del servidor en tiempo real desde nuestro mapa interactivo.",
-    "unavailable_notice": "El mapa interactivo en vivo no está disponible en este momento."
+    "unavailable_notice": "Próximamente: estamos preparando el mapa interactivo."
   },
   "maintenance": {
     "title": "En Mantenimiento",
@@ -3132,83 +3135,6 @@
     "col_score": "Puntuación",
     "error": "No se pudo cargar la clasificación."
   },
-  "rewards_preview": {
-    "title": "Recompensas Diarias & Roadmap Mensual",
-    "subtitle": "Inicia sesión cada día en el Launcher para desbloquear KilluCoins, Tiradas de Gacha y el Botín Mítico del Día 30.",
-    "claim_disabled": "Vista previa: canje desactivado",
-    "loading": "Cargando el calendario de recompensas…",
-    "load_error": "No se pudo cargar el calendario de recompensas. Inténtalo de nuevo más tarde.",
-    "empty_week": "Todavía no hay recompensas publicadas para esta semana.",
-    "tabs_aria": "Filtrar recompensas por semana",
-    "day": "DÍA {{day}}",
-    "multiplier": "x{{multiplier}} MULTIPLICADOR",
-    "weeks": {
-      "all": {
-        "label": "Todo el Mes (30 Días)",
-        "title": "Calendario Mensual Completo (30 Días)",
-        "desc": "Avanza cada semana para aumentar tus multiplicadores de KilluCoins y ganar Fichas de Gacha"
-      },
-      "week1": {
-        "label": "Semana 1 (Días 1-7)",
-        "title": "Semana 1: Inicio de Racha",
-        "desc": "Días 1 al 7 • KilluCoins y Fichas de Bronce"
-      },
-      "week2": {
-        "label": "Semana 2 (Días 8-14)",
-        "title": "Semana 2: Nivel Plata",
-        "desc": "Días 8 al 14 • KilluCoins y Fichas de Plata"
-      },
-      "week3": {
-        "label": "Semana 3 (Días 15-21)",
-        "title": "Semana 3: Nivel Oro",
-        "desc": "Días 15 al 21 • KilluCoins y Fichas Doradas"
-      },
-      "week4": {
-        "label": "Semana 4 (Días 22-30)",
-        "title": "Semana 4: Épico Final & 👑 Jackpot Iridium",
-        "desc": "Días 22 al 30 • KilluCoins, Fichas Iridium y Recompensa Leyenda"
-      }
-    },
-    "jackpot": {
-      "title": "Jackpot Iridium",
-      "subtext": "Logro Mítico + {{amount}} KC base + bono de prestigio",
-      "badge": "👑 IRIDIUM"
-    },
-    "gacha": {
-      "bronze": {
-        "title": "Giro Gacha Bronce",
-        "subtext_one": "{{count}}x Ficha de Bronce",
-        "subtext_other": "{{count}}x Fichas de Bronce",
-        "badge": "🎰 GACHA BRONCE"
-      },
-      "silver": {
-        "title": "Giro Gacha Plata",
-        "subtext_one": "{{count}}x Ficha de Plata",
-        "subtext_other": "{{count}}x Fichas de Plata",
-        "badge": "🎰 GACHA PLATA"
-      },
-      "gold": {
-        "title": "Giro Gacha Oro",
-        "subtext_one": "{{count}}x Ficha Dorada",
-        "subtext_other": "{{count}}x Fichas Doradas",
-        "badge": "🎰 GACHA ORO"
-      },
-      "mythic": {
-        "title": "Giro Gacha Mítico",
-        "subtext_one": "{{count}}x Ficha Iridium",
-        "subtext_other": "{{count}}x Fichas Iridium",
-        "badge": "🎰 GACHA MÍTICO"
-      }
-    },
-    "coins": {
-      "title": "KilluCoins",
-      "amount": "+{{amount}} KC",
-      "copper": "🪙 COBRE",
-      "silver": "🪙 PLATA",
-      "gold": "🪙 ORO",
-      "emerald": "💎 ESMERALDA"
-    }
-  },
   "api_errors": {
     "network": "No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.",
     "invalid_response": "El servidor respondió algo inesperado. Recarga la página e inténtalo de nuevo.",
@@ -3261,9 +3187,17 @@
       "daily": "Misiones Diarias"
     }
   },
-  "player_stats": {
-    "no_data": "Sin datos",
-    "unavailable_title": "Estadísticas no disponibles",
-    "unavailable_desc": "No se pudieron cargar tus estadísticas. Comprueba tu conexión e inténtalo de nuevo en unos minutos."
+  "coming_soon": {
+    "badge": "Próximamente",
+    "description": "Aún estamos preparando esta parte de la web. La activaremos en cuanto esté lista.",
+    "gacha": "Gacha de KilluCoins",
+    "rankings": "Rankings globales",
+    "minecraft_link": "Vincular tu cuenta de Minecraft",
+    "launcher_demo": "Demo del launcher",
+    "player_stats": "Estadísticas de juego",
+    "prestige": "Prestigios",
+    "link_microsoft": "Con Microsoft",
+    "link_server_code": "Código del servidor",
+    "link_bot_code": "Código del bot"
   }
 }

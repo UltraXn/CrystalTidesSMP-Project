@@ -4,6 +4,7 @@ import { MotionConfig, LazyMotion, domAnimation } from 'framer-motion';
 import LazyWrapper from './components/Utils/LazyWrapper';
 import { SidebarProvider } from './context/SidebarContext';
 import RootLayout from './components/Layout/RootLayout';
+import { FEATURES } from './config/features';
 
 // Static Pages
 import Home from './pages/Home';
@@ -17,6 +18,7 @@ const ResetPassword = lazy(() => import('./pages/ResetPassword'));
 const Verify = lazy(() => import('./pages/Verify'));
 const Maintenance = lazy(() => import('./pages/Maintenance'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const ComingSoonPage = lazy(() => import('./pages/ComingSoonPage'));
 
 const PublicProfile = lazy(() => import('./pages/PublicProfile'));
 const Account = lazy(() => import('./pages/Account'));
@@ -36,7 +38,6 @@ const Support = lazy(() => import('./pages/Support'));
 const TicketDetail = lazy(() => import('./pages/TicketDetail'));
 const PolicyPage = lazy(() => import('./pages/PolicyPage'));
 const Wiki = lazy(() => import('./pages/Wiki'));
-const AboutRedesign = lazy(() => import('./pages/AboutRedesign'));
 const LauncherPage = lazy(() => import('./pages/LauncherPage'));
 const Rules = lazy(() => import('./pages/Rules'));
 const Donors = lazy(() => import('./pages/Donors'));
@@ -120,7 +121,7 @@ const router = createBrowserRouter([
         path: 'gacha',
         element: (
           <LazyWrapper>
-            <Gacha />
+            {FEATURES.gacha ? <Gacha /> : <ComingSoonPage titleKey="coming_soon.gacha" />}
           </LazyWrapper>
         ),
       },
@@ -234,7 +235,7 @@ const router = createBrowserRouter([
         path: 'about-redesign',
         element: (
           <LazyWrapper>
-            <AboutRedesign />
+            <ComingSoonPage titleKey="coming_soon.launcher_demo" />
           </LazyWrapper>
         ),
       },
@@ -251,7 +252,11 @@ const router = createBrowserRouter([
         path: 'verify',
         element: (
           <LazyWrapper>
-            <Verify />
+            {FEATURES.minecraftLink ? (
+              <Verify />
+            ) : (
+              <ComingSoonPage titleKey="coming_soon.minecraft_link" />
+            )}
           </LazyWrapper>
         ),
       },
@@ -314,7 +319,7 @@ const router = createBrowserRouter([
         path: 'rankings',
         element: (
           <LazyWrapper>
-            <Rankings />
+            {FEATURES.rankings ? <Rankings /> : <ComingSoonPage titleKey="coming_soon.rankings" />}
           </LazyWrapper>
         ),
       },

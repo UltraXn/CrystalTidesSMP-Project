@@ -247,27 +247,6 @@ export const useGachaBalance = (userId?: string) => {
   });
 };
 
-export const useLinkMicrosoftAccount = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ uuid, nick }: { uuid: string; nick: string }) => {
-      const { error } = await supabase.auth.updateUser({
-        data: {
-          minecraft_uuid: uuid,
-          minecraft_nick: nick,
-          is_premium: true,
-        },
-      });
-      if (error) throw error;
-      return { success: true, uuid, nick };
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.LINK_STATUS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.PLAYER_STATS] });
-    },
-  });
-};
-
 export const useUnlinkAccount = () => {
   const queryClient = useQueryClient();
   return useMutation({

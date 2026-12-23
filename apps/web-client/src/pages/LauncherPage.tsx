@@ -1,6 +1,7 @@
-import { useState, useCallback, type ReactNode } from 'react';
+import { useState, useCallback } from 'react';
 import { useSEO } from '../hooks/useSEO';
 import { useTranslation } from 'react-i18next';
+import { ComingSoonBadge } from '../components/UI/ComingSoon';
 import {
   Download,
   Zap,
@@ -223,14 +224,6 @@ function GallerySection() {
         ))}
       </div>
     </section>
-  );
-}
-
-function ComingSoonBadge({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <span className="bg-white/8 shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold text-gray-300">
-      {children}
-    </span>
   );
 }
 

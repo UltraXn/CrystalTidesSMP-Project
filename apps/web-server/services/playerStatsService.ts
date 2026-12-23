@@ -10,14 +10,15 @@ export interface PlayerStats {
   mob_kills: number;
   deaths: number;
   money: string;
-  blocks_mined: string;
-  blocks_placed: string;
+  /** Null when nobody measures them for this player, which is not the same as zero. */
+  blocks_mined: string | null;
+  blocks_placed: string | null;
   member_since: string;
   raw_id?: number;
   raw_playtime?: number;
   raw_kills?: number;
-  raw_blocks_mined?: number;
-  raw_blocks_placed?: number;
+  raw_blocks_mined?: number | null;
+  raw_blocks_placed?: number | null;
   raw_rank?: string;
   raw_money?: number;
   is_top1_constructor?: boolean;
@@ -66,6 +67,16 @@ interface VaultBalanceRow extends RowDataPacket {
   vault_balance_str: string | null;
 }
 
+interface BlockCountRow extends RowDataPacket {
+  blocks_mined?: number | null;
+  blocks_placed?: number | null;
+}
+
+interface BlockCounts {
+  mined: number | null;
+  placed: number | null;
+}
+
 interface LuckPermsUserRow extends RowDataPacket {
   primary_group: string | null;
 }
@@ -82,7 +93,6 @@ interface RankInfo {
 const CONSTANTS = {
   DEFAULT_RANK: 'default',
   DEFAULT_RANK_IMAGE: 'user.png',
-  ZERO_STAT: '0',
   UUID_REGEX: /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
   PERMISSION_PREFIX: 'group.',
 } as const;
@@ -265,6 +275,29 @@ export const getMoney = async (uuid: string): Promise<number> => {
     return 0;
   }
 };
+
+/**
+ * Plan does not count blocks: CrystalCore does, in the row of each linked account.
+ * `SELECT *` because the linked_accounts of older databases has no such columns.
+ */
+const getBlockCounts = async (uuid: string): Promise<BlockCounts> => {
+  try {
+    const [[account]] = await db.query<BlockCountRow[]>(
+      'SELECT * FROM linked_accounts WHERE minecraft_uuid = ? LIMIT 1',
+      [uuid],
+    );
+    return {
+      mined: account?.blocks_mined ?? null,
+      // CrystalCore only counts them in memory, so for now the column keeps its default, 0.
+      placed: account?.blocks_placed || null,
+    };
+  } catch (error) {
+    console.error('BlockCounts Error', error);
+    return { mined: null, placed: null };
+  }
+};
+
+const formatCount = (count: number | null): string | null => count?.toString() ?? null;
 
 const getLuckPermsGroups = async (uuid: string): Promise<string[]> => {
   try {
@@ -470,10 +503,11 @@ export const getPlayerStats = async (usernameFragment: string): Promise<PlayerSt
 
   const { uuid, name: resolvedName, id: planUserId, registered } = user;
 
-  const [sessionStats, killStats, moneyStats, lpGroups, benchmarks] = await Promise.all([
+  const [sessionStats, killStats, moneyStats, blocks, lpGroups, benchmarks] = await Promise.all([
     getSessionStats(planUserId),
     getPvpKills(uuid),
     getMoney(uuid),
+    getBlockCounts(uuid),
     getLuckPermsGroups(uuid),
     getServerBenchmarks(),
   ]);
@@ -511,14 +545,14 @@ export const getPlayerStats = async (usernameFragment: string): Promise<PlayerSt
     mob_kills: sessionStats.mobs ?? 0,
     deaths: sessionStats.deaths ?? 0,
     money: formatMoneyCompact(moneyStats),
-    blocks_mined: CONSTANTS.ZERO_STAT,
-    blocks_placed: CONSTANTS.ZERO_STAT,
+    blocks_mined: formatCount(blocks.mined),
+    blocks_placed: formatCount(blocks.placed),
     member_since: new Date(registered).toLocaleDateString('es-ES'),
     raw_id: planUserId,
     raw_playtime: playtimeMs,
     raw_kills: killStats,
-    raw_blocks_mined: 0,
-    raw_blocks_placed: 0,
+    raw_blocks_mined: blocks.mined,
+    raw_blocks_placed: blocks.placed,
     raw_rank: rankData.name,
     raw_money: moneyStats,
     is_top1_constructor: false,

@@ -11,10 +11,13 @@ import {
 } from 'recharts';
 import { useTranslation } from 'react-i18next';
 
+type BlockCount = number | string | null | undefined;
+
 interface PlaystyleRadarProps {
   stats: {
-    blocksPlaced: number;
-    blocksMined: number;
+    /** Null when nobody measures them. */
+    blocksPlaced: BlockCount;
+    blocksMined: BlockCount;
     kills: number;
     mobKills: number;
     playtimeHours: number;
@@ -42,13 +45,19 @@ const getTopRelativeScore = (val: number, top1Val?: number, isTop1?: boolean) =>
   return Math.min(99, Math.max(10, Math.round((val / benchmark) * 100)));
 };
 
+/** The blocks that are measured, or null when none is. */
+const sumBlocks = (...counts: BlockCount[]): number | null => {
+  const measured = counts.filter((count) => count !== null && count !== undefined);
+  return measured.length > 0 ? measured.reduce<number>((sum, n) => sum + Number(n), 0) : null;
+};
+
 const PlaystyleRadarFinal: React.FC<Readonly<PlaystyleRadarProps>> = ({ stats }) => {
   const { t } = useTranslation();
 
   // 1. Constructor: Bloques Minados + Colocados
-  const blocksTotal = (stats.blocksPlaced || 0) + (stats.blocksMined || 0);
+  const blocksTotal = sumBlocks(stats.blocksPlaced, stats.blocksMined);
   const scoreConstructor = getTopRelativeScore(
-    blocksTotal,
+    blocksTotal ?? 0,
     stats.top1ConstructorScore ?? 100000,
     stats.isTop1Constructor,
   );
@@ -185,8 +194,14 @@ const PlaystyleRadarFinal: React.FC<Readonly<PlaystyleRadarProps>> = ({ stats })
               <span className="truncate">{item.subject}</span>
             </div>
             <div className="text-xs font-black text-white">
-              {item.rawPoints.toLocaleString()}{' '}
-              <span className="text-[10px] font-normal text-gray-400">pts</span>
+              {item.rawPoints === null ? (
+                t('account.stats.no_data')
+              ) : (
+                <>
+                  {item.rawPoints.toLocaleString()}{' '}
+                  <span className="text-[10px] font-normal text-gray-400">pts</span>
+                </>
+              )}
             </div>
           </div>
         ))}

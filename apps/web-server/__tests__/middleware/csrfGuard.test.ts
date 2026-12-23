@@ -1,6 +1,7 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
+import * as logService from '../../services/logService.js';
 
 const FOREIGN = 'https://evil.example';
 const OWN = 'https://crystaltidessmp.net';
@@ -83,6 +84,117 @@ describe('the www host, which serves the same site', () => {
 
     expect(write.status).toBe(403);
     expect(read.headers['access-control-allow-origin']).toBeUndefined();
+  });
+});
+
+describe('the crash reports of Launcher Lite', () => {
+  const CRASH_REPORT = '/api/launcher/crash-report';
+  const report = { crashType: 'OUT_OF_MEMORY', title: 'Out of memory' };
+  const preflight = (path: string, origin: string) =>
+    request(app).options(path).set({
+      Origin: origin,
+      'Access-Control-Request-Method': 'POST',
+      'Access-Control-Request-Headers': 'content-type',
+    });
+  const send = (path: string, origin: string) =>
+    request(app).post(path).set({ Origin: origin, 'Sec-Fetch-Site': 'cross-site' });
+
+  beforeEach(() => {
+    vi.spyOn(logService, 'createLog').mockResolvedValue(null);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  describe.each(['http://tauri.localhost', 'tauri://localhost'])('from %s', (origin) => {
+    it('passes the preflight, without credentials', async () => {
+      const res = await preflight(CRASH_REPORT, origin);
+
+      expect(res.headers['access-control-allow-origin']).toBe(origin);
+      expect(res.headers['access-control-allow-methods']).toBe('POST');
+      expect(res.headers['access-control-allow-headers']).toBe('Content-Type');
+      expect(res.headers['access-control-allow-credentials']).toBeUndefined();
+    });
+
+    it('stores the report and lets the launcher read the answer', async () => {
+      const res = await send(CRASH_REPORT, origin).send(report);
+
+      expect(res.status).toBe(201);
+      expect(res.headers['access-control-allow-origin']).toBe(origin);
+      expect(logService.createLog).toHaveBeenCalledOnce();
+    });
+
+    it('still validates the report', async () => {
+      const res = await send(CRASH_REPORT, origin).send({ ...report, title: '' });
+
+      expect(res.status).toBe(400);
+    });
+
+    it.each(['/api/auth/register', '/api/launcher', `${CRASH_REPORT}/other`, '/api/suggestions'])(
+      'is refused on %s',
+      async (path) => {
+        const allowed = await preflight(path, origin);
+        const write = await send(path, origin).send(report);
+
+        expect(allowed.headers['access-control-allow-origin']).toBeUndefined();
+        expect(write.status).toBe(403);
+        expect(write.headers['access-control-allow-origin']).toBeUndefined();
+      },
+    );
+
+    it('cannot read other routes', async () => {
+      const res = await request(app).get('/api/launcher/versions').set({ Origin: origin });
+
+      expect(res.headers['access-control-allow-origin']).toBeUndefined();
+    });
+  });
+
+  it.each([
+    FOREIGN,
+    'null',
+    'https://tauri.localhost',
+    'http://tauri.localhost:8080',
+    'http://tauri.localhost.evil.example',
+  ])('are refused from %s', async (origin) => {
+    const allowed = await preflight(CRASH_REPORT, origin);
+    const write = await send(CRASH_REPORT, origin).send(report);
+
+    expect(allowed.headers['access-control-allow-origin']).toBeUndefined();
+    expect(write.status).toBe(403);
+    expect(logService.createLog).not.toHaveBeenCalled();
+  });
+
+  it('keep the usual rules for the website', async () => {
+    const res = await preflight(CRASH_REPORT, OWN);
+
+    expect(res.headers['access-control-allow-origin']).toBe(OWN);
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+  });
+});
+
+describe('the origins of local development', () => {
+  const LOCAL = ['http://localhost:3000', 'http://localhost:5173'];
+  const originsIn = async (environment: string) => {
+    vi.stubEnv('NODE_ENV', environment);
+    vi.resetModules();
+    return (await import('../../middleware/csrfGuard.js')).ALLOWED_ORIGINS;
+  };
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it('are refused in production', async () => {
+    const origins = await originsIn('production');
+
+    expect(origins).toContain(OWN);
+    expect(origins.filter((origin) => !origin.startsWith('https://'))).toEqual([]);
+  });
+
+  it('are allowed anywhere else', async () => {
+    expect(await originsIn('development')).toEqual(expect.arrayContaining(LOCAL));
   });
 });
 

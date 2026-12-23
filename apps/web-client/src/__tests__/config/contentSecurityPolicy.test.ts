@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 /** nginx serves the HTML of the site, so its file is the policy visitors get. */
@@ -25,6 +25,23 @@ describe('Content-Security-Policy of the site', () => {
     expect(scripts).not.toContain("'unsafe-eval'");
     // Hosts with JSONP or old libraries, like www.google.com, let an injected tag run anything.
     expect(scripts.filter((source) => source.includes('//'))).toEqual([]);
+  });
+
+  it('blocks nothing the static pages need, such as the one Microsoft sends players back to', () => {
+    const folder = new URL('../../../public/', import.meta.url);
+    const pages = readdirSync(folder).filter((name) => name.endsWith('.html'));
+
+    expect(pages).toContain('ms-callback.html');
+    for (const page of pages) {
+      const html = readFileSync(new URL(page, folder), 'utf8');
+      const scripts = [...html.matchAll(/<script\b([^>]*)>([^<]*)/gi)];
+      expect(scripts.length).toBeGreaterThan(0);
+      for (const [, attributes, inline] of scripts) {
+        expect(attributes).toMatch(/src="\/[^/"]+"/);
+        expect(inline.trim()).toBe('');
+      }
+      expect(html).not.toMatch(/\son\w+=|javascript:/i);
+    }
   });
 
   // None of these falls back to default-src, except object-src.

@@ -6,11 +6,13 @@ export interface PlayerStats {
   mob_kills: number;
   deaths: number;
   money: string | number;
-  blocks_mined: string | number;
-  blocks_placed: string | number;
+  /** Null when nobody measures them for this player, which is not the same as zero. */
+  blocks_mined: string | number | null;
+  blocks_placed: string | number | null;
   raw_playtime?: number;
   raw_kills?: number;
-  raw_blocks_mined?: number;
+  raw_blocks_mined?: number | null;
+  raw_blocks_placed?: number | null;
   raw_rank?: string;
   raw_money?: number;
   is_top1_constructor?: boolean;
