@@ -15,6 +15,7 @@ on:
       - eslint.config.js
       - .github/workflows/ci-web.yml
       - docs/api/openapi.json
+      - deploy/nginx/**
   pull_request:
     branches: [main, develop]
     paths:
@@ -29,6 +30,7 @@ on:
       - eslint.config.js
       - .github/workflows/ci-web.yml
       - docs/api/openapi.json
+      - deploy/nginx/**
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -5,6 +5,7 @@ export const ALLOWED_ORIGINS = [
   'https://crystaltides.net',
   'https://api.crystaltides.net',
   'https://crystaltidessmp.net',
+  'https://www.crystaltidessmp.net', // Caddy serves the site here too, without redirecting
   'https://api.crystaltidessmp.net',
   'http://localhost:3000', // Local development
   'http://localhost:5173', // Vite default

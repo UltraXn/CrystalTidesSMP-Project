@@ -53,6 +53,39 @@ describe('rejectCrossSiteWrites (CSRF)', () => {
   });
 });
 
+describe('the www host, which serves the same site', () => {
+  const WWW = 'https://www.crystaltidessmp.net';
+
+  it('may write', async () => {
+    const res = await register().set({ Origin: WWW, 'Sec-Fetch-Site': 'same-site' }).send({});
+
+    expect(res.status).toBe(400);
+  });
+
+  it('may read the answers and send the cookie of the second factor', async () => {
+    const res = await request(app)
+      .options('/api/admin/access')
+      .set({ Origin: WWW, 'Access-Control-Request-Method': 'GET' });
+
+    expect(res.headers['access-control-allow-origin']).toBe(WWW);
+    expect(res.headers['access-control-allow-credentials']).toBe('true');
+  });
+
+  it.each([
+    'http://www.crystaltidessmp.net',
+    'https://www.crystaltidessmp.net.evil.example',
+    'https://evil-crystaltidessmp.net',
+    'https://panel.crystaltidessmp.net',
+    'https://www.crystaltidessmp.net:8443',
+  ])('does not open the door to %s', async (origin) => {
+    const write = await register().set({ Origin: origin, 'Sec-Fetch-Site': 'same-site' }).send({});
+    const read = await request(app).get('/api/gacha/tiers').set({ Origin: origin });
+
+    expect(write.status).toBe(403);
+    expect(read.headers['access-control-allow-origin']).toBeUndefined();
+  });
+});
+
 describe('form-encoded bodies', () => {
   afterEach(() => {
     vi.restoreAllMocks();
