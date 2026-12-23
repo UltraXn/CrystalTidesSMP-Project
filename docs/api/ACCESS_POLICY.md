@@ -107,6 +107,44 @@ bastaba con el rol, que podía llevar 60 s en caché.
 | `POST /api/uploads/image` (`content`, `admin-assets`) †      | personal                                            | `news.manage` o `settings.write`           |
 | `POST /api/uploads/image` (`medals`) †                       | personal                                            | `settings.write`                           |
 
+## Controles transversales
+
+- **Auditoría.** Cada cambio hecho con un permiso deja en `system_logs` una entrada
+  `ADMIN/ACTION_EXECUTED`: quién, permiso, método y ruta, resultado (`ok`, `failed` o `aborted`),
+  estado HTTP, IP e identificador de la solicitud (`X-Request-Id`). Nunca el cuerpo ni la sesión.
+  También cuenta actuar sobre lo ajeno en las rutas personales. Las lecturas no se registran, y las
+  denegaciones quedan como `SECURITY/FORBIDDEN_ACTION`.
+- **Límites por persona.** Consola y baneos comparten 60 órdenes cada 10 minutos; mods, 20 por hora;
+  imágenes, 30 por hora; códigos de 2FA, 5 cada 15 minutos.
+- **Archivos.** El permiso y el 2FA se comprueban antes de leer un mod. En `uploads/image` el
+  destino viaja dentro del formulario, así que la imagen (6 MB como máximo) se recibe en memoria y
+  el permiso se comprueba antes de guardarla.
+- **Orígenes.** La lista está en `middleware/csrfGuard.ts`. Un subdominio nuevo que sirva la web
+  tiene que añadirse ahí.
+- **Medallas.** Se guardan en `profiles.medals`, que solo escribe el servidor. Antes iban en
+  `user_metadata`, que cada cuenta puede editar.
+- **Base de datos.** `20261222_lock_reward_tables.sql` cierra a los clientes las tablas del gacha y
+  la función de prestigio. Lo comprueba `reward-access.integration.test.ts`.
+
+### Medallas concedidas antes de este cambio
+
+Siguen en `user_metadata` y dejan de mostrarse en el perfil público. No se copian solas, porque no
+se puede saber cuáles se puso la propia cuenta. Esta consulta, solo de lectura, las compara con lo
+que se concedió desde el panel; las legítimas se vuelven a conceder desde ahí:
+
+```sql
+SELECT u.id, p.username, u.raw_user_meta_data -> 'medals' AS en_metadatos, p.medals AS en_perfil,
+       (SELECT l.details FROM public.system_logs l
+        WHERE l.action = 'UPDATE_METADATA' AND l.details LIKE '%' || u.id || '%medals%'
+        ORDER BY l.created_at DESC LIMIT 1) AS ultima_concesion
+FROM auth.users u JOIN public.profiles p ON p.id = u.id
+WHERE jsonb_array_length(CASE jsonb_typeof(u.raw_user_meta_data -> 'medals')
+        WHEN 'array' THEN u.raw_user_meta_data -> 'medals' ELSE '[]' END) > 0;
+```
+
+`system_logs` solo conserva `LOG_RETENTION_DAYS` (90 días), así que una concesión antigua puede no
+aparecer.
+
 ## Resto de rutas
 
 - **Personales** (31): solo los datos de quien abre la sesión. Ya no aceptan la clave del bot.
