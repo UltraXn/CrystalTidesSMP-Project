@@ -47,8 +47,8 @@ rompe la suite.
 
 Acceso anterior: **admin** = `admin`, `developer` y las cuentas propietarias; **personal** = las
 anteriores más `helper`, `staff`, `mod` y `moderator`. «2FA» indica que ya lo exigía. Ahora lo
-exigen todas. Las marcadas con † no estaban en la matriz y su permiso es una clasificación por
-confirmar.
+exigen todas. Las marcadas con † no estaban en la matriz. El responsable aprobó su permiso el 22 de
+diciembre de 2026.
 
 | Ruta                                                                       | Antes                 | Ahora                            |
 | -------------------------------------------------------------------------- | --------------------- | -------------------------------- |

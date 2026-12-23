@@ -59,6 +59,8 @@ describe('Two-Factor Authentication Service', () => {
   });
 
   it.each([
+    ['an absent token', null],
+    ['an empty token', ''],
     ['garbage', 'invalid-jwt-token-string'],
     [
       // Signed by the previous version: without a session or a factor to compare
