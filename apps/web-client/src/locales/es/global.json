@@ -3076,7 +3076,7 @@
   "news_article": {
     "not_found_title": "Noticia no encontrada",
     "not_found_desc": "El artículo que buscas no existe o fue retirado.",
-    "default_desc": "Noticias y parches oficiales de CrystalTides SMP Java 1.21+.",
+    "default_desc": "Noticias y parches oficiales de CrystalTides SMP Java {{serverVersion}}.",
     "back_to_news": "Volver a Noticias",
     "discuss_prompt": "¿Quieres comentar esta actualización con la comunidad?",
     "open_forum_thread": "Ver hilo en el Foro",
@@ -3243,6 +3243,7 @@
     }
   },
   "player_stats": {
+    "no_data": "Sin datos",
     "unavailable_title": "Estadísticas no disponibles",
     "unavailable_desc": "No se pudieron cargar tus estadísticas. Comprueba tu conexión e inténtalo de nuevo en unos minutos."
   }

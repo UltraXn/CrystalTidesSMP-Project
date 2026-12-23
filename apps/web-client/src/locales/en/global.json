@@ -3076,7 +3076,7 @@
   "news_article": {
     "not_found_title": "Article not found",
     "not_found_desc": "The article you are looking for does not exist or has been removed.",
-    "default_desc": "Official news and patch notes for CrystalTides SMP Java 1.21+.",
+    "default_desc": "Official news and patch notes for CrystalTides SMP Java {{serverVersion}}.",
     "back_to_news": "Back to News",
     "discuss_prompt": "Want to discuss this update with the community?",
     "open_forum_thread": "View Forum Thread",
@@ -3243,6 +3243,7 @@
     }
   },
   "player_stats": {
+    "no_data": "No data",
     "unavailable_title": "Stats unavailable",
     "unavailable_desc": "We could not load your stats. Check your connection and try again in a few minutes."
   }

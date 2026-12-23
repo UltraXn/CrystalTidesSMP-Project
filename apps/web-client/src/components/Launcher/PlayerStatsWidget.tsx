@@ -18,8 +18,8 @@ interface PlayerStatsData {
   money: string;
   weekly_kc_earned: string;
   gacha_spins_weekly: number;
-  blocks_mined?: number;
-  blocks_placed?: number;
+  blocks_mined?: number | string;
+  blocks_placed?: number | string;
   streak_days?: number;
   member_since: string;
   is_top1_constructor?: boolean;
@@ -129,6 +129,7 @@ const parseMoneyNum = (moneyStr: string): number => {
 
 const getTopRelativeScore = (val: number, top1Val?: number, isTop1?: boolean): number => {
   if (isTop1) return 100;
+  if (val <= 0) return 0;
   const benchmark = Math.max(top1Val ?? 100000, 100);
   return Math.min(99, Math.max(10, Math.round((val / benchmark) * 100)));
 };
@@ -147,6 +148,7 @@ const getRadarCoordinates = (index: number, scorePercent: number) => {
 };
 
 const SPACE_BETWEEN = 'space-between';
+const REQUEST_TIMEOUT_MS = 15_000;
 
 const PRESTIGE_TIER_BASE: Record<
   number,
@@ -272,8 +274,15 @@ const PRESTIGE_TABS_CONFIG: Record<ArchetypeKey, { label: string; icon: string }
   explorador: { label: 'Explorador', icon: getMcItemUrl('Recovery_Compass.png') },
 };
 
-function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
-  const blocksVal = (stats?.blocks_mined ?? 0) + (stats?.blocks_placed ?? 0);
+/** Blocks mined and placed, or `null` when the API does not report them. It may send text. */
+const readBlocks = (stats?: PlayerStatsData): number | null =>
+  stats?.blocks_mined === undefined && stats?.blocks_placed === undefined
+    ? null
+    : Number(stats.blocks_mined ?? 0) + Number(stats.blocks_placed ?? 0);
+
+function buildAxes(stats: PlayerStatsData, noData: string): PentagonAxis[] {
+  const blocks = readBlocks(stats);
+  const blocksVal = blocks ?? 0;
   const scoreConstructor = getTopRelativeScore(
     blocksVal,
     stats?.top1_constructor_score ?? 100000,
@@ -318,7 +327,7 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
     {
       key: 'constructor',
       label: 'Constructor',
-      value: `${(blocksVal / 1000).toFixed(1)}k`,
+      value: blocks === null ? noData : `${(blocksVal / 1000).toFixed(1)}k`,
       score: scoreConstructor,
       rawPoints: blocksVal,
       icon: (
@@ -348,7 +357,7 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
     {
       key: 'mercader',
       label: 'Mercader',
-      value: stats?.money ?? '0 KC',
+      value: stats.money ?? noData,
       score: scoreMercader,
       rawPoints: merchantLogPoints,
       icon: (
@@ -363,7 +372,7 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
     {
       key: 'constancia',
       label: 'Constancia',
-      value: `${streakVal} días`,
+      value: stats.streak_days === undefined ? noData : `${streakVal} días`,
       score: scoreConstancia,
       rawPoints: streakPoints,
       icon: (
@@ -394,7 +403,7 @@ function buildAxes(stats?: PlayerStatsData): PentagonAxis[] {
 }
 
 function buildCareerTracks(stats?: PlayerStatsData): CareerTrack[] {
-  const blocksVal = (stats?.blocks_mined ?? 0) + (stats?.blocks_placed ?? 0);
+  const blocksVal = readBlocks(stats) ?? 0;
   const killsVal = stats?.kills ?? 0;
   const mobKillsVal = stats?.mob_kills ?? 0;
   const combatPoints = killsVal * 15 + mobKillsVal;
@@ -1439,8 +1448,10 @@ export function PlayerStatsWidget({ username }: Readonly<PlayerStatsWidgetProps>
   const queryClient = useQueryClient();
   const { data: stats, isError } = useQuery<PlayerStatsData>({
     queryKey: ['playerStats', username],
-    queryFn: async () => {
-      const res = await fetch(`${API_URL}/player-stats/${encodeURIComponent(username ?? '')}`);
+    queryFn: async ({ signal }) => {
+      const res = await fetch(`${API_URL}/player-stats/${encodeURIComponent(username ?? '')}`, {
+        signal: AbortSignal.any([signal, AbortSignal.timeout(REQUEST_TIMEOUT_MS)]),
+      });
       if (!res.ok) throw new Error('Failed to fetch player stats');
       const data = await res.json();
       if (data.success && data.data) return data.data;
@@ -1451,7 +1462,8 @@ export function PlayerStatsWidget({ username }: Readonly<PlayerStatsWidgetProps>
 
   if (!username) return null;
 
-  if (isError) {
+  // A failed refresh keeps the last stats that did load.
+  if (isError && !stats) {
     return (
       <div
         style={{
@@ -1488,7 +1500,7 @@ export function PlayerStatsWidget({ username }: Readonly<PlayerStatsWidgetProps>
     );
   }
 
-  const axes = buildAxes(stats);
+  const axes = buildAxes(stats, t('player_stats.no_data'));
   const careerTracks = buildCareerTracks(stats);
   const isCurrentCategoryTop1 = getArchetypeTop1Status(stats, prestigeTab);
   const currentPrestigeLevel = getArchetypePrestigeLevel(stats, prestigeTab);

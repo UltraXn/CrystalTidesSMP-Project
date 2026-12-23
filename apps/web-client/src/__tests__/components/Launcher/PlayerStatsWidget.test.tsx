@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderWithProviders } from '@/utils/test-utils';
 import { PlayerStatsWidget } from '@/components/Launcher/PlayerStatsWidget';
 import { API_URL } from '@/utils/apiConfig';
@@ -44,7 +45,7 @@ const zeroStats = {
   member_since: '14 de Febrero, 2026',
 };
 
-const mockFetchOk = (data: typeof fullStats) =>
+const mockFetchOk = (data: object) =>
   vi.fn().mockImplementation(() =>
     Promise.resolve({
       ok: true,
@@ -71,7 +72,10 @@ describe('PlayerStatsWidget Component', () => {
       expect(screen.getByText(/Aventurero/i)).toBeInTheDocument();
       expect(screen.getByText('154 Kills')).toBeInTheDocument();
     });
-    expect(global.fetch).toHaveBeenCalledWith(`${API_URL}/player-stats/Steve`);
+    expect(global.fetch).toHaveBeenCalledWith(
+      `${API_URL}/player-stats/Steve`,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 
   it('renders the 5 pentagon radar axes (Constructor, Luchador, Mercader, Constancia, Explorador)', async () => {
@@ -103,6 +107,51 @@ describe('PlayerStatsWidget Component', () => {
     expect(screen.queryByText('154 Kills')).not.toBeInTheDocument();
   });
 
+  it('says which stats the API does not report, and draws no activity for a zero', async () => {
+    // An absent field, as JSON sends it: `undefined` is left out.
+    const unmeasured = {
+      blocks_mined: undefined,
+      blocks_placed: undefined,
+      streak_days: undefined,
+    };
+    global.fetch = mockFetchOk({ ...zeroStats, ...unmeasured });
+
+    const { container } = renderWithProviders(<PlayerStatsWidget username="Zero" />);
+
+    expect(await screen.findAllByText('Sin datos')).toHaveLength(2);
+    expect(screen.queryByText('0.0k')).not.toBeInTheDocument();
+    expect(screen.queryByText('0 días')).not.toBeInTheDocument();
+    const shapes = [...container.querySelectorAll('polygon')].map((el) =>
+      el.getAttribute('points'),
+    );
+    expect(shapes).toContain(Array(5).fill('130,108').join(' '));
+  });
+
+  it('adds up blocks that arrive as text', async () => {
+    global.fetch = mockFetchOk({ ...fullStats, blocks_mined: '1500', blocks_placed: '500' });
+
+    renderWithProviders(<PlayerStatsWidget username="Steve" />);
+
+    expect(await screen.findByText('2.0k')).toBeInTheDocument();
+  });
+
+  it('keeps the last stats when a refresh fails', async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    renderWithProviders(
+      <QueryClientProvider client={queryClient}>
+        <PlayerStatsWidget username="Steve" />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('154 Kills');
+
+    global.fetch = vi.fn().mockRejectedValue(new Error('Network Error'));
+    await act(() => queryClient.refetchQueries());
+
+    expect(global.fetch).toHaveBeenCalled();
+    expect(screen.getByText('154 Kills')).toBeInTheDocument();
+    expect(screen.queryByText(/Estadísticas no disponibles/i)).not.toBeInTheDocument();
+  });
+
   it('shows no numbers while the stats are loading', () => {
     global.fetch = vi.fn().mockReturnValue(new Promise(() => {}));
 
@@ -124,6 +173,9 @@ describe('PlayerStatsWidget Component', () => {
     expect(screen.queryByText(/Radar de Estilo de Juego/i)).not.toBeInTheDocument();
     expect(screen.queryByText('154 Kills')).not.toBeInTheDocument();
     expect(screen.queryByText(/63\.6k/)).not.toBeInTheDocument();
-    expect(global.fetch).toHaveBeenCalledWith(`${API_URL}/player-stats/Alex`);
+    expect(global.fetch).toHaveBeenCalledWith(
+      `${API_URL}/player-stats/Alex`,
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
   });
 });
