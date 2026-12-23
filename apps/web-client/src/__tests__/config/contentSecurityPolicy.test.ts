@@ -48,6 +48,12 @@ describe('Content-Security-Policy of the site', () => {
     );
   });
 
+  it('shows the images of other sites and the textures inside the 3D models', () => {
+    // Avatars of Discord and Twitch, Ko-fi, wiki icons and the banners of the news.
+    expect(directives.get('img-src')).toEqual(["'self'", 'data:', 'https:', 'blob:']);
+    expect(directives.get('connect-src')).toEqual(expect.arrayContaining(['data:', 'blob:']));
+  });
+
   it('is repeated wherever a location sets its own headers, which drops the inherited ones', () => {
     const locations = NGINX.split(/^ {4}location /m).slice(1);
     const withOwnHeaders = locations.filter((block) =>
