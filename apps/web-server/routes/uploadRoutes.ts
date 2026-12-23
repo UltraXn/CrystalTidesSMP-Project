@@ -1,6 +1,8 @@
 import express from 'express';
 import multer from 'multer';
 import { authenticateHumanSession, sendAccessDenied } from '../middleware/authMiddleware.js';
+import { FileTypeError, receiveFile } from '../middleware/fileUpload.js';
+import { auditOperation } from '../services/auditService.js';
 import { authorizeAny } from '../services/authorizationService.js';
 import { imageUploadLimiter } from '../middleware/rateLimitMiddleware.js';
 import {
@@ -25,7 +27,7 @@ const upload = multer({
     if (/^image\/(png|jpe?g|gif|webp|avif)$/.test(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error('Invalid file type. Only image files are allowed.'));
+      cb(new FileTypeError('Invalid file type. Only image files are allowed.'));
     }
   },
 });
@@ -43,7 +45,7 @@ router.post(
   '/image',
   authenticateHumanSession,
   imageUploadLimiter,
-  upload.single('file'),
+  receiveFile(upload.single('file')),
   validate(uploadImageSchema),
   async (req, res) => {
     try {
@@ -57,6 +59,7 @@ router.post(
       if (permissions) {
         const access = await authorizeAny(req, permissions);
         if (!access.granted) return sendAccessDenied(res, access.code);
+        auditOperation(req, res, access.permission);
       }
 
       const result = await uploadImage({

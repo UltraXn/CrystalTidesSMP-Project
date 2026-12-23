@@ -122,7 +122,7 @@ export const gachaRollLimiter = createLimiter({
 });
 
 /**
- * Admin Console Limiter - 60 queued commands per 10 minutes per admin.
+ * Admin Console Limiter - 60 queued commands per 10 minutes per admin, bans included.
  * The Discord chat bridge (service role) relays every message, so it is only
  * bound by the general limiter.
  */

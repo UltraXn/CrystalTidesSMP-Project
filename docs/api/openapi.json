@@ -1721,7 +1721,14 @@
           "400": {
             "description": "Entrada inválida",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/MessageError" } }
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/MessageError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
             }
           },
           "401": {
@@ -1741,6 +1748,12 @@
                   ]
                 }
               }
+            }
+          },
+          "413": {
+            "description": "Archivo demasiado grande",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
             }
           },
           "429": {

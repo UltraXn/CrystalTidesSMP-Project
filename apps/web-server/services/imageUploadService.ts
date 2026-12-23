@@ -121,8 +121,10 @@ export const uploadImage = async ({
   }
 
   // 3. Magic-byte detection — the ONLY trusted type signal
+  //    Models are only for site content: in the other buckets anybody could host
+  //    any JSON document as if it were an image.
   const detected = detectImageType(buffer);
-  if (!detected) {
+  if (!detected || (!rule.permissions && !detected.contentType.startsWith('image/'))) {
     throw new UploadValidationError(
       'Invalid file content. Only real image files (PNG, JPEG, GIF, WebP, AVIF) are allowed',
     );

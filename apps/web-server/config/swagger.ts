@@ -30,6 +30,7 @@ const STATUS_DESCRIPTIONS: Readonly<Record<string, string>> = {
   403: 'Sin permiso, o falta el segundo factor',
   404: 'No encontrado',
   409: 'Conflicto con el estado actual',
+  413: 'Archivo demasiado grande',
   429: 'Demasiadas solicitudes',
   500: 'Error interno',
   503: 'Dependencia no disponible',
