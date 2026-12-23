@@ -1,9 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { screen } from "@testing-library/react";
 import StaffShowcase from "@/components/Home/StaffShowcase";
 import { renderWithProviders } from "@/utils/test-utils";
 
 describe("StaffShowcase", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   const sampleStaff = [
     {
       id: "killu",
@@ -36,6 +40,60 @@ describe("StaffShowcase", () => {
 
     expect(screen.getByText("KillubysmaliVT")).toBeInTheDocument();
     expect(screen.getByText("Neroferno ultranix")).toBeInTheDocument();
+  });
+
+  const showWithPresence = async (presence: unknown) => {
+    vi.stubGlobal("fetch", async (url: string) => {
+      const body = url.includes("/server/staff") ? presence : { staff_cards: sampleStaff };
+      return new Response(JSON.stringify(body));
+    });
+    renderWithProviders(<StaffShowcase />);
+    await screen.findByText("Neroferno ultranix");
+  };
+
+  it("marks who the presence source says is playing", async () => {
+    await showWithPresence({
+      success: true,
+      data: {
+        members: [
+          {
+            username: "NEROFERNO",
+            avatar: "Neroferno",
+            role: "owner",
+            login_time: null,
+            mc_status: "online",
+            discord_status: "dnd",
+          },
+        ],
+      },
+    });
+
+    expect(await screen.findAllByTitle("Jugando en Minecraft")).toHaveLength(1);
+    expect(screen.getByTitle("Discord: DND")).toBeInTheDocument();
+  });
+
+  it("shows everybody away when the source says that nobody is connected", async () => {
+    await showWithPresence({ success: true, data: { members: [] } });
+
+    expect(await screen.findAllByTitle("Discord: OFFLINE")).toHaveLength(sampleStaff.length);
+  });
+
+  it("does not call anybody offline when nothing measures it", async () => {
+    const answers: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      const isPresence = url.includes("/server/staff");
+      if (isPresence) answers.push(url);
+      return new Response(
+        JSON.stringify(
+          isPresence ? { success: true, data: { members: null } } : { staff_cards: sampleStaff },
+        ),
+      );
+    });
+    renderWithProviders(<StaffShowcase />);
+
+    expect(await screen.findByText("Neroferno ultranix")).toBeInTheDocument();
+    expect(answers).toHaveLength(1);
+    expect(screen.queryByTitle(/^Discord: /)).not.toBeInTheDocument();
   });
 
   it("renders staff roles and descriptions", () => {

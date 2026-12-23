@@ -16,16 +16,19 @@ type Story = StoryObj<typeof meta>;
 export const Online: Story = {
   args: {
     serverOnline: true,
-    staffOnline: [
-      {
-        username: 'UltraXn',
-        avatar: '/images/ui/logo.webp',
-        role: 'admin',
-        login_time: null,
-        mc_status: 'online',
-        discord_status: 'online',
-      },
-    ],
+    staff: {
+      state: 'ready',
+      value: [
+        {
+          username: 'UltraXn',
+          avatar: '/images/ui/logo.webp',
+          role: 'admin',
+          login_time: null,
+          mc_status: 'online',
+          discord_status: 'online',
+        },
+      ],
+    },
   },
 };
-export const Offline: Story = { args: { serverOnline: false, staffOnline: [] } };
+export const Offline: Story = { args: { serverOnline: false, staff: { state: 'ready', value: [] } } };

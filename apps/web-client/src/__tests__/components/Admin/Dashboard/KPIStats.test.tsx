@@ -15,25 +15,21 @@ vi.mock('@/components/UI/AnimatedCounter', () => ({
     ),
 }));
 
+const ready = <T,>(value: T) => ({ state: 'ready' as const, value });
+
 describe('KPIStats', () => {
     const mockPropsOnline: KPIStatsProps = {
-        serverStats: {
-            online: true,
-            status: 'online',
-            players: { online: 45, max: 100 },
-        },
-        ticketStats: { open: 12, urgent: 3 },
-        donationStats: { currentMonth: '250.50', percentChange: 15 },
+        server: ready({ online: true }),
+        players: ready({ online: 45, max: 100 }),
+        tickets: ready({ open: 12, urgent: 3 }),
+        donations: ready({ currentMonth: '250.50', percentChange: 15, count: 8 }),
     };
 
     const mockPropsOffline: KPIStatsProps = {
-        serverStats: {
-            online: false,
-            status: 'maintenance',
-            players: { online: 0, max: 100 },
-        },
-        ticketStats: { open: 0, urgent: 0 },
-        donationStats: { currentMonth: '0.00', percentChange: -5 },
+        server: ready({ online: false }),
+        players: { state: 'unavailable' },
+        tickets: ready({ open: 0, urgent: 0 }),
+        donations: ready({ currentMonth: '0.00', percentChange: -5, count: 8 }),
     };
 
     it('renders server online state with running smooth indicator', () => {
@@ -52,7 +48,7 @@ describe('KPIStats', () => {
 
         // Assert
         expect(screen.getByText('admin.dashboard.stats.check_console')).toBeInTheDocument();
-        expect(screen.getByText('ADMIN.DASHBOARD.STATS.STATUS_MAINTENANCE')).toBeInTheDocument();
+        expect(screen.getByText('admin.dashboard.stats.server_offline')).toBeInTheDocument();
     });
 
     it('renders player statistics with capacity', () => {
@@ -91,5 +87,27 @@ describe('KPIStats', () => {
 
         // Assert
         expect(screen.getByText('-5% admin.dashboard.stats.vs_prev_month')).toBeInTheDocument();
+    });
+
+    it.each(['unavailable', 'error'] as const)('puts no figure in a card whose reading is %s', (state) => {
+        // Arrange & Act
+        const missing = { state };
+        renderWithProviders(
+            <KPIStats server={missing} players={missing} tickets={missing} donations={missing} />,
+        );
+
+        // Assert
+        expect(screen.getAllByText(`admin.dashboard.reading.${state}`)).toHaveLength(4);
+        expect(screen.getAllByText(`admin.dashboard.reading.${state}_detail`)).toHaveLength(4);
+        expect(screen.queryByTestId('animated-counter')).not.toBeInTheDocument();
+        expect(screen.queryByText('admin.dashboard.stats.server_offline')).not.toBeInTheDocument();
+    });
+
+    it('leaves the donations out when the role cannot see them', () => {
+        // Arrange & Act
+        renderWithProviders(<KPIStats {...mockPropsOnline} donations={undefined} />);
+
+        // Assert
+        expect(screen.queryByText('admin.dashboard.stats.revenue')).not.toBeInTheDocument();
     });
 });

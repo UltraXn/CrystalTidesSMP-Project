@@ -11,6 +11,7 @@ import {
   useUpdateSiteSetting,
   useStaffOnlineStatus,
 } from '../../hooks/useAdminData';
+import { toStatusByNick } from '../../services/staffPresence';
 import { supabase } from '../../services/supabaseClient';
 
 interface ServerStaffUser {
@@ -36,7 +37,7 @@ export default function StaffCardsManager({
 
   // TanStack Query Hooks
   const { data: adminSettings, isLoading: loading } = useAdminSettings();
-  const { data: onlineStaff = {} } = useStaffOnlineStatus();
+  const { data: presence } = useStaffOnlineStatus();
   const updateSettingMutation = useUpdateSiteSetting();
 
   const cards = mockCards || adminSettings?.staff || [];
@@ -238,7 +239,7 @@ export default function StaffCardsManager({
       {!editingCard && !isNew && (
         <StaffList
           cards={cards}
-          onlineStatus={mockOnlineStatus || onlineStaff}
+          onlineStatus={mockOnlineStatus || toStatusByNick(presence)}
           onDragEnd={handleDragEnd}
           onEdit={handleEdit}
           onDelete={handleDelete}

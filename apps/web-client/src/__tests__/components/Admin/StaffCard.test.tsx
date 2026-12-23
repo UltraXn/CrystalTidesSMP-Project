@@ -173,4 +173,11 @@ describe("Admin/StaffCard", () => {
     await user.click(deleteBtn);
     expect(mockOnDelete).toHaveBeenCalledTimes(1);
   });
+
+  it("shows no presence when nothing measures it", () => {
+    renderWithProviders(<StaffCard data={defaultStaff} status={null} />);
+
+    expect(screen.getByText(defaultStaff.name)).toBeInTheDocument();
+    expect(screen.queryByTitle(/^(MC|Discord): (online|offline)/)).not.toBeInTheDocument();
+  });
 });

@@ -8,9 +8,6 @@ const meta: Meta<typeof ResourceUsage> = {
     layout: 'centered',
   },
   tags: ['autodocs'],
-  argTypes: {
-    cpu: { control: { type: 'range', min: 0, max: 100, step: 1 } },
-  },
 };
 
 export default meta;
@@ -18,14 +15,14 @@ type Story = StoryObj<typeof ResourceUsage>;
 
 export const HealthyServerResources: Story = {
   args: {
-    cpu: 35,
-    memory: { current: 12.4, limit: 32 },
+    cpu: { state: 'ready', value: 35 },
+    memory: { state: 'ready', value: { current: 12697, limit: 32768 } },
   },
 };
 
 export const HighLoadServer: Story = {
   args: {
-    cpu: 92,
-    memory: { current: 28.8, limit: 32 },
+    cpu: { state: 'ready', value: 92 },
+    memory: { state: 'ready', value: { current: 29491, limit: 32768 } },
   },
 };

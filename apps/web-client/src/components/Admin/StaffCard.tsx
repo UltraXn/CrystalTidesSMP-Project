@@ -54,6 +54,7 @@ const YoutubeIcon = ({ size = 20 }: { size?: number }) => (
   </svg>
 );
 import MinecraftAvatar from '../UI/MinecraftAvatar';
+import type { StaffStatus } from '../../services/staffPresence';
 
 interface StaffCardData {
   id: number | string;
@@ -68,7 +69,8 @@ interface StaffCardData {
 
 interface StaffCardProps {
   data: StaffCardData;
-  status: { mc: string; discord: string };
+  /** `null` when nothing measures it. */
+  status: StaffStatus | null;
   roleBadge?: string | null;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -120,16 +122,18 @@ const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
           </div>
         </div>
         {/* Online Status Indicator (Double) */}
-        <div className="staff-status-indicators">
-          <div
-            className={`status-orb-mini mc ${status.mc === 'online' ? 'online' : 'offline'}`}
-            title={`MC: ${status.mc}`}
-          />
-          <div
-            className={`status-orb-mini discord ${status.discord !== 'offline' ? status.discord : 'offline'}`}
-            title={`Discord: ${status.discord}`}
-          />
-        </div>
+        {status && (
+          <div className="staff-status-indicators">
+            <div
+              className={`status-orb-mini mc ${status.mc === 'online' ? 'online' : 'offline'}`}
+              title={`MC: ${status.mc}`}
+            />
+            <div
+              className={`status-orb-mini discord ${status.discord !== 'offline' ? status.discord : 'offline'}`}
+              title={`Discord: ${status.discord}`}
+            />
+          </div>
+        )}
       </div>
 
       <div className="staff-info-section">

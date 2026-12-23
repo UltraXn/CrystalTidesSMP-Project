@@ -1833,12 +1833,8 @@
         "server_status": "Estado del Servidor",
         "server_online": "EN LÍNEA",
         "server_offline": "OFFLINE",
-        "status_offline": "OFFLINE",
-        "status_error": "ERROR",
         "server_error": "ERROR",
-        "status_starting": "INICIANDO",
-        "status_stopping": "DETENIENDO",
-        "running_smooth": "Todo en orden ✨",
+        "running_smooth": "El servidor responde",
         "check_console": "Revisa la consola ⚠️",
         "players": "Jugadores Simultáneos",
         "capacity": "Capacidad",
@@ -1846,6 +1842,8 @@
         "high_priority": "de Alta Prioridad",
         "revenue": "Ingresos del Mes",
         "vs_prev_month": "vs mes ant.",
+        "no_prev_month": "Sin ingresos el mes anterior",
+        "no_donations": "Sin donaciones registradas",
         "total_players": "Jugadores Totales",
         "new_players": "Nuevos (24h)",
         "total_playtime": "Tiempo Total",
@@ -1864,13 +1862,21 @@
         "offline_msg": "Servidor Offline - Sin actividad",
         "coming_soon": "Próximamente: Lista de staff en tiempo real",
         "no_staff": "No hay staff conectado",
+        "unavailable": "La presencia del equipo no está disponible: ninguna fuente la mide.",
+        "load_error": "No se pudo cargar la presencia del equipo.",
         "active_badge": "Activos",
         "online_status": "En línea",
         "dnd_status": "NO MOLESTAR",
         "playing_badge": "JUGANDO",
         "playing_mc": "Jugando en Minecraft"
       },
-      "partial_error": "Algunas métricas del servidor no pudieron cargarse; mostrando valores seguros."
+      "reading": {
+        "unavailable": "No disponible",
+        "unavailable_detail": "Sin medición",
+        "error": "No se pudo cargar",
+        "error_detail": "Sin lectura reciente"
+      },
+      "partial_error": "Algunos datos no se pudieron cargar."
     },
     "tickets": {
       "search_placeholder": "Buscar tickets...",

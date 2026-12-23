@@ -65,6 +65,12 @@ async function fakeApi(page: Page): Promise<FakeApi> {
     if (path === '/tickets/stats') {
       return route.fulfill({ json: { success: true, data: { open: 4, urgent: 1 } } });
     }
+    if (path === '/server/resources') {
+      return route.fulfill({ json: { success: true, data: { cpu: null, memory: null } } });
+    }
+    if (path === '/server/status/live') {
+      return route.fulfill({ json: { online: true, players: { online: 0, max: 50 } } });
+    }
     return route.fulfill({ json: [] });
   });
   return api;

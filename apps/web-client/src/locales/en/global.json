@@ -1771,9 +1771,7 @@
         "server_online": "ONLINE",
         "server_offline": "OFFLINE",
         "server_error": "ERROR",
-        "status_starting": "STARTING",
-        "status_stopping": "STOPPING",
-        "running_smooth": "All systems go ✨",
+        "running_smooth": "The server is responding",
         "check_console": "Check console ⚠️",
         "players": "Concurrent Players",
         "capacity": "Capacity",
@@ -1781,14 +1779,14 @@
         "high_priority": "High Priority",
         "revenue": "Monthly Revenue",
         "vs_prev_month": "vs prev. month",
+        "no_prev_month": "No income in the previous month",
+        "no_donations": "No donations registered",
         "total_players": "Total Players",
         "new_players": "New (24h)",
         "total_playtime": "Total Playtime",
         "all_time": "All Time",
         "last_24h": "Last 24 Hours",
-        "accumulated": "Accumulated Hours",
-        "status_offline": "OFFLINE",
-        "status_error": "ERROR"
+        "accumulated": "Accumulated Hours"
       },
       "resources": {
         "title": "System Resources",
@@ -1800,6 +1798,8 @@
         "title": "Staff Online",
         "offline_msg": "Server Offline - No activity",
         "no_staff": "No staff online",
+        "unavailable": "Staff presence is not available: no source measures it.",
+        "load_error": "Staff presence could not be loaded.",
         "active_badge": "Active",
         "online_status": "Online",
         "dnd_status": "DO NOT DISTURB",
@@ -1807,7 +1807,13 @@
         "playing_mc": "Playing Minecraft",
         "coming_soon": "Coming soon: Real-time staff list"
       },
-      "partial_error": "Some server metrics could not be loaded; showing safe values."
+      "reading": {
+        "unavailable": "Not available",
+        "unavailable_detail": "Not measured",
+        "error": "Could not be loaded",
+        "error_detail": "No recent reading"
+      },
+      "partial_error": "Some data could not be loaded."
     },
     "tickets": {
       "search_placeholder": "Search tickets...",

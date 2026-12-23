@@ -1,85 +1,114 @@
+import type { ReactNode } from 'react';
+import type { DonationStats, TicketStats } from '@crystaltides/shared';
 import { Server, User, Ticket, Banknote } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import AnimatedCounter from '../../UI/AnimatedCounter';
 import StatCard from '../../UI/StatCard';
 import { useTranslation } from 'react-i18next';
+import type { Reading } from './reading';
 
 export interface KPIStatsProps {
-  serverStats: {
-    online: boolean;
-    status: string;
-    players: { online: number; max: number };
-  };
-  ticketStats: { open: number; urgent: number };
+  server: Reading<{ online: boolean }>;
+  players: Reading<{ online: number; max: number }>;
+  tickets: Reading<TicketStats>;
   /** Absent when the role cannot see donations: the card is not shown. */
-  donationStats?: { currentMonth: string; percentChange: number };
+  donations?: Reading<DonationStats>;
 }
 
-function toSafeNumber(value: unknown, fallback = 0): number {
-  const num = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(num) ? num : fallback;
+interface KPICardProps<T> {
+  title: string;
+  icon: ReactNode;
+  reading: Reading<T>;
+  show: (value: T) => { value: ReactNode; detail: string; color: string };
 }
 
-function getServerStatusLabel(
-  serverStats: KPIStatsProps['serverStats'],
-  t: (key: string) => string,
-): string {
-  if (serverStats.online) {
-    return t('admin.dashboard.stats.server_online');
-  }
-  if (serverStats.status) {
-    return t(`admin.dashboard.stats.status_${serverStats.status}`).toUpperCase();
-  }
-  return t('admin.dashboard.stats.server_offline').toUpperCase();
-}
-
-export default function KPIStats({
-  serverStats,
-  ticketStats,
-  donationStats,
-}: Readonly<KPIStatsProps>) {
+function KPICard<T>({ title, icon, reading, show }: Readonly<KPICardProps<T>>) {
   const { t } = useTranslation();
 
-  const onlinePlayers = toSafeNumber(serverStats?.players?.online, 0);
-  const maxPlayers = toSafeNumber(serverStats?.players?.max, 0);
-  const openTickets = toSafeNumber(ticketStats?.open, 0);
-  const urgentTickets = toSafeNumber(ticketStats?.urgent, 0);
-  const revenueValue = toSafeNumber(Number.parseFloat(donationStats?.currentMonth ?? '0'), 0);
-  const percentChange = toSafeNumber(donationStats?.percentChange, 0);
+  if (reading.state === 'ready') {
+    const { value, detail, color } = show(reading.value);
+    return <StatCard title={title} value={value} percent={detail} icon={icon} color={color} />;
+  }
+
+  const failed = reading.state === 'error';
+  return (
+    <StatCard
+      title={title}
+      value={
+        <span style={{ fontSize: '1.1rem' }}>
+          {failed ? t('admin.dashboard.reading.error') : t('admin.dashboard.reading.unavailable')}
+        </span>
+      }
+      percent={
+        failed
+          ? t('admin.dashboard.reading.error_detail')
+          : t('admin.dashboard.reading.unavailable_detail')
+      }
+      icon={icon}
+      color={failed ? '#fbbf24' : '#94a3b8'}
+    />
+  );
+}
+
+function getRevenueDetail({ percentChange, count }: DonationStats, t: TFunction): string {
+  if (count === 0) return t('admin.dashboard.stats.no_donations');
+  if (percentChange === null) return t('admin.dashboard.stats.no_prev_month');
+  return `${percentChange >= 0 ? '+' : ''}${percentChange}% ${t('admin.dashboard.stats.vs_prev_month')}`;
+}
+
+export default function KPIStats({ server, players, tickets, donations }: Readonly<KPIStatsProps>) {
+  const { t } = useTranslation();
 
   return (
     <div className="admin-kpi-grid">
-      <StatCard
+      <KPICard
         title={t('admin.dashboard.stats.server_status')}
-        value={getServerStatusLabel(serverStats, t)}
-        percent={
-          serverStats.online
-            ? t('admin.dashboard.stats.running_smooth')
-            : t('admin.dashboard.stats.check_console')
-        }
         icon={<Server aria-hidden="true" />}
-        color={serverStats.online ? '#4ade80' : '#f87171'}
+        reading={server}
+        show={({ online }) =>
+          online
+            ? {
+                value: t('admin.dashboard.stats.server_online'),
+                detail: t('admin.dashboard.stats.running_smooth'),
+                color: '#4ade80',
+              }
+            : {
+                value: t('admin.dashboard.stats.server_offline'),
+                detail: t('admin.dashboard.stats.check_console'),
+                color: '#f87171',
+              }
+        }
       />
-      <StatCard
+      <KPICard
         title={t('admin.dashboard.stats.players')}
-        value={<AnimatedCounter value={onlinePlayers} />}
-        percent={`${t('admin.dashboard.stats.capacity')}: ${maxPlayers}`}
         icon={<User aria-hidden="true" />}
-        color="#60a5fa"
+        reading={players}
+        show={({ online, max }) => ({
+          value: <AnimatedCounter value={online} />,
+          detail: `${t('admin.dashboard.stats.capacity')}: ${max}`,
+          color: '#60a5fa',
+        })}
       />
-      <StatCard
+      <KPICard
         title={t('admin.dashboard.stats.pending_tickets')}
-        value={<AnimatedCounter value={openTickets} />}
-        percent={`${urgentTickets} ${t('admin.dashboard.stats.high_priority')}`}
         icon={<Ticket aria-hidden="true" />}
-        color="#facc15"
+        reading={tickets}
+        show={({ open, urgent }) => ({
+          value: <AnimatedCounter value={open} />,
+          detail: `${urgent} ${t('admin.dashboard.stats.high_priority')}`,
+          color: '#facc15',
+        })}
       />
-      {donationStats && (
-        <StatCard
+      {donations && (
+        <KPICard
           title={t('admin.dashboard.stats.revenue')}
-          value={<AnimatedCounter value={revenueValue} decimals={2} prefix="$" />}
-          percent={`${percentChange >= 0 ? '+' : ''}${percentChange}% ${t('admin.dashboard.stats.vs_prev_month')}`}
           icon={<Banknote aria-hidden="true" />}
-          color="#c084fc"
+          reading={donations}
+          show={(stats) => ({
+            value: <AnimatedCounter value={Number(stats.currentMonth)} decimals={2} prefix="$" />,
+            detail: getRevenueDetail(stats, t),
+            color: '#c084fc',
+          })}
         />
       )}
     </div>
