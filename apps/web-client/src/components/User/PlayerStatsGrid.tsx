@@ -12,8 +12,9 @@ interface PlayerStats {
   mob_kills: number;
   deaths: number;
   money: string;
-  blocks_mined: string;
-  blocks_placed: string;
+  /** Null when nobody measures them. */
+  blocks_mined: string | null;
+  blocks_placed: string | null;
   rank?: string;
   is_top1_constructor?: boolean;
   is_top1_luchador?: boolean;
@@ -74,8 +75,8 @@ function renderRadarContent(loading: boolean, stats: PlayerStats | null, t: TFun
         >
           <PlaystyleRadar
             stats={{
-              blocksPlaced: Number(stats.blocks_placed || 0),
-              blocksMined: Number(stats.blocks_mined || 0),
+              blocksPlaced: stats.blocks_placed,
+              blocksMined: stats.blocks_mined,
               kills: Number(stats.kills || 0),
               mobKills: Number(stats.mob_kills || 0),
               playtimeHours: parsePlaytime(stats.playtime),

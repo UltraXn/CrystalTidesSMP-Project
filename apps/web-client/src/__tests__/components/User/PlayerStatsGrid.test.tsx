@@ -60,6 +60,19 @@ describe('PlayerStatsGrid', () => {
     expect(passedStats.top1ExploradorScore).toBe(3500);
   });
 
+  it('keeps apart the blocks nobody measures from a real zero', async () => {
+    const stats = { ...sampleStats, blocks_mined: '0', blocks_placed: null };
+    renderWithProviders(
+      <PlayerStatsGrid stats={stats} loading={false} isPublic={true} isAdmin={false} />,
+    );
+
+    const radar = await screen.findByTestId('mock-playstyle-radar');
+    expect(JSON.parse(radar.dataset.stats ?? '{}')).toMatchObject({
+      blocksMined: '0',
+      blocksPlaced: null,
+    });
+  });
+
   it('renders error state when stats are null and not loading', () => {
     renderWithProviders(
       <PlayerStatsGrid stats={null} loading={false} isPublic={true} isAdmin={false} />,

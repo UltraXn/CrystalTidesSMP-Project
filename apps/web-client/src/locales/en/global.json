@@ -1263,6 +1263,7 @@
       "job": "Job",
       "mined": "Blocks Mined",
       "placed": "Blocks Placed",
+      "no_data": "No data",
       "mob_kills": "Mobs Killed",
       "member_since": "Member Since"
     },

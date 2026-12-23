@@ -68,8 +68,8 @@ export interface PlayerStats {
   mob_kills: number;
   deaths: number;
   money: string;
-  blocks_mined: string;
-  blocks_placed: string;
+  blocks_mined: string | null;
+  blocks_placed: string | null;
 }
 
 interface ToastState {

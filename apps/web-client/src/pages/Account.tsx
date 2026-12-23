@@ -115,8 +115,8 @@ interface PlayerStatsData {
   raw_playtime?: number | string;
   playtime?: string;
   money?: number | string;
-  raw_blocks_placed?: number | string;
-  raw_blocks_mined?: number | string;
+  raw_blocks_placed?: number | string | null;
+  raw_blocks_mined?: number | string | null;
   raw_kills?: number | string;
   mob_kills?: number | string;
   raw_rank?: string;
@@ -502,8 +502,8 @@ function PlaystyleRadarSection({ statsData, t }: Readonly<RadarSectionProps>) {
       >
         <PlaystyleRadar
           stats={{
-            blocksPlaced: Number(statsData?.raw_blocks_placed ?? 0),
-            blocksMined: Number(statsData?.raw_blocks_mined ?? 0),
+            blocksPlaced: statsData?.raw_blocks_placed,
+            blocksMined: statsData?.raw_blocks_mined,
             kills: Number(statsData?.raw_kills ?? 0),
             mobKills: Number(statsData?.mob_kills ?? 0),
             playtimeHours: parsePlaytimeHours(statsData?.playtime),

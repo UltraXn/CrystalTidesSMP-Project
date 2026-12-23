@@ -342,6 +342,9 @@ Get Minecraft player statistics.
 }
 ```
 
+`blocks_mined` y `blocks_placed` son `null` cuando nadie los mide. Salen de `linked_accounts`, que
+rellena CrystalCore solo para cuentas vinculadas. El plugin aún no guarda los bloques colocados.
+
 ---
 
 ## 🎫 Ticket Endpoints
