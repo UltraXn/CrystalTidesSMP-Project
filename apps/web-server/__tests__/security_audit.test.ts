@@ -7,11 +7,11 @@
  *
  * Findings documented during audit:
  *   F-01  /api/gacha/add-funds — any authed user could add unlimited coins
- *         [FIXED] checkRole(ADMIN_ROLES) + require2FA on the route
+ *         [FIXED] rewards.manage + second factor on the route
  *   F-02  /api/users/staff     — was public, then any-authed-user
- *         [FIXED] checkRole(STAFF_ROLES)
+ *         [FIXED] users.read + second factor
  *   F-03  /api/users/profile/:username/full — public, leaked wallet + forum
- *         [FIXED] wallet only exposed to owner/staff (optionalAuthenticateToken)
+ *         [FIXED] wallet only exposed to its owner or to users.read
  *   F-04  Role fallback to user_metadata?.role in authenticateToken
  *         [FIXED] role only comes from profiles table, defaults to 'user'
  *   F-05  /api/forum POST/PUT routes missing Zod validation
@@ -20,7 +20,7 @@
  *   F-07  giveKarma race condition (read-modify-write on user_metadata)
  *         [FIXED] karma_votes table w/ unique PK; counter derived as COUNT(*)
  *   F-08  banUser command construction: only stripped \r\n, not ; or &
- *         [FIXED] reason strips ; & | ` \ + require2FA on the ban route
+ *         [FIXED] reason strips ; & | ` \ + moderation.manage and second factor
  *
  * Additional fixes (see SECURITY.md in repo root):
  *   C-01  Arbitrary file upload to Storage buckets
@@ -32,11 +32,11 @@
  *         in __tests__/routes/bridgeQueue.test.ts
  */
 
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import request from 'supertest';
 import fs from 'fs';
 import path from 'path';
-import type { User } from '@supabase/supabase-js';
+import { AuthApiError, type User } from '@supabase/supabase-js';
 import app from '../app.js';
 import supabase from '../config/supabaseClient.js';
 import * as playerStatsService from '../services/playerStatsService.js';
@@ -47,10 +47,18 @@ const UNAUTH_HEADERS = {};
 const USER_HEADERS = { Authorization: 'Bearer fake-user-token' };
 export const ADMIN_HEADERS = { Authorization: 'Bearer fake-admin-token' };
 
+/** Supabase knows none of the tokens of this suite. */
+beforeEach(() => {
+  vi.spyOn(supabase.auth, 'getUser').mockResolvedValue({
+    data: { user: null },
+    error: new AuthApiError('invalid JWT', 403, 'bad_jwt'),
+  });
+});
+
 describe('A01 — Broken Access Control', () => {
   /* ============================================================
    * F-01: /api/gacha/add-funds — SHOULD require admin
-   * Controller only checks authenticateToken. No checkRole.
+   * The controller did not check the role.
    * Any authenticated user can add unlimited KilluCoins.
    * Expected status when fixed: 403 for non-admins.
    * ============================================================ */
@@ -130,7 +138,6 @@ describe('A01 — Broken Access Control', () => {
 
     it('should reject unauthenticated access to /api/tickets (staff)', async () => {
       const res = await request(app).get('/api/tickets').set(UNAUTH_HEADERS);
-      // checkRole fails closed: 403 if no req.user
       expect([401, 403]).toContain(res.status);
     });
 
@@ -168,7 +175,7 @@ describe('A01 — Broken Access Control', () => {
     });
 
     // Document the risk: if user_metadata.role is user-controllable,
-    // checkRole can be bypassed. Verify Supabase RLS prevents writes to
+    // the role check can be bypassed. Verify Supabase RLS prevents writes to
     // user_metadata.role from client-side auth.update({ data: { role: 'admin' }}).
     // This is an integration test — requires real Supabase env to reproduce.
   });
@@ -249,7 +256,7 @@ describe('A05 — Security Misconfiguration', () => {
 
 describe('A07 — Authentication Failures', () => {
   /* ============================================================
-   * 2FA enforcement: require2FA middleware
+   * 2FA enforcement: requirePermission (adminPermissions.test.ts)
    * ============================================================ */
   describe('2FA enforcement', () => {
     it('should reject admin actions without 2FA token when 2FA is enabled', async () => {
@@ -321,11 +328,6 @@ describe('Regression — post-fix static checks', () => {
     const svcSrc = readSrc('services', 'imageUploadService.ts');
     expect(svcSrc).toContain('detectImageType');
     expect(svcSrc).toContain('0x89'); // PNG magic byte
-  });
-
-  it('Ban route requires 2FA', () => {
-    const src = readSrc('routes', 'ticketRoutes.ts');
-    expect(src).toMatch(/router\.post\('\/ban'.*require2FA/);
   });
 
   it('Swagger docs are gated behind env flag', () => {

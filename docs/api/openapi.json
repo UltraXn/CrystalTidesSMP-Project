@@ -598,7 +598,7 @@
         "summary": "Verificar el segundo factor",
         "description": "Comprueba un código del titular de la sesión y abre una sesión administrativa de 15 minutos en la cookie firmada `admin_2fa_token`. Máximo 5 códigos cada 15 minutos.",
         "x-verified-contract": true,
-        "x-auth": "session",
+        "x-auth": "human-session",
         "security": [{ "bearerAuth": [] }],
         "requestBody": {
           "required": true,
@@ -701,14 +701,139 @@
         }
       }
     },
+    "/admin/access": {
+      "get": {
+        "tags": ["Administración"],
+        "summary": "Acceso al panel de quien pregunta",
+        "description": "Rol, permisos y caducidad del segundo factor. Si falta algo, el código del 403 dice qué: `INSUFFICIENT_PERMISSIONS`, `2FA_ENROLLMENT_REQUIRED` o `2FA_REQUIRED`. Nunca se guarda en caché.",
+        "x-verified-contract": true,
+        "x-auth": "human-session",
+        "x-required-permission": "panel.access",
+        "security": [
+          { "bearerAuth": [], "adminCookie": [] },
+          { "bearerAuth": [], "adminHeader": [] }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación realizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean", "const": true },
+                    "message": { "type": "string" },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "user",
+                            "donor",
+                            "founder",
+                            "helper",
+                            "staff",
+                            "mod",
+                            "moderator",
+                            "developer",
+                            "admin",
+                            "killuwu",
+                            "neroferno",
+                            "owner"
+                          ]
+                        },
+                        "permissions": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "panel.access",
+                              "tickets.manage",
+                              "moderation.manage",
+                              "news.manage",
+                              "users.read",
+                              "rewards.manage",
+                              "donations.manage",
+                              "audit.read",
+                              "settings.write",
+                              "console.execute",
+                              "roles.assign"
+                            ]
+                          }
+                        },
+                        "mfaVerified": { "type": "boolean", "const": true },
+                        "expiresAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        }
+                      },
+                      "required": ["role", "permissions", "mfaVerified", "expiresAt"],
+                      "additionalProperties": false
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "requestId": { "type": "string" },
+                        "page": { "type": "number" },
+                        "limit": { "type": "number" },
+                        "total": { "type": "number" },
+                        "totalPages": { "type": "number" }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": ["success", "data"],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o caducada",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "403": {
+            "description": "Sin permiso, o falta el segundo factor",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "429": {
+            "description": "Demasiadas solicitudes",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "500": {
+            "description": "Error interno",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "503": {
+            "description": "Dependencia no disponible",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          }
+        }
+      }
+    },
     "/users": {
       "get": {
         "tags": ["Usuarios"],
         "summary": "Listar todos los usuarios",
         "x-verified-contract": true,
-        "x-auth": "session",
-        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
-        "security": [{ "bearerAuth": [] }],
+        "x-auth": "human-session",
+        "x-required-permission": "users.read",
+        "security": [
+          { "bearerAuth": [], "adminCookie": [] },
+          { "bearerAuth": [], "adminHeader": [] }
+        ],
         "parameters": [
           {
             "in": "query",
@@ -808,7 +933,7 @@
           "403": {
             "description": "Sin permiso, o falta el segundo factor",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/TextError" } }
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
             }
           },
           "429": {
@@ -836,10 +961,10 @@
       "patch": {
         "tags": ["Usuarios"],
         "summary": "Actualizar rol de usuario",
-        "description": "Nadie puede asignar un rango superior al suyo ni modificar a alguien de igual o mayor autoridad.",
+        "description": "Nadie puede cambiar su propio rango ni dejar el sitio sin una cuenta propietaria. El cambio vale desde la siguiente petición de la cuenta.",
         "x-verified-contract": true,
-        "x-auth": "session",
-        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
+        "x-auth": "human-session",
+        "x-required-permission": "roles.assign",
         "security": [
           { "bearerAuth": [], "adminCookie": [] },
           { "bearerAuth": [], "adminHeader": [] }
@@ -866,7 +991,6 @@
                       "moderator",
                       "developer",
                       "admin",
-                      "killu",
                       "killuwu",
                       "neroferno",
                       "owner"
@@ -889,15 +1013,10 @@
                     "success": { "type": "boolean", "const": true },
                     "message": { "type": "string" },
                     "data": {
-                      "anyOf": [
-                        {
-                          "type": "object",
-                          "properties": { "id": { "type": "string" } },
-                          "required": ["id"],
-                          "additionalProperties": {}
-                        },
-                        { "type": "null" }
-                      ]
+                      "type": "object",
+                      "properties": { "id": { "type": "string" }, "role": { "type": "string" } },
+                      "required": ["id", "role"],
+                      "additionalProperties": false
                     },
                     "meta": {
                       "type": "object",
@@ -951,6 +1070,12 @@
           },
           "404": {
             "description": "No encontrado",
+            "content": {
+              "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
+            }
+          },
+          "409": {
+            "description": "Conflicto con el estado actual",
             "content": {
               "application/json": { "schema": { "$ref": "#/components/schemas/ApiError" } }
             }
@@ -1299,8 +1424,8 @@
         "tags": ["Roadmap"],
         "summary": "Guardar el calendario de recompensas",
         "x-verified-contract": true,
-        "x-auth": "session",
-        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
+        "x-auth": "human-session",
+        "x-required-permission": "rewards.manage",
         "security": [
           { "bearerAuth": [], "adminCookie": [] },
           { "bearerAuth": [], "adminHeader": [] }
@@ -1449,9 +1574,12 @@
         "tags": ["Configuración"],
         "summary": "Actualizar un ajuste del sitio",
         "x-verified-contract": true,
-        "x-auth": "session",
-        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
-        "security": [{ "bearerAuth": [] }],
+        "x-auth": "human-session",
+        "x-required-permission": "settings.write",
+        "security": [
+          { "bearerAuth": [], "adminCookie": [] },
+          { "bearerAuth": [], "adminHeader": [] }
+        ],
         "parameters": [
           { "in": "path", "name": "key", "required": true, "schema": { "type": "string" } }
         ],
@@ -1509,7 +1637,14 @@
           "403": {
             "description": "Sin permiso, o falta el segundo factor",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/TextError" } }
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/TextError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
             }
           },
           "429": {
@@ -1521,7 +1656,14 @@
           "500": {
             "description": "Error interno",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/TextError" } }
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/TextError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
             }
           },
           "503": {
@@ -1538,9 +1680,12 @@
         "tags": ["Administración"],
         "summary": "Subir un mod (.jar, máximo 50 MB)",
         "x-verified-contract": true,
-        "x-auth": "session",
-        "x-allowed-roles": ["admin", "neroferno", "killu", "killuwu", "developer", "owner"],
-        "security": [{ "bearerAuth": [] }],
+        "x-auth": "human-session",
+        "x-required-permission": "settings.write",
+        "security": [
+          { "bearerAuth": [], "adminCookie": [] },
+          { "bearerAuth": [], "adminHeader": [] }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1588,7 +1733,14 @@
           "403": {
             "description": "Sin permiso, o falta el segundo factor",
             "content": {
-              "application/json": { "schema": { "$ref": "#/components/schemas/TextError" } }
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    { "$ref": "#/components/schemas/TextError" },
+                    { "$ref": "#/components/schemas/ApiError" }
+                  ]
+                }
+              }
             }
           },
           "429": {

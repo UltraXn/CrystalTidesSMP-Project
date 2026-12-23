@@ -29,7 +29,7 @@ catalog:
 # y quitar cada entrada cuando la dependencia que la arrastra ya traiga la versión buena.
 overrides:
   'follow-redirects@<1.16.2': ^1.16.2
-  'axios@<1.20.0': ^1.20.0 # node-vault (web-server)
+  'axios@<1.21.0': ^1.21.0 # node-vault (web-server): GHSA-6746-99mh-37fc
   'proxy-addr@<2.0.8': ^2.0.8 # express: falsificación de IP
   'ip-address@<10.3.1': ^10.3.1 # express-rate-limit
   'undici@>=6.0.0 <6.28.1': ^6.28.1 # discord.js
@@ -57,6 +57,7 @@ overrides:
   '@crystaltides/launcher-lite>vite': ~8.3.8 # Submódulo: GHSA-p4f5-76q4-ffq7
   'tar@<7.5.22': ^7.5.22 # launcher-lite / web-server
   'parse5@>=7.0.0 <8.1.1': ^8.1.1 # jsdom de la raíz (solo tests): GHSA-wp8c-jm64-5g84
+  'es-toolkit@>=1.26.0 <1.53.1': ^1.53.1 # recharts (web-client): GHSA-mc5p-3gj7-h877
 
 auditConfig:
   ignoreGhsas:

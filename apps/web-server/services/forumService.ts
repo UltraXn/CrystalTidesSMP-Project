@@ -1,11 +1,12 @@
 import supabase from './supabaseService.js';
 import * as pollService from './pollService.js';
 import * as discordService from './discordService.js';
-import { STAFF_ROLES } from '../utils/roleUtils.js';
+import { NotOwnerError, type AccessDecision } from './authorizationService.js';
 
 interface Requestor {
   id: string;
-  role: string;
+  /** Whether they may also act on content of other people. */
+  moderation: AccessDecision;
 }
 
 export interface ForumThread {
@@ -153,18 +154,12 @@ const isNumericString = (value: string): boolean => /^\d+$/.test(value);
 
 const formatDate = (isoDate: string): string => new Date(isoDate).toLocaleDateString();
 
-const isStaffUser = (role: string): boolean => STAFF_ROLES.includes(role.toLowerCase());
-
-const assertThreadOwnership = (userId: string, requestor: Requestor): void => {
-  if (userId !== requestor.id && !isStaffUser(requestor.role)) {
-    throw new Error(ERRORS.FORBIDDEN_THREAD);
-  }
-};
-
-const assertPostOwnership = (userId: string, requestor: Requestor): void => {
-  if (userId !== requestor.id && !isStaffUser(requestor.role)) {
-    throw new Error(ERRORS.FORBIDDEN_POST);
-  }
+const assertCanModify = (
+  authorId: string,
+  { id, moderation }: Requestor,
+  errorMessage: string,
+): void => {
+  if (authorId !== id && !moderation.granted) throw new NotOwnerError(errorMessage, moderation);
 };
 
 const mapThreadReplyCount = (thread: ThreadWithCountRelation): ForumThread => {
@@ -209,7 +204,7 @@ const getThreadForModification = async (
     throw new Error(ERRORS.THREAD_NOT_FOUND);
   }
 
-  assertThreadOwnership(thread.user_id, requestor);
+  assertCanModify(thread.user_id, requestor, ERRORS.FORBIDDEN_THREAD);
   return thread;
 };
 
@@ -227,7 +222,7 @@ const getPostForModification = async (
     throw new Error(ERRORS.POST_NOT_FOUND);
   }
 
-  assertPostOwnership(post.user_id, requestor);
+  assertCanModify(post.user_id, requestor, ERRORS.FORBIDDEN_POST);
   return post;
 };
 

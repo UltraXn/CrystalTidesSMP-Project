@@ -3,6 +3,7 @@ import { Gavel, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../../../services/supabaseClient';
 import { getAuthHeaders } from '../../../services/adminAuth';
+import { getApiErrorMessage, readApiError } from '../../../services/apiError';
 import { API_URL } from '../../../utils/apiConfig';
 import { Ticket, AlertData } from './types';
 import { CustomAlert } from './Shared';
@@ -45,8 +46,9 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
         ...getAuthHeaders(session?.access_token ?? null),
       };
 
-      await fetch(`${API_URL}/tickets/ban`, {
+      const res = await fetch(`${API_URL}/tickets/ban`, {
         method: 'POST',
+        credentials: 'include',
         headers,
         body: JSON.stringify({
           username: nickname,
@@ -56,15 +58,13 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
               : `[TEMP: ${timeValue}${timeUnit}] ${reason}`,
         }),
       });
+      if (!res.ok) throw await readApiError(res, 'Ban failed');
 
       onSuccess();
     } catch (err) {
       console.error(err);
       setAlert({
-        message:
-          t('admin.alerts.error_title', 'Error') +
-          ': ' +
-          (err instanceof Error ? err.message : String(err)),
+        message: t('admin.alerts.error_title', 'Error') + ': ' + getApiErrorMessage(t, err),
         type: 'error',
       });
     } finally {
@@ -234,7 +234,12 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
               paddingTop: '1rem',
             }}
           >
-            <button type="button" onClick={onClose} className="btn-secondary" style={{ minHeight: '44px' }}>
+            <button
+              type="button"
+              onClick={onClose}
+              className="btn-secondary"
+              style={{ minHeight: '44px' }}
+            >
               {t('admin.tickets.create_modal.cancel', 'Cancelar')}
             </button>
             <button
@@ -247,7 +252,8 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
                 <Loader2 className="animate-spin" aria-hidden="true" />
               ) : (
                 <>
-                  <Gavel aria-hidden="true" /> {t('admin.tickets.ban_modal.submit', 'Aplicar Martillo')}
+                  <Gavel aria-hidden="true" />{' '}
+                  {t('admin.tickets.ban_modal.submit', 'Aplicar Martillo')}
                 </>
               )}
             </button>

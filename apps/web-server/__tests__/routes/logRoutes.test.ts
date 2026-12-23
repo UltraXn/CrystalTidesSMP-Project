@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
+import { signInAs } from '../helpers/signInAs.js';
 import * as logService from '../../services/logService.js';
-import supabase from '../../config/supabaseClient.js';
 
 describe('Log Routes (/api/logs)', () => {
   beforeEach(() => {
@@ -15,53 +15,15 @@ describe('Log Routes (/api/logs)', () => {
   });
 
   it('GET /api/logs rejects non-staff authenticated requests with 403', async () => {
-    vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: {
-          id: 'regular-user-id',
-          email: 'player@crystaltides.net',
-          user_metadata: {},
-          app_metadata: {},
-        } as unknown as import('@supabase/supabase-js').User,
-      },
-      error: null,
-    });
+    const { headers } = signInAs('user');
 
-    vi.spyOn(supabase, 'from').mockReturnValueOnce({
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      single: vi.fn().mockResolvedValueOnce({
-        data: { username: 'PlayerOne', role: 'user' },
-        error: null,
-      }),
-    } as unknown as ReturnType<typeof supabase.from>);
-
-    const res = await request(app).get('/api/logs').set('Authorization', 'Bearer valid-user-token');
+    const res = await request(app).get('/api/logs').set(headers);
 
     expect(res.status).toBe(403);
   });
 
   it('GET /api/logs returns 200 and logs data when authenticated as staff', async () => {
-    vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: {
-          id: 'staff-user-id',
-          email: 'admin@crystaltides.net',
-          user_metadata: {},
-          app_metadata: {},
-        } as unknown as import('@supabase/supabase-js').User,
-      },
-      error: null,
-    });
-
-    vi.spyOn(supabase, 'from').mockReturnValueOnce({
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      single: vi.fn().mockResolvedValueOnce({
-        data: { username: 'AdminUser', role: 'admin' },
-        error: null,
-      }),
-    } as unknown as ReturnType<typeof supabase.from>);
+    const { headers } = signInAs('admin');
 
     vi.spyOn(logService, 'getLogs').mockResolvedValueOnce({
       data: [
@@ -79,7 +41,7 @@ describe('Log Routes (/api/logs)', () => {
 
     const res = await request(app)
       .get('/api/logs?page=1&limit=50&source=web&search=config')
-      .set('Authorization', 'Bearer valid-admin-token');
+      .set(headers);
 
     expect(res.status).toBe(200);
     expect(res.body.data).toHaveLength(1);
@@ -93,34 +55,12 @@ describe('Log Routes (/api/logs)', () => {
   });
 
   it('POST /api/logs rejects invalid payload with 400', async () => {
-    vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-      data: {
-        user: {
-          id: 'staff-user-id',
-          email: 'admin@crystaltides.net',
-          user_metadata: {},
-          app_metadata: {},
-        } as unknown as import('@supabase/supabase-js').User,
-      },
-      error: null,
+    const { headers } = signInAs('admin');
+
+    const res = await request(app).post('/api/logs').set(headers).send({
+      // Missing source and action
+      details: 'Some log details',
     });
-
-    vi.spyOn(supabase, 'from').mockReturnValueOnce({
-      select: vi.fn().mockReturnThis(),
-      eq: vi.fn().mockReturnThis(),
-      single: vi.fn().mockResolvedValueOnce({
-        data: { username: 'AdminUser', role: 'admin' },
-        error: null,
-      }),
-    } as unknown as ReturnType<typeof supabase.from>);
-
-    const res = await request(app)
-      .post('/api/logs')
-      .set('Authorization', 'Bearer valid-admin-token')
-      .send({
-        // Missing source and action
-        details: 'Some log details',
-      });
 
     expect(res.status).toBe(400);
   });

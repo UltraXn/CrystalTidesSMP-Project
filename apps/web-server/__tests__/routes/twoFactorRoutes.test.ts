@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import speakeasy from 'speakeasy';
 import crypto from 'node:crypto';
+import jwt from 'jsonwebtoken';
 import type { User } from '@supabase/supabase-js';
 import app from '../../app.js';
 import supabase from '../../config/supabaseClient.js';
@@ -14,7 +15,9 @@ let tokenCounter = 0;
 
 // Each test uses its own user: the per-user code-attempt budget is module-level state.
 const newUserId = () => crypto.randomUUID();
-const nextToken = () => `2fa-test-token-${++tokenCounter}`;
+// Like the ones of Supabase, which name the session they belong to.
+const nextToken = () =>
+  jwt.sign({ session_id: `2fa-session-${++tokenCounter}` }, 'supabase-test-key');
 
 /** TOTP for `offset` steps after the current one (deterministic around step boundaries). */
 const codeAt = (secret: string, offset = 0) => {

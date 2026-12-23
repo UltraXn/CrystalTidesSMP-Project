@@ -66,6 +66,7 @@ documenta su código en su propio repositorio; aquí está lo transversal.
 
 ## API
 
+- [ACCESS_POLICY.md](./api/ACCESS_POLICY.md): permisos por rol y política de cada ruta.
 - [API_REFERENCE.md](./api/API_REFERENCE.md) 🕰️
 
 ## Roadmap

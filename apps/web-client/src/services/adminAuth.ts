@@ -1,25 +1,26 @@
-// Security Invariant: 2FA Session is tracked via HttpOnly Cookie on the server side.
-// No tokens are persisted in sessionStorage or localStorage to prevent XSS leakage.
-let adminTokenMemory: string | null = null;
+import { requestJson } from './apiClient';
 
-export const setAdminToken = (token: string) => {
-    adminTokenMemory = token;
-};
+/**
+ * The second factor lives in an HttpOnly cookie that scripts cannot read. A request of the
+ * panel only has to let the browser send it, with `credentials: 'include'`.
+ */
+export const getAuthHeaders = (sessionToken: string | null): Record<string, string> =>
+  sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {};
 
-export const getAdminToken = () => {
-    return adminTokenMemory;
-};
+const CLOSE_TIMEOUT_MS = 2000;
 
-export const clearAdminToken = () => {
-    adminTokenMemory = null;
-};
-
-export const getAuthHeaders = (sessionToken: string | null) => {
-    const headers: Record<string, string> = {};
-    if (sessionToken) headers['Authorization'] = `Bearer ${sessionToken}`;
-    
-    // In-memory token fallback if needed for API headers
-    if (adminTokenMemory) headers['x-admin-token'] = adminTokenMemory;
-    
-    return headers;
-};
+/**
+ * Removes that cookie. Best effort: the server ties it to the Supabase session, so it is
+ * useless as soon as the session closes.
+ */
+export async function closeAdminSession(): Promise<void> {
+  try {
+    await requestJson('/auth/2fa/logout', {
+      auth: 'session',
+      method: 'POST',
+      signal: AbortSignal.timeout(CLOSE_TIMEOUT_MS),
+    });
+  } catch (error) {
+    console.warn('The second factor cookie could not be removed:', error);
+  }
+}

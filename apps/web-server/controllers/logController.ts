@@ -1,4 +1,5 @@
 import * as logService from '../services/logService.js';
+import type { CreateLogPayload } from '@crystaltides/shared';
 import { Request, Response } from 'express';
 import { ensureString } from '../utils/typeUtils.js';
 import { getClientIp } from '../utils/clientIp.js';
@@ -32,8 +33,15 @@ export const getLogs = async (req: Request, res: Response) => {
 
 export const createLog = async (req: Request, res: Response) => {
   try {
-    const logData = req.body;
-    const log = await logService.createLog(logData);
+    const { source, action, details } = req.body as CreateLogPayload;
+    // The author comes from the session: the body could name anybody
+    const log = await logService.createLog({
+      source,
+      action,
+      details: details ?? '',
+      user_id: req.user?.id,
+      username: req.user?.username,
+    });
     res.status(201).json(log);
   } catch (error) {
     handleLogError(res, error);

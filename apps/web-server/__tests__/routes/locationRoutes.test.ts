@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import { locationListResponseSchema } from '@crystaltides/shared';
 import app from '../../app.js';
+import { signInAs } from '../helpers/signInAs.js';
 import * as locationService from '../../services/locationService.js';
-import supabase from '../../config/supabaseClient.js';
 
 describe('Location Routes (/api/locations)', () => {
   beforeEach(() => {
@@ -54,37 +54,15 @@ describe('Location Routes (/api/locations)', () => {
 
     it('rejects authenticated users without staff role with 403', async () => {
       // Arrange: mock standard user
-      vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-        data: {
-          user: {
-            id: 'regular-user-id',
-            email: 'user@test.com',
-            user_metadata: {},
-            app_metadata: {},
-          } as unknown as import('@supabase/supabase-js').User,
-        },
-        error: null,
-      });
-
-      vi.spyOn(supabase, 'from').mockReturnValueOnce({
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockReturnThis(),
-        single: vi.fn().mockResolvedValueOnce({
-          data: { username: 'RegularUser', role: 'user' },
-          error: null,
-        }),
-      } as unknown as ReturnType<typeof supabase.from>);
+      const { headers } = signInAs('user');
 
       // Act
-      const res = await request(app)
-        .post('/api/locations')
-        .set('Authorization', 'Bearer regular-token-123')
-        .send({
-          title: 'Fortaleza Oscura',
-          description: 'Bastión subterráneo',
-          long_description: 'Descripción completa',
-          coords: '200, 40, -500',
-        });
+      const res = await request(app).post('/api/locations').set(headers).send({
+        title: 'Fortaleza Oscura',
+        description: 'Bastión subterráneo',
+        long_description: 'Descripción completa',
+        coords: '200, 40, -500',
+      });
 
       // Assert
       expect(res.status).toBe(403);
@@ -92,26 +70,7 @@ describe('Location Routes (/api/locations)', () => {
 
     it('successfully creates location when authorized as admin', async () => {
       // Arrange: mock admin user
-      vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-        data: {
-          user: {
-            id: 'admin-user-id',
-            email: 'admin@crystaltides.net',
-            user_metadata: {},
-            app_metadata: {},
-          } as unknown as import('@supabase/supabase-js').User,
-        },
-        error: null,
-      });
-
-      vi.spyOn(supabase, 'from').mockReturnValueOnce({
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockReturnThis(),
-        single: vi.fn().mockResolvedValueOnce({
-          data: { username: 'AdminMaster', role: 'admin' },
-          error: null,
-        }),
-      } as unknown as ReturnType<typeof supabase.from>);
+      const { headers } = signInAs('admin');
 
       vi.spyOn(locationService, 'createLocation').mockResolvedValueOnce({
         id: 2,
@@ -128,15 +87,12 @@ describe('Location Routes (/api/locations)', () => {
       });
 
       // Act
-      const res = await request(app)
-        .post('/api/locations')
-        .set('Authorization', 'Bearer admin-token-456')
-        .send({
-          title: 'Fortaleza Oscura',
-          description: 'Bastión subterráneo',
-          long_description: 'Descripción completa de la fortaleza',
-          coords: '200, 40, -500',
-        });
+      const res = await request(app).post('/api/locations').set(headers).send({
+        title: 'Fortaleza Oscura',
+        description: 'Bastión subterráneo',
+        long_description: 'Descripción completa de la fortaleza',
+        coords: '200, 40, -500',
+      });
 
       // Assert
       expect(res.status).toBe(200);

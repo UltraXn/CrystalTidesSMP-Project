@@ -4,6 +4,8 @@ import { render, renderHook, RenderOptions } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter, type MemoryRouterProps } from 'react-router';
 import { vi } from 'vitest';
+import type { Permission } from '@crystaltides/shared';
+import { AdminAccessContext } from '../components/Admin/adminAccessContext';
 import { AuthContext, AuthContextType } from '../context/AuthContext';
 import { SidebarProvider } from '../context/SidebarContext';
 
@@ -30,7 +32,28 @@ export const defaultMockAuth: AuthContextType = {
 
 interface ExtendedRenderOptions extends Omit<RenderOptions, 'queries'> {
   auth?: Partial<AuthContextType>;
+  /** Renders inside an open panel with these permissions. Without it, nothing is allowed. */
+  permissions?: readonly Permission[];
   initialEntries?: MemoryRouterProps['initialEntries'];
+}
+
+function MockAccessProvider({
+  permissions,
+  children,
+}: Readonly<{ permissions?: readonly Permission[]; children: ReactNode }>) {
+  const access = React.useMemo(
+    () =>
+      permissions
+        ? {
+            role: 'owner' as const,
+            permissions: [...permissions],
+            mfaVerified: true as const,
+            expiresAt: '2100-01-01T00:00:00Z',
+          }
+        : null,
+    [permissions],
+  );
+  return <AdminAccessContext value={access}>{children}</AdminAccessContext>;
 }
 
 function MockAuthProvider({
@@ -53,6 +76,7 @@ export function renderWithProviders(ui: React.ReactElement, options?: ExtendedRe
   const renderOptions = options ? { ...options } : undefined;
   if (renderOptions) {
     delete renderOptions.auth;
+    delete renderOptions.permissions;
     delete renderOptions.initialEntries;
   }
 
@@ -60,7 +84,9 @@ export function renderWithProviders(ui: React.ReactElement, options?: ExtendedRe
     <QueryClientProvider client={testQueryClient}>
       <MockAuthProvider auth={options?.auth}>
         <SidebarProvider>
-          <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+          <MockAccessProvider permissions={options?.permissions}>
+            <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
+          </MockAccessProvider>
         </SidebarProvider>
       </MockAuthProvider>
     </QueryClientProvider>,

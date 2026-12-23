@@ -26,6 +26,7 @@ export const API_ERROR_CODES = {
   UNAUTHORIZED: 'UNAUTHORIZED',
   INSUFFICIENT_PERMISSIONS: 'INSUFFICIENT_PERMISSIONS',
   SECOND_FACTOR_REQUIRED: '2FA_REQUIRED',
+  ENROLMENT_REQUIRED: '2FA_ENROLLMENT_REQUIRED',
 } as const;
 
 /** Codes for the older error shapes, which carry only text. */
@@ -97,6 +98,7 @@ export const API_ERROR_KEYS: Readonly<Record<string, string>> = {
   INSUFFICIENT_PERMISSIONS: 'api_errors.insufficient_permissions',
   FORBIDDEN: 'api_errors.forbidden',
   '2FA_REQUIRED': 'api_errors.second_factor_required',
+  '2FA_ENROLLMENT_REQUIRED': 'api_errors.second_factor_not_enabled',
   '2FA_NOT_ENABLED': 'api_errors.second_factor_not_enabled',
   '2FA_ALREADY_ENABLED': 'api_errors.second_factor_already_enabled',
   '2FA_SETUP_REQUIRED': 'api_errors.second_factor_setup_required',
@@ -107,6 +109,7 @@ export const API_ERROR_KEYS: Readonly<Record<string, string>> = {
   INVALID_JSON: 'api_errors.invalid_request',
   NOT_FOUND: 'api_errors.not_found',
   CONFLICT: 'api_errors.conflict',
+  LAST_OWNER: 'api_errors.last_owner',
   TOO_MANY_REQUESTS: 'api_errors.too_many_requests',
   RATE_LIMIT_EXCEEDED: 'api_errors.too_many_requests',
   INTERNAL_ERROR: 'api_errors.server',

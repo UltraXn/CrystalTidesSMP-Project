@@ -1,8 +1,7 @@
 import express from 'express';
 import * as logsController from '../controllers/logsController.js'; // CoreProtect Logs
 import * as logController from '../controllers/logController.js'; // Internal Logs
-import { authenticateToken, optionalAuthenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, STAFF_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, optionalAuthenticateToken } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import { createLogSchema, reportSecuritySchema } from '@crystaltides/shared';
 import { securityReportLimiter } from '../middleware/rateLimitMiddleware.js';
@@ -10,7 +9,7 @@ import { securityReportLimiter } from '../middleware/rateLimitMiddleware.js';
 const router = express.Router();
 
 // Security reporting is public: the web client reports failed logins, when
-// there is no session yet. It must stay above the staff guards below.
+// there is no session yet.
 router.post(
   '/security/report',
   securityReportLimiter,
@@ -18,10 +17,6 @@ router.post(
   validate(reportSecuritySchema),
   logController.reportSecurityAlert,
 );
-
-// Every other log route requires staff authentication
-router.use(authenticateToken);
-router.use(checkRole(STAFF_ROLES));
 
 /**
  * @swagger
@@ -57,8 +52,13 @@ router.use(checkRole(STAFF_ROLES));
  *       200:
  *         description: Lista de logs recuperada exitosamente
  */
-router.get('/', logController.getLogs);
-router.post('/', validate(createLogSchema), logController.createLog);
+router.get('/', ...adminOperation('audit.read'), logController.getLogs);
+router.post(
+  '/',
+  ...adminOperation('panel.access'),
+  validate(createLogSchema),
+  logController.createLog,
+);
 
 /**
  * @swagger
@@ -70,6 +70,6 @@ router.post('/', validate(createLogSchema), logController.createLog);
  *       200:
  *         description: Lista de comandos ejecutados por jugadores
  */
-router.get('/commands', logsController.getCommandLogs);
+router.get('/commands', ...adminOperation('audit.read'), logsController.getCommandLogs);
 
 export default router;

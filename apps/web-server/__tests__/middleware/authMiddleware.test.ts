@@ -2,13 +2,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AuthApiError, AuthRetryableFetchError, type AuthError } from '@supabase/supabase-js';
 import type { Request, Response, NextFunction } from 'express';
 import {
+  authenticateHumanOrService,
   authenticateHumanSession,
   authenticateToken,
-  require2FA,
   optionalAuthenticateToken,
+  requirePermission,
 } from '../../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES, STAFF_ROLES } from '../../utils/roleUtils.js';
 import supabase from '../../config/supabaseClient.js';
+import { signInAs } from '../helpers/signInAs.js';
 
 // Mock auditService to avoid external logging overhead
 vi.mock('../../services/auditService.js', () => ({
@@ -78,13 +79,24 @@ describe('Auth Middleware Suite', () => {
       mockReq.headers = { authorization: 'Bearer test-bot-key' };
 
       // Act
-      await authenticateToken(mockReq as Request, mockRes as Response, mockNext);
+      await authenticateHumanOrService(mockReq as Request, mockRes as Response, mockNext);
 
       // Assert
       expect(mockNext).toHaveBeenCalled();
       expect(mockReq.user).toBeDefined();
       expect(mockReq.user?.role).toBe('service');
       expect(mockReq.user?.username).toBe('CrystalBot');
+    });
+
+    it('refuses the bot where the route did not ask for it', async () => {
+      process.env.BOT_API_KEY = 'test-bot-key';
+      mockReq.headers = { authorization: 'Bearer test-bot-key' };
+
+      await authenticateToken(mockReq as Request, mockRes as Response, mockNext);
+
+      expect(mockRes.status).toHaveBeenCalledWith(403);
+      expect(mockReq.user).toBeUndefined();
+      expect(mockNext).not.toHaveBeenCalled();
     });
 
     it('returns 401 when Supabase rejects token', async () => {
@@ -255,7 +267,8 @@ describe('Auth Middleware Suite', () => {
       expect(await outcomeOf(authenticateToken)).toBe('next');
 
       getUserReturns(failure(error));
-      expect(await outcomeOf(authenticateHumanSession)).toBe(401);
+      // Not a 401: the session may be fine, and the client must not send anybody to log in.
+      expect(await outcomeOf(authenticateHumanSession)).toBe(503);
       expect(await outcomeOf(authenticateToken)).toBe('next');
     });
 
@@ -301,139 +314,35 @@ describe('Auth Middleware Suite', () => {
     });
   });
 
-  describe('require2FA', () => {
+  describe('requirePermission', () => {
+    // Which role holds what is in adminPermissions.test.ts, against the real routes.
+    const requirePanel = requirePermission('panel.access');
+
     it('returns 401 if req.user is missing', async () => {
-      // Arrange
       mockReq.user = undefined;
 
-      // Act
-      await require2FA(mockReq as Request, mockRes as Response, mockNext);
+      await requirePanel(mockReq as Request, mockRes as Response, mockNext);
 
-      // Assert
       expect(mockRes.status).toHaveBeenCalledWith(401);
       expect(mockNext).not.toHaveBeenCalled();
     });
 
-    it('passes through if user does not have 2FA enabled', async () => {
-      // Arrange
-      mockReq.user = {
-        id: 'user-1',
-        email: 'u@test.com',
-        username: 'User1',
-        role: 'user',
-        avatar_url: '',
-        app_metadata: { two_factor_enabled: false },
+    it('never trusts an identity that may come from the cache', async () => {
+      const { headers } = signInAs('owner');
+      mockReq.headers = {
+        authorization: headers.Authorization,
+        'x-admin-token': headers['x-admin-token'],
       };
 
-      // Act
-      await require2FA(mockReq as Request, mockRes as Response, mockNext);
-
-      // Assert
-      expect(mockNext).toHaveBeenCalled();
-    });
-
-    it('returns 403 if user is admin but has not enrolled in 2FA', async () => {
-      // Arrange
-      mockReq.user = {
-        id: 'admin-1',
-        email: 'admin@test.com',
-        username: 'Admin1',
-        role: 'admin',
-        avatar_url: '',
-        app_metadata: { two_factor_enabled: false },
-      };
-
-      // Act
-      await require2FA(mockReq as Request, mockRes as Response, mockNext);
-
-      // Assert
+      await authenticateToken(mockReq as Request, mockRes as Response, vi.fn());
+      await requirePanel(mockReq as Request, mockRes as Response, mockNext);
       expect(mockRes.status).toHaveBeenCalledWith(403);
       expect(mockNext).not.toHaveBeenCalled();
-    });
 
-    it('returns 403 if 2FA is enabled but no admin token provided', async () => {
-      // Arrange
-      mockReq.user = {
-        id: 'admin-1',
-        email: 'admin@test.com',
-        username: 'Admin1',
-        role: 'admin',
-        avatar_url: '',
-        app_metadata: { two_factor_enabled: true },
-      };
-
-      // Act
-      await require2FA(mockReq as Request, mockRes as Response, mockNext);
-
-      // Assert
-      expect(mockRes.status).toHaveBeenCalledWith(403);
-      expect(mockRes.json).toHaveBeenCalledWith(
-        expect.objectContaining({
-          success: false,
-          error: expect.objectContaining({
-            code: '2FA_REQUIRED',
-          }),
-        }),
-      );
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('checkRole', () => {
-    it('returns 403 if user role is not in allowedRoles', () => {
-      // Arrange
-      mockReq.user = {
-        id: 'user-2',
-        email: 'u2@test.com',
-        username: 'StandardUser',
-        role: 'user',
-        avatar_url: '',
-      };
-      const middleware = checkRole(ADMIN_ROLES);
-
-      // Act
-      middleware(mockReq as Request, mockRes as Response, mockNext);
-
-      // Assert
-      expect(mockRes.status).toHaveBeenCalledWith(403);
-      expect(mockRes.json).toHaveBeenCalledWith({ error: 'Insufficent permissions' });
-      expect(mockNext).not.toHaveBeenCalled();
-    });
-
-    it('calls next() if user role is in allowedRoles', () => {
-      // Arrange
-      mockReq.user = {
-        id: 'admin-2',
-        email: 'a2@test.com',
-        username: 'AdminUser',
-        role: 'admin',
-        avatar_url: '',
-      };
-      const middleware = checkRole(ADMIN_ROLES);
-
-      // Act
-      middleware(mockReq as Request, mockRes as Response, mockNext);
-
-      // Assert
-      expect(mockNext).toHaveBeenCalled();
-    });
-
-    it('grants access to staff roles when checked against STAFF_ROLES', () => {
-      // Arrange
-      mockReq.user = {
-        id: 'mod-1',
-        email: 'mod@test.com',
-        username: 'ModUser',
-        role: 'moderator',
-        avatar_url: '',
-      };
-      const middleware = checkRole(STAFF_ROLES);
-
-      // Act
-      middleware(mockReq as Request, mockRes as Response, mockNext);
-
-      // Assert
-      expect(mockNext).toHaveBeenCalled();
+      await authenticateHumanSession(mockReq as Request, mockRes as Response, vi.fn());
+      await requirePanel(mockReq as Request, mockRes as Response, mockNext);
+      expect(mockNext).toHaveBeenCalledOnce();
+      vi.restoreAllMocks();
     });
   });
 
@@ -450,11 +359,9 @@ describe('Auth Middleware Suite', () => {
       expect(mockReq.user?.role).not.toBe('owner');
 
       const staffNext = vi.fn();
-      const staffMiddleware = checkRole(STAFF_ROLES);
-      staffMiddleware(mockReq as Request, mockRes as Response, staffNext);
+      await requirePermission('panel.access')(mockReq as Request, mockRes as Response, staffNext);
 
       expect(mockRes.status).toHaveBeenCalledWith(403);
-      expect(mockRes.json).toHaveBeenCalledWith({ error: 'Insufficent permissions' });
       expect(staffNext).not.toHaveBeenCalled();
     });
   });

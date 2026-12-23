@@ -1,7 +1,6 @@
 import express from 'express';
 import * as pollController from '../controllers/pollController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, authenticateToken } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import { createPollSchema, votePollSchema, updatePollSchema } from '@crystaltides/shared';
 
@@ -99,8 +98,7 @@ router.post('/vote', authenticateToken, validate(votePollSchema), pollController
  */
 router.post(
   '/create',
-  authenticateToken,
-  checkRole(ADMIN_ROLES),
+  ...adminOperation('news.manage'),
   validate(createPollSchema),
   pollController.create,
 );
@@ -116,8 +114,7 @@ router.post(
  */
 router.put(
   '/update/:id',
-  authenticateToken,
-  checkRole(ADMIN_ROLES),
+  ...adminOperation('news.manage'),
   validate(updatePollSchema),
   pollController.update,
 );
@@ -131,7 +128,7 @@ router.put(
  *     security:
  *       - bearerAuth: []
  */
-router.post('/close/:id', authenticateToken, checkRole(ADMIN_ROLES), pollController.close);
+router.post('/close/:id', ...adminOperation('news.manage'), pollController.close);
 
 /**
  * @swagger
@@ -142,6 +139,6 @@ router.post('/close/:id', authenticateToken, checkRole(ADMIN_ROLES), pollControl
  *     security:
  *       - bearerAuth: []
  */
-router.delete('/:id', authenticateToken, checkRole(ADMIN_ROLES), pollController.deletePoll);
+router.delete('/:id', ...adminOperation('news.manage'), pollController.deletePoll);
 
 export default router;

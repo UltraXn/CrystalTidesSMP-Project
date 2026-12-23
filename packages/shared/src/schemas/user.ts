@@ -25,7 +25,7 @@ export const updateUserMetadataPayloadSchema = z.object({
 });
 
 // Keep in sync with the profiles_role_check constraint
-// (database/web-server/migrations/20261017_align_profile_roles.sql).
+// (database/web-server/migrations/20261222_role_safeguards.sql).
 export const USER_ROLES = [
   'user',
   'donor',
@@ -36,18 +36,17 @@ export const USER_ROLES = [
   'moderator',
   'developer',
   'admin',
-  'killu',
   'killuwu',
   'neroferno',
   'owner',
 ] as const;
 
+export const userRoleSchema = z.enum(USER_ROLES);
 export type UserRole = (typeof USER_ROLES)[number];
 
 export const ADMIN_ROLES: readonly string[] = [
   'admin',
   'neroferno',
-  'killu',
   'killuwu',
   'developer',
   'owner',
@@ -62,15 +61,19 @@ export const STAFF_ROLES: readonly string[] = [
 ] as const;
 
 export const updateUserRolePayloadSchema = z.object({
-  role: z.enum(USER_ROLES),
+  role: userRoleSchema,
 });
 
 // Express route wrapper schemas
+const targetUserParamsSchema = z.object({ id: z.string().uuid('Invalid target user ID') });
+
 export const updateUserMetadataSchema = z.object({
+  params: targetUserParamsSchema,
   body: updateUserMetadataPayloadSchema,
 });
 
 export const updateUserRoleSchema = z.object({
+  params: targetUserParamsSchema,
   body: updateUserRolePayloadSchema,
 });
 

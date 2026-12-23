@@ -1,5 +1,7 @@
 import path from 'node:path';
 import { describe, it, expect } from 'vitest';
+import { ADMIN_TAB_GROUPS, ADMIN_TABS } from '../components/Admin/adminTabs';
+import { ROLE_INFO } from '../components/Admin/Users/userRoles';
 import { SERVER_VERSION } from '../config/server';
 import i18n from '../i18n';
 import english from '../locales/en/global.json';
@@ -59,27 +61,6 @@ const variablesOf = (text: unknown): string[] =>
 
 const catalogs = { es: flatten(spanish), en: flatten(english) };
 
-const ADMIN_TABS = [
-  'overview',
-  'settings',
-  'logs',
-  'docs',
-  'users',
-  'donations',
-  'news',
-  'events',
-  'gamification',
-  'roadmap',
-  'suggestions',
-  'polls',
-  'wiki',
-  'locations',
-  'staff_hub',
-  'team',
-  'tickets',
-  'gacha_dev',
-];
-
 describe('Spanish and English catalogs', () => {
   it('have the same keys', () => {
     expect([...catalogs.en.keys()].sort()).toEqual([...catalogs.es.keys()].sort());
@@ -107,9 +88,14 @@ describe('Spanish and English catalogs', () => {
       expect(missing).toEqual([]);
     });
 
-    it('has a header for every admin tab', () => {
-      const missing = ADMIN_TABS.filter((tab) => !texts.has(`admin.headers.${tab}`));
-      expect(missing).toEqual([]);
+    // Keys that live in tables, so nobody writes them inside `t(...)`
+    it('has the texts of every admin tab and every role', () => {
+      const keys = [
+        ...ADMIN_TAB_GROUPS.map(({ labelKey }) => labelKey),
+        ...ADMIN_TABS.flatMap(({ labelKey, headerKey }) => [labelKey, headerKey]),
+        ...Object.values(ROLE_INFO).map(({ labelKey }) => labelKey),
+      ];
+      expect(keys.filter((key) => !texts.has(key))).toEqual([]);
     });
   });
 });

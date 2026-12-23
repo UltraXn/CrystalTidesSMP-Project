@@ -17,8 +17,7 @@ export default function ForumThread() {
     error,
     isTopic,
     user,
-    isAdmin,
-    isStaff,
+    canModerate,
     isOwnerOrAdmin,
     isEditingThread,
     editThreadData,
@@ -140,7 +139,7 @@ export default function ForumThread() {
           isEditingThread={isEditingThread}
           editThreadData={editThreadData}
           isOwnerOrAdmin={isOwnerOrAdmin(thread.author_id)}
-          isAdmin={isAdmin || isStaff}
+          isAdmin={canModerate}
           onEditThreadDataChange={setEditThreadData}
           onStartEditThread={startEditThread}
           onCancelEditThread={cancelEditThread}
@@ -205,7 +204,7 @@ export default function ForumThread() {
           <ForumReplySection
             user={user}
             threadLocked={thread.locked}
-            isAdmin={isAdmin || isStaff}
+            isAdmin={canModerate}
             newComment={newComment}
             setNewComment={setNewComment}
             pendingImageRepl={pendingImageRepl}

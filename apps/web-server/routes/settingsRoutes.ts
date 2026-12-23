@@ -1,7 +1,6 @@
 import express from 'express';
 import * as settingsController from '../controllers/settingsController.js';
-import { authenticateToken, optionalAuthenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, optionalAuthenticateToken } from '../middleware/authMiddleware.js';
 
 const router = express.Router();
 
@@ -12,11 +11,9 @@ import { updateSettingSchema } from '@crystaltides/shared';
 router.get('/', optionalAuthenticateToken, settingsController.getSettings);
 router.get('/:key', optionalAuthenticateToken, settingsController.getSetting);
 
-// Protected routes: Update settings require admin privileges
 router.put(
   '/:key',
-  authenticateToken,
-  checkRole(ADMIN_ROLES),
+  ...adminOperation('settings.write'),
   validate(updateSettingSchema),
   settingsController.updateSetting,
 );

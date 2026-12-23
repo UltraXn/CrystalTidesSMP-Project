@@ -72,15 +72,17 @@ describe('OpenAPI coverage of the registered operations', () => {
     );
 
     expect(security['GET /api/roadmap/config']).toEqual([]);
-    expect(security['GET /api/users']).toEqual([{ bearerAuth: [] }]);
-    expect(security['PATCH /api/users/:id/role']).toEqual([
-      { bearerAuth: [], adminCookie: [] },
-      { bearerAuth: [], adminHeader: [] },
-    ]);
+    expect(security['GET /api/roadmap/streak']).toEqual([{ bearerAuth: [] }]);
+    for (const name of ['GET /api/users', 'PATCH /api/users/:id/role']) {
+      expect(security[name]).toEqual([
+        { bearerAuth: [], adminCookie: [] },
+        { bearerAuth: [], adminHeader: [] },
+      ]);
+    }
   });
 
-  it('does not publish the access route before it exists', () => {
-    expect(buildOpenApiDocument().paths).not.toHaveProperty('/admin/access');
+  it('publishes the access route', () => {
+    expect(buildOpenApiDocument().paths).toHaveProperty('/admin/access');
   });
 });
 

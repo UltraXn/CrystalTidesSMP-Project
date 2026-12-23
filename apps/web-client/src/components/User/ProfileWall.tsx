@@ -30,7 +30,7 @@ const RANK_IMAGES: Record<string, string> = {
   staff: '/ranks/staff.png',
   donador: '/ranks/rank-donador.png',
   fundador: '/ranks/rank-fundador.png',
-  killu: '/ranks/rank-killu.png',
+  killuwu: '/ranks/rank-killu.png',
   neroferno: '/ranks/rank-neroferno.png',
   user: '/ranks/user.png',
 };
@@ -123,7 +123,9 @@ function renderWallContent(
         exit={{ opacity: 0 }}
         className="block rounded-2xl border border-white/10 bg-black/25 px-6 py-12 text-center"
       >
-        <div className="mb-4 text-4xl opacity-45" aria-hidden="true">💬</div>
+        <div className="mb-4 text-4xl opacity-45" aria-hidden="true">
+          💬
+        </div>
         <p className="font-bold italic text-gray-300">
           {t('profile.wall.empty', 'Aún no hay mensajes. ¡Sé el primero!')}
         </p>

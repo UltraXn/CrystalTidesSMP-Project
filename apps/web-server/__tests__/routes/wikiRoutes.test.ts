@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import request from 'supertest';
 import app from '../../app.js';
+import { signInAs } from '../helpers/signInAs.js';
 import * as wikiService from '../../services/wikiService.js';
-import supabase from '../../config/supabaseClient.js';
 
 describe('Wiki Routes (/api/wiki)', () => {
   beforeEach(() => {
@@ -71,7 +71,7 @@ describe('Wiki Routes (/api/wiki)', () => {
         expect.objectContaining({
           code: 'NOT_FOUND',
           message: 'Article not found',
-        })
+        }),
       );
     });
   });
@@ -79,14 +79,12 @@ describe('Wiki Routes (/api/wiki)', () => {
   describe('POST /api/wiki', () => {
     it('rejects unauthenticated requests with 401', async () => {
       // Act
-      const res = await request(app)
-        .post('/api/wiki')
-        .send({
-          title: 'Encantamientos Arcanos',
-          slug: 'encantamientos-arcanos',
-          category: 'lore',
-          content: 'Descripción de encantamientos',
-        });
+      const res = await request(app).post('/api/wiki').send({
+        title: 'Encantamientos Arcanos',
+        slug: 'encantamientos-arcanos',
+        category: 'lore',
+        content: 'Descripción de encantamientos',
+      });
 
       // Assert
       expect(res.status).toBe(401);
@@ -94,26 +92,7 @@ describe('Wiki Routes (/api/wiki)', () => {
 
     it('creates article when authenticated with staff permissions', async () => {
       // Arrange
-      vi.spyOn(supabase.auth, 'getUser').mockResolvedValueOnce({
-        data: {
-          user: {
-            id: 'staff-editor-id',
-            email: 'editor@crystaltides.net',
-            user_metadata: {},
-            app_metadata: {},
-          } as unknown as import('@supabase/supabase-js').User,
-        },
-        error: null,
-      });
-
-      vi.spyOn(supabase, 'from').mockReturnValueOnce({
-        select: vi.fn().mockReturnThis(),
-        eq: vi.fn().mockReturnThis(),
-        single: vi.fn().mockResolvedValueOnce({
-          data: { username: 'WikiEditor', role: 'admin' },
-          error: null,
-        }),
-      } as unknown as ReturnType<typeof supabase.from>);
+      const { headers } = signInAs('admin');
 
       vi.spyOn(wikiService, 'createArticle').mockResolvedValueOnce({
         id: 15,
@@ -127,15 +106,12 @@ describe('Wiki Routes (/api/wiki)', () => {
       });
 
       // Act
-      const res = await request(app)
-        .post('/api/wiki')
-        .set('Authorization', 'Bearer editor-token-789')
-        .send({
-          title: 'Encantamientos Arcanos',
-          slug: 'encantamientos-arcanos',
-          category: 'lore',
-          content: 'Descripción de encantamientos',
-        });
+      const res = await request(app).post('/api/wiki').set(headers).send({
+        title: 'Encantamientos Arcanos',
+        slug: 'encantamientos-arcanos',
+        category: 'lore',
+        content: 'Descripción de encantamientos',
+      });
 
       // Assert
       expect(res.status).toBe(200);

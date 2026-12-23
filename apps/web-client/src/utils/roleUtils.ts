@@ -5,8 +5,8 @@ import {
 import type { TrustedProfile } from '../context/AuthContext';
 
 export const ADMIN_ROLES: ReadonlySet<string> = new Set(
-  (SHARED_ADMIN_ROLES ?? ['admin', 'neroferno', 'killu', 'killuwu', 'developer', 'owner']).map(
-    (r) => r.toLowerCase(),
+  (SHARED_ADMIN_ROLES ?? ['admin', 'neroferno', 'killuwu', 'developer', 'owner']).map((r) =>
+    r.toLowerCase(),
   ),
 );
 

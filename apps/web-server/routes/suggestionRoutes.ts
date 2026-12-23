@@ -1,7 +1,6 @@
 import express from 'express';
 import * as suggestionController from '../controllers/suggestionController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, STAFF_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, authenticateToken } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import { createSuggestionSchema, updateSuggestionStatusSchema } from '@crystaltides/shared';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
@@ -81,8 +80,7 @@ router.post(
  */
 router.patch(
   '/:id/status',
-  authenticateToken,
-  checkRole(STAFF_ROLES),
+  ...adminOperation('moderation.manage'),
   validate(updateSuggestionStatusSchema),
   suggestionController.updateStatus,
 );
@@ -98,8 +96,7 @@ router.patch(
  */
 router.delete(
   '/:id',
-  authenticateToken,
-  checkRole(STAFF_ROLES),
+  ...adminOperation('moderation.manage'),
   suggestionController.deleteSuggestion,
 );
 

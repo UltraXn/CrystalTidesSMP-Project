@@ -7,7 +7,6 @@ describe('roleUtils', () => {
     it('returns true for admin-level roles', () => {
       expect(isAdminRole('admin')).toBe(true);
       expect(isAdminRole('owner')).toBe(true);
-      expect(isAdminRole('killu')).toBe(true);
       expect(isAdminRole('killuwu')).toBe(true);
       expect(isAdminRole('developer')).toBe(true);
       expect(isAdminRole('neroferno')).toBe(true);
@@ -17,6 +16,8 @@ describe('roleUtils', () => {
 
     it('returns false for non-admin roles', () => {
       expect(isAdminRole('user')).toBe(false);
+      // Never was a role: the account uses killuwu
+      expect(isAdminRole('killu')).toBe(false);
       expect(isAdminRole('moderator')).toBe(false);
       expect(isAdminRole('mod')).toBe(false);
       expect(isAdminRole('helper')).toBe(false);

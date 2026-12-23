@@ -1,12 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useForumThread } from '../../hooks/useForumThread';
+import { useStaffPermission } from '../../hooks/useAdminAccess';
 import * as AuthContext from '../../context/AuthContext';
 import * as ReactRouter from 'react-router';
 import * as ReactQuery from '@tanstack/react-query';
 
 vi.mock('../../context/AuthContext', () => ({
   useAuth: vi.fn(),
+}));
+
+vi.mock('../../hooks/useAdminAccess', () => ({
+  useStaffPermission: vi.fn(),
 }));
 
 vi.mock('react-router', () => ({
@@ -30,6 +35,7 @@ describe('useForumThread Hook', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(useStaffPermission).mockReturnValue(false);
     vi.mocked(ReactRouter.useNavigate).mockReturnValue(mockNavigate);
     vi.mocked(ReactRouter.useParams).mockReturnValue({ type: 'topic', id: 'sample-thread' });
     vi.mocked(ReactQuery.useQuery).mockReturnValue({
@@ -69,41 +75,26 @@ describe('useForumThread Hook', () => {
     } as any);
   });
 
-  it('determines admin privileges correctly', () => {
-    vi.mocked(AuthContext.useAuth).mockReturnValue({
-      user: {
-        id: 'admin-1',
-        user_metadata: { role: 'admin', username: 'SuperAdmin' },
-      },
-      profile: {
-        id: 'admin-1',
-        role: 'admin',
-        username: 'SuperAdmin',
-        avatar_url: null,
-      },
-    } as any);
+  it('lets whoever the server allows moderate any thread', () => {
+    vi.mocked(AuthContext.useAuth).mockReturnValue({ user: { id: 'mod-1' } } as any);
+    vi.mocked(useStaffPermission).mockReturnValue(true);
 
     const { result } = renderHook(() => useForumThread());
-    expect(result.current.isAdmin).toBe(true);
+
+    expect(useStaffPermission).toHaveBeenCalledWith('moderation.manage');
+    expect(result.current.canModerate).toBe(true);
     expect(result.current.isOwnerOrAdmin('any-user-id')).toBe(true);
   });
 
-  it('rejects admin privileges if only user_metadata has admin role but profile is user', () => {
+  it('does not trust the role of the profile or of the metadata', () => {
     vi.mocked(AuthContext.useAuth).mockReturnValue({
-      user: {
-        id: 'spoofed-user',
-        user_metadata: { role: 'admin', username: 'Attacker' },
-      },
-      profile: {
-        id: 'spoofed-user',
-        role: 'user',
-        username: 'Attacker',
-        avatar_url: null,
-      },
+      user: { id: 'staff-1', user_metadata: { role: 'admin' } },
+      profile: { id: 'staff-1', role: 'admin', username: 'Admin', avatar_url: null },
     } as any);
 
     const { result } = renderHook(() => useForumThread());
-    expect(result.current.isAdmin).toBe(false);
+
+    expect(result.current.canModerate).toBe(false);
     expect(result.current.isOwnerOrAdmin('other-id')).toBe(false);
   });
 
@@ -122,7 +113,7 @@ describe('useForumThread Hook', () => {
     } as any);
 
     const { result } = renderHook(() => useForumThread());
-    expect(result.current.isAdmin).toBe(false);
+    expect(result.current.canModerate).toBe(false);
     expect(result.current.isOwnerOrAdmin('user-123')).toBe(true);
     expect(result.current.isOwnerOrAdmin('other-id')).toBe(false);
   });
@@ -169,24 +160,5 @@ describe('useForumThread Hook', () => {
       result.current.cancelEditThread();
     });
     expect(result.current.isEditingThread).toBe(false);
-  });
-
-  it('grants moderation privileges to staff roles (moderator, helper)', () => {
-    vi.mocked(AuthContext.useAuth).mockReturnValue({
-      user: {
-        id: 'mod-1',
-        user_metadata: { role: 'moderator', username: 'Moderator' },
-      },
-      profile: {
-        id: 'mod-1',
-        role: 'moderator',
-        username: 'Moderator',
-        avatar_url: null,
-      },
-    } as any);
-
-    const { result } = renderHook(() => useForumThread());
-    expect(result.current.isStaff).toBe(true);
-    expect(result.current.isOwnerOrAdmin('any-other-user')).toBe(true);
   });
 });

@@ -12,7 +12,9 @@ function getUserInitial(user: { username?: string; email?: string }): string {
 
 interface UserTableRowProps {
   user: UserDefinition;
+  currentUserId?: string;
   canManageRoles: boolean;
+  canManageRewards: boolean;
   onEditMedals: (user: UserDefinition) => void;
   onEditAchievements: (user: UserDefinition) => void;
   onRoleChange: (userId: string, role: string) => void;
@@ -20,7 +22,9 @@ interface UserTableRowProps {
 
 export function UserTableRow({
   user: u,
+  currentUserId,
   canManageRoles,
+  canManageRewards,
   onEditMedals,
   onEditAchievements,
   onRoleChange,
@@ -149,10 +153,13 @@ export function UserTableRow({
       </td>
       <UserGamificationCell
         user={u}
+        canEdit={canManageRewards}
         onEditMedals={onEditMedals}
         onEditAchievements={onEditAchievements}
       />
-      {canManageRoles && <UserRoleCell user={u} onRoleChange={onRoleChange} />}
+      {canManageRoles && (
+        <UserRoleCell user={u} isSelf={u.id === currentUserId} onRoleChange={onRoleChange} />
+      )}
     </tr>
   );
 }

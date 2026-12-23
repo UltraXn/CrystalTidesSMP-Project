@@ -7,12 +7,13 @@ import {
   deleteDonation,
   getDonationStats,
 } from '../controllers/donationController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { adminOperation } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 import { createDonationSchema, updateDonationSchema } from '@crystaltides/shared';
-import { checkRole, ADMIN_ROLES, STAFF_ROLES } from '../utils/roleUtils.js';
 
 const router = express.Router();
+
+router.use(...adminOperation('donations.manage'));
 
 /**
  * @swagger
@@ -54,7 +55,7 @@ const router = express.Router();
  *     security:
  *       - bearerAuth: []
  */
-router.post('/test', authenticateToken, checkRole(ADMIN_ROLES), testDonation);
+router.post('/test', testDonation);
 
 /**
  * @swagger
@@ -65,7 +66,7 @@ router.post('/test', authenticateToken, checkRole(ADMIN_ROLES), testDonation);
  *     security:
  *       - bearerAuth: []
  */
-router.get('/', authenticateToken, checkRole(STAFF_ROLES), getDonations);
+router.get('/', getDonations);
 
 /**
  * @swagger
@@ -76,13 +77,7 @@ router.get('/', authenticateToken, checkRole(STAFF_ROLES), getDonations);
  *     security:
  *       - bearerAuth: []
  */
-router.post(
-  '/',
-  authenticateToken,
-  checkRole(STAFF_ROLES),
-  validate(createDonationSchema),
-  createDonation,
-);
+router.post('/', validate(createDonationSchema), createDonation);
 
 /**
  * @swagger
@@ -93,7 +88,7 @@ router.post(
  *     security:
  *       - bearerAuth: []
  */
-router.get('/stats', authenticateToken, checkRole(STAFF_ROLES), getDonationStats);
+router.get('/stats', getDonationStats);
 
 /**
  * @swagger
@@ -104,13 +99,7 @@ router.get('/stats', authenticateToken, checkRole(STAFF_ROLES), getDonationStats
  *     security:
  *       - bearerAuth: []
  */
-router.put(
-  '/:id',
-  authenticateToken,
-  checkRole(STAFF_ROLES),
-  validate(updateDonationSchema),
-  updateDonation,
-);
+router.put('/:id', validate(updateDonationSchema), updateDonation);
 
 /**
  * @swagger
@@ -121,6 +110,6 @@ router.put(
  *     security:
  *       - bearerAuth: []
  */
-router.delete('/:id', authenticateToken, checkRole(ADMIN_ROLES), deleteDonation);
+router.delete('/:id', deleteDonation);
 
 export default router;

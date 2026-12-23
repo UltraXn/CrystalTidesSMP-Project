@@ -11,9 +11,10 @@ import {
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../services/supabaseClient';
-import { clearAdminToken } from '../services/adminAuth';
+import { closeAdminSession } from '../services/adminAuth';
 import { markSessionChanged } from '../services/sessionScope';
 import { API_URL } from '../utils/apiConfig';
+import { isStaff } from '../utils/roleUtils';
 import { User, Provider, AuthResponse, OAuthResponse } from '@supabase/supabase-js';
 
 export interface TrustedProfile {
@@ -82,7 +83,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   /**
    * Every change of `user` goes through here. When one account replaces another, or
-   * signs out, nothing it loaded may stay: not the cache, the 2FA token or the profile.
+   * signs out, nothing it loaded may stay: neither the cache nor the profile.
    * Supabase repeats SIGNED_IN on tab focus and refreshes tokens; the id tells those apart.
    */
   const applyUser = useCallback(
@@ -92,7 +93,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       currentUserId.current = nextId;
       if (previousId !== null && previousId !== nextId) {
         markSessionChanged();
-        clearAdminToken();
         queryClient.clear();
         setProfile(null);
       }
@@ -224,16 +224,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // Función de Logout
   const logout = useCallback(async () => {
     try {
+      // Before signing out: the server only listens to an open session.
+      if (isStaff(profile)) await closeAdminSession();
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
     } catch (error) {
       console.error('Error signing out:', error);
     } finally {
-      clearAdminToken();
       applyUser(null);
       setProfile(null);
     }
-  }, [applyUser]);
+  }, [applyUser, profile]);
 
   // Función extra: Registro (Opcional, pero útil tenerla lista)
   const register = useCallback(

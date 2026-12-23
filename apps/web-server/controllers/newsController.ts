@@ -6,6 +6,8 @@ import { translateText } from '../services/translationService.js';
 import { Request, Response } from 'express';
 import { WebhookClient, EmbedBuilder } from 'discord.js';
 import { ensureString } from '../utils/typeUtils.js';
+import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { authorize, missingFactor } from '../services/authorizationService.js';
 
 const NEWS_WEBHOOK_URL = process.env.DISCORD_NEWS_WEBHOOK_URL ?? process.env.DISCORD_WEBHOOK_URL;
 
@@ -321,19 +323,14 @@ export const deleteComment = async (req: Request, res: Response) => {
 
     if (fetchError || !comment) return res.status(404).json({ error: ERRORS.COMMENT_NOT_FOUND });
 
-    const isStaff = [
-      'admin',
-      'neroferno',
-      'killu',
-      'killuwu',
-      'developer',
-      'moderator',
-      'mod',
-      'helper',
-    ].includes(user.role.toLowerCase());
-
-    if (comment.user_id !== user.id && !isStaff) {
-      return res.status(403).json({ error: 'No tienes permiso para eliminar este comentario' });
+    if (comment.user_id !== user.id) {
+      const moderation = await authorize(req, 'moderation.manage');
+      if (!moderation.granted) {
+        const code = missingFactor(moderation);
+        return code
+          ? sendAccessDenied(res, code)
+          : res.status(403).json({ error: 'No tienes permiso para eliminar este comentario' });
+      }
     }
 
     const { error } = await supabase.from('comments').delete().eq('id', id);
@@ -347,8 +344,7 @@ export const deleteComment = async (req: Request, res: Response) => {
 
 export const createNews = async (req: Request, res: Response) => {
   try {
-    const { title, category, content, image, status, author_id, username, title_en, content_en } =
-      req.body;
+    const { title, category, content, image, status, author_id, title_en, content_en } = req.body;
 
     const finalTitleEn = title_en || (await translateText(title, 'en'));
     const finalContentEn = content_en || (await translateText(content, 'en'));
@@ -375,8 +371,8 @@ export const createNews = async (req: Request, res: Response) => {
 
     logService
       .createLog({
-        user_id: author_id,
-        username: username || CONSTANTS.ADMIN,
+        user_id: req.user?.id,
+        username: req.user?.username,
         action: 'CREATE_NEWS',
         details: `Created news: ${title}`,
         source: CONSTANTS.WEB,
@@ -396,8 +392,7 @@ export const createNews = async (req: Request, res: Response) => {
 export const updateNews = async (req: Request, res: Response) => {
   try {
     const id = ensureString(req.params.id);
-    const { title, category, content, image, status, username, user_id, title_en, content_en } =
-      req.body;
+    const { title, category, content, image, status, title_en, content_en } = req.body;
 
     interface NewsUpdates {
       title?: string;
@@ -419,8 +414,8 @@ export const updateNews = async (req: Request, res: Response) => {
 
     logService
       .createLog({
-        user_id: user_id || null,
-        username: username || CONSTANTS.ADMIN,
+        user_id: req.user?.id,
+        username: req.user?.username,
         action: 'UPDATE_NEWS',
         details: `Updated news #${id}: ${title} (${status})`,
         source: CONSTANTS.WEB,

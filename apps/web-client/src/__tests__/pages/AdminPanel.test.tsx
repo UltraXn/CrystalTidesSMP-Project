@@ -1,261 +1,390 @@
-import React from 'react';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, fireEvent } from '@testing-library/react';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { renderWithProviders } from '@/utils/test-utils';
-import type { AuthContextType } from '@/context/AuthContext';
+import { QueryClientProvider, type QueryClient } from '@tanstack/react-query';
+import { MemoryRouter, Route, Routes } from 'react-router';
+import { PERMISSIONS, type Permission } from '@crystaltides/shared';
+import type { User } from '@supabase/supabase-js';
+import '@/i18n';
+import { AuthContext, type AuthContextType } from '@/context/AuthContext';
 import AdminPanel from '@/pages/AdminPanel';
+import { createAppQueryClient } from '@/services/queryClient';
+import { defaultMockAuth } from '@/utils/test-utils';
 
-const mockNavigate = vi.fn();
-const mockChangeLanguage = vi.fn();
-const mockUse2FAStatus = vi.fn();
-const mockGetAdminToken = vi.fn();
+/** The whole panel against a fake API: what matters is what it asks for, and when. */
 
-vi.mock('react-router', async () => {
-  const actual = await vi.importActual<typeof import('react-router')>('react-router');
-  return {
-    ...actual,
-    useNavigate: () => mockNavigate,
+vi.mock('@/services/supabaseClient', () => ({
+  supabase: {
+    auth: {
+      getSession: async () => ({ data: { session: { access_token: 'session-token' } } }),
+    },
+  },
+}));
+
+const MINUTE = 60_000;
+const HELPER: Permission[] = ['panel.access', 'tickets.manage'];
+/** The only requests allowed before the access is granted. */
+const BEFORE_ACCESS = /^\/(?:admin\/access|auth\/2fa\/)/;
+const PRIVATE = /^\/(?:users|logs|donations|tickets|server\/resources|staff|events)/;
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const denial = (code: string, status = 403) =>
+  json({ success: false, error: { code, message: code } }, status);
+const granted = (role: string, permissions: readonly Permission[], minutes = 15) =>
+  json({
+    success: true,
+    data: {
+      role,
+      permissions,
+      mfaVerified: true,
+      expiresAt: new Date(Date.now() + minutes * MINUTE).toISOString(),
+    },
+  });
+
+type Answer = (init?: RequestInit) => Response | Promise<Response>;
+let routes: Record<string, Answer>;
+let calls: { path: string; credentials?: RequestCredentials }[];
+const paths = () => calls.map(({ path }) => path);
+let queryClient: QueryClient;
+
+beforeEach(() => {
+  vi.spyOn(console, 'error').mockImplementation(() => {});
+  Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1280 });
+  calls = [];
+  queryClient = createAppQueryClient();
+  routes = {
+    '/admin/access': () => granted('owner', PERMISSIONS),
+    '/tickets/stats': () => json({ success: true, data: { open: 7, urgent: 2 } }),
+    '/donations/stats': () =>
+      json({ success: true, data: { currentMonth: '41.50', percentChange: 5 } }),
+    '/server/resources': () => json({ status: 'running' }),
+    '/server/status/live': () => json({ online: true, players: { online: 3, max: 50 } }),
+    '/server/staff': () => json([]),
+    '/users': () => json({ success: true, data: [] }),
+    '/settings': () => json({}),
+    '/auth/2fa/status': () => json({ success: true, data: { enabled: false } }),
   };
+  vi.stubGlobal('fetch', async (url: string, init?: RequestInit) => {
+    const path = new URL(url, 'http://localhost').pathname.replace(/^.*\/api/, '');
+    calls.push({ path, credentials: init?.credentials });
+    return (routes[path] ?? (() => json({ error: `no route for ${path}` }, 404)))(init);
+  });
 });
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string, fallback?: string) => fallback || key,
-    i18n: {
-      language: 'es',
-      changeLanguage: mockChangeLanguage,
-    },
-  }),
-}));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
-vi.mock('@/hooks/useAccountData', () => ({
-  use2FAStatus: () => mockUse2FAStatus(),
-}));
+const person = (id: string) => ({ id, email: `${id}@example.test`, user_metadata: {} }) as User;
+const authOf = (auth: Partial<AuthContextType>): AuthContextType => ({
+  ...defaultMockAuth,
+  ...auth,
+});
 
-vi.mock('@/services/adminAuth', () => ({
-  getAdminToken: () => mockGetAdminToken(),
-}));
+function Site({ auth }: Readonly<{ auth: AuthContextType }>) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={['/admin']}>
+          <Routes>
+            <Route path="/admin" element={<AdminPanel />} />
+            <Route path="/login" element={<p>login page</p>} />
+            <Route path="/" element={<p>home page</p>} />
+          </Routes>
+        </MemoryRouter>
+      </AuthContext.Provider>
+    </QueryClientProvider>
+  );
+}
 
-vi.mock('@/hooks/useScrollDirection', () => ({
-  useScrollDirection: () => null,
-}));
+/** The profile of the browser says owner on purpose: only the server decides. */
+const signedIn = (id = 'a', extra: Partial<AuthContextType> = {}) =>
+  authOf({
+    user: person(id),
+    profile: { id, role: 'owner', username: `name-of-${id}`, avatar_url: null },
+    ...extra,
+  });
+const openPanel = (auth: AuthContextType = signedIn()) => render(<Site auth={auth} />);
 
-vi.mock('@/components/Admin/DashboardOverview', () => ({
-  default: () => <div data-testid="dashboard-overview">Dashboard</div>,
-}));
-vi.mock('@/components/Admin/UsersManager', () => ({
-  default: () => <div data-testid="users-manager">Users</div>,
-}));
-vi.mock('@/components/Admin/TicketsManager', () => ({
-  default: () => <div data-testid="tickets-manager">Tickets</div>,
-}));
-vi.mock('@/components/Admin/AuditLog', () => ({
-  default: () => <div data-testid="audit-log">Logs</div>,
-}));
-vi.mock('@/components/Admin/AdminNews', () => ({
-  default: () => <div data-testid="admin-news">News</div>,
-}));
-vi.mock('@/components/Admin/SuggestionsManager', () => ({
-  default: () => <div data-testid="suggestions-manager">Suggestions</div>,
-}));
-vi.mock('@/components/Admin/PollsManager', () => ({
-  default: () => <div data-testid="polls-manager">Polls</div>,
-}));
-vi.mock('@/components/Admin/EventsManager', () => ({
-  default: () => <div data-testid="events-manager">Events</div>,
-}));
-vi.mock('@/components/Admin/StaffHub/StaffWorkspace', () => ({
-  default: () => <div data-testid="staff-workspace">StaffWorkspace</div>,
-}));
-vi.mock('@/components/Admin/SiteConfig', () => ({
-  default: () => <div data-testid="site-config">SiteConfig</div>,
-}));
-vi.mock('@/components/Admin/DonationsManager', () => ({
-  default: () => <div data-testid="donations-manager">Donations</div>,
-}));
-vi.mock('@/components/Admin/GamificationManager', () => ({
-  default: () => <div data-testid="gamification-manager">Gamification</div>,
-}));
-vi.mock('@/components/Admin/StaffCardsManager', () => ({
-  default: () => <div data-testid="staff-cards-manager">StaffCards</div>,
-}));
-vi.mock('@/components/Admin/AdminDocs', () => ({
-  default: () => <div data-testid="admin-docs">AdminDocs</div>,
-}));
-vi.mock('@/components/Admin/WikiManager', () => ({
-  default: () => <div data-testid="wiki-manager">WikiManager</div>,
-}));
-vi.mock('@/components/Admin/Config/LocationsManager', () => ({
-  default: () => <div data-testid="locations-manager">Locations</div>,
-}));
-vi.mock('@/components/Admin/RoadmapAdminManager', () => ({
-  default: () => <div data-testid="roadmap-manager">Roadmap</div>,
-}));
+const navigation = () => screen.queryByLabelText('Navegación del panel');
+const tab = (name: string) => within(navigation()!).queryByRole('button', { name });
+const expectClosed = () => {
+  expect(navigation()).not.toBeInTheDocument();
+  expect(screen.queryByText('Tickets Pendientes')).not.toBeInTheDocument();
+};
 
-vi.mock('@/components/Admin/Admin2FAModal', () => ({
-  default: ({
-    isOpen,
-    onClose,
-  }: {
-    isOpen: boolean;
-    onVerified: () => void;
-    onClose: () => void;
-  }) =>
-    isOpen ? (
-      <div role="dialog" aria-label="2FA Modal" data-testid="admin-2fa-modal">
-        <button type="button" onClick={onClose}>
-          Close 2FA
-        </button>
-      </div>
-    ) : null,
-}));
+describe('before the access is granted', () => {
+  it('waits for the session without asking for anything', () => {
+    openPanel(authOf({ loading: true }));
 
-vi.mock('@/components/Admin/AdminMobileNavbar', () => ({
-  default: ({
-    sidebarOpen,
-    setSidebarOpen,
-  }: {
-    activeTab: string;
-    setActiveTab: (t: string) => void;
-    sidebarOpen: boolean;
-    setSidebarOpen: (o: boolean) => void;
-  }) => (
-    <button
-      type="button"
-      data-testid="mobile-menu-toggle"
-      onClick={() => setSidebarOpen(!sidebarOpen)}
-    >
-      Toggle Drawer
-    </button>
-  ),
-}));
-
-describe('AdminPanel Page', () => {
-  const adminUser = {
-    id: 'admin-1',
-    email: 'killu@crystaltides.net',
-    user_metadata: {},
-  } as unknown as AuthContextType['user'];
-
-  const adminProfile = {
-    id: 'admin-1',
-    username: 'Killu',
-    role: 'neroferno',
-    full_name: 'Killu Admin',
-  } as unknown as AuthContextType['profile'];
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    Object.defineProperty(window, 'innerWidth', {
-      writable: true,
-      configurable: true,
-      value: 1280,
-    });
-    mockUse2FAStatus.mockReturnValue({ data: { enabled: false } });
-    mockGetAdminToken.mockReturnValue('valid-token');
+    expect(screen.getByText('Cargando panel...')).toBeInTheDocument();
+    expect(calls).toEqual([]);
   });
 
-  it('renders loading view while auth state is loading', () => {
-    renderWithProviders(<AdminPanel />, {
-      auth: { loading: true, user: null, profile: null },
-    });
+  it('sends a visitor to sign in without asking for anything', async () => {
+    openPanel(authOf({}));
 
-    expect(screen.getByText('admin.loading_panel')).toBeInTheDocument();
+    expect(await screen.findByText('login page')).toBeInTheDocument();
+    expect(calls).toEqual([]);
   });
 
-  it('renders access denied view for non-staff users and navigates home on click', async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<AdminPanel />, {
-      auth: {
-        loading: false,
-        user: { email: 'player@crystaltides.net' } as unknown as AuthContextType['user'],
-        profile: { id: 'user-1', username: 'Player', role: 'user' } as unknown as AuthContextType['profile'],
-      },
-    });
+  it('only asks for the access while it is being checked', async () => {
+    routes['/admin/access'] = () => new Promise<Response>(() => {});
+    openPanel();
 
-    expect(
-      screen.getByRole('heading', { level: 1, name: 'admin.access_denied.title' }),
-    ).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: 'admin.access_denied.back_home' }));
-    expect(mockNavigate).toHaveBeenCalledWith('/');
+    await waitFor(() => expect(paths()).toEqual(['/admin/access']));
+    expectClosed();
   });
 
-  it('renders single localized h1 header, active page nav, and ES/EN language switcher', async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<AdminPanel />, {
-      auth: { loading: false, user: adminUser, profile: adminProfile },
-    });
+  it('refuses an account without permission, whatever its profile says', async () => {
+    routes['/admin/access'] = () => denial('INSUFFICIENT_PERMISSIONS');
+    openPanel();
 
-    const heading = screen.getByRole('heading', { level: 1 });
-    expect(heading).toHaveTextContent('Resumen General');
-    expect(heading).not.toHaveTextContent('OVERVIEW');
-    expect(screen.getByTestId('dashboard-overview')).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: 'Volver al Inicio' }));
 
-    const generalNav = screen.getByRole('button', { name: 'admin.tabs.general' });
-    expect(generalNav).toHaveAttribute('aria-current', 'page');
-
-    const esBtn = screen.getByRole('button', { name: 'Cambiar idioma a español' });
-    const enBtn = screen.getByRole('button', { name: 'Cambiar idioma a inglés' });
-    expect(esBtn).toHaveAttribute('aria-pressed', 'true');
-    expect(enBtn).toHaveAttribute('aria-pressed', 'false');
-
-    await user.click(enBtn);
-    expect(mockChangeLanguage).toHaveBeenCalledWith('en');
+    expect(paths()).toEqual(['/admin/access']);
+    expect(screen.getByText('home page')).toBeInTheDocument();
   });
 
-  it('shows super-admin tabs only to authorized roles and opens 2FA modal on button click', async () => {
-    const user = userEvent.setup();
-    renderWithProviders(<AdminPanel />, {
-      auth: { loading: false, user: adminUser, profile: adminProfile },
-    });
+  it('shows only the enrolment to whoever has no second factor', async () => {
+    routes['/admin/access'] = () => denial('2FA_ENROLLMENT_REQUIRED');
+    openPanel();
 
-    const settingsBtn = screen.getByRole('button', { name: 'admin.tabs.settings' });
-    await user.click(settingsBtn);
-    expect(screen.getByTestId('site-config')).toBeInTheDocument();
-
-    const verify2faBtn = screen.getByRole('button', { name: 'Verificar 2FA' });
-    await user.click(verify2faBtn);
-    expect(screen.getByTestId('admin-2fa-modal')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Configurar 2FA' })).toBeInTheDocument();
+    expectClosed();
+    expect(screen.queryByLabelText('Código de autenticación 2FA')).not.toBeInTheDocument();
+    expect(paths().filter((path) => !BEFORE_ACCESS.test(path))).toEqual([]);
   });
 
-  it('hides super-admin tabs for regular helper role', () => {
-    renderWithProviders(<AdminPanel />, {
-      auth: {
-        loading: false,
-        user: { email: 'helper@crystaltides.net' } as unknown as AuthContextType['user'],
-        profile: {
-          id: 'helper-1',
-          username: 'Helper',
-          role: 'helper',
-        } as unknown as AuthContextType['profile'],
-      },
-    });
+  it('shows only the verification, and opens after the right code', async () => {
+    let verified = false;
+    routes['/admin/access'] = () =>
+      verified ? granted('owner', PERMISSIONS) : denial('2FA_REQUIRED');
+    routes['/auth/2fa/verify'] = () => {
+      verified = true;
+      return json({ success: true, data: { adminToken: 'not-kept-anywhere' } });
+    };
+    openPanel();
 
-    expect(screen.queryByRole('button', { name: 'admin.tabs.settings' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'admin.tabs.team' })).not.toBeInTheDocument();
+    const input = await screen.findByRole('textbox', { name: 'Código de autenticación 2FA' });
+    expectClosed();
+    expect(paths()).toEqual(['/admin/access']);
+
+    await userEvent.type(input, '123456');
+    await userEvent.click(screen.getByRole('button', { name: 'Verificar Acceso' }));
+
+    expect(await screen.findByText('Tickets Pendientes')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(paths().slice(0, 3)).toEqual(['/admin/access', '/auth/2fa/verify', '/admin/access']);
+    expect(paths().filter((path) => path === '/admin/access')).toHaveLength(2);
   });
 
-  it('toggles mobile drawer and closes on Escape key', async () => {
-    const user = userEvent.setup();
-    Object.defineProperty(window, 'innerWidth', {
-      writable: true,
-      configurable: true,
-      value: 375,
-    });
+  it('stays closed after a wrong code', async () => {
+    routes['/admin/access'] = () => denial('2FA_REQUIRED');
+    routes['/auth/2fa/verify'] = () => denial('INVALID_TOKEN', 400);
+    openPanel();
 
-    renderWithProviders(<AdminPanel />, {
-      auth: { loading: false, user: adminUser, profile: adminProfile },
-    });
+    await userEvent.type(
+      await screen.findByRole('textbox', { name: 'Código de autenticación 2FA' }),
+      '000000',
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Verificar Acceso' }));
 
-    const aside = screen.getByLabelText('Navegación del panel');
-    expect(aside).toHaveAttribute('aria-hidden', 'true');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Código incorrecto');
+    expectClosed();
+    expect(paths().filter((path) => !BEFORE_ACCESS.test(path))).toEqual([]);
+  });
 
-    await user.click(screen.getByTestId('mobile-menu-toggle'));
-    expect(aside).not.toHaveAttribute('aria-hidden');
+  it('stays closed without network, and opens on a retry that works', async () => {
+    routes['/admin/access'] = () => denial('AUTH_UNEXPECTED', 503);
+    queryClient.setDefaultOptions({ queries: { retry: false } });
+    openPanel();
+
+    const retry = await screen.findByRole('button', { name: 'Reintentar' });
+    expectClosed();
+    expect(paths()).toEqual(['/admin/access']);
+
+    routes['/admin/access'] = () => granted('owner', PERMISSIONS);
+    await userEvent.click(retry);
+    expect(await screen.findByText('Tickets Pendientes')).toBeInTheDocument();
+  });
+
+  it('offers to sign in again when the server no longer knows the session', async () => {
+    const logout = vi.fn(async () => {});
+    routes['/admin/access'] = () => denial('AUTH_ERROR', 401);
+    openPanel(signedIn('a', { logout }));
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Iniciar sesión' }));
+
+    expect(logout).toHaveBeenCalledOnce();
+    expect(paths()).toEqual(['/admin/access']);
+  });
+});
+
+describe('once it is granted', () => {
+  it('opens at once after a reload, because the cookie travels with the question', async () => {
+    openPanel();
+
+    expect(await screen.findByText('Tickets Pendientes')).toBeInTheDocument();
+    expect(calls[0]).toEqual({ path: '/admin/access', credentials: 'include' });
+    expect(calls.filter(({ path }) => PRIVATE.test(path))).not.toHaveLength(0);
+    for (const { path, credentials } of calls.filter((call) => PRIVATE.test(call.path))) {
+      expect(credentials, path).toBe('include');
+    }
+  });
+
+  it('shows an owner every tab', async () => {
+    openPanel();
+    await screen.findByText('Tickets Pendientes');
+
+    for (const name of ['Config', 'Logs', 'Usuarios', 'Donaciones', 'Equipo', 'Tickets']) {
+      expect(tab(name), name).toBeInTheDocument();
+    }
+    expect(await screen.findByText('Ingresos del Mes')).toBeInTheDocument();
+  });
+
+  it('shows a helper only its tabs, and never asks for the rest', async () => {
+    routes['/admin/access'] = () => granted('helper', HELPER);
+    openPanel();
+    await screen.findByText('Tickets Pendientes');
+
+    for (const name of ['General', 'Documentación', 'Staff Hub', 'Tickets']) {
+      expect(tab(name), name).toBeInTheDocument();
+    }
+    for (const name of ['Config', 'Logs', 'Usuarios', 'Donaciones', 'Noticias', 'Equipo']) {
+      expect(tab(name), name).not.toBeInTheDocument();
+    }
+    expect(screen.queryByText('Ingresos del Mes')).not.toBeInTheDocument();
+    expect(paths().filter((path) => /^\/(?:donations|users|logs)/.test(path))).toEqual([]);
+  });
+
+  it('shares the allowed tabs with the mobile menu', async () => {
+    window.innerWidth = 375;
+    routes['/admin/access'] = () => granted('helper', HELPER);
+    openPanel();
+
+    const mobile = await screen.findByLabelText('Navegación móvil del panel de administración');
+    expect(within(mobile).getByRole('button', { name: 'General' })).toBeInTheDocument();
+    expect(within(mobile).queryByRole('button', { name: 'Config' })).not.toBeInTheDocument();
+  });
+
+  it('opens and closes the mobile drawer', async () => {
+    window.innerWidth = 375;
+    openPanel();
+    const drawer = await screen.findByLabelText('Navegación del panel');
+    expect(drawer).toHaveAttribute('aria-hidden', 'true');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Abrir menú lateral' }));
+    expect(drawer).not.toHaveAttribute('aria-hidden');
 
     fireEvent.keyDown(document, { key: 'Escape' });
-    expect(aside).toHaveAttribute('aria-hidden', 'true');
+    expect(drawer).toHaveAttribute('aria-hidden', 'true');
+  });
+});
+
+describe('losing the access while the panel is open', () => {
+  const cachedText = () =>
+    JSON.stringify(
+      queryClient
+        .getQueryCache()
+        .getAll()
+        .map((query) => query.state.data),
+    );
+
+  it('closes when the 15 minutes end, and forgets what it had loaded', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    openPanel();
+    await screen.findByText('Tickets Pendientes');
+    await waitFor(() => expect(cachedText()).toContain('"urgent":2'));
+
+    routes['/admin/access'] = () => denial('2FA_REQUIRED');
+    await act(() => vi.advanceTimersByTimeAsync(15 * MINUTE + 5_000));
+
+    expect(
+      await screen.findByRole('textbox', { name: 'Código de autenticación 2FA' }),
+    ).toBeInTheDocument();
+    expectClosed();
+    expect(cachedText()).not.toContain('"urgent":2');
+    calls = [];
+    await act(() => vi.advanceTimersByTimeAsync(2 * MINUTE));
+    expect(paths().filter((path) => PRIVATE.test(path))).toEqual([]);
+  });
+
+  it('closes, with a retry, if the end of the 15 minutes finds no network', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    queryClient.setDefaultOptions({ queries: { retry: false } });
+    openPanel();
+    await screen.findByText('Tickets Pendientes');
+
+    routes['/admin/access'] = () => Promise.reject(new TypeError('Failed to fetch'));
+    await act(() => vi.advanceTimersByTimeAsync(15 * MINUTE + 5_000));
+
+    expect(await screen.findByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+    expectClosed();
+    expect(cachedText()).not.toContain('"urgent":2');
+  });
+
+  it('does not lock anybody out because of a wrong clock', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // The clock of this computer is 20 minutes ahead: the access looks expired already.
+    routes['/admin/access'] = () => granted('owner', PERMISSIONS, -5);
+    openPanel();
+
+    expect(await screen.findByText('Tickets Pendientes')).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(3 * MINUTE));
+    expect(navigation()).toBeInTheDocument();
+    expect(paths().filter((path) => path === '/admin/access').length).toBeLessThanOrEqual(5);
+  });
+
+  it('closes as soon as any private request finds the second factor expired', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    openPanel();
+    await screen.findByText('Tickets Pendientes');
+
+    routes['/tickets/stats'] = () => denial('2FA_REQUIRED');
+    routes['/admin/access'] = () => denial('2FA_REQUIRED');
+    await act(() => vi.advanceTimersByTimeAsync(31_000));
+
+    expect(
+      await screen.findByRole('textbox', { name: 'Código de autenticación 2FA' }),
+    ).toBeInTheDocument();
+    expectClosed();
+  });
+
+  it('asks again who it is when a section it could read is refused', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    openPanel();
+    await screen.findByText('Ingresos del Mes');
+
+    routes['/donations/stats'] = () => denial('INSUFFICIENT_PERMISSIONS');
+    routes['/admin/access'] = () => granted('helper', HELPER);
+    await act(() => vi.advanceTimersByTimeAsync(61_000));
+
+    await waitFor(() => expect(tab('Usuarios')).not.toBeInTheDocument());
+    expect(tab('Tickets')).toBeInTheDocument();
+    expect(screen.queryByText('Ingresos del Mes')).not.toBeInTheDocument();
+  });
+
+  it('hides the panel of A while the access of B is checked', async () => {
+    const view = openPanel(signedIn('a'));
+    await screen.findByText('Tickets Pendientes');
+
+    routes['/admin/access'] = () => new Promise<Response>(() => {});
+    view.rerender(<Site auth={signedIn('b')} />);
+
+    expectClosed();
+    await waitFor(() => expect(paths().filter((path) => path === '/admin/access')).toHaveLength(2));
+    expectClosed();
+  });
+
+  it('hides it when the session closes', async () => {
+    const view = openPanel();
+    await screen.findByText('Tickets Pendientes');
+
+    view.rerender(<Site auth={authOf({})} />);
+
+    expect(await screen.findByText('login page')).toBeInTheDocument();
+    expectClosed();
   });
 });

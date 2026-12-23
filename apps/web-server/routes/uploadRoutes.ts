@@ -1,6 +1,7 @@
 import express from 'express';
 import multer from 'multer';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { authenticateHumanSession, sendAccessDenied } from '../middleware/authMiddleware.js';
+import { authorizeAny } from '../services/authorizationService.js';
 import { imageUploadLimiter } from '../middleware/rateLimitMiddleware.js';
 import {
   uploadImage,
@@ -40,7 +41,7 @@ const upload = multer({
  */
 router.post(
   '/image',
-  authenticateToken,
+  authenticateHumanSession,
   imageUploadLimiter,
   upload.single('file'),
   validate(uploadImageSchema),
@@ -52,11 +53,16 @@ router.post(
       const bucket = String(req.body.bucket || '');
       const folder = req.body.folder ? String(req.body.folder) : undefined;
 
+      const permissions = BUCKET_RULES[bucket]?.permissions;
+      if (permissions) {
+        const access = await authorizeAny(req, permissions);
+        if (!access.granted) return sendAccessDenied(res, access.code);
+      }
+
       const result = await uploadImage({
         buffer: req.file.buffer,
         bucket,
         userId: req.user.id,
-        userRole: req.user.role || 'user',
         folder,
       });
 

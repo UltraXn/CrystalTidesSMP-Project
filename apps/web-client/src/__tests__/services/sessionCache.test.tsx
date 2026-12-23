@@ -9,15 +9,16 @@ import {
   useUpdateUserRole,
   useUsers,
 } from '../../hooks/useAdminData';
-import { getAdminToken, setAdminToken } from '../../services/adminAuth';
 import { ApiError } from '../../services/apiError';
-import { createAppQueryClient, refreshAdminData } from '../../services/queryClient';
+import { createAppQueryClient } from '../../services/queryClient';
 
 type AuthListener = (event: string, session: Session | null) => void;
 
 const auth = vi.hoisted(() => ({
   session: null as unknown,
   listener: (() => {}) as (event: string, session: never) => void,
+  role: 'admin',
+  signOut: vi.fn(async () => ({ error: null })),
 }));
 
 vi.mock('../../services/supabaseClient', () => ({
@@ -27,7 +28,7 @@ vi.mock('../../services/supabaseClient', () => ({
       getUser: async () => ({
         data: { user: (auth.session as { user: unknown } | null)?.user ?? null },
       }),
-      signOut: async () => ({ error: null }),
+      signOut: () => auth.signOut(),
       onAuthStateChange: (listener: typeof auth.listener) => {
         auth.listener = listener;
         return { data: { subscription: { unsubscribe: () => {} } } };
@@ -37,7 +38,7 @@ vi.mock('../../services/supabaseClient', () => ({
       select: () => ({
         eq: (_column: string, id: string) => ({
           maybeSingle: async () => ({
-            data: { id, role: 'admin', username: `profile-of-${id}` },
+            data: { id, role: auth.role, username: `profile-of-${id}` },
             error: null,
           }),
         }),
@@ -126,6 +127,8 @@ const refetchUsers = () =>
 
 beforeEach(() => {
   auth.session = null;
+  auth.role = 'admin';
+  auth.signOut.mockReset().mockResolvedValue({ error: null });
   calls.length = 0;
   queryClient = createAppQueryClient();
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -172,7 +175,6 @@ describe('cache of private data between accounts', () => {
     await openPanelAs('a');
     await screen.findByText('donations: a');
     await screen.findByText('users: private-of-a@example.test');
-    setAdminToken('admin-token-of-a');
     routes['/donations'] = () => new Promise<Response>(() => {});
     routes['/users'] = () => new Promise<Response>(() => {});
 
@@ -182,14 +184,12 @@ describe('cache of private data between accounts', () => {
     expect(screen.getByText('users: empty')).toBeInTheDocument();
     expect(screen.getByText('donations: empty')).toBeInTheDocument();
     expect(cachedText()).not.toContain('private-of-a');
-    expect(getAdminToken()).toBeNull();
     expect(await screen.findByText('profile: profile-of-b')).toBeInTheDocument();
   });
 
   it('keeps the cache when the same user focuses the tab or gets a new token', async () => {
     await openPanelAs('a');
     await screen.findByText('users: private-of-a@example.test');
-    setAdminToken('admin-token-of-a');
     const before = calls.filter((path) => path === '/users').length;
 
     await emit('SIGNED_IN', sessionOf('a'));
@@ -197,7 +197,6 @@ describe('cache of private data between accounts', () => {
 
     expect(screen.getByText('users: private-of-a@example.test')).toBeInTheDocument();
     expect(calls.filter((path) => path === '/users')).toHaveLength(before);
-    expect(getAdminToken()).toBe('admin-token-of-a');
   });
 
   it('sends no private request without a session', async () => {
@@ -214,13 +213,55 @@ describe('cache of private data between accounts', () => {
   });
 });
 
+describe('signing out', () => {
+  function SignOut() {
+    const { logout } = useAuth();
+    return (
+      <button type="button" onClick={() => void logout()}>
+        sign out
+      </button>
+    );
+  }
+  const signOutAs = async (role: string) => {
+    auth.role = role;
+    auth.session = sessionOf('a');
+    routes['/auth/2fa/logout'] = () => json({ success: true, data: null });
+    render(
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <SignOut />
+        </AuthProvider>
+      </QueryClientProvider>,
+    );
+    const button = await screen.findByText('sign out');
+    await act(async () => button.click());
+    await waitFor(() => expect(auth.signOut).toHaveBeenCalledOnce());
+  };
+
+  it('removes the cookie of the second factor before the session closes', async () => {
+    auth.signOut.mockImplementation(async () => {
+      calls.push('supabase sign out');
+      return { error: null };
+    });
+
+    await signOutAs('helper');
+
+    expect(calls).toEqual(['/auth/2fa/logout', 'supabase sign out']);
+  });
+
+  it('sends nothing else for a player', async () => {
+    await signOutAs('user');
+
+    expect(calls).toEqual([]);
+  });
+});
+
 describe('losing access while the panel is open', () => {
   const openLoadedPanel = async () => {
     await openPanelAs('a');
     await screen.findByText('users: private-of-a@example.test');
     await screen.findByText('donations: a');
     await screen.findByText('settings: winter');
-    setAdminToken('admin-token');
     calls.length = 0;
   };
 
@@ -242,19 +283,36 @@ describe('losing access while the panel is open', () => {
     expect(screen.getByText('users: empty')).toBeInTheDocument();
     expect(screen.getByText('donations: empty')).toBeInTheDocument();
     expect(screen.getByText('settings: winter')).toBeInTheDocument();
-    expect(getAdminToken()).toBeNull();
     expect(calls).toEqual(['/users']);
   });
 
-  it('also empties it when an action finds the second factor expired, and reloads later', async () => {
+  it('also empties it when an action finds the second factor expired', async () => {
     await openLoadedPanel();
 
     await act(async () => screen.getByText('change role').click());
     await screen.findByText('users: empty');
     expect(calls).toEqual(['/users/x/role']);
+  });
 
-    await act(() => refreshAdminData(queryClient));
-    expect(await screen.findByText('users: private-of-a@example.test')).toBeInTheDocument();
+  it('discards what was still loading when the access was lost', async () => {
+    await openLoadedPanel();
+    let answerLate: (response: Response) => void = () => {};
+    routes['/donations'] = () =>
+      new Promise<Response>((resolve) => {
+        answerLate = resolve;
+      });
+    routes['/users'] = () => denial('2FA_REQUIRED');
+
+    void queryClient.refetchQueries({ queryKey: ['admin', 'donations'] });
+    await waitFor(() => expect(calls).toContain('/donations'));
+    await refetchUsers();
+    await act(async () => {
+      answerLate(json({ data: [], owner: 'late-donations' }));
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    });
+
+    expect(screen.getByText('donations: empty')).toBeInTheDocument();
+    expect(cachedText()).not.toContain('late-donations');
   });
 
   it.each([
@@ -270,7 +328,6 @@ describe('losing access while the panel is open', () => {
 
     expect(screen.getByText('users: private-of-a@example.test')).toBeInTheDocument();
     expect(screen.getByText('donations: a')).toBeInTheDocument();
-    expect(getAdminToken()).toBe('admin-token');
   });
 
   it('does not treat a section the role never had as a loss', async () => {

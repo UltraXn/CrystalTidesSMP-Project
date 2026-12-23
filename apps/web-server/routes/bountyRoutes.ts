@@ -1,7 +1,6 @@
 import { Router, Request, Response } from 'express';
 import { z } from 'zod';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import { adminOperation } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
 
 const router = Router();
@@ -53,8 +52,7 @@ router.get('/active', (_req: Request, res: Response) => {
  */
 router.post(
   '/trigger',
-  authenticateToken,
-  checkRole(ADMIN_ROLES),
+  ...adminOperation('rewards.manage'),
   validate(triggerBountySchema),
   (req: Request, res: Response) => {
     const { bossName, multiplier, durationMinutes } = req.body || {};

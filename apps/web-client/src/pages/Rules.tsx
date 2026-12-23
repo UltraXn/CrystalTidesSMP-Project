@@ -18,7 +18,7 @@ interface RulesProps {
 
 export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
   const { t, i18n } = useTranslation();
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
 
   useSEO({
     title: t('seo.rules.title'),
@@ -38,7 +38,7 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
     editRuleId,
     formData,
     translating,
-    isStaff,
+    canEdit,
     filteredRules,
     categories,
     setActiveFilter,
@@ -53,7 +53,7 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
     startEdit,
     handleCopyCommand,
     toggleExpandRule,
-  } = useRulesManagement(user, t, profile);
+  } = useRulesManagement(user, t);
 
   return (
     <div className="relative w-full">
@@ -92,7 +92,7 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
               t={t}
             />
 
-            {isStaff && !isEditing && (
+            {canEdit && !isEditing && (
               <div className="pt-2">
                 <button
                   type="button"
@@ -127,7 +127,7 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
             loading={loading}
             rules={filteredRules}
             expandedRuleId={expandedRuleId}
-            isStaff={isStaff}
+            isStaff={canEdit}
             language={i18n.language}
             onToggleExpand={toggleExpandRule}
             onEdit={startEdit}

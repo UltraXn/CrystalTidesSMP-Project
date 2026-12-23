@@ -23,6 +23,7 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '../../services/supabaseClient';
 import { uploadImage as uploadImageSecure } from '../../services/uploadService';
 import { loadRemoteDocs, saveRemoteDocs } from '../../services/adminDocsService';
+import { useAdminPermission } from './adminAccessContext';
 import '../../styles/admin/admin_docs.css';
 
 const UI_CONSTANTS = {
@@ -364,6 +365,7 @@ interface DocHeaderProps {
   activeDoc: AdminDoc;
   isEditing: boolean;
   saving: boolean;
+  canEdit: boolean;
   onStartEdit: () => void;
   onCancelEdit: () => void;
   onSave: () => void;
@@ -374,6 +376,7 @@ function DocHeader({
   activeDoc,
   isEditing,
   saving,
+  canEdit,
   onStartEdit,
   onCancelEdit,
   onSave,
@@ -384,17 +387,12 @@ function DocHeader({
   return (
     <div className="docs-header">
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <DocIcon
-          id={activeDoc.id}
-          size={30}
-          color={UI_CONSTANTS.ACCENT_COLOR}
-          aria-hidden="true"
-        />
+        <DocIcon id={activeDoc.id} size={30} color={UI_CONSTANTS.ACCENT_COLOR} aria-hidden="true" />
         <h2 style={{ margin: 0, fontSize: '1.8rem' }}>{activeDoc.title}</h2>
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem' }}>
-        {isEditing ? (
+        {isEditing && (
           <>
             <button
               aria-label={t(I18N_KEYS.RESET, 'Restablecer documento')}
@@ -429,7 +427,8 @@ function DocHeader({
               {saving ? t('admin.docs.saving') : t('admin.actions.save')}
             </button>
           </>
-        ) : (
+        )}
+        {!isEditing && canEdit && (
           <button
             type="button"
             onClick={onStartEdit}
@@ -482,7 +481,11 @@ function DocEditor({ value, onChange, uploading, onUploadImage }: Readonly<DocEd
             fontSize: '0.85rem',
           }}
         >
-          {uploading ? <Loader2 className="spin" aria-hidden="true" /> : <Image aria-hidden="true" />}
+          {uploading ? (
+            <Loader2 className="spin" aria-hidden="true" />
+          ) : (
+            <Image aria-hidden="true" />
+          )}
           {uploading
             ? t('common.uploading', 'Subiendo...')
             : t(I18N_KEYS.UPLOAD_IMAGE, 'Subir Imagen')}
@@ -523,6 +526,7 @@ function DocViewer({ content }: Readonly<{ content: string }>) {
 
 export default function AdminDocs({ mockDocs }: AdminDocsProps = {}) {
   const { t } = useTranslation();
+  const canEdit = useAdminPermission('settings.write');
   const defaults = useDocsDefaults();
   const [docs, setDocs] = useState<AdminDoc[]>(mockDocs || []);
   const [activeTab, setActiveTab] = useState<string>(UI_CONSTANTS.DEFAULT_TAB);
@@ -664,6 +668,7 @@ export default function AdminDocs({ mockDocs }: AdminDocsProps = {}) {
             activeDoc={activeDoc}
             isEditing={isEditing}
             saving={saving}
+            canEdit={canEdit}
             onStartEdit={() => setIsEditing(true)}
             onCancelEdit={() => setIsEditing(false)}
             onSave={handleSave}

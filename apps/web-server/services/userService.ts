@@ -69,6 +69,8 @@ const CONSTANTS = {
   DEFAULT_AVATAR_PREF: 'minecraft',
   PG_UNIQUE_VIOLATION: '23505',
   PG_CHECK_VIOLATION: '23514',
+  /** Raised by the trigger of 20261222_role_safeguards.sql. */
+  PG_LAST_OWNER: 'CT001',
   KARMA_TABLE: 'karma_votes',
   PROFILES_TABLE: 'profiles',
   PROVIDER_DISCORD: 'discord',
@@ -87,6 +89,14 @@ export class InvalidRoleError extends Error {
   constructor(role: string) {
     super(`Role "${role}" is not allowed`);
     this.name = 'InvalidRoleError';
+  }
+}
+
+/** The database refused to leave the site without an owner. */
+export class LastOwnerError extends Error {
+  constructor() {
+    super('No se puede retirar el rango a la última cuenta propietaria');
+    this.name = 'LastOwnerError';
   }
 }
 
@@ -154,11 +164,8 @@ const mapUserToWebUser = (u: User, role: string): WebUser => {
  */
 const matchesQuery = (u: User, query: string): boolean => {
   const q = query.toLowerCase();
-  const emailMatches = Boolean(u.email?.toLowerCase().includes(q));
-  const usernameMatches = Boolean(u.user_metadata?.username?.toLowerCase().includes(q));
-  const fullNameMatches = Boolean(u.user_metadata?.full_name?.toLowerCase().includes(q));
-
-  return emailMatches || usernameMatches || fullNameMatches;
+  const fields = [u.email, asText(u.user_metadata?.username), asText(u.user_metadata?.full_name)];
+  return fields.some((field) => field?.toLowerCase().includes(q));
 };
 
 /**
@@ -324,7 +331,10 @@ export const getAllUsers = async (query = ''): Promise<WebUser[]> => {
  * Writes the authoritative role to profiles. The metadata copies only keep the
  * current web-client in sync, which still reads user_metadata.role for its UI.
  */
-export const updateUserRole = async (userId: string, newRole: string): Promise<User | null> => {
+export const updateUserRole = async (
+  userId: string,
+  newRole: string,
+): Promise<{ id: string; role: string }> => {
   const { data: updatedProfiles, error: profileError } = await supabase
     .from(CONSTANTS.PROFILES_TABLE)
     .update({ role: newRole })
@@ -332,35 +342,31 @@ export const updateUserRole = async (userId: string, newRole: string): Promise<U
     .select('id');
 
   if (profileError?.code === CONSTANTS.PG_CHECK_VIOLATION) throw new InvalidRoleError(newRole);
+  if (profileError?.code === CONSTANTS.PG_LAST_OWNER) throw new LastOwnerError();
   if (profileError) throw profileError;
   if (!updatedProfiles?.length) throw new Error(ERROR_MESSAGES.USER_NOT_FOUND);
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.admin.updateUserById(userId, {
+  const { error } = await supabase.auth.admin.updateUserById(userId, {
     user_metadata: { role: newRole },
     app_metadata: { role: newRole },
   });
 
   if (error) throw error;
-  return user;
+  return { id: userId, role: newRole };
 };
 
 /**
- * Update any user metadata (e.g. medals)
+ * Update any user metadata (e.g. medals). Returns what was saved, never the account:
+ * it carries the email, the linked identities and the sign-in history.
  */
 export const updateUserMetadata = async (
   userId: string,
   metadata: Record<string, unknown>,
-): Promise<User | null> => {
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.admin.updateUserById(userId, { user_metadata: metadata });
+): Promise<{ id: string; user_metadata: Record<string, unknown> }> => {
+  const { error } = await supabase.auth.admin.updateUserById(userId, { user_metadata: metadata });
 
   if (error) throw error;
-  return user;
+  return { id: userId, user_metadata: metadata };
 };
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

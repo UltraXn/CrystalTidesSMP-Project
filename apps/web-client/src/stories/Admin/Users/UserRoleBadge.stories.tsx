@@ -15,48 +15,48 @@ type Story = StoryObj<typeof UserRoleBadge>;
 
 export const Neroferno: Story = {
   args: {
-    role: 'neroferno'
-  }
+    role: 'neroferno',
+  },
 };
 
-export const Killu: Story = {
+export const Killuwu: Story = {
   args: {
-    role: 'killu'
-  }
+    role: 'killuwu',
+  },
 };
 
 export const Founder: Story = {
   args: {
-    role: 'founder'
-  }
+    role: 'founder',
+  },
 };
 
 export const Admin: Story = {
   args: {
-    role: 'admin'
-  }
+    role: 'admin',
+  },
 };
 
 export const Staff: Story = {
   args: {
-    role: 'staff'
-  }
+    role: 'staff',
+  },
 };
 
 export const Helper: Story = {
   args: {
-    role: 'helper'
-  }
+    role: 'helper',
+  },
 };
 
 export const Donor: Story = {
   args: {
-    role: 'donor'
-  }
+    role: 'donor',
+  },
 };
 
 export const RegularUser: Story = {
   args: {
-    role: 'user'
-  }
+    role: 'user',
+  },
 };
