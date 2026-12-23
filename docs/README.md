@@ -54,6 +54,7 @@ documenta su código en su propio repositorio; aquí está lo transversal.
 
 - [CI_CD.md](./operations/CI_CD.md)
 - [CODE_QUALITY.md](./operations/CODE_QUALITY.md)
+- [MICROSOFT_LINKING.md](./operations/MICROSOFT_LINKING.md): qué falta para vincular Minecraft con Microsoft.
 - [MONITORING.md](./operations/MONITORING.md): health checks, logs, alertas y métricas.
 - [SECURITY.md](./operations/SECURITY.md)
 - [TROUBLESHOOTING.md](./operations/TROUBLESHOOTING.md)

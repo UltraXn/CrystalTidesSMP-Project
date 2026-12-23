@@ -18,6 +18,11 @@ import { ensureString } from '../utils/typeUtils.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
 import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor } from '../services/authorizationService.js';
+import {
+  isValidMinecraftNick,
+  normalizeMinecraftUuid,
+  type ExchangeMsAuthCodePayload,
+} from '@crystaltides/shared';
 import type { PoolConnection, ResultSetHeader } from 'mysql2/promise';
 
 // --- CONSTANTS ---
@@ -304,6 +309,17 @@ async function settleAfterLinkChange(userId: string): Promise<void> {
   await settleBalance(userId).catch((error: unknown) => {
     console.error('[Link] Balance left to settle later:', error);
   });
+}
+
+/** Once the link is stored: moves the coins and shows the account in the profile. */
+async function finishMinecraftLink(
+  userId: string,
+  token: string | undefined,
+  uuid: string,
+  playerName: string,
+): Promise<void> {
+  await settleAfterLinkChange(userId);
+  await syncSupabaseMetadata(userId, token, { minecraft_uuid: uuid, minecraft_nick: playerName });
 }
 
 /** Unlinks the Minecraft account and returns its name, or null if there was none. */
@@ -613,11 +629,7 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
 
     const token = extractAuthToken(req);
     if (source === SOURCES.MINECRAFT) {
-      await settleAfterLinkChange(targetUserId);
-      await syncSupabaseMetadata(targetUserId, token, {
-        minecraft_uuid: sourceId,
-        minecraft_nick: playerName,
-      });
+      await finishMinecraftLink(targetUserId, token, sourceId, playerName);
     } else if (source === SOURCES.DISCORD) {
       await syncSupabaseMetadata(targetUserId, token, {
         discord_id: sourceId,
@@ -953,25 +965,30 @@ export const pollMsDeviceToken = async (req: Request, res: Response) => {
   }
 };
 
+const isAllowedRedirectUri = (redirectUri: string): boolean => {
+  const { protocol, hostname } = new URL(redirectUri);
+  return (
+    protocol === 'https:' ||
+    protocol === 'tauri:' ||
+    hostname === 'localhost' ||
+    hostname === '127.0.0.1'
+  );
+};
+
+/**
+ * Links the Minecraft account of whoever signed in to Microsoft. The server stores the link
+ * itself: what the browser writes in its own metadata proves nothing.
+ */
 export const exchangeMsAuthCode = async (req: Request, res: Response) => {
   try {
-    const { code, redirectUri } = req.body;
-    if (!code || !redirectUri) {
-      return res.status(400).json({ error: 'Code and redirectUri are required' });
+    const userId = getAuthUserId(req);
+    if (!userId) {
+      return res.status(401).json({ error: ERRORS.UNAUTHORIZED });
     }
 
-    try {
-      const parsedUri = new URL(redirectUri);
-      const isAllowed =
-        parsedUri.protocol === 'https:' ||
-        parsedUri.protocol === 'tauri:' ||
-        parsedUri.hostname === 'localhost' ||
-        parsedUri.hostname === '127.0.0.1';
-      if (!isAllowed) {
-        return res.status(400).json({ error: 'Invalid redirectUri' });
-      }
-    } catch {
-      return res.status(400).json({ error: 'Malformed redirectUri' });
+    const { code, redirectUri, codeVerifier } = req.body as ExchangeMsAuthCodePayload;
+    if (!isAllowedRedirectUri(redirectUri)) {
+      return res.status(400).json({ error: 'Invalid redirectUri' });
     }
 
     if (!CLIENT_ID_AZURE) {
@@ -986,6 +1003,7 @@ export const exchangeMsAuthCode = async (req: Request, res: Response) => {
       grant_type: 'authorization_code',
       code,
       redirect_uri: redirectUri,
+      code_verifier: codeVerifier,
       scope: XBOX_SCOPE,
     };
 
@@ -1016,12 +1034,18 @@ export const exchangeMsAuthCode = async (req: Request, res: Response) => {
       });
     }
 
-    const authResult = await authenticateMinecraftWithToken(msData.access_token);
-    if (authResult.error) {
-      return res.status(400).json({ error: authResult.error });
+    const { error, profile } = await authenticateMinecraftWithToken(msData.access_token);
+    const uuid = normalizeMinecraftUuid(profile?.id);
+    const playerName = profile?.name;
+    const hasName = typeof playerName === 'string' && isValidMinecraftNick(playerName);
+    if (error || !uuid || !hasName) {
+      return res.status(400).json({ error: error ?? 'No se pudo obtener el perfil de Minecraft' });
     }
 
-    return res.json({ success: true, profile: authResult.profile });
+    await syncMinecraftLink(uuid, playerName, userId);
+    await finishMinecraftLink(userId, extractAuthToken(req), uuid, playerName);
+
+    return res.json({ success: true, profile });
   } catch (err: unknown) {
     console.error('exchangeMsAuthCode error:', err);
     res.status(500).json({ error: 'Error al autenticar con Microsoft.' });

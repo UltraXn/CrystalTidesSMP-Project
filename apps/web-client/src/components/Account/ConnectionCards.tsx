@@ -2,12 +2,15 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Gamepad2, ChevronDown, ChevronUp, Copy, ExternalLink, Check } from 'lucide-react';
 import { UserIdentity } from '@supabase/supabase-js';
 import Loader from '../UI/Loader';
+import { ComingSoonAction } from '../UI/ComingSoon';
+import { FEATURES } from '../../config/features';
 import { useTranslation } from 'react-i18next';
 import {
-  openMicrosoftOAuthPopup,
+  startMicrosoftSignIn,
+  readMicrosoftAnswer,
   exchangeMicrosoftAuthCode,
-  formatUuidWithHyphens,
   MicrosoftDeviceCode,
+  MicrosoftSignIn,
 } from '../../services/microsoftAuthWeb';
 
 export interface ConnectionCardsProps {
@@ -34,7 +37,8 @@ export interface ConnectionCardsProps {
   onDiscordManualCodeChange?: (val: string) => void;
   onVerifyDiscordCode?: () => void;
   isVerifyingDiscord?: boolean;
-  onLinkMicrosoft?: (data: { uuid: string; nick: string }) => void;
+  /** The API has already stored the link. */
+  onLinkMicrosoft?: () => void;
 }
 
 const CONSTANTS = {
@@ -105,7 +109,9 @@ const MicrosoftDeviceCodeDialog: React.FC<Readonly<MicrosoftDeviceCodeDialogProp
       </button>
       <div className="flex items-center justify-center gap-2 pt-1 text-[10.5px] text-gray-300">
         <Loader minimal />
-        <span>{statusMsg || t('account.connections.waiting_auth', 'Esperando autorización...')}</span>
+        <span>
+          {statusMsg || t('account.connections.waiting_auth', 'Esperando autorización...')}
+        </span>
       </div>
     </div>
   );
@@ -168,7 +174,10 @@ const NoPremiumSection: React.FC<Readonly<NoPremiumSectionProps>> = ({
 
       <div className="flex gap-2">
         <input
-          aria-label={t('account.connections.mc_code_label', 'Código de verificación de Minecraft (6 dígitos)')}
+          aria-label={t(
+            'account.connections.mc_code_label',
+            'Código de verificación de Minecraft (6 dígitos)',
+          )}
           type="text"
           autoComplete="off"
           placeholder={t('account.connections.mc_code_placeholder', 'CÓDIGO 6 DÍGITOS')}
@@ -190,6 +199,151 @@ const NoPremiumSection: React.FC<Readonly<NoPremiumSectionProps>> = ({
   );
 };
 
+interface MicrosoftLinkSectionProps {
+  /** The API has already stored the link. */
+  onLinkMicrosoft?: () => void;
+}
+
+const MicrosoftLinkSection: React.FC<Readonly<MicrosoftLinkSectionProps>> = ({
+  onLinkMicrosoft,
+}) => {
+  const { t } = useTranslation();
+  const [msAuthLoading, setMsAuthLoading] = useState(false);
+  const [msDeviceCode] = useState<MicrosoftDeviceCode | null>(null);
+  const [msStatusMsg, setMsStatusMsg] = useState('');
+  const [msErrorMsg, setMsErrorMsg] = useState<string | null>(null);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [signIn, setSignIn] = useState<MicrosoftSignIn | null>(null);
+
+  const onLinkMicrosoftRef = useRef(onLinkMicrosoft);
+  useEffect(() => {
+    onLinkMicrosoftRef.current = onLinkMicrosoft;
+  }, [onLinkMicrosoft]);
+
+  useEffect(() => {
+    if (!signIn) return;
+
+    const stopWaiting = () => {
+      clearInterval(timer);
+      window.removeEventListener('message', messageHandler);
+    };
+
+    const processAuthCode = async (code: string) => {
+      setMsStatusMsg('Autenticando con Microsoft y Xbox Live...');
+      try {
+        await exchangeMicrosoftAuthCode(code, signIn.codeVerifier);
+        onLinkMicrosoftRef.current?.();
+      } catch (err: unknown) {
+        console.error('Microsoft popup auth error:', err);
+        const msg = err instanceof Error ? err.message : String(err);
+        setMsErrorMsg(msg || 'Error al autenticar con Microsoft');
+      } finally {
+        setMsAuthLoading(false);
+        setSignIn(null);
+      }
+    };
+
+    const messageHandler = (event: MessageEvent) => {
+      const answer = readMicrosoftAnswer(event, signIn.state);
+      if (!answer) return;
+      stopWaiting();
+      if ('code' in answer) {
+        void processAuthCode(answer.code);
+        return;
+      }
+      console.error('Microsoft sign-in refused:', answer.error);
+      setMsErrorMsg(t('account.connections.ms_refused'));
+      setMsAuthLoading(false);
+      setSignIn(null);
+    };
+
+    window.addEventListener('message', messageHandler);
+
+    const timer = setInterval(() => {
+      if (signIn.popup.closed) {
+        setMsAuthLoading(false);
+        setSignIn(null);
+      }
+    }, 1000);
+
+    return stopWaiting;
+  }, [signIn, t]);
+
+  const handleStartMicrosoftLink = async () => {
+    setMsAuthLoading(true);
+    setMsErrorMsg(null);
+    setMsStatusMsg('Abriendo ventana de inicio de sesión de Microsoft...');
+    const attempt = await startMicrosoftSignIn();
+    setSignIn(attempt);
+    if (!attempt) {
+      setMsAuthLoading(false);
+      setMsErrorMsg(t('account.connections.ms_popup_blocked'));
+    }
+  };
+
+  const handleCopyMsCode = () => {
+    if (!msDeviceCode) return;
+    void navigator.clipboard.writeText(msDeviceCode.user_code);
+    setCopiedCode(true);
+    setTimeout(() => setCopiedCode(false), 2000);
+    window.open(
+      msDeviceCode.verification_uri || 'https://microsoft.com/link',
+      '_blank',
+      'noopener,noreferrer',
+    );
+  };
+
+  return (
+    <>
+      {!msDeviceCode && (
+        <button
+          type="button"
+          onClick={() => void handleStartMicrosoftLink()}
+          disabled={msAuthLoading}
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-4 text-xs font-black uppercase tracking-widest text-black shadow-xl shadow-emerald-500/20 transition-colors hover:scale-[1.02] hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 active:scale-[0.96] disabled:opacity-50"
+        >
+          {msAuthLoading ? (
+            <Loader minimal />
+          ) : (
+            <>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 23 23"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path fill="#f35325" d="M1 1h10v10H1z" />
+                <path fill="#81bc06" d="M12 1h10v10H12z" />
+                <path fill="#05a6f0" d="M1 12h10v10H1z" />
+                <path fill="#ffba08" d="M12 12h10v10H12z" />
+              </svg>
+              <span>Vincular Premium (Microsoft)</span>
+            </>
+          )}
+        </button>
+      )}
+      {msDeviceCode && (
+        <MicrosoftDeviceCodeDialog
+          deviceCode={msDeviceCode}
+          copiedCode={copiedCode}
+          statusMsg={msStatusMsg}
+          onCopy={handleCopyMsCode}
+        />
+      )}
+
+      {msErrorMsg && (
+        <div
+          role="alert"
+          className="rounded-xl border border-red-400/30 bg-red-500/15 p-3 text-center text-xs font-semibold text-red-300"
+        >
+          ⚠️ {msErrorMsg}
+        </div>
+      )}
+    </>
+  );
+};
+
 interface MinecraftCardProps {
   isLinked: boolean;
   mcUsername?: string;
@@ -202,7 +356,8 @@ interface MinecraftCardProps {
   onManualCodeChange?: (val: string) => void;
   onVerifyCode?: () => void;
   isVerifying?: boolean;
-  onLinkMicrosoft?: (data: { uuid: string; nick: string }) => void;
+  /** The API has already stored the link. */
+  onLinkMicrosoft?: () => void;
 }
 
 const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
@@ -220,78 +375,7 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
   onLinkMicrosoft,
 }) => {
   const { t } = useTranslation();
-  const [msAuthLoading, setMsAuthLoading] = useState(false);
-  const [msDeviceCode] = useState<MicrosoftDeviceCode | null>(null);
-  const [msStatusMsg, setMsStatusMsg] = useState('');
-  const [msErrorMsg, setMsErrorMsg] = useState<string | null>(null);
-  const [copiedCode, setCopiedCode] = useState(false);
   const [showNoPremiumSection, setShowNoPremiumSection] = useState(false);
-  const [popupWindow, setPopupWindow] = useState<Window | null>(null);
-
-  const onLinkMicrosoftRef = useRef(onLinkMicrosoft);
-  useEffect(() => {
-    onLinkMicrosoftRef.current = onLinkMicrosoft;
-  }, [onLinkMicrosoft]);
-
-  useEffect(() => {
-    if (!popupWindow) return;
-
-    const processAuthCode = async (code: string) => {
-      setMsStatusMsg('Autenticando con Microsoft y Xbox Live...');
-      try {
-        const profile = await exchangeMicrosoftAuthCode(code);
-        const formattedUuid = formatUuidWithHyphens(profile.id);
-        onLinkMicrosoftRef.current?.({ uuid: formattedUuid, nick: profile.name });
-      } catch (err: unknown) {
-        console.error('Microsoft popup auth error:', err);
-        const msg = err instanceof Error ? err.message : String(err);
-        setMsErrorMsg(msg || 'Error al autenticar con Microsoft');
-      } finally {
-        setMsAuthLoading(false);
-        setPopupWindow(null);
-      }
-    };
-
-    const messageHandler = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
-      if (event.data?.type === 'MS_AUTH_CODE' && event.data?.code) {
-        void processAuthCode(event.data.code);
-      }
-    };
-
-    window.addEventListener('message', messageHandler);
-
-    const timer = setInterval(() => {
-      if (popupWindow.closed) {
-        setMsAuthLoading(false);
-        setPopupWindow(null);
-      }
-    }, 1000);
-
-    return () => {
-      clearInterval(timer);
-      window.removeEventListener('message', messageHandler);
-    };
-  }, [popupWindow]);
-
-  const handleStartMicrosoftLink = () => {
-    setMsAuthLoading(true);
-    setMsErrorMsg(null);
-    setMsStatusMsg('Abriendo ventana de inicio de sesión de Microsoft...');
-    setPopupWindow(openMicrosoftOAuthPopup());
-  };
-
-  const handleCopyMsCode = () => {
-    if (!msDeviceCode) return;
-    void navigator.clipboard.writeText(msDeviceCode.user_code);
-    setCopiedCode(true);
-    setTimeout(() => setCopiedCode(false), 2000);
-    window.open(
-      msDeviceCode.verification_uri || 'https://microsoft.com/link',
-      '_blank',
-      'noopener,noreferrer',
-    );
-  };
 
   return (
     <div
@@ -328,7 +412,10 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
       </div>
 
       <div className="mt-auto space-y-4">
-        {isLinked ? (
+        {isLinked && !FEATURES.minecraftLink && (
+          <ComingSoonAction label={t(CONSTANTS.UNLINK_KEY)} />
+        )}
+        {isLinked && FEATURES.minecraftLink && (
           <button
             type="button"
             onClick={onUnlinkMinecraft}
@@ -336,67 +423,43 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
           >
             {t(CONSTANTS.UNLINK_KEY)}
           </button>
-        ) : (
+        )}
+        {!isLinked && (
           <div className="space-y-4">
-            {!msDeviceCode ? (
-              <button
-                type="button"
-                onClick={handleStartMicrosoftLink}
-                disabled={msAuthLoading}
-                className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl bg-emerald-500 py-4 text-xs font-black uppercase tracking-widest text-black shadow-xl shadow-emerald-500/20 transition-colors hover:scale-[1.02] hover:bg-emerald-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-400 active:scale-[0.96] disabled:opacity-50"
-              >
-                {msAuthLoading ? (
-                  <Loader minimal />
-                ) : (
-                  <>
-                    <svg width="16" height="16" viewBox="0 0 23 23" fill="currentColor" aria-hidden="true">
-                      <path fill="#f35325" d="M1 1h10v10H1z" />
-                      <path fill="#81bc06" d="M12 1h10v10H12z" />
-                      <path fill="#05a6f0" d="M1 12h10v10H1z" />
-                      <path fill="#ffba08" d="M12 12h10v10H12z" />
-                    </svg>
-                    <span>Vincular Premium (Microsoft)</span>
-                  </>
-                )}
-              </button>
+            {FEATURES.microsoftLink ? (
+              <MicrosoftLinkSection onLinkMicrosoft={onLinkMicrosoft} />
             ) : (
-              <MicrosoftDeviceCodeDialog
-                deviceCode={msDeviceCode}
-                copiedCode={copiedCode}
-                statusMsg={msStatusMsg}
-                onCopy={handleCopyMsCode}
-              />
+              <ComingSoonAction label={t('coming_soon.link_microsoft')} />
             )}
 
-            {msErrorMsg && (
-              <div role="alert" className="rounded-xl border border-red-400/30 bg-red-500/15 p-3 text-center text-xs font-semibold text-red-300">
-                ⚠️ {msErrorMsg}
+            {!FEATURES.minecraftLink && (
+              <ComingSoonAction label={t('coming_soon.link_server_code')} />
+            )}
+            {FEATURES.minecraftLink && (
+              <div className="border-t border-white/10 pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowNoPremiumSection(!showNoPremiumSection)}
+                  aria-expanded={showNoPremiumSection}
+                  className="focus-visible:outline-(--accent) flex min-h-11 w-full items-center justify-between rounded-xl px-2 py-1 text-[11px] font-bold text-gray-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
+                >
+                  <span>¿Usas cuenta No-Premium / Offline?</span>
+                  {showNoPremiumSection ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
+                </button>
+
+                {showNoPremiumSection && (
+                  <NoPremiumSection
+                    linkCode={linkCode}
+                    linkLoading={linkLoading}
+                    manualCode={manualCode}
+                    isVerifying={isVerifying}
+                    onGenerateCode={onGenerateCode}
+                    onManualCodeChange={onManualCodeChange}
+                    onVerifyCode={onVerifyCode}
+                  />
+                )}
               </div>
             )}
-
-            <div className="border-t border-white/10 pt-3">
-              <button
-                type="button"
-                onClick={() => setShowNoPremiumSection(!showNoPremiumSection)}
-                aria-expanded={showNoPremiumSection}
-                className="focus-visible:outline-(--accent) flex min-h-11 w-full items-center justify-between rounded-xl px-2 py-1 text-[11px] font-bold text-gray-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
-                <span>¿Usas cuenta No-Premium / Offline?</span>
-                {showNoPremiumSection ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
-              </button>
-
-              {showNoPremiumSection && (
-                <NoPremiumSection
-                  linkCode={linkCode}
-                  linkLoading={linkLoading}
-                  manualCode={manualCode}
-                  isVerifying={isVerifying}
-                  onGenerateCode={onGenerateCode}
-                  onManualCodeChange={onManualCodeChange}
-                  onVerifyCode={onVerifyCode}
-                />
-              )}
-            </div>
           </div>
         )}
       </div>
@@ -500,39 +563,54 @@ const DiscordCard: React.FC<Readonly<DiscordCardProps>> = ({
               {t('account.connections.connect_discord')}
             </button>
 
-            <div className="relative flex items-center justify-center py-4">
-              <span className="relative z-10 rounded-full bg-[#0a0a0a]/80 px-4 text-[10px] font-black uppercase tracking-widest text-gray-300 backdrop-blur-sm">
-                {t('account.connections.or_bot_code', 'O CÓDIGO DE BOT')}
-              </span>
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-white/10" />
-              </div>
-            </div>
+            {FEATURES.minecraftLink ? (
+              <>
+                <div className="relative flex items-center justify-center py-4">
+                  <span className="relative z-10 rounded-full bg-[#0a0a0a]/80 px-4 text-[10px] font-black uppercase tracking-widest text-gray-300 backdrop-blur-sm">
+                    {t('account.connections.or_bot_code', 'O CÓDIGO DE BOT')}
+                  </span>
+                  <div className="absolute inset-0 flex items-center">
+                    <div className="w-full border-t border-white/10" />
+                  </div>
+                </div>
 
-            <div className="group/input relative">
-              <input
-                aria-label={t('account.connections.discord_code_label', 'Código de verificación de Discord')}
-                type="text"
-                autoComplete="off"
-                placeholder={t('account.connections.discord_code_placeholder', 'CÓDIGO (EJ: AB12CD)')}
-                value={discordManualCode}
-                onChange={(e) => onDiscordManualCodeChange?.(e.target.value.toUpperCase())}
-                className="min-h-11 w-full rounded-xl border border-white/20 bg-[#111] py-3.5 pl-4 pr-16 text-sm font-bold uppercase tabular-nums tracking-widest text-white transition-colors placeholder:text-gray-400 focus:border-[#5865F2]/70 focus:bg-[#161616] focus:shadow-[0_0_20px_rgba(88,101,242,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7]"
-              />
-              <button
-                aria-label={t('account.connections.verify_discord_code', 'Verificar código de Discord')}
-                type="button"
-                onClick={onVerifyDiscordCode}
-                disabled={isVerifyingDiscord || !discordManualCode}
-                className="absolute right-1.5 top-1/2 min-h-10 min-w-11 -translate-y-1/2 rounded-lg bg-[#5865F2] px-3 py-1.5 text-white shadow-lg shadow-[#5865F2]/20 transition-colors hover:bg-[#4752c4] hover:shadow-[#5865F2]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7] active:scale-[0.96] disabled:opacity-35"
-              >
-                {isVerifyingDiscord ? (
-                  <Loader minimal />
-                ) : (
-                  <span className="text-xs font-bold">OK</span>
-                )}
-              </button>
-            </div>
+                <div className="group/input relative">
+                  <input
+                    aria-label={t(
+                      'account.connections.discord_code_label',
+                      'Código de verificación de Discord',
+                    )}
+                    type="text"
+                    autoComplete="off"
+                    placeholder={t(
+                      'account.connections.discord_code_placeholder',
+                      'CÓDIGO (EJ: AB12CD)',
+                    )}
+                    value={discordManualCode}
+                    onChange={(e) => onDiscordManualCodeChange?.(e.target.value.toUpperCase())}
+                    className="min-h-11 w-full rounded-xl border border-white/20 bg-[#111] py-3.5 pl-4 pr-16 text-sm font-bold uppercase tabular-nums tracking-widest text-white transition-colors placeholder:text-gray-400 focus:border-[#5865F2]/70 focus:bg-[#161616] focus:shadow-[0_0_20px_rgba(88,101,242,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7]"
+                  />
+                  <button
+                    aria-label={t(
+                      'account.connections.verify_discord_code',
+                      'Verificar código de Discord',
+                    )}
+                    type="button"
+                    onClick={onVerifyDiscordCode}
+                    disabled={isVerifyingDiscord || !discordManualCode}
+                    className="absolute right-1.5 top-1/2 min-h-10 min-w-11 -translate-y-1/2 rounded-lg bg-[#5865F2] px-3 py-1.5 text-white shadow-lg shadow-[#5865F2]/20 transition-colors hover:bg-[#4752c4] hover:shadow-[#5865F2]/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7] active:scale-[0.96] disabled:opacity-35"
+                  >
+                    {isVerifyingDiscord ? (
+                      <Loader minimal />
+                    ) : (
+                      <span className="text-xs font-bold">OK</span>
+                    )}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <ComingSoonAction label={t('coming_soon.link_bot_code')} />
+            )}
           </div>
         )}
       </div>

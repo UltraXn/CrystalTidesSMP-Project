@@ -2,7 +2,11 @@ import { Router } from 'express';
 import * as minecraftController from '../controllers/minecraftController.js';
 import { authenticateHumanSession, authenticateToken } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
-import { verifyLinkCodeSchema, getSkinSchema } from '@crystaltides/shared';
+import {
+  exchangeMsAuthCodeSchema,
+  getSkinSchema,
+  verifyLinkCodeSchema,
+} from '@crystaltides/shared';
 
 const MINECRAFT_ROUTES = {
   STATUS: '/status',
@@ -49,6 +53,7 @@ router.post(MINECRAFT_ROUTES.MS_POLL, authenticateToken, minecraftController.pol
 router.post(
   MINECRAFT_ROUTES.MS_CALLBACK,
   authenticateToken,
+  validate(exchangeMsAuthCodeSchema),
   minecraftController.exchangeMsAuthCode,
 );
 
