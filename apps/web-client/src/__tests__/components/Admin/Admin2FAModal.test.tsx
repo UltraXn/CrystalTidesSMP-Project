@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import Admin2FAModal from '@/components/Admin/Admin2FAModal';
 import { renderWithProviders } from '@/utils/test-utils';
 import * as adminDataHooks from '@/hooks/useAdminData';
+import { hasAdminSession } from '@/services/adminAuth';
 
 vi.mock('@/hooks/useAdminData', () => ({
   useVerifyAdmin2FA: vi.fn(),
@@ -16,6 +17,7 @@ describe('Admin/Admin2FAModal', () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     vi.mocked(adminDataHooks.useVerifyAdmin2FA).mockReturnValue({
       mutate: mockMutate,
       isPending: false,
@@ -84,6 +86,8 @@ describe('Admin/Admin2FAModal', () => {
     expect(mockMutate).toHaveBeenCalledTimes(1);
     expect(mockMutate).toHaveBeenCalledWith('123456', expect.any(Object));
     expect(mockOnVerified).toHaveBeenCalledTimes(1);
+    // Signing out needs it to know that there is a cookie to remove.
+    expect(hasAdminSession()).toBe(true);
   });
 
   it('displays error message on verification failure', async () => {

@@ -14,6 +14,7 @@ import { signInAs } from '../helpers/signInAs.js';
 // Mock auditService to avoid external logging overhead
 vi.mock('../../services/auditService.js', () => ({
   logSecurityFailure: vi.fn().mockResolvedValue(undefined),
+  auditOperation: vi.fn(),
 }));
 
 interface MockUser {

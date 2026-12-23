@@ -121,7 +121,7 @@ export const updateUserMetadata = async (req: Request, res: Response) => {
         ERRORS.MISSING_FIELD.status,
       );
 
-    const updatedUser = await userService.updateUserMetadata(id, metadata);
+    const updatedUser = await userService.grantAwards(id, metadata);
 
     logService
       .createLog({

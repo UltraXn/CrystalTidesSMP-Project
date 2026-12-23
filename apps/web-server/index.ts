@@ -24,13 +24,12 @@ wrapperApp.use((req, res, next) => {
     const isReady = req.path.endsWith('/ready');
     res.status(isReady ? 503 : 200).json({
       status: isReady ? 'not_ready' : 'degraded',
-      message: 'Vault is sealed or unreachable. Waiting for unseal.',
+      message: 'The API is still starting.',
     });
   } else {
     res.status(503).json({
       status: 'error',
-      message:
-        'Service Unavailable. Vault is currently sealed or unreachable. Please try again later.',
+      message: 'Service Unavailable. Please try again later.',
     });
   }
 });

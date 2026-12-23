@@ -3,6 +3,7 @@ import { Request, Response } from 'express';
 import { ensureString } from '../utils/typeUtils.js';
 import { sendError } from '../utils/responseHandler.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor, NotOwnerError } from '../services/authorizationService.js';
 
 const FORUM_CONSTANTS = {
@@ -27,9 +28,10 @@ const handleActionError = (res: Response, error: unknown) => {
   return sendError(res, getErrorMessage(error));
 };
 
-const toRequestor = async (req: Request, id: string) => ({
+const toRequestor = async (req: Request, res: Response, id: string) => ({
   id,
   moderation: await authorize(req, 'moderation.manage'),
+  onModerate: () => auditOperation(req, res, 'moderation.manage'),
 });
 
 export const getThreads = async (req: Request, res: Response) => {
@@ -80,8 +82,8 @@ export const getThreadFull = async (req: Request, res: Response) => {
     ]);
 
     res.json({ ...thread, posts });
-  } catch (error) {
-    res.status(404).json({ error: getErrorMessage(error) });
+  } catch {
+    res.status(404).json({ error: FORUM_CONSTANTS.THREAD_NOT_FOUND });
   }
 };
 
@@ -154,7 +156,7 @@ export const updateThread = async (req: Request, res: Response) => {
     const result = await forumService.updateThread(
       id,
       req.body,
-      await toRequestor(req, req.user.id),
+      await toRequestor(req, res, req.user.id),
     );
     res.json(result);
   } catch (error) {
@@ -167,7 +169,7 @@ export const deleteThread = async (req: Request, res: Response) => {
     if (!req.user) return res.status(401).json({ error: FORUM_CONSTANTS.UNAUTHORIZED });
 
     const id = ensureString(req.params.id);
-    await forumService.deleteThread(id, await toRequestor(req, req.user.id));
+    await forumService.deleteThread(id, await toRequestor(req, res, req.user.id));
     res.json({ message: 'Thread deleted' });
   } catch (error) {
     return handleActionError(res, error);
@@ -182,7 +184,7 @@ export const updatePost = async (req: Request, res: Response) => {
     const result = await forumService.updatePost(
       Number.parseInt(id, 10),
       req.body,
-      await toRequestor(req, req.user.id),
+      await toRequestor(req, res, req.user.id),
     );
     res.json(result);
   } catch (error) {
@@ -195,7 +197,10 @@ export const deletePost = async (req: Request, res: Response) => {
     if (!req.user) return res.status(401).json({ error: FORUM_CONSTANTS.UNAUTHORIZED });
 
     const id = ensureString(req.params.id);
-    await forumService.deletePost(Number.parseInt(id, 10), await toRequestor(req, req.user.id));
+    await forumService.deletePost(
+      Number.parseInt(id, 10),
+      await toRequestor(req, res, req.user.id),
+    );
     res.json({ message: 'Post deleted' });
   } catch (error) {
     return handleActionError(res, error);

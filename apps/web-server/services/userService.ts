@@ -2,6 +2,7 @@ import supabase from './supabaseService.js';
 import pool from '../config/database.js';
 import { User } from '@supabase/supabase-js';
 import type { RowDataPacket } from 'mysql2';
+import type { UpdateUserMetadataPayload } from '@crystaltides/shared';
 
 export interface WebUser {
   id: string;
@@ -51,8 +52,13 @@ interface IdentifierVariants {
   raw: string;
 }
 
-interface TrustedProfileFields {
+/** Columns of `profiles` that only the server can write. */
+interface ProtectedProfile {
   role: string;
+  medals: unknown[];
+}
+
+interface TrustedProfileFields extends ProtectedProfile {
   reputation: number;
 }
 
@@ -141,7 +147,7 @@ const asText = (value: unknown): string | undefined =>
  * Maps a Supabase user into the API's WebUser representation. user_metadata is editable
  * by its owner: a value of another type must not break the whole list for the admins.
  */
-const mapUserToWebUser = (u: User, role: string): WebUser => {
+const mapUserToWebUser = (u: User, { role, medals }: ProtectedProfile): WebUser => {
   const meta = u.user_metadata ?? {};
   const username = asText(meta.username) ?? asText(meta.full_name) ?? CONSTANTS.FALLBACK_NICKNAME;
 
@@ -150,7 +156,7 @@ const mapUserToWebUser = (u: User, role: string): WebUser => {
     email: u.email,
     username,
     role,
-    medals: Array.isArray(meta.medals) ? meta.medals : [],
+    medals,
     avatar_url: asText(meta.avatar_url),
     discord: resolveDiscordIdentity(u),
     twitch: resolveTwitchIdentity(u),
@@ -199,7 +205,7 @@ const buildPublicProfile = (target: User, trusted: TrustedProfileFields): Public
     original_username: meta.username as string | undefined,
     full_name: meta.full_name as string | undefined,
     role: trusted.role,
-    medals: (meta.medals as unknown[] | undefined) ?? [],
+    medals: trusted.medals,
     avatar_url: meta.avatar_url as string | undefined,
     profile_banner_url: meta.profile_banner_url as string | undefined,
     created_at: target.created_at,
@@ -241,33 +247,43 @@ const listAllAuthUsers = async (): Promise<User[]> => {
   return users;
 };
 
+const WITHOUT_PROFILE: ProtectedProfile = { role: CONSTANTS.DEFAULT_ROLE, medals: [] };
+
 /**
- * profiles.role is the only role source the API trusts: user_metadata can be
+ * profiles is the only source of roles and medals the API trusts: user_metadata can be
  * rewritten by its owner through supabase.auth.updateUser().
  */
-const fetchProfileRoles = async (userIds: string[]): Promise<Map<string, string>> => {
-  const roles = new Map<string, string>();
+const fetchProtectedProfiles = async (
+  userIds: string[],
+): Promise<Map<string, ProtectedProfile>> => {
+  const profiles = new Map<string, ProtectedProfile>();
 
   for (let i = 0; i < userIds.length; i += CONSTANTS.ROLE_LOOKUP_BATCH) {
     const batch = userIds.slice(i, i + CONSTANTS.ROLE_LOOKUP_BATCH);
     const { data, error } = await supabase
       .from(CONSTANTS.PROFILES_TABLE)
-      .select('id, role')
+      .select('id, role, medals')
       .in('id', batch);
     if (error) throw error;
 
-    for (const row of (data ?? []) as { id: string; role: string | null }[]) {
-      roles.set(row.id, row.role ?? CONSTANTS.DEFAULT_ROLE);
+    for (const row of (data ?? []) as { id: string; role: string | null; medals: unknown }[]) {
+      profiles.set(row.id, {
+        role: row.role ?? CONSTANTS.DEFAULT_ROLE,
+        medals: Array.isArray(row.medals) ? row.medals : [],
+      });
     }
   }
 
-  return roles;
+  return profiles;
 };
 
-export const getProfileRole = async (userId: string): Promise<string> => {
-  const roles = await fetchProfileRoles([userId]);
-  return roles.get(userId) ?? CONSTANTS.DEFAULT_ROLE;
+const getProtectedProfile = async (userId: string): Promise<ProtectedProfile> => {
+  const profiles = await fetchProtectedProfiles([userId]);
+  return profiles.get(userId) ?? WITHOUT_PROFILE;
 };
+
+export const getProfileRole = async (userId: string): Promise<string> =>
+  (await getProtectedProfile(userId)).role;
 
 /** Reputation is derived from karma_votes (one row per voter), never from metadata. */
 const countReputation = async (userId: string): Promise<number> => {
@@ -322,9 +338,9 @@ export const getStaffUsers = async (): Promise<WebUser[]> => {
 export const getAllUsers = async (query = ''): Promise<WebUser[]> => {
   const users = await listAllAuthUsers();
   const filtered = query ? users.filter((u) => matchesQuery(u, query)) : users;
-  const roles = await fetchProfileRoles(filtered.map((u) => u.id));
+  const profiles = await fetchProtectedProfiles(filtered.map((u) => u.id));
 
-  return filtered.map((u) => mapUserToWebUser(u, roles.get(u.id) ?? CONSTANTS.DEFAULT_ROLE));
+  return filtered.map((u) => mapUserToWebUser(u, profiles.get(u.id) ?? WITHOUT_PROFILE));
 };
 
 /**
@@ -355,17 +371,40 @@ export const updateUserRole = async (
   return { id: userId, role: newRole };
 };
 
-/**
- * Update any user metadata (e.g. medals). Returns what was saved, never the account:
- * it carries the email, the linked identities and the sign-in history.
- */
+/** Merges into the metadata of the account, which its owner can also edit. */
 export const updateUserMetadata = async (
   userId: string,
   metadata: Record<string, unknown>,
-): Promise<{ id: string; user_metadata: Record<string, unknown> }> => {
+): Promise<void> => {
   const { error } = await supabase.auth.admin.updateUserById(userId, { user_metadata: metadata });
+  if (error) throw error;
+};
+
+const saveMedals = async (userId: string, medals: number[]): Promise<void> => {
+  const { data, error } = await supabase
+    .from(CONSTANTS.PROFILES_TABLE)
+    .update({ medals })
+    .eq('id', userId)
+    .select('id');
 
   if (error) throw error;
+  if (!data?.length) throw new Error(ERROR_MESSAGES.USER_NOT_FOUND);
+};
+
+/**
+ * Grants medals and achievements. Returns what was saved, never the account: it carries
+ * the email, the linked identities and the sign-in history.
+ *
+ * Medals are public, so they live in a column their owner cannot write. Achievements are
+ * only shown to their owner and stay in the metadata.
+ */
+export const grantAwards = async (
+  userId: string,
+  metadata: UpdateUserMetadataPayload['metadata'],
+): Promise<{ id: string; user_metadata: UpdateUserMetadataPayload['metadata'] }> => {
+  const { medals, ...rest } = metadata;
+  if (medals) await saveMedals(userId, medals);
+  if (Object.keys(rest).length > 0) await updateUserMetadata(userId, rest);
   return { id: userId, user_metadata: metadata };
 };
 
@@ -467,11 +506,11 @@ export const getPublicProfile = async (identifier: string): Promise<PublicProfil
 
   if (!target) return null;
 
-  const [role, reputation] = await Promise.all([
-    getProfileRole(target.id),
+  const [profile, reputation] = await Promise.all([
+    getProtectedProfile(target.id),
     countReputation(target.id),
   ]);
-  return buildPublicProfile(target, { role, reputation });
+  return buildPublicProfile(target, { ...profile, reputation });
 };
 
 /**

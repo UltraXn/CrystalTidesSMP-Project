@@ -453,7 +453,7 @@ describe('Contracts of the registered operations', () => {
       expectContract(name, await upload(signInAs('user').headers), 403);
       const { headers } = signInAs('developer');
       expectContract(name, await upload(headers, 'not a zip'), 400);
-      expectContract(name, await upload(headers, 'text', 'a.txt'), 500);
+      expectContract(name, await upload(headers, 'text', 'a.txt'), 400);
       expect(uploadFile).not.toHaveBeenCalled();
     });
   });

@@ -5,7 +5,7 @@ import type { AuthError } from '@supabase/supabase-js';
 import type { Permission } from '@crystaltides/shared';
 import supabase from '../config/supabaseClient.js';
 import { sendError } from '../utils/responseHandler.js';
-import { logSecurityFailure } from '../services/auditService.js';
+import { auditOperation, logSecurityFailure } from '../services/auditService.js';
 import { authorize, type AccessDenial } from '../services/authorizationService.js';
 import { SERVICE_ROLE } from '../utils/roleUtils.js';
 
@@ -330,6 +330,7 @@ export const requirePermission =
       sendAccessDenied(res, decision.code);
       return;
     }
+    auditOperation(req, res, permission);
     next();
   };
 

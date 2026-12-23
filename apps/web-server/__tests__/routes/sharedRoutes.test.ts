@@ -260,6 +260,20 @@ describe('site settings', () => {
     expect((await read('internal_note', headers)).status).toBe(403);
   });
 
+  it('does not tell which private ones exist', async () => {
+    seeded('user');
+    const existing = await read('internal_note');
+    const missing = await read('never_created');
+
+    expect(missing.status).toBe(existing.status);
+    expect(missing.text).toBe(existing.text);
+
+    const { headers, session } = seeded('owner');
+    expect(codeOf(await read('never_created', session))).toBe('2FA_REQUIRED');
+    const verified = await read('never_created', headers);
+    expect([verified.status, verified.body]).toEqual([200, null]);
+  });
+
   it('lets the whole staff read the panel documentation, and nobody else', async () => {
     const helper = seeded('helper');
     expect((await read('admin_docs', helper.headers)).status).toBe(200);

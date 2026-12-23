@@ -47,6 +47,7 @@ Todas las migraciones PostgreSQL / Supabase del backend y de la plataforma web v
    - `20261018_news_likes.sql`
    - `20261128_background_jobs_queue.sql`
    - `20261128_deduplicate_mod_knowledge_base.sql`
+   - `20261222_lock_reward_tables.sql`
    - `20261222_role_safeguards.sql`
 
 ## Auditoría estática recomendada

@@ -7,6 +7,7 @@ import { Request, Response } from 'express';
 import { WebhookClient, EmbedBuilder } from 'discord.js';
 import { ensureString } from '../utils/typeUtils.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor } from '../services/authorizationService.js';
 
 const NEWS_WEBHOOK_URL = process.env.DISCORD_NEWS_WEBHOOK_URL ?? process.env.DISCORD_WEBHOOK_URL;
@@ -331,6 +332,7 @@ export const deleteComment = async (req: Request, res: Response) => {
           ? sendAccessDenied(res, code)
           : res.status(403).json({ error: 'No tienes permiso para eliminar este comentario' });
       }
+      auditOperation(req, res, moderation.permission);
     }
 
     const { error } = await supabase.from('comments').delete().eq('id', id);

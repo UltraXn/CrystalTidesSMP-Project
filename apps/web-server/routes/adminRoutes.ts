@@ -2,6 +2,7 @@ import express, { type RequestHandler, type Router } from 'express';
 import multer from 'multer';
 import * as adminController from '../controllers/adminController.js';
 import { adminOperation, authenticateHumanSession } from '../middleware/authMiddleware.js';
+import { FileTypeError, receiveFile } from '../middleware/fileUpload.js';
 import { adminAccessLimiter, uploadLimiter } from '../middleware/rateLimitMiddleware.js';
 
 const ADMIN_ROUTES = {
@@ -37,7 +38,7 @@ const jarFileFilter: multer.Options['fileFilter'] = (_req, file, cb) => {
     cb(null, true);
     return;
   }
-  cb(new Error(ERROR_MESSAGES.INVALID_FILE_TYPE));
+  cb(new FileTypeError(ERROR_MESSAGES.INVALID_FILE_TYPE));
 };
 
 const upload = multer({
@@ -71,7 +72,7 @@ router.post(
   ADMIN_ROUTES.UPLOAD_MOD,
   ...adminOperation('settings.write'),
   uploadLimiter,
-  upload.single(UPLOAD_CONFIG.FIELD_NAME),
+  receiveFile(upload.single(UPLOAD_CONFIG.FIELD_NAME)),
   adminController.uploadMod,
 );
 

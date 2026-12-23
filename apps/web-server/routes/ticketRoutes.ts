@@ -8,7 +8,7 @@ import {
   updateTicketStatusSchema,
   banUserSchema,
 } from '@crystaltides/shared';
-import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
+import { adminCommandLimiter, sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 
 const TICKET_ROUTES = {
   ROOT: '/',
@@ -159,6 +159,13 @@ router.post(
  *     security:
  *       - bearerAuth: []
  */
-router.post('/ban', requireModeration, validateBanUser, ticketController.banUser);
+// A ban is a console command, so it spends the same budget
+router.post(
+  TICKET_ROUTES.BAN,
+  requireModeration,
+  adminCommandLimiter,
+  validateBanUser,
+  ticketController.banUser,
+);
 
 export default router;

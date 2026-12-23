@@ -3,6 +3,7 @@ import * as commentService from '../services/profileCommentService.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
 import { ensureString } from '../utils/typeUtils.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor, NotOwnerError } from '../services/authorizationService.js';
 
 export const getComments = async (req: Request, res: Response) => {
@@ -40,6 +41,7 @@ export const removeComment = async (req: Request, res: Response) => {
     await commentService.deleteComment(Number.parseInt(id, 10), {
       id: user.id,
       moderation: await authorize(req, 'moderation.manage'),
+      onModerate: () => auditOperation(req, res, 'moderation.manage'),
     });
     return sendSuccess(res, null, 'Comment deleted');
   } catch (error) {

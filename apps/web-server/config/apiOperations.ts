@@ -210,9 +210,10 @@ export const API_OPERATIONS: readonly ApiOperation[] = [
     responses: {
       ...WITH_SESSION,
       200: [uploadModResponseSchema],
-      400: [messageErrorResponseSchema],
-      403: FORBIDDEN,
       // Files refused before the controller (wrong type, too large) use the envelope.
+      400: [messageErrorResponseSchema, apiErrorResponseSchema],
+      403: FORBIDDEN,
+      413: [apiErrorResponseSchema],
       500: [messageErrorResponseSchema, apiErrorResponseSchema],
     },
   },
