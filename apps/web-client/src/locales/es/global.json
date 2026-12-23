@@ -1336,6 +1336,8 @@
       "get_code": "Obtener Código",
       "generating": "Generando...",
       "type_in_server": "Escribe en el servidor:",
+      "ms_refused": "Microsoft no completó el inicio de sesión. Inténtalo de nuevo.",
+      "ms_popup_blocked": "El navegador bloqueó la ventana de Microsoft. Permite las ventanas emergentes e inténtalo de nuevo.",
       "waiting": "Sincronizando...",
       "unlink": "Desvincular",
       "connect_discord": "Conectar Discord",
@@ -3032,7 +3034,7 @@
     "title": "Mapa en Tiempo Real",
     "iframe_title": "Mapa interactivo en vivo de CrystalTides SMP",
     "description": "Explora cada rincón del servidor en tiempo real desde nuestro mapa interactivo.",
-    "unavailable_notice": "El mapa interactivo en vivo no está disponible en este momento."
+    "unavailable_notice": "Próximamente: estamos preparando el mapa interactivo."
   },
   "maintenance": {
     "title": "En Mantenimiento",
@@ -3261,6 +3263,19 @@
       "empty": "No hay misiones activas por hoy.",
       "daily": "Misiones Diarias"
     }
+  },
+  "coming_soon": {
+    "badge": "Próximamente",
+    "description": "Aún estamos preparando esta parte de la web. La activaremos en cuanto esté lista.",
+    "gacha": "Gacha de KilluCoins",
+    "rankings": "Rankings globales",
+    "minecraft_link": "Vincular tu cuenta de Minecraft",
+    "launcher_demo": "Demo del launcher",
+    "player_stats": "Estadísticas de juego",
+    "prestige": "Prestigios",
+    "link_microsoft": "Con Microsoft",
+    "link_server_code": "Código del servidor",
+    "link_bot_code": "Código del bot"
   },
   "player_stats": {
     "no_data": "Sin datos",

@@ -16,6 +16,8 @@ import { supabase } from '../services/supabaseClient';
 import Toast, { ToastType } from '../components/UI/Toast';
 import ProfileHeader from '../components/User/ProfileHeader';
 import PlayerStatsGrid from '../components/User/PlayerStatsGrid';
+import ComingSoon from '../components/UI/ComingSoon';
+import { FEATURES } from '../config/features';
 import { useSEO } from '../hooks/useSEO';
 import '../styles/pages/public_profile.css';
 
@@ -560,7 +562,7 @@ export default function PublicProfile() {
   const { data: playerStats = null, isLoading: statsLoading } = useQuery({
     queryKey: ['publicProfileStats', statsIdentifier, API_URL],
     queryFn: () => (statsIdentifier ? fetchStatsData(statsIdentifier) : Promise.resolve(null)),
-    enabled: Boolean(statsIdentifier && profile?.public_stats),
+    enabled: FEATURES.playerStats && Boolean(statsIdentifier && profile?.public_stats),
     staleTime: 30_000,
   });
 
@@ -618,12 +620,16 @@ export default function PublicProfile() {
             </div>
           </div>
 
-          <PlayerStatsGrid
-            stats={playerStats}
-            loading={statsLoading}
-            isPublic={Boolean(profile.public_stats)}
-            isAdmin={isAdmin}
-          />
+          {FEATURES.playerStats ? (
+            <PlayerStatsGrid
+              stats={playerStats}
+              loading={statsLoading}
+              isPublic={Boolean(profile.public_stats)}
+              isAdmin={isAdmin}
+            />
+          ) : (
+            <ComingSoon title={t('coming_soon.player_stats')} />
+          )}
         </div>
 
         <div className="profile-main">

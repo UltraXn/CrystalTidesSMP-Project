@@ -24,6 +24,8 @@ import ConnectionCards from '../components/Account/ConnectionCards';
 import ProfileSettings from '../components/Account/ProfileSettings';
 import SuccessModal from '../components/UI/SuccessModal';
 import ShareableCard from '../components/Account/ShareableCard';
+import ComingSoon from '../components/UI/ComingSoon';
+import { FEATURES } from '../config/features';
 
 const PlaystyleRadar = lazy(() => import('../components/Account/PlaystyleRadarFinal'));
 
@@ -1671,19 +1673,29 @@ function OverviewTabContent({
         {t('account.overview.stats_title')}
       </h1>
 
-      {isLinked ? (
-        <PlayerStats statsData={statsData || null} loading={loadingStats} error={statsError} />
-      ) : (
-        <UnlinkedNotice onVerifyClick={onVerifyClick} t={t} />
-      )}
+      {!FEATURES.playerStats && <ComingSoon title={t('coming_soon.player_stats')} />}
 
-      {isLinked && (
+      {FEATURES.playerStats && !isLinked && <UnlinkedNotice onVerifyClick={onVerifyClick} t={t} />}
+
+      {FEATURES.playerStats && isLinked && (
         <>
+          <PlayerStats statsData={statsData || null} loading={loadingStats} error={statsError} />
+
           <div className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(300px,1fr))] gap-6">
             <PlaystyleRadarSection statsData={statsData ?? undefined} t={t} />
             <PlaystyleMetricsSection t={t} />
           </div>
+        </>
+      )}
 
+      {FEATURES.playerStats && isLinked && !FEATURES.prestige && (
+        <div className="mt-8">
+          <ComingSoon title={t('coming_soon.prestige')} />
+        </div>
+      )}
+
+      {FEATURES.playerStats && isLinked && FEATURES.prestige && (
+        <>
           <PrestigeSystemSection
             prestigeTab={prestigeTab}
             setPrestigeTab={setPrestigeTab}
@@ -1759,7 +1771,13 @@ function AchievementsTabContent({
         />
       )}
 
-      <AchievementsTimeline statsData={statsData} t={t} />
+      {FEATURES.playerStats ? (
+        <AchievementsTimeline statsData={statsData} t={t} />
+      ) : (
+        <div className="mb-10">
+          <ComingSoon title={t('coming_soon.player_stats')} />
+        </div>
+      )}
 
       <div
         style={{
@@ -2082,7 +2100,10 @@ export default function Account() {
     data: statsData,
     isLoading: loadingStats,
     isError: statsError,
-  } = usePlayerStats(mcUUID, activeTab === 'overview' || activeTab === 'connections');
+  } = usePlayerStats(
+    mcUUID,
+    FEATURES.playerStats && (activeTab === 'overview' || activeTab === 'connections'),
+  );
 
   const { isMobile, sidebarOpen, setSidebarOpen } = useMobileSidebar();
   const connections = useAccountConnections(user);

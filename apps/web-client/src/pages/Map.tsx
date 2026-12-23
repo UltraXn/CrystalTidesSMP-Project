@@ -97,7 +97,7 @@ export default function MapPage() {
             <span>
               {t(
                 'map.unavailable_notice',
-                'El enlace al visor cartográfico aún no está configurado en este entorno.',
+                'Próximamente: estamos preparando el mapa interactivo.',
               )}
             </span>
           </div>
