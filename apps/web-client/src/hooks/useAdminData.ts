@@ -10,7 +10,6 @@ import {
   updateUserRoleResponseSchema,
   verify2FAResponseSchema,
   type AdminUser,
-  type ServerResources,
 } from '@crystaltides/shared';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest, requestJson } from '../services/apiClient';
@@ -837,14 +836,6 @@ export const useAuditLogs = (page: number, limit: number, search: string, source
 
 // --- Dashboard & Server Stats ---
 
-const serverResourcesBodySchema = z.union([
-  serverResourcesResponseSchema.transform(({ data }) => data),
-  // An API from before the contract always says "offline" and zeros, which measures nothing.
-  z
-    .object({ status: z.literal('offline'), cpu: z.literal(0) })
-    .transform((): ServerResources => ({ cpu: null, memory: null })),
-]);
-
 /** What the panel reads of the probe. */
 const liveStatusSchema = z.object({
   online: z.boolean(),
@@ -856,8 +847,10 @@ export const useServerResources = () => {
   return useQuery({
     ...scope,
     queryKey: scopedKey(QUERY_KEYS.SERVER, QUERY_KEYS.RESOURCES),
-    queryFn: ({ signal }) =>
-      apiRequest('/server/resources', serverResourcesBodySchema, { auth: 'admin', signal }),
+    queryFn: async ({ signal }) => {
+      const options = { auth: 'admin', signal } as const;
+      return (await apiRequest('/server/resources', serverResourcesResponseSchema, options)).data;
+    },
     refetchInterval: TIME_CONSTANTS.TEN_SECONDS,
   });
 };

@@ -72,14 +72,28 @@ describe("StaffShowcase", () => {
     expect(screen.getByTitle("Discord: DND")).toBeInTheDocument();
   });
 
-  it.each([
-    ["the contract without a source", { success: true, data: { members: null } }],
-    ["the fixed list of an older API", []],
-  ])("shows the team with %s", async (_case, presence) => {
-    await showWithPresence(presence);
+  it("shows everybody away when the source says that nobody is connected", async () => {
+    await showWithPresence({ success: true, data: { members: [] } });
 
-    expect(screen.getByText("KillubysmaliVT")).toBeInTheDocument();
-    expect(screen.queryByTitle("Jugando en Minecraft")).not.toBeInTheDocument();
+    expect(await screen.findAllByTitle("Discord: OFFLINE")).toHaveLength(sampleStaff.length);
+  });
+
+  it("does not call anybody offline when nothing measures it", async () => {
+    const answers: string[] = [];
+    vi.stubGlobal("fetch", async (url: string) => {
+      const isPresence = url.includes("/server/staff");
+      if (isPresence) answers.push(url);
+      return new Response(
+        JSON.stringify(
+          isPresence ? { success: true, data: { members: null } } : { staff_cards: sampleStaff },
+        ),
+      );
+    });
+    renderWithProviders(<StaffShowcase />);
+
+    expect(await screen.findByText("Neroferno ultranix")).toBeInTheDocument();
+    expect(answers).toHaveLength(1);
+    expect(screen.queryByTitle(/^Discord: /)).not.toBeInTheDocument();
   });
 
   it("renders staff roles and descriptions", () => {

@@ -11,6 +11,7 @@ import { StaffCard } from './Staff/StaffCard';
 import { StaffDiscordBanner } from './Staff/StaffDiscordBanner';
 import {
   fetchStaffPresence,
+  statusOf,
   toStatusByNick,
   type StaffStatusByNick,
 } from '../../services/staffPresence';
@@ -70,7 +71,7 @@ export default function StaffShowcase({
     link: settingsData?.recruitment_link || '',
   };
 
-  const { data: onlineStaff = {} } = useQuery<StaffStatusByNick>({
+  const { data: onlineStaff = null } = useQuery<StaffStatusByNick | null>({
     queryKey: ['staffOnlineStatus'],
     queryFn: async ({ signal }) => toStatusByNick(await fetchStaffPresence(signal)),
     enabled: !mockStaff,
@@ -129,11 +130,8 @@ export default function StaffShowcase({
       {/* Staff Cards Grid */}
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 lg:grid-cols-4">
         {staff.map((member) => {
-          const status = onlineStaff[(member.mc_nickname ?? member.name).toLowerCase()] ?? {
-            mc: 'offline',
-            discord: 'offline',
-          };
-          const isMcOnlineForMember = onlineStaff[member.name.toLowerCase()]?.mc === 'online';
+          const status = statusOf(onlineStaff, member.mc_nickname ?? member.name);
+          const isMcOnlineForMember = statusOf(onlineStaff, member.name)?.mc === 'online';
 
           return (
             <StaffCard

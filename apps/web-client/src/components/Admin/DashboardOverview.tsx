@@ -100,8 +100,7 @@ export default function DashboardOverview() {
       staff={toReading(staff, ({ members }) => members?.filter(isConnectedStaff) ?? null)}
       onRetry={() => {
         for (const query of queries) {
-          // Same condition as `toReading`: opened offline, a query waits without an error.
-          if (query.isError || query.data === undefined) void query.refetch();
+          if (query.isError) void query.refetch();
         }
       }}
     />

@@ -1,23 +1,29 @@
-import { z } from 'zod';
 import { staffPresenceResponseSchema, type StaffPresence } from '@crystaltides/shared';
 import { apiRequest } from './apiClient';
 
-const staffPresenceBodySchema = z.union([
-  staffPresenceResponseSchema.transform(({ data }) => data),
-  // An API from before the contract always sends an empty list, which measures nothing.
-  z.tuple([]).transform((): StaffPresence => ({ members: null })),
-]);
+export const fetchStaffPresence = async (signal: AbortSignal): Promise<StaffPresence> => {
+  const options = { auth: 'public', signal } as const;
+  const { data } = await apiRequest('/server/staff', staffPresenceResponseSchema, options);
+  return data;
+};
 
-export const fetchStaffPresence = (signal: AbortSignal): Promise<StaffPresence> =>
-  apiRequest('/server/staff', staffPresenceBodySchema, { auth: 'public', signal });
+export interface StaffStatus {
+  mc: string;
+  discord: string;
+}
+export type StaffStatusByNick = Record<string, StaffStatus>;
 
-export type StaffStatusByNick = Record<string, { mc: string; discord: string }>;
+/** Status of each member by nick, in lower case, or `null` when it is not known. */
+export const toStatusByNick = (presence?: StaffPresence): StaffStatusByNick | null =>
+  presence?.members
+    ? Object.fromEntries(
+        presence.members.map(({ username, mc_status, discord_status }) => [
+          username.toLowerCase(),
+          { mc: mc_status, discord: discord_status },
+        ]),
+      )
+    : null;
 
-/** Status of each member by nick, in lower case. Empty when nothing measures the presence. */
-export const toStatusByNick = (presence?: StaffPresence): StaffStatusByNick =>
-  Object.fromEntries(
-    (presence?.members ?? []).map(({ username, mc_status, discord_status }) => [
-      username.toLowerCase(),
-      { mc: mc_status, discord: discord_status },
-    ]),
-  );
+/** Whoever is missing from a known presence is away. Without one, nobody is said to be. */
+export const statusOf = (presence: StaffStatusByNick | null, nick: string): StaffStatus | null =>
+  presence && (presence[nick.toLowerCase()] ?? { mc: 'offline', discord: 'offline' });

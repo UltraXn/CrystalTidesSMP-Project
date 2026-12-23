@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { onlineManager } from '@tanstack/react-query';
 import type { User } from '@supabase/supabase-js';
 import type { Permission } from '@crystaltides/shared';
 import '@/i18n';
@@ -47,19 +46,6 @@ const unreachable = () =>
     motd: 'Server Unreachable',
     version: 'Unknown',
     players: { online: 0, max: 0, sample: [] },
-  });
-/** What /server/resources answered before it had a contract, whatever the server was doing. */
-const fixedOffline = () =>
-  json({
-    status: 'offline',
-    memory: { current: 0, limit: 0 },
-    cpu: 0,
-    disk: 0,
-    online: 0,
-    total_players: 0,
-    new_players: 0,
-    total_playtime_hours: 0,
-    message: 'Servicio de monitoreo (Pterodactyl/MySQL) discontinuado.',
   });
 const member = (username: string, extra: Record<string, unknown> = {}) => ({
   username,
@@ -115,8 +101,7 @@ const CPU = 'Carga CPU';
 const RAM = 'Uso RAM';
 
 describe('connectivity and players', () => {
-  it('shows the server connected and its resources unmeasured, although the old API said offline', async () => {
-    routes['/server/resources'] = fixedOffline;
+  it('shows the server connected although nobody measures its resources', async () => {
     await openDashboard();
 
     expect(card(SERVER)).toHaveTextContent('EN LÍNEA');
@@ -145,7 +130,6 @@ describe('connectivity and players', () => {
 
   it('does not call the server offline because the API failed', async () => {
     routes['/server/status/live'] = failure;
-    routes['/server/resources'] = fixedOffline;
     await openDashboard();
 
     expect(card(SERVER)).toHaveTextContent('No se pudo cargar');
@@ -205,7 +189,6 @@ describe('staff presence', () => {
 
   it.each([
     ['nobody measures it', () => ok({ members: null }), NO_SOURCE],
-    ['an API without the contract sends its fixed list', () => json([]), NO_SOURCE],
     ['the list is really empty', () => ok({ members: [] }), NOBODY],
     [
       'everybody on the list is away',
@@ -325,25 +308,9 @@ describe('loading and retrying', () => {
     expect(requested.sort()).toEqual(['/server/staff', '/tickets/stats']);
   });
 
-  it('asks for everything again when it was opened without a connection', async () => {
-    onlineManager.setOnline(false);
-    try {
-      await openDashboard();
-      expect(requested).toEqual([]);
-      expect(screen.getByRole('alert')).toBeInTheDocument();
-    } finally {
-      // Without the event, so that only the button can ask again.
-      act(() => onlineManager.setOnline(true));
-    }
-    requested = [];
-    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));
-
-    await waitFor(() => expect(requested).toContain('/server/staff'));
-  });
-
   it.each([
     ['/server/resources', { status: 'error', message: 'upstream timeout' }],
-    ['/server/staff', ['error']],
+    ['/server/staff', []],
   ])('does not take a broken answer of %s for a lack of source', async (path, body) => {
     routes[path] = () => json(body);
     await openDashboard();

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { fetchStaffPresence } from '@/services/staffPresence';
+import { fetchStaffPresence, statusOf, toStatusByNick } from '@/services/staffPresence';
 
 const read = (body: unknown) => {
   vi.stubGlobal('fetch', async () => new Response(JSON.stringify(body)));
@@ -8,16 +8,24 @@ const read = (body: unknown) => {
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('fetchStaffPresence', () => {
+describe('staff presence', () => {
   it.each([
-    ['the contract without a source', { success: true, data: { members: null } }, null],
-    ['the contract with nobody connected', { success: true, data: { members: [] } }, []],
-    ['the fixed list of an older API', [], null],
-  ])('reads %s', async (_case, body, members) => {
-    await expect(read(body)).resolves.toEqual({ members });
+    ['without a source', null],
+    ['with nobody connected', []],
+  ])('reads the answer %s', async (_case, members) => {
+    await expect(read({ success: true, data: { members } })).resolves.toEqual({ members });
   });
 
-  it('refuses any other list', async () => {
-    await expect(read(['error'])).rejects.toThrow();
+  it.each([[[]], [{ success: true, data: {} }]])('refuses %j', async (body) => {
+    await expect(read(body)).rejects.toThrow();
+  });
+
+  it('calls nobody offline when nothing measures it', () => {
+    expect(statusOf(toStatusByNick({ members: null }), 'Nero')).toBeNull();
+    expect(statusOf(toStatusByNick(), 'Nero')).toBeNull();
+    expect(statusOf(toStatusByNick({ members: [] }), 'Nero')).toEqual({
+      mc: 'offline',
+      discord: 'offline',
+    });
   });
 });

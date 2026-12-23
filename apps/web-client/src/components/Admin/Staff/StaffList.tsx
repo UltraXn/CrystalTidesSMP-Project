@@ -4,10 +4,11 @@ import { Users, RefreshCw } from 'lucide-react';
 
 import StaffCardComponent from '../StaffCard';
 import { StaffCardData } from './StaffFormModal';
+import { statusOf, type StaffStatusByNick } from '../../../services/staffPresence';
 
 interface StaffListProps {
   cards: StaffCardData[];
-  onlineStatus: Record<string, { mc: string; discord: string }>;
+  onlineStatus: StaffStatusByNick | null;
   onDragEnd: (result: DropResult) => void;
   onEdit: (card: StaffCardData) => void;
   onDelete: (id: string | number) => void;
@@ -34,7 +35,7 @@ const getRoleBadge = (role: string) => {
 interface DraggableStaffCardItemProps {
   card: StaffCardData;
   index: number;
-  onlineStatus: Record<string, { mc: string; discord: string }>;
+  onlineStatus: StaffStatusByNick | null;
   roleBadge: string | null;
   onEdit: (card: StaffCardData) => void;
   onDelete: (id: string | number) => void;
@@ -50,8 +51,6 @@ function DraggableStaffCardItem({
 }: Readonly<DraggableStaffCardItemProps>) {
   const handleEdit = () => onEdit(card);
   const handleDelete = () => onDelete(card.id);
-  const nickKey = (card.mc_nickname ?? card.name).toLowerCase();
-  const statusInfo = onlineStatus[nickKey];
 
   return (
     <Draggable draggableId={card.id.toString()} index={index}>
@@ -62,10 +61,7 @@ function DraggableStaffCardItem({
           dragHandleProps={provided.dragHandleProps}
           style={provided.draggableProps.style}
           data={card}
-          status={{
-            mc: statusInfo?.mc ?? 'offline',
-            discord: statusInfo?.discord ?? 'offline',
-          }}
+          status={statusOf(onlineStatus, card.mc_nickname ?? card.name)}
           roleBadge={roleBadge}
           onEdit={handleEdit}
           onDelete={handleDelete}
