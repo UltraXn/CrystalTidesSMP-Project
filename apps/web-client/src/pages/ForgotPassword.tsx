@@ -5,10 +5,15 @@ import { useTranslation } from 'react-i18next';
 import AuthLayout from '../components/Auth/AuthLayout';
 import { AuthAlert, AuthField } from '../components/Auth/AuthFields';
 import { ACTION_PRIMARY, NOTICE, TEXT_LINK } from '../components/Layout/pageStyles';
+import { useSEO } from '../hooks/useSEO';
 import { supabase } from '../services/supabaseClient';
 
 export default function ForgotPassword() {
   const { t } = useTranslation();
+  useSEO({
+    title: `${t('forgot_password.title', 'Recuperar Contraseña')} | CrystalTides SMP`,
+    noindex: true,
+  });
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');

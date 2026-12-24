@@ -110,7 +110,7 @@ describe("WikiMerchant3DCard Component", () => {
       screen.getByRole("region", { name: /Visualizador 3D Mercader/i }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { level: 1, name: /Merchant Ribbit/i }),
+      screen.getByRole("heading", { level: 2, name: /Merchant Ribbit/i }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Mercader Ambulante/i)).toBeInTheDocument();
     expect(
@@ -136,7 +136,7 @@ describe("WikiMerchant3DCard Component", () => {
     );
 
     expect(
-      screen.queryByRole("heading", { level: 1, name: /Merchant Ribbit/i }),
+      screen.queryByRole("heading", { level: 2, name: /Merchant Ribbit/i }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("region", { name: /Visualizador 3D Mercader/i }),

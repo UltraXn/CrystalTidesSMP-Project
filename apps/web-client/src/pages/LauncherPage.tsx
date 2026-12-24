@@ -472,6 +472,40 @@ export default function LauncherPage() {
     description: t('launcher_page.seo_desc'),
     keywords: CONSTANTS.SEO_KEYWORDS,
     canonical: CONSTANTS.CANONICAL_URL,
+    jsonLd: [
+      {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareApplication',
+        name: 'CrystalTides Launcher',
+        applicationCategory: 'GameApplication',
+        operatingSystem: 'Windows 10, Windows 11',
+        url: CONSTANTS.CANONICAL_URL,
+        description: t('launcher_page.seo_desc'),
+        offers: {
+          '@type': 'Offer',
+          price: '0',
+          priceCurrency: 'USD',
+        },
+        publisher: {
+          '@type': 'Organization',
+          name: 'CrystalTides SMP',
+          url: 'https://crystaltidessmp.net/',
+        },
+      },
+      {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          {
+            '@type': 'ListItem',
+            position: 1,
+            name: t('nav.home'),
+            item: 'https://crystaltidessmp.net/',
+          },
+          { '@type': 'ListItem', position: 2, name: 'Launcher', item: CONSTANTS.CANONICAL_URL },
+        ],
+      },
+    ],
   });
 
   return (

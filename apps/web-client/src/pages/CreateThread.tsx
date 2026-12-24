@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabaseClient';
 import { uploadImage } from '../services/uploadService';
 import Section from '../components/Layout/Section';
+import { useSEO } from '../hooks/useSEO';
 import { useTranslation } from 'react-i18next';
 
 interface PendingImage {
@@ -661,6 +662,10 @@ function PollManager({
 export default function CreateThread() {
   const { user } = useAuth();
   const { t } = useTranslation();
+  useSEO({
+    title: `${t('create_thread.title')} | CrystalTides SMP`,
+    noindex: true,
+  });
   const navigate = useNavigate();
   const baseOptId = useId();
 

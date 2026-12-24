@@ -5,6 +5,7 @@ import { useEffect, useState, useMemo, useRef, lazy, Suspense, type ComponentPro
 import { supabase } from '../services/supabaseClient';
 import { UserIdentity, Provider, User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
+import { useSEO } from '../hooks/useSEO';
 import '../styles/pages/dashboard.css';
 import '../styles/pages/account.css';
 import { AccountSkeleton } from '../components/Skeletons/PageSkeletons';
@@ -2080,6 +2081,10 @@ const AccountContentArea: React.FC<Readonly<AccountContentAreaProps>> = (props) 
 
 export default function Account() {
   const { t, i18n } = useTranslation();
+  useSEO({
+    title: `${t('nav.account')} | CrystalTides SMP`,
+    noindex: true,
+  });
   const { user, profile, loading } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();

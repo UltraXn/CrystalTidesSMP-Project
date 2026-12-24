@@ -17,22 +17,22 @@ import '../styles/pages/policy_page.css';
 
 const POLICY_MARKDOWN_COMPONENTS: Components = {
   h1: ({ children, ...props }) => (
-    <h1 className="mb-6 mt-10 text-2xl font-extrabold text-white sm:text-3xl" {...props}>
+    <h2 className="mb-6 mt-10 text-2xl font-extrabold text-white sm:text-3xl" {...props}>
       {children}
-    </h1>
+    </h2>
   ),
   h2: ({ children, ...props }) => (
-    <h2
+    <h3
       className="mb-4 mt-10 flex items-center gap-3 text-xl font-bold text-white sm:text-2xl"
       {...props}
     >
       {children}
-    </h2>
+    </h3>
   ),
   h3: ({ children, ...props }) => (
-    <h3 className="text-(--accent) mb-3 mt-7 text-lg font-bold sm:text-xl" {...props}>
+    <h4 className="text-(--accent) mb-3 mt-7 text-lg font-bold sm:text-xl" {...props}>
       {children}
-    </h3>
+    </h4>
   ),
   p: ({ children, ...props }) => (
     <p className="mb-5 leading-relaxed text-slate-200" {...props}>
@@ -259,7 +259,7 @@ export default function PolicyPage(): ReactElement {
     canonical: slug
       ? `https://crystaltidessmp.net/policies/${encodeURIComponent(slug)}`
       : undefined,
-    noindex: Boolean(error),
+    noindex: Boolean(error) || (!loading && !policy),
   });
 
   if (loading) {

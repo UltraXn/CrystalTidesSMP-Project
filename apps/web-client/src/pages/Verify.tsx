@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../context/AuthContext';
+import { useSEO } from '../hooks/useSEO';
 import { supabase } from '../services/supabaseClient';
 import { API_URL } from '../utils/apiConfig';
 import { Check, AlertCircle, Loader2 } from 'lucide-react';
@@ -15,6 +16,10 @@ interface LinkedData {
 
 export default function Verify() {
   const { t } = useTranslation();
+  useSEO({
+    title: `${t('verify.title', 'Vincular Cuenta')} | CrystalTides SMP`,
+    noindex: true,
+  });
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
   const { user, loading } = useAuth();

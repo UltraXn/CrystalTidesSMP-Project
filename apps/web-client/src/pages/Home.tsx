@@ -1,6 +1,9 @@
 import { lazy, useEffect } from 'react';
+import { useLocation } from 'react-router';
 import { m as motion, Variants } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import { getLandingSection } from '../config/landingSections';
+import { FAQ_IDS } from '../config/faq';
 import { SERVER_VERSION } from '../config/server';
 import Hero from '../components/Hero';
 import SectionDivider from '../components/Layout/SectionDivider';
@@ -69,59 +72,87 @@ const SECTION_CONFIG = [
   { id: 'history', titleKey: 'history_section.title', defaultTitle: 'Historia | CrystalTides SMP' },
   {
     id: 'mechanics',
-    titleKey: 'about_roles.title',
+    titleKey: 'about.roles.title',
     defaultTitle: 'Mecánicas y Clases | CrystalTides SMP',
   },
   {
     id: 'rules',
-    titleKey: 'rules.title',
+    titleKey: 'seo.rules.title',
     defaultTitle: 'Normativas del Servidor | CrystalTides SMP',
   },
   {
     id: 'donors',
-    titleKey: 'donors.meta_title',
+    titleKey: 'seo.donors.title',
     defaultTitle: 'Donadores y Rangos Exclusivos | CrystalTides SMP',
   },
-  { id: 'staff', titleKey: 'staff.meta_title', defaultTitle: 'Equipo y Staff | CrystalTides SMP' },
+  { id: 'staff', titleKey: 'staff.title', defaultTitle: 'Equipo y Staff | CrystalTides SMP' },
   {
     id: 'contests',
-    titleKey: 'contests.meta_title',
+    titleKey: 'seo.contests.title',
     defaultTitle: 'Concursos y Eventos | CrystalTides SMP',
   },
   {
     id: 'news',
-    titleKey: 'news.meta_title',
+    titleKey: 'seo.blog.title',
     defaultTitle: 'Noticias y Notas de Parche | CrystalTides SMP',
   },
   {
     id: 'stories',
-    titleKey: 'stories.meta_title',
+    titleKey: 'seo.stories.title',
     defaultTitle: 'Historias y Crónicas | CrystalTides SMP',
   },
   {
     id: 'suggestions',
-    titleKey: 'suggestions.meta_title',
+    titleKey: 'seo.suggestions.title',
     defaultTitle: 'Buzón de Sugerencias | CrystalTides SMP',
   },
 ] as const;
 
 export default function Home() {
   const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const activeLandingSection = getLandingSection(pathname);
+  const activeSectionMeta = activeLandingSection
+    ? SECTION_CONFIG.find((section) => section.id === activeLandingSection)
+    : undefined;
+  const seoSectionKey = activeLandingSection === 'news' ? 'blog' : activeLandingSection;
+
+  const homeTitle = t(
+    'seo.title',
+    `CrystalTides SMP | Servidor de Minecraft Survival Java ${SERVER_VERSION}`,
+  );
+  const defaultDesc = t(
+    'seo.description',
+    `CrystalTides SMP: Servidor de Minecraft Java Edition ${SERVER_VERSION} Survival Modded con mecánicas personalizadas, comunidad activa y experiencia única.`,
+  );
+  const defaultKeywords = t(
+    'seo.keywords',
+    `Minecraft Survival Java ${SERVER_VERSION}, Modded Survival SMP, Servidor Minecraft Java ${SERVER_VERSION}, CrystalTides SMP`,
+  );
+
+  const homeFaqJsonLd = !activeLandingSection
+    ? {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        '@id': 'https://crystaltidessmp.net/#faq',
+        mainEntity: FAQ_IDS.map((id) => ({
+          '@type': 'Question',
+          name: t(`home.faq.${id}_q`),
+          acceptedAnswer: { '@type': 'Answer', text: t(`home.faq.${id}_a`) },
+        })),
+      }
+    : undefined;
 
   useSEO({
-    title: t(
-      'seo.title',
-      `CrystalTides SMP | Servidor de Minecraft Survival Java ${SERVER_VERSION}`,
-    ),
-    description: t(
-      'seo.description',
-      `CrystalTides SMP: Servidor de Minecraft Java Edition ${SERVER_VERSION} Survival Modded con mecánicas personalizadas, comunidad activa y experiencia única.`,
-    ),
-    keywords: t(
-      'seo.keywords',
-      `Minecraft Survival Java ${SERVER_VERSION}, Modded Survival SMP, Servidor Minecraft Java ${SERVER_VERSION}, CrystalTides SMP`,
-    ),
-    canonical: 'https://crystaltidessmp.net/',
+    title: activeSectionMeta
+      ? t(activeSectionMeta.titleKey, activeSectionMeta.defaultTitle)
+      : homeTitle,
+    description: seoSectionKey ? t(`seo.${seoSectionKey}.description`, defaultDesc) : defaultDesc,
+    keywords: seoSectionKey ? t(`seo.${seoSectionKey}.keywords`, defaultKeywords) : defaultKeywords,
+    canonical: activeLandingSection
+      ? `https://crystaltidessmp.net/${activeLandingSection}`
+      : 'https://crystaltidessmp.net/',
+    jsonLd: homeFaqJsonLd,
   });
 
   // Dynamic browser tab title scrollspy based on active section

@@ -26,17 +26,6 @@ export default function Wiki() {
   const { slug } = useParams();
   const { t } = useTranslation();
 
-  const canonicalUrl = slug
-    ? `https://crystaltidessmp.net/wiki/${slug}`
-    : 'https://crystaltidessmp.net/wiki';
-
-  useSEO({
-    title: slug ? `Wiki - ${slug.replaceAll('-', ' ').toUpperCase()}` : t('seo.wiki_title'),
-    description: t('seo.wiki_desc'),
-    keywords: t('seo.wiki_keywords'),
-    canonical: canonicalUrl,
-  });
-
   const {
     articles,
     currentArticle,
@@ -52,6 +41,64 @@ export default function Wiki() {
   } = useWikiData(slug);
 
   const { lead, body } = currentArticle ? splitLead(currentArticle) : { lead: '', body: '' };
+
+  const canonicalUrl = slug
+    ? `https://crystaltidessmp.net/wiki/${encodeURIComponent(slug)}`
+    : 'https://crystaltidessmp.net/wiki';
+
+  const articleDescription = lead
+    ? lead.replace(/[#*_`>[\]]/g, '').slice(0, 155)
+    : t('seo.wiki_desc');
+
+  const isNotFound = Boolean(slug) && !loading && !articleLoading && !currentArticle;
+
+  useSEO({
+    title: currentArticle
+      ? `${currentArticle.title} | Wiki CrystalTides SMP`
+      : slug
+        ? `Wiki - ${slug.replaceAll('-', ' ')} | CrystalTides SMP`
+        : t('seo.wiki_title'),
+    description: slug ? articleDescription : t('seo.wiki_desc'),
+    keywords: t('seo.wiki_keywords'),
+    canonical: canonicalUrl,
+    ogType: slug ? 'article' : 'website',
+    noindex: isNotFound,
+    jsonLd: currentArticle
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: t('nav.home'),
+                item: 'https://crystaltidessmp.net/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Wiki',
+                item: 'https://crystaltidessmp.net/wiki',
+              },
+              { '@type': 'ListItem', position: 3, name: currentArticle.title, item: canonicalUrl },
+            ],
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: currentArticle.title,
+            description: articleDescription,
+            mainEntityOfPage: canonicalUrl,
+            publisher: {
+              '@type': 'Organization',
+              name: 'CrystalTides SMP',
+              url: 'https://crystaltidessmp.net/',
+            },
+          },
+        ]
+      : undefined,
+  });
 
   const renderHeader = () => {
     if (!slug) {

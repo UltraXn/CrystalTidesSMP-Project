@@ -77,9 +77,9 @@ export const WikiHostile3DCard: React.FC<Readonly<WikiHostile3DCardProps>> = ({
                 <Skull className="size-3" aria-hidden="true" /> Mobs of Mythology • {subtitle}
               </div>
 
-              <h1 className="mb-1 text-balance text-xl font-black uppercase tracking-tight text-white">
+              <h2 className="mb-1 text-balance text-xl font-black uppercase tracking-tight text-white">
                 {bossName}
-              </h1>
+              </h2>
 
               {description && (
                 <div className="mb-3 space-y-1.5 text-pretty text-[11px] font-medium leading-relaxed text-gray-200 [&_p]:mb-1">

@@ -2,9 +2,14 @@ import { m as motion } from 'framer-motion';
 import { Wrench } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useSEO } from '../hooks/useSEO';
 
 export default function Maintenance() {
   const { t } = useTranslation();
+  useSEO({
+    title: `${t('maintenance.title', 'Mantenimiento')} | CrystalTides SMP`,
+    noindex: true,
+  });
 
   return (
     <div

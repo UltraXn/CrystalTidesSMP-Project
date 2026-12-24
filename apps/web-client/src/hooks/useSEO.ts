@@ -56,8 +56,21 @@ const getOrCreateElement = <T extends HTMLElement>(
   return el;
 };
 
+function removeMetaTag(name: string): void {
+  document.querySelector<HTMLMetaElement>(`${TAGS.META}[${ATTRS.NAME}="${name}"]`)?.remove();
+}
+
+function removeOgTag(property: string): void {
+  document
+    .querySelector<HTMLMetaElement>(`${TAGS.META}[${ATTRS.PROPERTY}="${property}"]`)
+    ?.remove();
+}
+
 function updateMetaTag(name: string, content?: string): void {
-  if (!content) return;
+  if (!content) {
+    removeMetaTag(name);
+    return;
+  }
   const meta = getOrCreateElement<HTMLMetaElement>(
     `${TAGS.META}[${ATTRS.NAME}="${name}"]`,
     TAGS.META,
@@ -67,13 +80,27 @@ function updateMetaTag(name: string, content?: string): void {
 }
 
 function updateOgTag(property: string, content?: string): void {
-  if (!content) return;
+  if (!content) {
+    removeOgTag(property);
+    return;
+  }
   const meta = getOrCreateElement<HTMLMetaElement>(
     `${TAGS.META}[${ATTRS.PROPERTY}="${property}"]`,
     TAGS.META,
     (el) => el.setAttribute(ATTRS.PROPERTY, property),
   );
   meta.setAttribute(ATTRS.CONTENT, content);
+}
+
+function removeCanonicalAndHreflang(): void {
+  document
+    .querySelector<HTMLLinkElement>(`${TAGS.LINK}[${ATTRS.REL}="${SEO_CONSTANTS.CANONICAL}"]`)
+    ?.remove();
+  document
+    .querySelectorAll<HTMLLinkElement>(
+      `${TAGS.LINK}[${ATTRS.REL}="${SEO_CONSTANTS.ALTERNATE}"][${ATTRS.HREFLANG}]`,
+    )
+    .forEach((el) => el.remove());
 }
 
 function updateCanonical(canonical?: string): void {
@@ -100,7 +127,7 @@ function setHreflang(hreflang: string, href: string): void {
 
 function updateHreflangTags(baseUrl: string): void {
   const cleanBase = baseUrl.split('?')[0];
-  setHreflang('es', `${cleanBase}?lang=es`);
+  setHreflang('es', cleanBase);
   setHreflang('en', `${cleanBase}?lang=en`);
   setHreflang(SEO_CONSTANTS.X_DEFAULT, cleanBase);
 }
@@ -112,6 +139,7 @@ function updateOpenGraphTags(
   ogUrl: string,
   ogType: string,
   locale: string,
+  alternateLocale: string,
 ): void {
   updateOgTag('og:title', title);
   updateOgTag('og:description', description);
@@ -119,6 +147,7 @@ function updateOpenGraphTags(
   updateOgTag('og:url', ogUrl);
   updateOgTag('og:type', ogType);
   updateOgTag('og:locale', locale);
+  updateOgTag('og:locale:alternate', alternateLocale);
 }
 
 function updateTwitterTags(title: string, description: string | undefined, ogImage: string): void {
@@ -172,6 +201,7 @@ export function useSEO({
 
     const lang = currentLang.startsWith('en') ? 'en' : 'es';
     const locale = lang === 'en' ? 'en_US' : 'es_ES';
+    const alternateLocale = lang === 'en' ? 'es_ES' : 'en_US';
 
     document.documentElement.lang = lang;
     const resolvedTitle = title || SEO_CONSTANTS.DEFAULT_TITLE;
@@ -182,15 +212,20 @@ export function useSEO({
     updateMetaTag('description', description);
     updateMetaTag('keywords', keywords);
 
-    const resolvedCanonical =
+    const rawBaseCanonical = (
       canonical ??
       (typeof window !== 'undefined'
         ? `https://crystaltidessmp.net${window.location.pathname}`
-        : SEO_CONSTANTS.DEFAULT_URL);
+        : SEO_CONSTANTS.DEFAULT_URL)
+    ).split('?')[0];
 
-    if (!noindex) {
+    const resolvedCanonical = lang === 'en' ? `${rawBaseCanonical}?lang=en` : rawBaseCanonical;
+
+    if (noindex) {
+      removeCanonicalAndHreflang();
+    } else {
       updateCanonical(resolvedCanonical);
-      updateHreflangTags(resolvedCanonical);
+      updateHreflangTags(rawBaseCanonical);
     }
 
     const resolvedOgImage = ogImage || SEO_CONSTANTS.DEFAULT_OG_IMAGE;
@@ -202,6 +237,7 @@ export function useSEO({
       resolvedCanonical,
       ogType,
       locale,
+      alternateLocale,
     );
 
     updateTwitterTags(resolvedTitle, description, resolvedOgImage);

@@ -8,6 +8,7 @@ import { m as motion } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { supabase } from '../services/supabaseClient';
 import { Send, ArrowLeft, Shield } from 'lucide-react';
+import { useSEO } from '../hooks/useSEO';
 import { useTranslation } from 'react-i18next';
 
 interface TicketDetailData {
@@ -309,7 +310,12 @@ function TicketReplyBox({ isClosed, onSendMessage }: Readonly<TicketReplyBoxProp
 }
 
 export default function TicketDetail() {
+  const { t } = useTranslation();
   const { id } = useParams();
+  useSEO({
+    title: `${t('support.ticket_detail_title', 'Ticket de Soporte')} | CrystalTides SMP`,
+    noindex: true,
+  });
   const { user } = useAuth();
   const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement | null>(null);

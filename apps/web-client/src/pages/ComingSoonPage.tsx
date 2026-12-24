@@ -7,7 +7,11 @@ import { useSEO } from '../hooks/useSEO';
 export default function ComingSoonPage({ titleKey }: Readonly<{ titleKey: string }>) {
   const { t } = useTranslation();
   const title = t(titleKey);
-  useSEO({ title: `${title} | CrystalTides SMP`, description: t('coming_soon.description') });
+  useSEO({
+    title: `${title} | CrystalTides SMP`,
+    description: t('coming_soon.description'),
+    noindex: true,
+  });
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-32 sm:px-6">
