@@ -216,14 +216,19 @@ export default function UsersManager() {
       )}
 
       {/* Role Change Confirmation Modal */}
-      {roleChangeModal?.userId && (
-        <UserRoleModal
-          user={(fetchedUsers ?? []).find((u) => u.id === roleChangeModal.userId)!}
-          newRole={roleChangeModal.newRole}
-          onClose={() => setRoleChangeModal(null)}
-          onConfirm={confirmRoleChange}
-        />
-      )}
+      {(() => {
+        const targetUser = roleChangeModal?.userId
+          ? (fetchedUsers ?? []).find((u) => u.id === roleChangeModal.userId)
+          : undefined;
+        return targetUser && roleChangeModal ? (
+          <UserRoleModal
+            user={targetUser}
+            newRole={roleChangeModal.newRole}
+            onClose={() => setRoleChangeModal(null)}
+            onConfirm={confirmRoleChange}
+          />
+        ) : null;
+      })()}
     </div>
   );
 }

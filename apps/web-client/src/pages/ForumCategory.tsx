@@ -264,7 +264,7 @@ function ThreadRow({ thread, isNewsCategory }: Readonly<ThreadRowProps>) {
 export default function ForumCategory() {
   const { id: slug } = useParams<{ id: string }>();
   const { t } = useTranslation();
-  const API_URL = import.meta.env.VITE_API_URL;
+  const API_URL = import.meta.env.VITE_API_URL || '/api';
 
   const categoryId = resolveCategoryId(slug);
   const categoryKey = resolveCategoryKey(slug);

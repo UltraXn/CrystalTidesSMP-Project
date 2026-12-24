@@ -121,6 +121,9 @@ bastaba con el rol, que podía llevar 60 s en caché.
   el permiso se comprueba antes de guardarla.
 - **Orígenes.** La lista está en `middleware/csrfGuard.ts`. Un subdominio nuevo que sirva la web
   tiene que añadirse ahí.
+  Los de `localhost` no valen en producción. Launcher Lite envía desde su propia ventana
+  (`http://tauri.localhost`, `tauri://localhost`) y solo entra en `POST /api/launcher/crash-report`,
+  sin credenciales.
 - **Medallas.** Se guardan en `profiles.medals`, que solo escribe el servidor. Antes iban en
   `user_metadata`, que cada cuenta puede editar.
 - **Base de datos.** `20261222_lock_reward_tables.sql` cierra a los clientes las tablas del gacha y

@@ -70,13 +70,12 @@ async function unlinkProviderIdentity(identity: UserIdentity): Promise<void> {
 }
 
 async function unlinkMinecraftAccount(accessToken: string): Promise<void> {
-  try {
-    await fetch(`${API_URL}/minecraft/link/unlink`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-  } catch (e) {
-    console.warn('Backend server unlink failed, proceeding with metadata cleanup', e);
+  const res = await fetch(`${API_URL}/minecraft/link/unlink`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) {
+    throw new Error('Failed to unlink Minecraft account');
   }
   const { error } = await supabase.auth.updateUser({
     data: { minecraft_uuid: null, minecraft_nick: null },
@@ -85,13 +84,12 @@ async function unlinkMinecraftAccount(accessToken: string): Promise<void> {
 }
 
 async function unlinkDiscordAccount(accessToken: string): Promise<void> {
-  try {
-    await fetch(`${API_URL}/minecraft/link/unlink-discord`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${accessToken}` },
-    });
-  } catch (e) {
-    console.warn('Backend server discord unlink failed', e);
+  const res = await fetch(`${API_URL}/minecraft/link/unlink-discord`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  if (!res.ok) {
+    throw new Error('Failed to unlink Discord account');
   }
   const { error } = await supabase.auth.updateUser({
     data: {
@@ -245,27 +243,6 @@ export const useGachaBalance = (userId?: string) => {
     },
     enabled: !!userId,
     staleTime: 1000 * 30,
-  });
-};
-
-export const useLinkMicrosoftAccount = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async ({ uuid, nick }: { uuid: string; nick: string }) => {
-      const { error } = await supabase.auth.updateUser({
-        data: {
-          minecraft_uuid: uuid,
-          minecraft_nick: nick,
-          is_premium: true,
-        },
-      });
-      if (error) throw error;
-      return { success: true, uuid, nick };
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.LINK_STATUS] });
-      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.PLAYER_STATS] });
-    },
   });
 };
 

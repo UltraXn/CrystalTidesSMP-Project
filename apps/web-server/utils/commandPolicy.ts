@@ -40,15 +40,44 @@ export type CommandDecision =
   | { allowed: true; command: string }
   | { allowed: false; reason: string };
 
-// Tabs and line breaks too: the shared schema lets \t-\r through.
+// Tabs, line breaks and C1 controls (0x80-0x9F): match Java Character.isISOControl in CrystalCore.
 const SPACE_CHAR_CODE = 0x20;
 const DELETE_CHAR_CODE = 0x7f;
+const C1_CONTROL_END = 0x9f;
 
 const hasControlChars = (text: string): boolean =>
   [...text].some((char) => {
     const code = char.charCodeAt(0);
-    return code < SPACE_CHAR_CODE || code === DELETE_CHAR_CODE;
+    return code < SPACE_CHAR_CODE || (code >= DELETE_CHAR_CODE && code <= C1_CONTROL_END);
   });
+
+const FORBIDDEN_CHAT_COMPONENT_KEYS = new Set([
+  'clickevent',
+  'click_event',
+  'hoverevent',
+  'hover_event',
+  'insertion',
+  'selector',
+  'nbt',
+]);
+
+function isSafeChatComponent(value: unknown, depth = 0): boolean {
+  if (depth > 16) return false;
+  if (value === null || typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+    return true;
+  }
+  if (Array.isArray(value)) {
+    return value.every((item) => isSafeChatComponent(item, depth + 1));
+  }
+  if (typeof value === 'object') {
+    for (const [key, nested] of Object.entries(value as Record<string, unknown>)) {
+      if (FORBIDDEN_CHAT_COMPONENT_KEYS.has(key.toLowerCase())) return false;
+      if (!isSafeChatComponent(nested, depth + 1)) return false;
+    }
+    return true;
+  }
+  return false;
+}
 
 /** Command name as the server resolves it: "/Minecraft:OP x" -> "op". */
 export function baseCommand(command: string): string {
@@ -60,7 +89,7 @@ function isChatRelay(command: string): boolean {
   if (!command.startsWith(SERVICE_TELLRAW_PREFIX)) return false;
   try {
     const component: unknown = JSON.parse(command.slice(SERVICE_TELLRAW_PREFIX.length));
-    return typeof component === 'object' && component !== null;
+    return typeof component === 'object' && component !== null && isSafeChatComponent(component);
   } catch {
     return false;
   }

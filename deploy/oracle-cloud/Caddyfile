@@ -15,11 +15,15 @@
 }
 
 (anti_fuzzing) {
-    @blocked_paths {
+    @blocked_dotfiles {
         path_regexp dotfiles /\.(?!well-known/)
+    }
+    respond @blocked_dotfiles 404
+
+    @blocked_extensions {
         path *.env* *.bak *.sql *.db *.sqlite* *.key *.pem *.log
     }
-    respond @blocked_paths 404
+    respond @blocked_extensions 404
 }
 
 # Solo Cloudflare (y la propia VM, para probar antes del cutover) llega a los hosts

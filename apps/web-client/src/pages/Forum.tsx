@@ -388,7 +388,7 @@ export default function Forum() {
 
   useSEO(SEO_CONFIG);
 
-  const API_URL = import.meta.env.VITE_API_URL;
+  const API_URL = import.meta.env.VITE_API_URL || '/api';
 
   const { data: activePoll = null, isLoading: loadingPoll } = useQuery<Poll | null>({
     queryKey: ['forumActivePoll'],

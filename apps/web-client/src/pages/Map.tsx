@@ -40,7 +40,7 @@ export default function MapPage() {
             <TriangleAlert className="size-5 shrink-0" aria-hidden="true" />
             {t(
               'map.unavailable_notice',
-              'El enlace al visor cartográfico aún no está configurado en este entorno.',
+              'Próximamente: estamos preparando el mapa interactivo.',
             )}
           </p>
           <Link to="/" className={`${TEXT_LINK} mt-6`}>

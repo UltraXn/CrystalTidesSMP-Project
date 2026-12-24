@@ -177,19 +177,19 @@ function AdminHeader({
         >
           <button
             aria-label={t('admin.lang.es', 'Cambiar idioma a español')}
-            aria-pressed={i18n.language === 'es'}
+            aria-pressed={i18n.language.startsWith('es')}
             type="button"
             onClick={() => i18n.changeLanguage('es')}
-            className={`lang-btn ${i18n.language === 'es' ? 'active' : ''}`}
+            className={`lang-btn ${i18n.language.startsWith('es') ? 'active' : ''}`}
           >
             ES
           </button>
           <button
             aria-label={t('admin.lang.en', 'Cambiar idioma a inglés')}
-            aria-pressed={i18n.language === 'en'}
+            aria-pressed={i18n.language.startsWith('en')}
             type="button"
             onClick={() => i18n.changeLanguage('en')}
-            className={`lang-btn ${i18n.language === 'en' ? 'active' : ''}`}
+            className={`lang-btn ${i18n.language.startsWith('en') ? 'active' : ''}`}
           >
             EN
           </button>
@@ -213,7 +213,7 @@ function AdminWorkspace() {
   const { role, permissions } = useGrantedAccess();
   const navigate = useNavigate();
   const tabs = getAllowedTabs(permissions);
-  const [selectedId, setSelectedId] = useState(tabs[0].id);
+  const [selectedId, setSelectedId] = useState(tabs[0]?.id ?? '');
   // A tab may stop being allowed while the panel is open.
   const activeTab = tabs.find(({ id }) => id === selectedId) ?? tabs[0];
   const [isMobile, setIsMobile] = useState(() => window.innerWidth < MOBILE_BREAKPOINT);
@@ -257,6 +257,8 @@ function AdminWorkspace() {
     else setSelectedId(id);
     if (isMobile) setSidebarOpen(false);
   };
+
+  if (!activeTab) return null;
 
   return (
     <div className="admin-layout-container">

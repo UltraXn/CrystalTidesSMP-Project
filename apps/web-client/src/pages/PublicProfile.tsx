@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { m as motion } from 'framer-motion';
@@ -16,10 +16,11 @@ import { supabase } from '../services/supabaseClient';
 import Toast, { ToastType } from '../components/UI/Toast';
 import ProfileHeader from '../components/User/ProfileHeader';
 import PlayerStatsGrid from '../components/User/PlayerStatsGrid';
+import ComingSoon from '../components/UI/ComingSoon';
+import { FEATURES } from '../config/features';
 import { useSEO } from '../hooks/useSEO';
+import { API_URL } from '../utils/apiConfig';
 import '../styles/pages/public_profile.css';
-
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 const CONSTANTS = {
   MIME_JSON: 'application/json',
@@ -68,8 +69,8 @@ export interface PlayerStats {
   mob_kills: number;
   deaths: number;
   money: string;
-  blocks_mined: string;
-  blocks_placed: string;
+  blocks_mined: string | null;
+  blocks_placed: string | null;
 }
 
 interface ToastState {
@@ -106,7 +107,7 @@ async function fetchProfileData(
   username: string,
   notFoundMsg: string,
 ): Promise<{ profile: Profile; medalDefinitions: MedalDefinition[] }> {
-  const resUser = await fetch(`${API_URL}/users/profile/${username}`);
+  const resUser = await fetch(`${API_URL}/users/profile/${encodeURIComponent(username)}`);
   if (!resUser.ok) {
     if (resUser.status === 404) throw new Error(notFoundMsg);
     throw new Error('Error loading profile');
@@ -128,7 +129,7 @@ async function fetchProfileData(
 }
 
 async function fetchStatsData(identifier: string): Promise<PlayerStats | null> {
-  const resStats = await fetch(`${API_URL}/player-stats/${identifier}`);
+  const resStats = await fetch(`${API_URL}/player-stats/${encodeURIComponent(identifier)}`);
   if (!resStats.ok) return null;
 
   const contentType = resStats.headers.get('content-type');
@@ -141,8 +142,11 @@ async function fetchStatsData(identifier: string): Promise<PlayerStats | null> {
 async function postKarmaUpdate(profileId: string): Promise<number> {
   const sessionRes = await supabase.auth.getSession();
   const token = sessionRes.data.session?.access_token;
+  if (!token) {
+    throw new Error('Authentication required');
+  }
 
-  const res = await fetch(`${API_URL}/users/${profileId}/karma`, {
+  const res = await fetch(`${API_URL}/users/${encodeURIComponent(profileId)}/karma`, {
     method: 'POST',
     headers: {
       'Content-Type': CONSTANTS.MIME_JSON,
@@ -152,7 +156,16 @@ async function postKarmaUpdate(profileId: string): Promise<number> {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(text || `Error ${res.status}`);
+    let message = text || `Error ${res.status}`;
+    try {
+      const parsed = JSON.parse(text);
+      if (typeof parsed?.error === 'string') message = parsed.error;
+      else if (typeof parsed?.error?.message === 'string') message = parsed.error.message;
+      else if (typeof parsed?.message === 'string') message = parsed.message;
+    } catch {
+      /* non-JSON error body */
+    }
+    throw new Error(message);
   }
 
   const contentType = res.headers.get('content-type');
@@ -161,10 +174,18 @@ async function postKarmaUpdate(profileId: string): Promise<number> {
   }
 
   const data = await res.json();
-  if (typeof data.newReputation === 'number') {
-    return data.newReputation;
+  const newReputation =
+    typeof data?.data?.newReputation === 'number' ? data.data.newReputation : data?.newReputation;
+  if (typeof newReputation === 'number') {
+    return newReputation;
   }
-  throw new Error(data.error || 'Failed to update karma');
+  let errMsg = 'Failed to update karma';
+  if (typeof data?.error === 'string') {
+    errMsg = data.error;
+  } else if (typeof data?.error?.message === 'string') {
+    errMsg = data.error.message;
+  }
+  throw new Error(errMsg);
 }
 
 function getStatsIdentifier(profile: Profile | null, fallbackUsername?: string): string | null {
@@ -511,12 +532,12 @@ function MedalsShowcase({
 export default function PublicProfile() {
   const { username } = useParams();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { user: currentUser, profile: currentProfile } = useAuth();
 
   const isAdmin = checkIsAdmin(currentProfile);
 
-  const [overrideProfile, setOverrideProfile] = useState<Profile | null>(null);
   const [givingKarma, setGivingKarma] = useState(false);
   const [toast, setToast] = useState<ToastState>({
     visible: false,
@@ -540,7 +561,7 @@ export default function PublicProfile() {
     staleTime: 30_000,
   });
 
-  const profile = profileQueryData?.profile ?? overrideProfile;
+  const profile = profileQueryData?.profile ?? null;
   const medalDefinitions = profileQueryData?.medalDefinitions ?? [];
   const error = queryError ? queryError.message : null;
 
@@ -560,7 +581,7 @@ export default function PublicProfile() {
   const { data: playerStats = null, isLoading: statsLoading } = useQuery({
     queryKey: ['publicProfileStats', statsIdentifier, API_URL],
     queryFn: () => (statsIdentifier ? fetchStatsData(statsIdentifier) : Promise.resolve(null)),
-    enabled: Boolean(statsIdentifier && profile?.public_stats),
+    enabled: FEATURES.playerStats && Boolean(statsIdentifier && profile?.public_stats),
     staleTime: 30_000,
   });
 
@@ -570,7 +591,10 @@ export default function PublicProfile() {
     setGivingKarma(true);
     try {
       const newReputation = await postKarmaUpdate(profile.id);
-      setOverrideProfile((prev) => (prev ? { ...prev, reputation: newReputation } : null));
+      queryClient.setQueryData<{ profile: Profile; medalDefinitions: MedalDefinition[] }>(
+        ['publicProfile', username],
+        (prev) => (prev ? { ...prev, profile: { ...prev.profile, reputation: newReputation } } : prev),
+      );
       showToast(t('profile.karma_success'), CONSTANTS.TOAST_SUCCESS);
     } catch (e) {
       console.error(e);
@@ -582,9 +606,13 @@ export default function PublicProfile() {
   };
 
   const handleCopyDiscord = useCallback(
-    (discordTag: string) => {
-      navigator.clipboard.writeText(discordTag);
-      showToast(t('common.copied', 'Copiado al portapapeles'), CONSTANTS.TOAST_SUCCESS);
+    async (discordTag: string) => {
+      try {
+        await navigator.clipboard.writeText(discordTag);
+        showToast(t('common.copied', 'Copiado al portapapeles'), CONSTANTS.TOAST_SUCCESS);
+      } catch {
+        showToast(t('common.copy_error', 'No se pudo copiar al portapapeles'), CONSTANTS.TOAST_ERROR);
+      }
     },
     [showToast, t],
   );
@@ -613,12 +641,16 @@ export default function PublicProfile() {
             </div>
           </div>
 
-          <PlayerStatsGrid
-            stats={playerStats}
-            loading={statsLoading}
-            isPublic={Boolean(profile.public_stats)}
-            isAdmin={isAdmin}
-          />
+          {FEATURES.playerStats ? (
+            <PlayerStatsGrid
+              stats={playerStats}
+              loading={statsLoading}
+              isPublic={Boolean(profile.public_stats)}
+              isAdmin={isAdmin}
+            />
+          ) : (
+            <ComingSoon title={t('coming_soon.player_stats')} />
+          )}
         </div>
 
         <div className="profile-main">

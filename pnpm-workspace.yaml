@@ -58,6 +58,7 @@ overrides:
   'tar@<7.5.22': ^7.5.22 # launcher-lite / web-server
   'parse5@>=7.0.0 <8.1.1': ^8.1.1 # jsdom de la raíz (solo tests): GHSA-wp8c-jm64-5g84
   'es-toolkit@>=1.26.0 <1.53.1': ^1.53.1 # recharts (web-client): GHSA-mc5p-3gj7-h877
+  'fflate@>=0.6.0 <0.6.11': ~0.6.11 # three-stdlib (web-client): CVE-2026-45820
 
 auditConfig:
   ignoreGhsas:

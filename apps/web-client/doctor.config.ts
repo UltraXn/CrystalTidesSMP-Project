@@ -45,14 +45,6 @@ export default {
         rules: ['react-doctor/supabase-client-owned-authz-field'],
       },
       {
-        files: ['src/components/Launcher/ModManagerPage.tsx'],
-        rules: ['react-doctor/auth-token-in-web-storage'],
-      },
-      {
-        files: ['src/components/Launcher/WindowTitleBar.tsx'],
-        rules: ['react-doctor/no-static-element-interactions'],
-      },
-      {
         files: [
           'src/components/Wiki/WikiBoss3DCard.tsx',
           'src/components/Wiki/WikiCompanion3DCard.tsx',
@@ -88,15 +80,7 @@ export default {
         rules: ['react-doctor/prefer-useReducer'],
       },
       {
-        files: [
-          'src/components/Launcher/HomePage.tsx',
-          'src/components/Launcher/Home/hooks/useHomeCapes.ts',
-          'src/components/Launcher/ModManagerPage.tsx',
-          'src/components/Launcher/ProfileEditorDialog.tsx',
-          'src/components/Launcher/ProfileEditor/useProfileEditor.ts',
-          'src/hooks/useWikiData.ts',
-          'src/pages/Wiki.tsx',
-        ],
+        files: ['src/hooks/useWikiData.ts', 'src/pages/Wiki.tsx'],
 
         rules: ['react-doctor/no-set-state-after-await-in-effect'],
       },
@@ -116,11 +100,7 @@ export default {
         rules: ['react-doctor/no-create-object-url-without-revoke'],
       },
       {
-        files: [
-          'src/components/Launcher/mockLauncherState.tsx',
-          'src/context/AuthContext.tsx',
-          'src/context/SidebarContext.tsx',
-        ],
+        files: ['src/context/AuthContext.tsx', 'src/context/SidebarContext.tsx'],
         rules: ['react-doctor/only-export-components'],
       },
     ],

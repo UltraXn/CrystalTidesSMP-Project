@@ -113,12 +113,7 @@ export type GachaTestResult = 'win' | 'loss' | 'random';
 const sanitizeNick = (nick: string): string => nick.replace(/\W/g, '');
 
 const isMissingClaimsTableError = (error: { code?: string; message?: string } | null): boolean =>
-  Boolean(
-    error &&
-    (error.code === '42P01' ||
-      error.code === 'PGRST205' ||
-      error.message?.includes(CONSTANTS.TABLE_FREE_ROLL_CLAIMS)),
-  );
+  Boolean(error && (error.code === '42P01' || error.code === 'PGRST205'));
 
 const checkCooldown = async (userId: string, tierId: string, hours: number): Promise<boolean> => {
   if (hours <= 0) return false;

@@ -45,6 +45,20 @@ describe('PlaystyleRadarFinal', () => {
     expect(screen.getByTestId('radar-chart')).toBeInTheDocument();
   });
 
+  it.each([
+    ['both are measured', { blocksMined: '12000', blocksPlaced: 5000 }, 17000],
+    ['only the mined ones are', { blocksMined: 12000, blocksPlaced: null }, 12000],
+    ['they are really zero', { blocksMined: '0', blocksPlaced: null }, 0],
+    ['nobody measures them', { blocksMined: null, blocksPlaced: null }, null],
+  ])('shows the points of the builder when %s', (_case, blocks, expected) => {
+    renderWithProviders(<PlaystyleRadarFinal stats={{ ...mockStats, ...blocks }} />);
+
+    const card = screen.getByAltText('Constructor').closest('.rounded-xl');
+    expect(card).toHaveTextContent(
+      expected === null ? /^Constructoraccount.stats.no_data$/ : `Constructor${expected.toLocaleString()} pts`,
+    );
+  });
+
   it('calculates 100 max score when player is top 1 in a branch', () => {
     const statsWithTop1 = {
       ...mockStats,

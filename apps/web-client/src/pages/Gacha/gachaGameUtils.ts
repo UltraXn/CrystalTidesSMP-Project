@@ -15,7 +15,7 @@ export const CONSTANTS = {
   TIER_ULTRA: 'ultra',
   MOCK_PREFIX: 'mock-',
   CONTENT_TYPE_JSON: 'application/json',
-  API_GACHA_URL: `${import.meta.env.VITE_API_URL || 'http://localhost:3001/api'}/gacha`,
+  API_GACHA_URL: `${import.meta.env.VITE_API_URL || '/api'}/gacha`,
   POWER_4_IN_OUT: 'power4.inOut',
   POWER_2_IN_OUT: 'power2.inOut',
   DEFAULT_COLOR: '#fff',

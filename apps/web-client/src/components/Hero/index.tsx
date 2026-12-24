@@ -10,8 +10,8 @@ import HeroParticles from './Particles';
 import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
 import { SERVER_ADDRESS } from '../../config/server';
-import { API_URL } from '../../utils/apiConfig';
 import { apiRequest } from '../../services/apiClient';
+import { API_URL } from '../../utils/apiConfig';
 
 const HowToPlayModal = lazy(() => import('./HowToPlayModal'));
 
@@ -76,7 +76,7 @@ export default function Hero({ mockSlides, mockPlayerCount, mockIsOnline }: Hero
   });
 
   const { data: serverStatus } = useQuery({
-    queryKey: ['heroServerStatus'],
+    queryKey: ['serverStatus', API_URL],
     queryFn: ({ signal }) =>
       apiRequest('/server/status/live', liveStatusSchema, { auth: 'public', signal }),
     enabled: mockIsOnline === undefined || mockPlayerCount === undefined,

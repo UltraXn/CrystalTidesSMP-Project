@@ -1,10 +1,11 @@
 import crypto from 'node:crypto';
 import { Request, Response } from 'express';
 import { RowDataPacket } from 'mysql2';
-import { createClient, SupabaseClient, User } from '@supabase/supabase-js';
+import { createClient, User } from '@supabase/supabase-js';
+import supabase from '../config/supabaseClient.js';
 import * as minecraftService from '../services/minecraftService.js';
 import * as skinService from '../services/skinService.js';
-import { encodeQueueCommand } from '../services/commandService.js';
+import { encodeQueueCommand, notifyCommandQueue } from '../services/commandService.js';
 import pool from '../config/database.js';
 import {
   collectBalance,
@@ -18,6 +19,11 @@ import { ensureString } from '../utils/typeUtils.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
 import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor } from '../services/authorizationService.js';
+import {
+  isValidMinecraftNick,
+  normalizeMinecraftUuid,
+  type ExchangeMsAuthCodePayload,
+} from '@crystaltides/shared';
 import type { PoolConnection, ResultSetHeader } from 'mysql2/promise';
 
 // --- CONSTANTS ---
@@ -94,14 +100,6 @@ const ERRORS = {
   SUPABASE_UNCONFIGURED: 'Server configuration error (Supabase)',
   AUTH_PENDING: 'authorization_pending',
 } as const;
-
-// --- SUPABASE CLIENT SETUP ---
-const supabaseUrl = process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-let supabase: SupabaseClient | null = null;
-if (supabaseUrl && supabaseKey) {
-  supabase = createClient(supabaseUrl, supabaseKey);
-}
 
 // --- INTERFACES & TYPES ---
 type AuthenticatedRequest = Request;
@@ -263,8 +261,8 @@ export async function syncMinecraftLink(
   sourceId: string,
   playerName: string,
   targetUserId: string,
-): Promise<void> {
-  await withTransaction(
+): Promise<string | null> {
+  return withTransaction(
     (conn) => syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId),
     LINK_RETRIES,
   );
@@ -280,7 +278,7 @@ async function syncMinecraftLinkOnConnection(
   sourceId: string,
   playerName: string,
   targetUserId: string,
-): Promise<void> {
+): Promise<string | null> {
   const current = await lockAccount(conn, targetUserId);
   const [[account]] = await conn.execute<LinkedAccountRow[]>(SQL.LOCK_LINK_BY_MINECRAFT_UUID, [
     sourceId,
@@ -288,8 +286,9 @@ async function syncMinecraftLinkOnConnection(
 
   // Claiming a row another web user owns overwrites its balance: those coins stay theirs.
   const isTheirs = isOwnedBy(account, targetUserId);
-  if (account?.web_user_id && !isTheirs) {
-    await handOffBalance(conn, account.web_user_id, Number(account.gacha_balance ?? 0));
+  const previousOwner = account?.web_user_id && !isTheirs ? account.web_user_id : null;
+  if (previousOwner) {
+    await handOffBalance(conn, previousOwner, Number(account?.gacha_balance ?? 0));
   }
 
   const plan = planMinecraftLink(current, account, sourceId, playerName, targetUserId);
@@ -297,6 +296,7 @@ async function syncMinecraftLinkOnConnection(
     await conn.execute(sql, params);
   }
   if (!current && !isTheirs) await collectBalance(conn, targetUserId);
+  return previousOwner;
 }
 
 /** The link already changed: whatever is not settled now is settled by the next balance read. */
@@ -304,6 +304,27 @@ async function settleAfterLinkChange(userId: string): Promise<void> {
   await settleBalance(userId).catch((error: unknown) => {
     console.error('[Link] Balance left to settle later:', error);
   });
+}
+
+/** Once the link is stored: moves the coins, clears any displaced owner's stale metadata, and updates profile. */
+async function finishMinecraftLink(
+  userId: string,
+  token: string | undefined,
+  uuid: string,
+  playerName: string,
+  previousOwner: string | null = null,
+): Promise<void> {
+  await settleAfterLinkChange(userId);
+  if (previousOwner) {
+    await settleAfterLinkChange(previousOwner);
+    await clearSupabaseMetadata(previousOwner, undefined, {
+      minecraft_uuid: null,
+      minecraft_nick: null,
+    }).catch((err: unknown) => {
+      console.error('[Link] Failed to clear displaced owner metadata:', err);
+    });
+  }
+  await syncSupabaseMetadata(userId, token, { minecraft_uuid: uuid, minecraft_nick: playerName });
 }
 
 /** Unlinks the Minecraft account and returns its name, or null if there was none. */
@@ -333,9 +354,9 @@ async function syncDatabaseLink(
   conn: PoolConnection,
   { source, source_id: sourceId, player_name: playerName }: UniversalLinkRecord,
   targetUserId: string,
-): Promise<void> {
+): Promise<string | null> {
   if (source === SOURCES.MINECRAFT) {
-    await syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId);
+    return syncMinecraftLinkOnConnection(conn, sourceId, playerName, targetUserId);
   } else if (source === SOURCES.DISCORD) {
     await conn.execute(SQL.CLEAR_DISCORD_BY_DISCORD_ID, [sourceId]);
     const [result] = await conn.execute<ResultSetHeader>(SQL.UPDATE_DISCORD_BY_WEB_ID, [
@@ -346,6 +367,7 @@ async function syncDatabaseLink(
     // Throw inside withTransaction so the old Discord owner and code survive.
     if (result.affectedRows !== 1) throw new DiscordLinkConflict();
   }
+  return null;
 }
 
 async function clearSupabaseMetadata(
@@ -503,12 +525,22 @@ async function handleDiscordAutoSync(
     if (currentRows.length > 0) {
       const link = currentRows[0];
       if (link.discord_id !== discord.id || link.discord_tag !== discord.tag) {
-        await pool.execute(SQL.CLEAR_DISCORD_BY_DISCORD_ID, [discord.id]);
-        await pool.execute(SQL.UPDATE_DISCORD_BY_WEB_ID, [discord.id, discord.tag, userId]);
+        const updated = await withTransaction(async (conn) => {
+          await conn.execute(SQL.CLEAR_DISCORD_BY_DISCORD_ID, [discord.id]);
+          const [updateResult] = await conn.execute<ResultSetHeader>(SQL.UPDATE_DISCORD_BY_WEB_ID, [
+            discord.id,
+            discord.tag,
+            userId,
+          ]);
+          if (updateResult.affectedRows !== 1) {
+            throw new DiscordLinkConflict();
+          }
+          const [newRows] = await conn.execute<RowDataPacket[]>(SQL.SELECT_LINK_BY_WEB_ID, [userId]);
+          return newRows[0] ?? null;
+        }, LINK_RETRIES);
 
-        const [newRows] = await pool.execute<RowDataPacket[]>(SQL.SELECT_LINK_BY_WEB_ID, [userId]);
-        if (newRows.length > 0) {
-          currentRows[0] = newRows[0];
+        if (updated) {
+          currentRows[0] = updated;
         }
       }
     }
@@ -584,6 +616,13 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
       }
 
       const verification = rows[0];
+      if (verification.source !== SOURCES.MINECRAFT && verification.source !== SOURCES.DISCORD) {
+        return {
+          status: 400,
+          error: 'Este código debe canjearse desde Minecraft o Discord.',
+        } as const;
+      }
+
       const [deleteResult] = await conn.execute<ResultSetHeader>(SQL.DELETE_UNIVERSAL_CODE, [
         upperCode,
       ]);
@@ -596,8 +635,8 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
         return { status: 400, error: 'El código ha expirado.' } as const;
       }
 
-      await syncDatabaseLink(conn, verification, targetUserId);
-      return { verification };
+      const previousOwner = await syncDatabaseLink(conn, verification, targetUserId);
+      return { verification, previousOwner };
     }, LINK_RETRIES);
 
     if (!result.verification) {
@@ -613,11 +652,7 @@ export const verifyLinkCode = async (req: Request, res: Response) => {
 
     const token = extractAuthToken(req);
     if (source === SOURCES.MINECRAFT) {
-      await settleAfterLinkChange(targetUserId);
-      await syncSupabaseMetadata(targetUserId, token, {
-        minecraft_uuid: sourceId,
-        minecraft_nick: playerName,
-      });
+      await finishMinecraftLink(targetUserId, token, sourceId, playerName, result.previousOwner);
     } else if (source === SOURCES.DISCORD) {
       await syncSupabaseMetadata(targetUserId, token, {
         discord_id: sourceId,
@@ -758,6 +793,7 @@ export const unlinkAccount = async (req: Request, res: Response) => {
         await pool.execute(SQL.INSERT_PENDING_COMMAND, [
           encodeQueueCommand(`crystalcore sync ${minecraftName}`),
         ]);
+        notifyCommandQueue();
       } catch (dbError) {
         console.error(
           'Warning: Could not insert sync command (Plugin likely not updated or table missing):',
@@ -953,25 +989,30 @@ export const pollMsDeviceToken = async (req: Request, res: Response) => {
   }
 };
 
+const isAllowedRedirectUri = (redirectUri: string): boolean => {
+  try {
+    const { protocol, hostname } = new URL(redirectUri);
+    if (protocol === 'https:' || protocol === 'tauri:') return true;
+    return protocol === 'http:' && (hostname === 'localhost' || hostname === '127.0.0.1');
+  } catch {
+    return false;
+  }
+};
+
+/**
+ * Links the Minecraft account of whoever signed in to Microsoft. The server stores the link
+ * itself: what the browser writes in its own metadata proves nothing.
+ */
 export const exchangeMsAuthCode = async (req: Request, res: Response) => {
   try {
-    const { code, redirectUri } = req.body;
-    if (!code || !redirectUri) {
-      return res.status(400).json({ error: 'Code and redirectUri are required' });
+    const userId = getAuthUserId(req);
+    if (!userId) {
+      return res.status(401).json({ error: ERRORS.UNAUTHORIZED });
     }
 
-    try {
-      const parsedUri = new URL(redirectUri);
-      const isAllowed =
-        parsedUri.protocol === 'https:' ||
-        parsedUri.protocol === 'tauri:' ||
-        parsedUri.hostname === 'localhost' ||
-        parsedUri.hostname === '127.0.0.1';
-      if (!isAllowed) {
-        return res.status(400).json({ error: 'Invalid redirectUri' });
-      }
-    } catch {
-      return res.status(400).json({ error: 'Malformed redirectUri' });
+    const { code, redirectUri, codeVerifier } = req.body as ExchangeMsAuthCodePayload;
+    if (!isAllowedRedirectUri(redirectUri)) {
+      return res.status(400).json({ error: 'Invalid redirectUri' });
     }
 
     if (!CLIENT_ID_AZURE) {
@@ -986,6 +1027,7 @@ export const exchangeMsAuthCode = async (req: Request, res: Response) => {
       grant_type: 'authorization_code',
       code,
       redirect_uri: redirectUri,
+      code_verifier: codeVerifier,
       scope: XBOX_SCOPE,
     };
 
@@ -1016,12 +1058,18 @@ export const exchangeMsAuthCode = async (req: Request, res: Response) => {
       });
     }
 
-    const authResult = await authenticateMinecraftWithToken(msData.access_token);
-    if (authResult.error) {
-      return res.status(400).json({ error: authResult.error });
+    const { error, profile } = await authenticateMinecraftWithToken(msData.access_token);
+    const uuid = normalizeMinecraftUuid(profile?.id);
+    const playerName = profile?.name;
+    const hasName = typeof playerName === 'string' && isValidMinecraftNick(playerName);
+    if (error || !uuid || !hasName) {
+      return res.status(400).json({ error: error ?? 'No se pudo obtener el perfil de Minecraft' });
     }
 
-    return res.json({ success: true, profile: authResult.profile });
+    const previousOwner = await syncMinecraftLink(uuid, playerName, userId);
+    await finishMinecraftLink(userId, extractAuthToken(req), uuid, playerName, previousOwner);
+
+    return res.json({ success: true, profile });
   } catch (err: unknown) {
     console.error('exchangeMsAuthCode error:', err);
     res.status(500).json({ error: 'Error al autenticar con Microsoft.' });

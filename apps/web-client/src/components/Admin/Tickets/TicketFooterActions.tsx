@@ -1,6 +1,8 @@
 import React from 'react';
 import { Loader2, Send, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { FEATURES } from '../../../config/features';
+import { ComingSoonAction } from '../../UI/ComingSoon';
 import { useAdminPermission } from '../adminAccessContext';
 import { Ticket } from './types';
 
@@ -89,7 +91,10 @@ export function TicketFooterActions({
           flexWrap: 'wrap',
         }}
       >
-        {canModerate && (
+        {canModerate && !FEATURES.gameBans && (
+          <ComingSoonAction label={t('admin.tickets.actions.ban', 'Banear')} />
+        )}
+        {canModerate && FEATURES.gameBans && (
           <button type="button" onClick={() => onAction('ban')} className="btn-action ban">
             {t('admin.tickets.actions.ban', 'Banear')}
           </button>

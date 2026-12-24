@@ -7,6 +7,8 @@ import { Ticket, Message } from '@/components/Admin/Tickets/types';
 
 const MODERATOR = { permissions: ['tickets.manage', 'moderation.manage'] } as const;
 
+vi.mock('@/config/features', () => ({ FEATURES: { gameBans: true } }));
+
 vi.mock('react-i18next', () => ({
   useTranslation: () => ({
     t: (key: string, fallbackOrOptions?: string | Record<string, unknown>) => {

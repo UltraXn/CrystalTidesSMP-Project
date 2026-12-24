@@ -1,4 +1,10 @@
+import type { CorsOptions } from 'cors';
 import type { NextFunction, Request, Response } from 'express';
+
+const DEVELOPMENT_ORIGINS = [
+  'http://localhost:3000', // Local development
+  'http://localhost:5173', // Vite default
+];
 
 /** Browser origins allowed to call the API (also the CORS allowlist). */
 export const ALLOWED_ORIGINS = [
@@ -7,9 +13,21 @@ export const ALLOWED_ORIGINS = [
   'https://crystaltidessmp.net',
   'https://www.crystaltidessmp.net', // Caddy serves the site here too, without redirecting
   'https://api.crystaltidessmp.net',
-  'http://localhost:3000', // Local development
-  'http://localhost:5173', // Vite default
+  ...(process.env.NODE_ENV === 'production' ? [] : DEVELOPMENT_ORIGINS),
 ];
+
+/** Origins of the webview of Launcher Lite: Windows, then macOS and Linux. */
+const LAUNCHER_ORIGINS = ['http://tauri.localhost', 'tauri://localhost'];
+const LAUNCHER_CRASH_REPORT_PATH = '/api/launcher/crash-report';
+
+/** The launcher sends its anonymous crash reports from the webview, and nothing else. */
+const isLauncherCrashReport = (req: Request): boolean =>
+  req.path === LAUNCHER_CRASH_REPORT_PATH && LAUNCHER_ORIGINS.includes(req.headers.origin ?? '');
+
+export const corsOptionsFor = (req: Request): CorsOptions =>
+  isLauncherCrashReport(req)
+    ? { origin: LAUNCHER_ORIGINS, methods: ['POST'], allowedHeaders: ['Content-Type'] }
+    : { origin: ALLOWED_ORIGINS, credentials: true };
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -26,7 +44,8 @@ export function rejectCrossSiteWrites(allowedOrigins: readonly string[] = ALLOWE
     if (SAFE_METHODS.has(req.method)) return next();
 
     const origin = req.headers.origin;
-    const originAllowed = typeof origin === 'string' && allowedOrigins.includes(origin);
+    const originAllowed =
+      (typeof origin === 'string' && allowedOrigins.includes(origin)) || isLauncherCrashReport(req);
     const fetchSite = req.headers['sec-fetch-site'];
 
     const crossSiteBrowser = fetchSite === 'cross-site' && !originAllowed;

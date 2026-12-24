@@ -156,11 +156,19 @@ export const getAllNews = async (req: Request, res: Response) => {
     if (error) throw error;
 
     interface NewsItem {
+      status?: string | null;
       comments?: { count: number }[];
       [key: string]: unknown;
     }
 
-    const newsWithCounts = data.map((n: NewsItem) => ({
+    const hasDrafts = (data as NewsItem[]).some((n) => n.status && n.status !== 'Published');
+    const canManageNews = hasDrafts ? (await authorize(req, 'news.manage')).granted : false;
+
+    const visibleNews = (data as NewsItem[]).filter(
+      (n) => !n.status || n.status === 'Published' || canManageNews,
+    );
+
+    const newsWithCounts = visibleNews.map((n: NewsItem) => ({
       ...n,
       replies: n.comments?.[0]?.count ?? 0,
       comments: undefined,
@@ -185,6 +193,11 @@ export const getNewsById = async (req: Request, res: Response) => {
 
     if (fetchError) throw fetchError;
     if (!newsItem) return res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });
+
+    if (newsItem.status && newsItem.status !== 'Published') {
+      const canManageNews = (await authorize(req, 'news.manage')).granted;
+      if (!canManageNews) return res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });
+    }
 
     const newViews = (newsItem.views || 0) + 1;
 
@@ -346,7 +359,8 @@ export const deleteComment = async (req: Request, res: Response) => {
 
 export const createNews = async (req: Request, res: Response) => {
   try {
-    const { title, category, content, image, status, author_id, title_en, content_en } = req.body;
+    const { title, category, content, image, status, title_en, content_en } = req.body;
+    const authorId = req.user?.id ?? null;
 
     const finalTitleEn = title_en || (await translateText(title, 'en'));
     const finalContentEn = content_en || (await translateText(content, 'en'));
@@ -361,7 +375,7 @@ export const createNews = async (req: Request, res: Response) => {
           content,
           image,
           status,
-          author_id,
+          author_id: authorId,
           title_en: finalTitleEn,
           content_en: finalContentEn,
           slug,

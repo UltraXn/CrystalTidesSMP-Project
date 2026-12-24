@@ -1,7 +1,8 @@
 import '@/i18n';
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, fireEvent } from '@testing-library/react';
 import Hero from '@/components/Hero/index';
+import { API_URL } from '@/utils/apiConfig';
 import { renderWithProviders } from '@/utils/test-utils';
 
 vi.mock('@/components/Hero/Carousel', () => ({
@@ -26,6 +27,8 @@ describe('Hero (index)', () => {
     });
   });
 
+  afterEach(() => vi.unstubAllGlobals());
+
   it('renders brand title, server ip, launcher link and online players status', () => {
     renderWithProviders(<Hero mockIsOnline={true} mockPlayerCount={42} mockSlides={[]} />);
 
@@ -35,6 +38,24 @@ describe('Hero (index)', () => {
 
     const launcherLink = screen.getByRole('link', { name: /launcher oficial/i });
     expect(launcherLink).toHaveAttribute('href', '/launcher');
+  });
+
+  it('asks the API for the live status and shows its players', async () => {
+    const fetchMock = vi.fn(async (_url: string | URL | Request, _init?: RequestInit) =>
+      Response.json({
+        online: true,
+        motd: '',
+        version: '',
+        players: { online: 7, max: 50, sample: [] },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    renderWithProviders(<Hero mockSlides={[]} />);
+
+    expect(await screen.findByText(/7 Jugadores Online/i)).toBeInTheDocument();
+    expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
+      `${API_URL}/server/status/live`,
+    ]);
   });
 
   it('copies server IP to clipboard on copy button click', () => {

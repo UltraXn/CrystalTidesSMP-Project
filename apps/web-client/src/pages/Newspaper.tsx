@@ -839,9 +839,10 @@ export function NewspaperSection() {
   const activeHero = latestEdition ?? archiveEditions?.[0] ?? null;
   const allArticles = archiveEditions ? archiveEditions.filter((a) => a.id !== activeHero?.id) : [];
 
-  const targetId = readingEdition?.id ?? activeHero?.id;
+  const activeEdition = readingEdition ?? activeHero;
+  const targetId = activeEdition?.id;
   const hasLiked = Boolean(targetId && likedEditions[targetId]);
-  const likes = resolveLikesCount(activeHero, hasLiked);
+  const likes = resolveLikesCount(activeEdition, hasLiked);
 
   const handleLike = async (editionId: string) => {
     if (likedEditions[editionId]) return;
@@ -855,12 +856,16 @@ export function NewspaperSection() {
     }
     setLikedEditions((prev) => ({ ...prev, [editionId]: true }));
     try {
-      await fetch(`${API_BASE_URL}/ai/newspaper/${editionId}/like`, {
+      const res = await fetch(`${API_BASE_URL}/ai/newspaper/${editionId}/like`, {
         method: 'POST',
         headers: { Authorization: `Bearer ${session.access_token}` },
       });
+      if (!res.ok) {
+        setLikedEditions((prev) => ({ ...prev, [editionId]: false }));
+      }
     } catch (err) {
       console.warn('Error al enviar like:', err);
+      setLikedEditions((prev) => ({ ...prev, [editionId]: false }));
     }
   };
 

@@ -62,4 +62,12 @@ describe('PlayerStats', () => {
         expect(screen.getByText('35200')).toBeInTheDocument();
         expect(screen.getByText('12800')).toBeInTheDocument();
     });
+
+    it('says there is no data for the blocks nobody measures, and keeps a real zero', () => {
+        const stats = { ...mockStatsData, blocks_mined: '0', blocks_placed: null };
+        renderWithProviders(<PlayerStats statsData={stats} loading={false} error={null} />);
+
+        expect(screen.getByText('0')).toBeInTheDocument();
+        expect(screen.getAllByText('account.stats.no_data')).toHaveLength(1);
+    });
 });

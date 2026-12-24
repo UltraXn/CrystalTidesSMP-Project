@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import supabase from '../config/supabaseClient.js';
+import { getClientIp } from '../utils/clientIp.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
 
 const EMPTY_STRING = '';
@@ -222,7 +223,7 @@ export const registerUser = async (req: Request, res: Response) => {
     }
 
     // Verify Cloudflare Turnstile token
-    const turnstileCheck = await verifyTurnstileToken(turnstileToken, req.ip);
+    const turnstileCheck = await verifyTurnstileToken(turnstileToken, getClientIp(req));
     if (!turnstileCheck.success) {
       return sendError(
         res,

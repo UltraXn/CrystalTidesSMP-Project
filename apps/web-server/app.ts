@@ -43,7 +43,7 @@ import authRoutes from './routes/authRoutes.js';
 
 import cookieParser from 'cookie-parser';
 import { getEnv } from './config/env.js';
-import { ALLOWED_ORIGINS, rejectCrossSiteWrites } from './middleware/csrfGuard.js';
+import { corsOptionsFor, rejectCrossSiteWrites } from './middleware/csrfGuard.js';
 import { httpMetrics } from './middleware/httpMetrics.js';
 import { requestId } from './middleware/requestId.js';
 
@@ -96,12 +96,7 @@ app.use('/api', apiLimiter); // Global limit for all API routes
 import hpp from 'hpp';
 
 // Middleware
-app.use(
-  cors({
-    origin: ALLOWED_ORIGINS,
-    credentials: true,
-  }),
-);
+app.use(cors<express.Request>((req, callback) => callback(null, corsOptionsFor(req))));
 app.use(rejectCrossSiteWrites());
 app.use(cookieParser(getEnv().COOKIE_SECRET));
 app.use(checkCanaryToken);

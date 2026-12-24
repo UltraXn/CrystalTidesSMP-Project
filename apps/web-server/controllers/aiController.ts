@@ -65,7 +65,7 @@ export async function getNewspaperArchive(req: Request, res: Response): Promise<
     const { data, error, count } = await supabase
       .from(TABLE_NEWSPAPER)
       .select(
-        'id, issue_number, issue_date, headline, front_page_summary, likes_count, created_at',
+        'id, issue_number, issue_date, headline, front_page_summary, full_markdown, image, likes_count, created_at',
         { count: 'exact' },
       )
       .order('issue_number', { ascending: false })

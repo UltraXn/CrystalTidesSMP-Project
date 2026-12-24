@@ -34,7 +34,7 @@ interface AuthUserData {
   };
 }
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = import.meta.env.VITE_API_URL || '/api';
 const MAX_IMAGE_FILE_SIZE_BYTES = 20 * 1024 * 1024;
 const MAX_IMAGE_DIMENSION = 1920;
 const WEBP_QUALITY = 0.8;
