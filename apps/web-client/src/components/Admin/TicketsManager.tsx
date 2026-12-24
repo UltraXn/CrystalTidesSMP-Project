@@ -31,10 +31,21 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
   const [selectedTicket, setSelectedTicket] = useState<Ticket | null>(null);
   const [selectedTicketIds, setSelectedTicketIds] = useState<number[]>([]);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [alert, setAlert] = useState<AlertData | null>(null);
 
   // Merge mock data or fetched data
-  const tickets = mockTickets || fetchTicketsData || [];
+  const allTickets = mockTickets || fetchTicketsData || [];
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const tickets = normalizedQuery
+    ? allTickets.filter(
+        (ticket: Ticket) =>
+          String(ticket.id).includes(normalizedQuery) ||
+          (ticket.subject ?? '').toLowerCase().includes(normalizedQuery) ||
+          (ticket.description ?? '').toLowerCase().includes(normalizedQuery) ||
+          (ticket.profiles?.username ?? '').toLowerCase().includes(normalizedQuery),
+      )
+    : allTickets;
 
   const toggleSelectTicket = (id: number) => {
     setSelectedTicketIds((prev) =>
@@ -54,16 +65,20 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
     if (selectedTicketIds.length === 0) return;
 
     try {
-      await Promise.all(selectedTicketIds.map((id) => deleteTicketMutation.mutateAsync(id)));
+      const results = await Promise.allSettled(
+        selectedTicketIds.map((id) => deleteTicketMutation.mutateAsync(id)),
+      );
+      const failedIds = selectedTicketIds.filter((_, idx) => results[idx].status === 'rejected');
 
-      setAlert({
-        message: t('admin.tickets.bulk_delete_success', 'Tickets eliminados'),
-        type: 'success',
-      });
-      setSelectedTicketIds([]);
-    } catch (error) {
-      console.error(error);
-      setAlert({ message: t('admin.alerts.error_title', 'Error'), type: 'error' });
+      if (failedIds.length === 0) {
+        setAlert({
+          message: t('admin.tickets.bulk_delete_success', 'Tickets eliminados'),
+          type: 'success',
+        });
+      } else {
+        setAlert({ message: t('admin.alerts.error_title', 'Error'), type: 'error' });
+      }
+      setSelectedTicketIds(failedIds);
     } finally {
       setConfirmBulkDelete(false);
     }
@@ -106,6 +121,8 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
           <input
             aria-label={t('admin.tickets.search_placeholder', 'Buscar tickets')}
             type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('admin.tickets.search_placeholder', 'Buscar tickets...')}
             style={{
               width: '100%',

@@ -202,11 +202,11 @@ function StatItem({ icon, label, value, color }: Readonly<StatItemProps>) {
 
       <div className="space-y-1 text-center">
         <div className="flex h-8 items-center justify-center">
-          {typeof value === 'object' ? (
+          {value !== null && typeof value === 'object' ? (
             <div className="flex max-h-full items-center justify-center">{value}</div>
           ) : (
             <span className="text-2xl font-black uppercase tabular-nums tracking-tighter text-white">
-              {value}
+              {value ?? '—'}
             </span>
           )}
         </div>

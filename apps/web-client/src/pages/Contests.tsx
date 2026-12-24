@@ -606,6 +606,7 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
   }, [events]);
 
   const triggerConfetti = () => {
+    if (confettiTimerRef.current) clearInterval(confettiTimerRef.current);
     const duration = 3 * 1000;
     const animationEnd = Date.now() + duration;
     const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 0 };
@@ -613,7 +614,8 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
     const interval = setInterval(() => {
       const timeLeft = animationEnd - Date.now();
       if (timeLeft <= 0) {
-        if (confettiTimerRef.current) clearInterval(confettiTimerRef.current);
+        clearInterval(interval);
+        if (confettiTimerRef.current === interval) confettiTimerRef.current = null;
         return;
       }
 
@@ -622,6 +624,19 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
       confetti({ ...defaults, particleCount, origin: { x: 0.8, y: 0.5 } });
     }, 250);
     confettiTimerRef.current = interval;
+  };
+
+  const extractResponseError = async (res: Response): Promise<string> => {
+    const raw = await res.text();
+    try {
+      const data = JSON.parse(raw);
+      if (typeof data?.error === 'string') return data.error;
+      if (typeof data?.error?.message === 'string') return data.error.message;
+      if (typeof data?.message === 'string') return data.message;
+    } catch {
+      /* non-JSON response */
+    }
+    return '';
   };
 
   const handleRegister = async (eventId: string | number) => {
@@ -649,11 +664,11 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
       });
 
       if (!res.ok) {
-        const data = await res.json();
-        if (data.error?.includes('Ya estás inscrito')) {
+        const errorText = await extractResponseError(res);
+        if (errorText.includes('Ya estás inscrito')) {
           setFeedbackError(t('contests.already_registered'));
         } else {
-          throw new Error(data.error || t('contests.registration_error'));
+          throw new Error(errorText || t('contests.registration_error'));
         }
       } else {
         triggerConfetti();

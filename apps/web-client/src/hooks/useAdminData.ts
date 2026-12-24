@@ -260,7 +260,7 @@ export const useUpdateUserRole = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: async ({ userId, role }: { userId: string; role: string }) => {
-      return apiRequest(`/users/${userId}/role`, updateUserRoleResponseSchema, {
+      return apiRequest(`/users/${encodeURIComponent(userId)}/role`, updateUserRoleResponseSchema, {
         auth: 'admin',
         method: HTTP_METHODS.PATCH,
         body: JSON.stringify({ role }),
@@ -286,7 +286,7 @@ export const useUpdateUserMetadata = () => {
     }) => {
       const payload = type === 'medals' ? { medals: values } : { achievements: values };
       return sendJsonAuthRequest(
-        `/users/${userId}/metadata`,
+        `/users/${encodeURIComponent(userId)}/metadata`,
         HTTP_METHODS.PATCH,
         { metadata: payload },
         'Failed to update user metadata',
