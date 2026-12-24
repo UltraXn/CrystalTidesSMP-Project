@@ -12,6 +12,7 @@ import { useSEO } from '../hooks/useSEO';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/apiClient';
 import { supabase } from '../services/supabaseClient';
+import AccentTitle from '../components/UI/AccentTitle';
 
 const newsSchema = z.array(
   z.object({
@@ -526,7 +527,7 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
   const otherArticles = filteredNews.slice(1);
 
   return (
-    <Section title={t('blog.title')}>
+    <Section title={<AccentTitle title={t('blog.title')} accent={t('blog.title_accent')} />}>
       {!loading && categories.length > 1 && (
         <CategoryFilterBar
           categories={categories}
@@ -580,7 +581,7 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
       <div className="mt-16 text-center">
         <Link
           to="/forum/announcements"
-          className="hover:bg-(--accent) focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-full bg-white px-10 py-4 text-sm font-black uppercase tracking-widest text-black shadow-xl shadow-black/50 transition-colors hover:scale-105 focus-visible:outline-2 active:scale-[0.96]"
+          className="hover:bg-(--accent) focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-xl bg-white px-7 py-3.5 text-[15px] font-semibold text-black transition-colors focus-visible:outline-2 active:scale-[0.96]"
         >
           {t('blog.view_all')}
         </Link>

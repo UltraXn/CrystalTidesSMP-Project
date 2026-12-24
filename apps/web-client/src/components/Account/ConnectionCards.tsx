@@ -44,7 +44,7 @@ const CONSTANTS = {
   UNLINK_BUTTON_CLASS:
     'w-full py-4 bg-red-500/10 border border-red-500/20 text-red-400 font-black uppercase tracking-widest rounded-2xl hover:bg-red-500/20 active:scale-95 transition-colors text-xs',
   CARD_BASE_CLASS:
-    'group relative flex flex-col bg-white/5 rounded-4xl p-8 backdrop-blur-3xl overflow-hidden transition-colors hover:bg-white/10 hover:-translate-y-1',
+    'group relative flex flex-col bg-white/5 rounded-3xl p-6 backdrop-blur-3xl overflow-hidden transition-colors hover:bg-white/10 hover:-translate-y-1',
 } as const;
 
 function resolveDiscordAvatar(identity?: UserIdentity, metaAvatar?: string): string | undefined {
@@ -105,7 +105,9 @@ const MicrosoftDeviceCodeDialog: React.FC<Readonly<MicrosoftDeviceCodeDialogProp
       </button>
       <div className="flex items-center justify-center gap-2 pt-1 text-[10.5px] text-gray-300">
         <Loader minimal />
-        <span>{statusMsg || t('account.connections.waiting_auth', 'Esperando autorización...')}</span>
+        <span>
+          {statusMsg || t('account.connections.waiting_auth', 'Esperando autorización...')}
+        </span>
       </div>
     </div>
   );
@@ -168,13 +170,16 @@ const NoPremiumSection: React.FC<Readonly<NoPremiumSectionProps>> = ({
 
       <div className="flex gap-2">
         <input
-          aria-label={t('account.connections.mc_code_label', 'Código de verificación de Minecraft (6 dígitos)')}
+          aria-label={t(
+            'account.connections.mc_code_label',
+            'Código de verificación de Minecraft (6 dígitos)',
+          )}
           type="text"
           autoComplete="off"
           placeholder={t('account.connections.mc_code_placeholder', 'CÓDIGO 6 DÍGITOS')}
           value={manualCode}
           onChange={(e) => onManualCodeChange?.(e.target.value)}
-          className="focus-visible:outline-(--accent) min-h-11 flex-1 rounded-2xl border border-white/20 bg-white/5 px-4 py-2.5 text-xs font-bold tabular-nums text-white transition-colors placeholder:text-gray-400 focus:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="focus-visible:outline-(--accent) min-h-11 min-w-0 flex-1 rounded-2xl border border-white/20 bg-white/5 px-4 py-2.5 text-xs font-bold tabular-nums text-white transition-colors placeholder:text-gray-400 focus:border-white/35 focus-visible:outline-2 focus-visible:outline-offset-2"
         />
         <button
           aria-label={t('account.connections.verify_mc_code', 'Verificar código de Minecraft')}
@@ -297,8 +302,8 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
     <div
       className={`${CONSTANTS.CARD_BASE_CLASS} border border-green-500/20 hover:border-green-500/50 hover:shadow-[0_0_30px_rgba(34,197,94,0.1)]`}
     >
-      <div className="mb-8 flex items-center gap-5">
-        <div className="relative">
+      <div className="mb-6 flex items-center gap-4">
+        <div className="relative shrink-0">
           {isLinked ? (
             <img
               src={`https://mc-heads.net/avatar/${statsDataUsername ?? mcUsername}`}
@@ -319,9 +324,9 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h3 className="text-xl font-black uppercase tracking-tighter text-white">Minecraft</h3>
-          <p className="text-sm font-bold uppercase tracking-widest text-gray-300">
+          <p className="truncate text-sm font-semibold text-gray-300">
             {isLinked ? mcUsername : t('account.connections.not_linked')}
           </p>
         </div>
@@ -349,7 +354,13 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
                   <Loader minimal />
                 ) : (
                   <>
-                    <svg width="16" height="16" viewBox="0 0 23 23" fill="currentColor" aria-hidden="true">
+                    <svg
+                      width="16"
+                      height="16"
+                      viewBox="0 0 23 23"
+                      fill="currentColor"
+                      aria-hidden="true"
+                    >
                       <path fill="#f35325" d="M1 1h10v10H1z" />
                       <path fill="#81bc06" d="M12 1h10v10H12z" />
                       <path fill="#05a6f0" d="M1 12h10v10H1z" />
@@ -369,7 +380,10 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
             )}
 
             {msErrorMsg && (
-              <div role="alert" className="rounded-xl border border-red-400/30 bg-red-500/15 p-3 text-center text-xs font-semibold text-red-300">
+              <div
+                role="alert"
+                className="rounded-xl border border-red-400/30 bg-red-500/15 p-3 text-center text-xs font-semibold text-red-300"
+              >
                 ⚠️ {msErrorMsg}
               </div>
             )}
@@ -451,8 +465,8 @@ const DiscordCard: React.FC<Readonly<DiscordCardProps>> = ({
     <div
       className={`${CONSTANTS.CARD_BASE_CLASS} border border-[#5865F2]/20 hover:border-[#5865F2]/50 hover:shadow-[0_0_30px_rgba(88,101,242,0.1)]`}
     >
-      <div className="mb-8 flex items-center gap-5">
-        <div className="relative">
+      <div className="mb-6 flex items-center gap-4">
+        <div className="relative shrink-0">
           {isDiscordLinked && avatar ? (
             <img
               src={avatar}
@@ -473,9 +487,9 @@ const DiscordCard: React.FC<Readonly<DiscordCardProps>> = ({
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h3 className="text-xl font-black uppercase tracking-tighter text-white">Discord</h3>
-          <p className="max-w-37.5 truncate text-sm font-bold uppercase tracking-widest text-gray-300">
+          <p className="truncate text-sm font-semibold text-gray-300">
             {isDiscordLinked ? accountName : t(CONSTANTS.DISCONNECTED_KEY)}
           </p>
         </div>
@@ -511,16 +525,25 @@ const DiscordCard: React.FC<Readonly<DiscordCardProps>> = ({
 
             <div className="group/input relative">
               <input
-                aria-label={t('account.connections.discord_code_label', 'Código de verificación de Discord')}
+                aria-label={t(
+                  'account.connections.discord_code_label',
+                  'Código de verificación de Discord',
+                )}
                 type="text"
                 autoComplete="off"
-                placeholder={t('account.connections.discord_code_placeholder', 'CÓDIGO (EJ: AB12CD)')}
+                placeholder={t(
+                  'account.connections.discord_code_placeholder',
+                  'CÓDIGO (EJ: AB12CD)',
+                )}
                 value={discordManualCode}
                 onChange={(e) => onDiscordManualCodeChange?.(e.target.value.toUpperCase())}
                 className="min-h-11 w-full rounded-xl border border-white/20 bg-[#111] py-3.5 pl-4 pr-16 text-sm font-bold uppercase tabular-nums tracking-widest text-white transition-colors placeholder:text-gray-400 focus:border-[#5865F2]/70 focus:bg-[#161616] focus:shadow-[0_0_20px_rgba(88,101,242,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#7984f7]"
               />
               <button
-                aria-label={t('account.connections.verify_discord_code', 'Verificar código de Discord')}
+                aria-label={t(
+                  'account.connections.verify_discord_code',
+                  'Verificar código de Discord',
+                )}
                 type="button"
                 onClick={onVerifyDiscordCode}
                 disabled={isVerifyingDiscord || !discordManualCode}
@@ -559,8 +582,8 @@ const TwitchCard: React.FC<Readonly<TwitchCardProps>> = ({
     <div
       className={`${CONSTANTS.CARD_BASE_CLASS} border border-[#9146FF]/20 hover:border-[#9146FF]/50 hover:shadow-[0_0_30px_rgba(145,70,255,0.1)]`}
     >
-      <div className="mb-8 flex items-center gap-5">
-        <div className="relative">
+      <div className="mb-6 flex items-center gap-4">
+        <div className="relative shrink-0">
           {avatar ? (
             <img
               src={avatar}
@@ -581,9 +604,9 @@ const TwitchCard: React.FC<Readonly<TwitchCardProps>> = ({
           </div>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <h3 className="text-xl font-black uppercase tracking-tighter text-white">Twitch</h3>
-          <p className="max-w-37.5 truncate text-sm font-bold uppercase tracking-widest text-gray-300">
+          <p className="truncate text-sm font-semibold text-gray-300">
             {twitchIdentity ? accountName : t(CONSTANTS.DISCONNECTED_KEY)}
           </p>
         </div>
@@ -639,7 +662,7 @@ const ConnectionCards: React.FC<Readonly<ConnectionCardsProps>> = ({
   onLinkMicrosoft,
 }) => {
   return (
-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,15rem),1fr))] gap-5">
       <MinecraftCard
         isLinked={isLinked}
         mcUsername={mcUsername}

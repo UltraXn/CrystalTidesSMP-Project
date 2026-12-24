@@ -34,7 +34,7 @@ const NavButton = ({ active, onClick, icon, label }: Readonly<NavButtonProps>) =
     type="button"
     onClick={onClick}
     aria-current={active ? 'page' : undefined}
-    className={`focus-visible:outline-(--accent) group flex min-h-11 w-full items-center gap-4 rounded-2xl px-6 py-3.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${active ? 'bg-(--accent)/10 text-(--accent) shadow-(--accent)/5 shadow-lg' : 'text-gray-300 hover:bg-white/5 hover:text-white'}`}
+    className={`focus-visible:outline-(--accent) group flex min-h-11 w-full items-center gap-3.5 rounded-xl px-4 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.98] ${active ? 'bg-(--accent)/10 text-(--accent) shadow-(--accent)/5 shadow-lg' : 'text-gray-300 hover:bg-white/5 hover:text-white'}`}
   >
     <span
       className={`text-lg transition-transform group-hover:scale-110 ${active ? 'text-(--accent)' : 'text-gray-400'}`}
@@ -42,7 +42,7 @@ const NavButton = ({ active, onClick, icon, label }: Readonly<NavButtonProps>) =
     >
       {icon}
     </span>
-    <span className="text-xs font-black uppercase tracking-widest">{label}</span>
+    <span className="text-[15px]/snug font-semibold">{label}</span>
   </button>
 );
 
@@ -162,7 +162,7 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
 
   return (
     <aside
-      className={`w-75 z-200 lg:rounded-4xl fixed inset-y-0 left-0 overscroll-contain border border-white/15 bg-[#0a0a0a]/95 backdrop-blur-2xl transition-transform duration-500 lg:sticky lg:top-24 lg:z-50 lg:h-[calc(100dvh-120px)] lg:translate-x-0 ${isOpen ? 'translate-x-0 shadow-2xl shadow-black' : '-translate-x-full'}`}
+      className={`w-75 z-200 fixed inset-y-0 left-0 shrink-0 overflow-y-auto overscroll-contain border border-white/15 bg-[#0a0a0a]/95 backdrop-blur-2xl transition-transform duration-500 lg:sticky lg:top-24 lg:z-50 lg:translate-x-0 lg:self-start lg:overflow-visible lg:rounded-3xl lg:[@media(max-height:46rem)]:static ${isOpen ? 'translate-x-0 shadow-2xl shadow-black' : '-translate-x-full'}`}
     >
       <button
         aria-label={t('common.close', 'Cerrar menú')}
@@ -173,16 +173,16 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
         <X size={18} aria-hidden="true" />
       </button>
 
-      <div className="flex h-full flex-col p-8">
+      <div className="flex flex-col p-6 pb-24 lg:pb-6">
         {/* User Header */}
-        <div className="mb-8 flex flex-col items-center text-center">
+        <div className="mb-5 flex flex-col items-center text-center">
           <button
             type="button"
-            className="group/avatar focus-visible:ring-(--accent) relative mb-5 cursor-pointer rounded-full border-0 bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
+            className="group/avatar focus-visible:ring-(--accent) relative mb-4 cursor-pointer rounded-full border-0 bg-transparent p-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0a0a0a]"
             onClick={handleAvatarClick}
             aria-label={t('account.upload_avatar', 'Subir avatar')}
           >
-            <div className="bg-linear-to-tr from-(--accent)/40 ring-(--accent)/30 group-hover/avatar:ring-(--accent)/70 relative size-24 overflow-hidden rounded-full via-white/10 to-white/5 p-1 shadow-2xl ring-2 transition-colors duration-300">
+            <div className="bg-linear-to-tr from-(--accent)/40 ring-(--accent)/30 group-hover/avatar:ring-(--accent)/70 relative size-20 overflow-hidden rounded-full via-white/10 to-white/5 p-1 shadow-2xl ring-2 transition-colors duration-300">
               {uploading ? (
                 <div className="absolute inset-0 flex items-center justify-center bg-black/70 backdrop-blur-md">
                   <Loader minimal />
@@ -288,7 +288,7 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
           {isStaffUser && (
             <Link
               to="/admin"
-              className="mt-5 flex min-h-11 items-center gap-2 rounded-xl border border-red-400/30 bg-red-500/15 px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-red-300 shadow-lg shadow-red-500/5 transition-colors hover:bg-red-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
+              className="mt-4 flex min-h-11 items-center gap-2 rounded-xl border border-red-400/30 bg-red-500/15 px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-red-300 shadow-lg shadow-red-500/5 transition-colors hover:bg-red-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
             >
               <Shield size={14} aria-hidden="true" /> {t('account.admin_panel')}
             </Link>
@@ -296,7 +296,7 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
         </div>
 
         {/* Nav Links */}
-        <nav className="flex-1 space-y-1.5 overflow-y-auto overscroll-contain pb-24 pr-1 scrollbar-gutter-stable lg:pb-0">
+        <nav className="space-y-1">
           <NavButton
             active={activeTab === 'overview'}
             onClick={() => handleNav('overview')}
@@ -335,13 +335,13 @@ const AccountSidebar: React.FC<Readonly<AccountSidebarProps>> = ({
           />
         </nav>
 
-        <div className="mt-4 border-t border-white/10 pt-5">
+        <div className="mt-4 border-t border-white/10 pt-4">
           <button
             type="button"
             onClick={handleLogout}
-            className="flex min-h-11 w-full items-center gap-4 rounded-2xl px-6 py-3.5 text-[10px] font-black uppercase tracking-widest text-red-300 transition-colors hover:bg-red-500/15 hover:text-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
+            className="flex min-h-11 w-full items-center gap-3.5 rounded-xl px-4 py-2.5 text-left text-[15px] font-semibold text-red-300 transition-colors hover:bg-red-500/15 hover:text-red-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-400 active:scale-[0.96]"
           >
-            <LogOut size={16} aria-hidden="true" /> {t('account.nav.logout')}
+            <LogOut size={18} aria-hidden="true" /> {t('account.nav.logout')}
           </button>
         </div>
       </div>

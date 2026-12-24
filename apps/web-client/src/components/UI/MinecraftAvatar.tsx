@@ -40,7 +40,7 @@ const MinecraftAvatar: React.FC<Readonly<MinecraftAvatarProps>> = ({
   }, [src]);
 
   // Si no hay src o es un nickname corto, usamos mc-heads (fallback interno)
-  const finalSrc = src ?? 'MHF_Steve';
+  const finalSrc = src || 'MHF_Steve';
 
   // Si es un Nickname (no una URL o ruta de archivo local)
   const isUrl = finalSrc.startsWith('http') || finalSrc.startsWith('/') || finalSrc.includes('/');

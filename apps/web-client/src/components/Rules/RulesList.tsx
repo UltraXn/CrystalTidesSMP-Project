@@ -1,5 +1,5 @@
 import React from 'react';
-import Loader from '../UI/Loader';
+import { LoadingRegion, RuleBones } from '../Skeletons/SkeletonBlocks';
 import type { ProcessedRule, TranslateFn } from './rulesData';
 import { RuleCard } from './RuleCard';
 
@@ -30,22 +30,22 @@ export const RulesList: React.FC<Readonly<RulesListProps>> = ({
 }) => {
   if (loading) {
     return (
-      <div className="py-20">
-        <Loader text={t('rules.loading') || 'Cargando normativas...'} />
-      </div>
+      <LoadingRegion label={t('rules.loading')}>
+        <RuleBones />
+      </LoadingRegion>
     );
   }
 
   if (rules.length === 0) {
     return (
-      <div className="py-20 text-center text-sm font-bold uppercase tracking-widest text-slate-300 text-pretty">
+      <div className="text-pretty border-y border-white/10 py-16 text-center text-lg text-gray-300">
         {t('rules.no_results', 'No se encontraron normas para tu búsqueda.')}
       </div>
     );
   }
 
   return (
-    <div className="mx-auto grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="w-full min-w-0 divide-y divide-white/10 border-y border-white/10 text-left">
       {rules.map((rule) => (
         <RuleCard
           key={rule.id}

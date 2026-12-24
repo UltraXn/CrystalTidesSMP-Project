@@ -3,10 +3,21 @@ import { useNavigate } from 'react-router';
 import { AnimatePresence, m } from 'framer-motion';
 
 const MotionDialog = m.dialog;
-import { Search, Home, User, Users, Map, Settings, Shield, HelpCircle } from 'lucide-react';
+import {
+  CornerDownLeft,
+  Search,
+  Home,
+  User,
+  Users,
+  Map,
+  Settings,
+  Shield,
+  HelpCircle,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
 import { isStaff } from '../../utils/roleUtils';
+import { EYEBROW } from '../Layout/pageStyles';
 
 interface CommandPaletteProps {
   forceOpen?: boolean;
@@ -48,74 +59,51 @@ function CommandPaletteList({
   emptyText,
 }: Readonly<CommandPaletteListProps>) {
   if (items.length === 0) {
-    return (
-      <div style={{ padding: '2rem', textAlign: 'center', color: '#a1a1aa' }}>{emptyText}</div>
-    );
+    return <div className="px-6 py-10 text-center text-gray-300">{emptyText}</div>;
   }
 
   return (
-    <div
-      style={{
-        maxHeight: '400px',
-        overflowY: 'auto',
-        overscrollBehavior: 'contain',
-        scrollbarGutter: 'stable',
-        padding: '0.5rem',
-      }}
-    >
-      {items.map((item, index) => (
-        <button
-          type="button"
-          key={item.id}
-          onMouseEnter={() => setSelectedIndex(index)}
-          onFocus={() => setSelectedIndex(index)}
-          onClick={() => onSelect(item)}
-          style={{
-            width: '100%',
-            minHeight: '44px',
-            border: 'none',
-            textAlign: 'left',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '1rem',
-            padding: '0.85rem 1rem',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            background: index === selectedIndex ? 'var(--accent)' : 'transparent',
-            color: index === selectedIndex ? '#000' : '#e4e4e7',
-            transition: 'background-color 0.15s ease, color 0.15s ease',
-          }}
-        >
-          <span aria-hidden="true" style={{ fontSize: '1.1rem', display: 'inline-flex' }}>
-            {item.icon}
-          </span>
-          <span style={{ fontSize: '1rem', fontWeight: index === selectedIndex ? 700 : 500 }}>
-            {item.label}
-          </span>
-          {index === selectedIndex && (
-            <span style={{ marginLeft: 'auto', fontSize: '0.8rem', fontWeight: 700 }}>↵ Enter</span>
-          )}
-        </button>
-      ))}
+    <div className="max-h-105 overflow-y-auto overscroll-contain p-2">
+      {items.map((item, index) => {
+        const isSelected = index === selectedIndex;
+        return (
+          <button
+            type="button"
+            key={item.id}
+            onMouseEnter={() => setSelectedIndex(index)}
+            onFocus={() => setSelectedIndex(index)}
+            onClick={() => onSelect(item)}
+            className={`focus-visible:outline-(--accent) min-h-13 flex w-full cursor-pointer items-center gap-4 rounded-xl px-4 text-left text-base transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 ${
+              isSelected ? 'bg-(--accent)/20 text-(--accent)' : 'text-white'
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`w-5 text-xs tabular-nums ${isSelected ? '' : 'text-gray-400'}`}
+            >
+              {String(index + 1).padStart(2, '0')}
+            </span>
+            <span aria-hidden="true" className="inline-flex text-xl [&_svg]:size-5">
+              {item.icon}
+            </span>
+            <span className="font-medium">{item.label}</span>
+            {isSelected && (
+              <span className="ml-auto inline-flex items-center gap-2 text-[13px] font-medium">
+                <CornerDownLeft className="size-4" aria-hidden="true" /> Enter
+              </span>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
 function CommandPaletteFooter({ hintText }: Readonly<{ hintText: string }>) {
   return (
-    <div
-      style={{
-        padding: '0.8rem 1.5rem',
-        background: 'rgba(0,0,0,0.3)',
-        borderTop: '1px solid rgba(255,255,255,0.1)',
-        color: '#a1a1aa',
-        fontSize: '0.8rem',
-        display: 'flex',
-        justifyContent: 'space-between',
-      }}
-    >
+    <div className="flex flex-wrap justify-between gap-2 border-t border-white/10 px-6 py-4 text-[13px] text-gray-300">
       <span>
-        CrystalTides <span style={{ color: 'var(--accent)', fontWeight: 700 }}>CMD</span>
+        CrystalTides <span className="text-(--accent) font-semibold">CMD</span>
       </span>
       <span>{hintText}</span>
     </div>
@@ -263,73 +251,27 @@ export default function CommandPalette({ forceOpen = false }: Readonly<CommandPa
   return (
     <AnimatePresence>
       {isOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            zIndex: 10000,
-            display: 'flex',
-            alignItems: 'flex-start',
-            justifyContent: 'center',
-            paddingTop: '15vh',
-          }}
-        >
+        <div className="fixed inset-0 z-[10000] flex items-start justify-center px-4 pt-[15vh]">
           <button
             type="button"
             aria-label={t('common.dismiss_backdrop', 'Descartar fondo del diálogo')}
             tabIndex={-1}
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              width: '100%',
-              height: '100%',
-              background: 'rgba(0,0,0,0.6)',
-              backdropFilter: 'blur(5px)',
-              border: 'none',
-              padding: 0,
-              cursor: 'default',
-            }}
+            className="fixed inset-0 size-full cursor-default border-0 bg-black/70 p-0 backdrop-blur-sm"
             onClick={() => setIsOpen(false)}
           />
           <MotionDialog
             open
             aria-modal="true"
             aria-label={t('nav.command_palette', 'Paleta de comandos')}
-            initial={{ opacity: 0, scale: 0.95, y: -20 }}
+            initial={{ opacity: 0, scale: 0.97, y: -12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95 }}
+            exit={{ opacity: 0, scale: 0.97 }}
             transition={{ duration: 0.1 }}
-            style={{
-              position: 'relative',
-              zIndex: 1,
-              width: '90%',
-              maxWidth: '600px',
-              background: '#1a1a1a',
-              borderRadius: '12px',
-              border: '1px solid rgba(255,255,255,0.16)',
-              boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-            }}
+            className="z-1 max-w-160 border-white/12 relative mx-auto flex w-full flex-col overflow-hidden rounded-3xl border bg-[#0a0c11] p-0"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Search Input */}
-            <div
-              className="focus-within:ring-(--accent) focus-within:ring-2 focus-within:ring-inset"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                padding: '1.25rem 1.5rem',
-                borderBottom: '1px solid rgba(255,255,255,0.1)',
-                gap: '1rem',
-              }}
-            >
-              <Search aria-hidden="true" style={{ color: '#a1a1aa', fontSize: '1.2rem' }} />
+            <div className="focus-within:border-(--accent) flex items-center gap-4 border-b border-white/10 px-5 py-4 transition-colors">
+              <Search aria-hidden="true" className="size-5 shrink-0 text-gray-300" />
               <input
                 ref={inputRef}
                 aria-label={t('nav.search_commands_placeholder', 'Busca un comando o página...')}
@@ -339,31 +281,15 @@ export default function CommandPalette({ forceOpen = false }: Readonly<CommandPa
                   setSelectedIndex(0);
                 }}
                 placeholder={t('nav.search_commands_placeholder', 'Busca un comando o página...')}
-                style={{
-                  background: 'transparent',
-                  border: 'none',
-                  color: '#fff',
-                  fontSize: '1.125rem',
-                  outline: 'none',
-                  width: '100%',
-                }}
+                className="min-h-11 w-full min-w-0 border-0 bg-transparent text-lg text-white outline-none placeholder:text-gray-400 sm:text-xl"
               />
               <kbd
-                style={{
-                  padding: '4px 8px',
-                  background: 'rgba(255,255,255,0.12)',
-                  border: '1px solid rgba(255,255,255,0.2)',
-                  borderRadius: '4px',
-                  color: '#d4d4d8',
-                  fontSize: '0.75rem',
-                  fontWeight: 'bold',
-                }}
+                className={`${EYEBROW} rounded-lg border border-white/20 px-2.5 py-1.5 text-gray-300`}
               >
                 ESC
               </kbd>
             </div>
 
-            {/* Actions List */}
             <CommandPaletteList
               items={filteredItems}
               selectedIndex={selectedIndex}
@@ -372,10 +298,10 @@ export default function CommandPalette({ forceOpen = false }: Readonly<CommandPa
               onSelect={(item) => {
                 item.action();
                 setIsOpen(false);
+                setQuery('');
               }}
             />
 
-            {/* Footer */}
             <CommandPaletteFooter
               hintText={t('nav.command_palette_hint', 'Usa las flechas para navegar')}
             />

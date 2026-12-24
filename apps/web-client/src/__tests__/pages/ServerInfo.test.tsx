@@ -108,7 +108,7 @@ describe('Status', () => {
 
     expect(await screen.findByText('OPERATIVO')).toBeInTheDocument();
     expect(screen.getByText('No hay jugadores en línea.')).toBeInTheDocument();
-    expect(screen.getByText('Versión: Paper 1.21.1')).toBeInTheDocument();
+    expect(screen.getByText('Paper 1.21.1')).toBeInTheDocument();
   });
 
   it('says the server is down when the API confirms it', async () => {
@@ -142,7 +142,7 @@ describe('Status', () => {
     expect(screen.getByText('SIN DATOS')).toBeInTheDocument();
     expect(screen.queryByText('OFFLINE')).not.toBeInTheDocument();
     expect(screen.queryByText(OFFLINE)).not.toBeInTheDocument();
-    expect(screen.queryByText(/Versión: \d/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\d+\.\d+/)).not.toBeInTheDocument();
 
     fetchMock.mockImplementation(async () => Response.json(LIVE));
     await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }));

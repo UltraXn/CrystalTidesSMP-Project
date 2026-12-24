@@ -9,7 +9,7 @@ import {
   ChevronRight,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../../UI/Loader';
+import { LoadingRegion, TableBones } from '../../Skeletons/SkeletonBlocks';
 import { formatDate } from '../../../utils/date';
 import { Donation } from './types';
 
@@ -33,14 +33,13 @@ export default function DonationsTable({
   setPage,
 }: Readonly<DonationsTableProps>) {
   const { t } = useTranslation();
-  const donorName = (donation: Donation) =>
-    donation.from_name || t('admin.donations.anonymous');
+  const donorName = (donation: Donation) => donation.from_name || t('admin.donations.anonymous');
 
   if (loading && donations.length === 0) {
     return (
-      <div className="empty-donations">
-        <Loader />
-      </div>
+      <LoadingRegion>
+        <TableBones />
+      </LoadingRegion>
     );
   }
 
@@ -58,7 +57,10 @@ export default function DonationsTable({
             margin: 0,
           }}
         >
-          {t('admin.donations.empty_desc', 'No hay registros de donaciones que coincidan con tu búsqueda.')}
+          {t(
+            'admin.donations.empty_desc',
+            'No hay registros de donaciones que coincidan con tu búsqueda.',
+          )}
         </p>
       </div>
     );
@@ -70,7 +72,12 @@ export default function DonationsTable({
         tabIndex={0}
         role="region"
         aria-label={t('admin.donations.table_label', 'Tabla de donaciones')}
-        style={{ flex: 1, overflowX: 'auto', scrollbarGutter: 'stable', overscrollBehaviorX: 'contain' }}
+        style={{
+          flex: 1,
+          overflowX: 'auto',
+          scrollbarGutter: 'stable',
+          overscrollBehaviorX: 'contain',
+        }}
       >
         <table className="premium-table">
           <thead>
@@ -94,9 +101,7 @@ export default function DonationsTable({
                       {donation.from_name ? donation.from_name.charAt(0).toUpperCase() : '?'}
                     </div>
                     <div className="donor-name-link">
-                      <span className="donor-name-text">
-                        {donorName(donation)}
-                      </span>
+                      <span className="donor-name-text">{donorName(donation)}</span>
                       <span className="donor-email-text">{donation.buyer_email ?? '---'}</span>
                     </div>
                   </div>
@@ -132,7 +137,11 @@ export default function DonationsTable({
                 </td>
                 <td>
                   <span className={`visibility-badge ${donation.is_public ? 'public' : 'private'}`}>
-                    {donation.is_public ? <Globe size={10} aria-hidden="true" /> : <X size={10} aria-hidden="true" />}
+                    {donation.is_public ? (
+                      <Globe size={10} aria-hidden="true" />
+                    ) : (
+                      <X size={10} aria-hidden="true" />
+                    )}
                     {donation.is_public
                       ? t('admin.donations.public')
                       : t('admin.donations.private')}
@@ -192,9 +201,8 @@ export default function DonationsTable({
             <ChevronLeft size={12} aria-hidden="true" />
           </button>
           <div className="page-info">
-            {t('admin.donations.page_label', 'PÁGINA')}{' '}
-            <span className="tabular-nums">{page}</span> {t('admin.donations.of_label', 'DE')}{' '}
-            <span className="tabular-nums">{totalPages}</span>
+            {t('admin.donations.page_label', 'PÁGINA')} <span className="tabular-nums">{page}</span>{' '}
+            {t('admin.donations.of_label', 'DE')} <span className="tabular-nums">{totalPages}</span>
           </div>
           <button
             aria-label={t('common.next_page', 'Página siguiente')}

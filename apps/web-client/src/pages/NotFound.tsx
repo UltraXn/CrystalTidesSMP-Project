@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router';
-import { gsap } from 'gsap';
 import { useTranslation } from 'react-i18next';
+import { ACTION_PRIMARY, PAGE_WIDTH } from '../components/Layout/pageStyles';
+import AccentTitle from '../components/UI/AccentTitle';
 import { useSEO } from '../hooks/useSEO';
 
 export default function NotFound() {
@@ -12,143 +13,35 @@ export default function NotFound() {
     description: t('seo.notfound.description'),
     noindex: true,
   });
-  const titleRef = useRef<HTMLDivElement>(null);
-  const buttonRef = useRef<HTMLDivElement>(null);
-  const logoRef = useRef<HTMLImageElement>(null);
-  const logoAnimRef = useRef<gsap.core.Tween | null>(null);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      if (titleRef.current) {
-        gsap.to(titleRef.current, {
-          y: 10,
-          duration: 2,
-          repeat: -1,
-          yoyo: true,
-          ease: 'sine.inOut',
-        });
-      }
-
-      if (buttonRef.current) {
-        gsap.fromTo(
-          buttonRef.current,
-          { scale: 0.8, opacity: 0 },
-          {
-            scale: 1,
-            opacity: 1,
-            duration: 1.0,
-            ease: 'elastic.out(1, 0.75)',
-            delay: 0.25,
-          },
-        );
-      }
-    });
-
-    return () => {
-      ctx.revert();
-      logoAnimRef.current?.kill();
-    };
-  }, []);
-
-  const handleLogoHover = () => {
-    if (!logoRef.current) return;
-    if (logoAnimRef.current) logoAnimRef.current.kill();
-
-    logoAnimRef.current = gsap.to(logoRef.current, {
-      y: -10,
-      duration: 0.2,
-      ease: 'power2.out',
-      yoyo: true,
-      repeat: 3,
-    });
-  };
 
   return (
     <div
-      style={{
-        minBlockSize: '80dvh',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        textAlign: 'center',
-        paddingBlock: 'clamp(5.5rem, 8vw, 7rem) 2.5rem',
-        paddingInline: 'clamp(1rem, 4vw, 2rem)',
-      }}
+      className={`${PAGE_WIDTH} grid min-h-[80dvh] content-center items-end gap-10 pb-20 pt-32 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16 lg:pb-32 lg:pt-52`}
     >
-      <div
-        ref={titleRef}
-        style={{
-          marginBlockEnd: '2rem',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-        }}
-      >
-        <button
-          type="button"
-          onClick={handleLogoHover}
-          onMouseEnter={handleLogoHover}
-          onFocus={handleLogoHover}
-          aria-label="CrystalTides Logo"
-          className="focus-visible:outline-(--accent) mb-4 inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-2xl border-0 bg-transparent p-1 focus-visible:outline-2 focus-visible:outline-offset-4"
-        >
-          <img
-            ref={logoRef}
-            src="/images/ui/logo.webp"
-            alt=""
-            width={120}
-            height={120}
-            className="not-found-logo"
-            style={{
-              inlineSize: 'clamp(88px, 16vw, 120px)',
-              blockSize: 'auto',
-              filter: 'drop-shadow(0 0 10px rgba(15, 150, 156, 0.5))',
-            }}
-          />
-        </button>
-        <h1
-          style={{
-            fontSize: 'clamp(2.5rem, 1.75rem + 3.5vw, 4rem)',
-            fontWeight: 800,
-            lineHeight: 1,
-            fontVariantNumeric: 'tabular-nums',
-            textWrap: 'balance',
-            marginBlockEnd: '0.5rem',
-          }}
-        >
-          404
-        </h1>
-        <h2
-          style={{
-            fontSize: 'clamp(1.25rem, 1rem + 1.5vw, 2rem)',
-            color: 'var(--muted)',
-            textWrap: 'balance',
-          }}
-        >
-          {t('not_found_page.title')}
-        </h2>
-      </div>
-
       <p
-        style={{
-          maxInlineSize: '55ch',
-          color: 'var(--muted)',
-          marginBlockEnd: '2.5rem',
-          fontSize: 'clamp(0.975rem, 0.9rem + 0.35vw, 1.1rem)',
-          lineHeight: 1.6,
-          textWrap: 'pretty',
-        }}
+        aria-hidden="true"
+        className="text-(--accent) select-none text-[clamp(9rem,43vw,22.5rem)]/[0.8] font-extrabold italic tracking-[-0.03em] lg:text-[clamp(17rem,25vw,22.5rem)]/[0.8]"
       >
-        {t('not_found_page.description')}
+        404
       </p>
-
-      <div ref={buttonRef}>
-        <Link
-          to="/"
-          className="btn-donate-hero focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 items-center justify-center focus-visible:outline-2"
-        >
+      <div>
+        <img
+          src="/images/ui/logo.webp"
+          alt=""
+          width={112}
+          height={112}
+          className="mb-8 h-auto w-24 transition-transform duration-300 motion-safe:hover:-translate-y-2 lg:w-28"
+        />
+        <h1 className="section-title">
+          <AccentTitle
+            title={t('not_found_page.title')}
+            accent={t('not_found_page.title_accent')}
+          />
+        </h1>
+        <p className="section-intro mb-8 mt-6">{t('not_found_page.description')}</p>
+        <Link to="/" className={ACTION_PRIMARY}>
           {t('not_found_page.button')}
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
     </div>

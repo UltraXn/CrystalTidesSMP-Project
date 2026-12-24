@@ -2,7 +2,7 @@ import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UserDefinition } from './types';
 import { UserTableRow } from './UserTableRow';
-import Loader from '../../UI/Loader';
+import { LoadingRegion, TableBones } from '../../Skeletons/SkeletonBlocks';
 
 interface UsersTableProps {
   users: UserDefinition[];
@@ -164,9 +164,9 @@ export default function UsersTable({
         </div>
       )}
       {loading && (
-        <div style={{ padding: '4rem', display: 'flex', justifyContent: 'center' }}>
-          <Loader style={{ height: 'auto', minHeight: '100px' }} />
-        </div>
+        <LoadingRegion>
+          <TableBones />
+        </LoadingRegion>
       )}
     </div>
   );

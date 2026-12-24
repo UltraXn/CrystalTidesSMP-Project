@@ -1,3 +1,4 @@
+import { LoadingRegion, RowBones } from '../../Skeletons/SkeletonBlocks';
 import { Plus, FileOutput, FileInput } from 'lucide-react';
 import ConfirmationModal from '../../UI/ConfirmationModal';
 import { useTranslation } from 'react-i18next';
@@ -34,9 +35,9 @@ export default function RulesEditor() {
 
   if (loading) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center', color: 'rgba(255,255,255,0.78)' }}>
-        {t('admin.settings.rules.loading', 'Cargando reglas del servidor...')}
-      </div>
+      <LoadingRegion label={t('admin.settings.rules.loading', 'Cargando reglas del servidor...')}>
+        <RowBones avatar={false} />
+      </LoadingRegion>
     );
   }
 

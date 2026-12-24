@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Users } from 'lucide-react';
 import { DropResult } from '@hello-pangea/dnd';
-import Loader from '../UI/Loader';
+import { CardBones, LoadingRegion } from '../Skeletons/SkeletonBlocks';
 import StaffFormModal, { StaffCardData as StaffCard } from './Staff/StaffFormModal';
 import StaffList from './Staff/StaffList';
 import StaffSyncModal from './Staff/StaffSyncModal';
@@ -203,9 +203,9 @@ export default function StaffCardsManager({
 
   if (loading)
     return (
-      <div style={{ padding: '6rem 0' }}>
-        <Loader />
-      </div>
+      <LoadingRegion>
+        <CardBones count={6} />
+      </LoadingRegion>
     );
 
   return (

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { Shield } from 'lucide-react';
-import Loader from '../../UI/Loader';
+import { SkeletonBone } from '../../Home/skeletons/SkeletonParts';
+import { LoadingRegion } from '../../Skeletons/SkeletonBlocks';
 import { useTwoFactorAuth, UseTwoFactorAuthOptions } from './useTwoFactorAuth';
 import { TwoFactorSetupBox } from './TwoFactorSetupBox';
 import { TwoFactorDisableBox } from './TwoFactorDisableBox';
@@ -24,7 +25,12 @@ export default function TwoFactorSetup(props: Readonly<TwoFactorSetupProps> = {}
     handleDisable,
   } = useTwoFactorAuth(props);
 
-  if (loading) return <Loader />;
+  if (loading)
+    return (
+      <LoadingRegion>
+        <SkeletonBone className="h-44 rounded-xl" />
+      </LoadingRegion>
+    );
 
   return (
     <div
@@ -100,7 +106,7 @@ export default function TwoFactorSetup(props: Readonly<TwoFactorSetupProps> = {}
         <button
           type="button"
           onClick={handleSetup}
-          className="btn-primary focus-visible:outline-(--accent) active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="btn-primary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
           style={{
             background: 'var(--accent)',
             color: '#000',
@@ -114,7 +120,8 @@ export default function TwoFactorSetup(props: Readonly<TwoFactorSetupProps> = {}
             border: 'none',
             cursor: 'pointer',
             width: '100%',
-            transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s, transform 0.15s',
+            transition:
+              'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s, transform 0.15s',
           }}
         >
           {t('account.security.setup_2fa', 'Setup 2FA')}

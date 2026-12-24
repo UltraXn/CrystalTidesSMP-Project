@@ -59,7 +59,7 @@ describe("PollHistoryTable", () => {
     );
 
     // Assert
-    expect(screen.getByAltText("Crystal Tides")).toBeInTheDocument();
+    expect(document.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
   });
 
   it("renders empty table row when polls list is empty", () => {

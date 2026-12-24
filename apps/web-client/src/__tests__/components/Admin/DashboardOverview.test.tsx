@@ -284,7 +284,7 @@ describe('loading and retrying', () => {
     });
 
     await waitFor(() => expect(requested).toContain('/tickets/stats'));
-    expect(container.querySelector('.premium-loader-container')).toBeInTheDocument();
+    expect(container.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
     expect(screen.queryByText(TICKETS)).not.toBeInTheDocument();
 
     answer(ok({ open: 4, urgent: 1 }));
@@ -330,7 +330,7 @@ describe('loading and retrying', () => {
     await act(() => vi.advanceTimersByTimeAsync(11_000));
 
     expect(requested).toContain('/server/status/live');
-    expect(container.querySelector('.premium-loader-container')).not.toBeInTheDocument();
+    expect(container.querySelector('[role="status"] .animate-pulse')).not.toBeInTheDocument();
     expect(card(SERVER)).toHaveTextContent('No se pudo cargar');
     expect(card(TICKETS)).toHaveTextContent('4');
     expect(screen.getByRole('alert')).toBe(alert);

@@ -10,7 +10,7 @@ import {
   Languages,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../UI/Loader';
+import { CardBones, LoadingRegion } from '../Skeletons/SkeletonBlocks';
 import PremiumConfirm from '../UI/PremiumConfirm';
 import ImageUploader from '../UI/ImageUploader';
 import { MEDAL_ICONS } from '../../utils/MedalIcons';
@@ -859,9 +859,9 @@ export default function GamificationManager() {
 
   if (loading) {
     return (
-      <div style={{ padding: '8rem', display: 'flex', justifyContent: 'center' }}>
-        <Loader />
-      </div>
+      <LoadingRegion>
+        <CardBones count={6} />
+      </LoadingRegion>
     );
   }
 

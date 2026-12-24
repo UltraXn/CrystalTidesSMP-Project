@@ -80,11 +80,10 @@ export function useRulesManagement(user: User | null, t: TranslateFn) {
     if (filteredRules.length === 0) return;
 
     gsap.fromTo(
-      '.rule-card-premium',
-      { opacity: 0, scale: 0.95, y: 30 },
+      '.rule-row',
+      { opacity: 0, y: 16 },
       {
         opacity: 1,
-        scale: 1,
         y: 0,
         stagger: 0.05,
         duration: 0.5,

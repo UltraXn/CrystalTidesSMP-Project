@@ -23,11 +23,13 @@ import { z } from 'zod';
 
 import Section from '../components/Layout/Section';
 import ConfirmationModal from '../components/UI/ConfirmationModal';
+import { CardBones, LoadingRegion } from '../components/Skeletons/SkeletonBlocks';
 import LoadError from '../components/UI/LoadError';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/apiClient';
 import { supabase } from '../services/supabaseClient';
 import { useSEO } from '../hooks/useSEO';
+import AccentTitle from '../components/UI/AccentTitle';
 
 const contestsSchema = z.array(
   z.object({
@@ -473,11 +475,12 @@ const ContestGrid = ({
 
   if (isLoading) {
     return (
-      <div className="col-span-full flex justify-center py-20">
-        <span className="animate-pulse text-2xl font-black uppercase tracking-tighter text-slate-300 sm:text-4xl">
-          {t('contests.loading_events', 'Cargando eventos...')}
-        </span>
-      </div>
+      <LoadingRegion
+        className="col-span-full"
+        label={t('contests.loading_events', 'Cargando eventos...')}
+      >
+        <CardBones />
+      </LoadingRegion>
     );
   }
 
@@ -491,8 +494,8 @@ const ContestGrid = ({
 
   if (events.length === 0) {
     return (
-      <div className="bg-white/2 col-span-full flex flex-col items-center justify-center rounded-3xl border-2 border-dashed border-white/15 py-20 text-center">
-        <span className="mb-4 text-sm font-black uppercase tracking-widest text-slate-300">
+      <div className="bg-white/2 col-span-full flex flex-col items-center justify-center rounded-3xl border border-white/10 py-20 text-center">
+        <span className="mb-4 text-xl font-extrabold tracking-tight text-gray-100">
           {t('contests.no_events')}
         </span>
         <Hourglass aria-hidden="true" className="animate-pulse text-4xl text-slate-400" />
@@ -672,13 +675,11 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
   };
 
   return (
-    <div className="min-h-dvh pt-24">
-      <Section title={t('contests.title')}>
-        <div className="mx-auto mb-12 max-w-3xl rounded-2xl border border-white/15 bg-white/5 p-6 text-center shadow-xl backdrop-blur-xl sm:p-8">
-          <p className="text-pretty text-base/relaxed text-slate-200 sm:text-lg/relaxed">
-            {t('contests.intro')}
-          </p>
-        </div>
+    <div className={embedded ? '' : 'min-h-dvh pt-24'}>
+      <Section
+        title={<AccentTitle title={t('contests.title')} accent={t('contests.title_accent')} />}
+      >
+        <p className="section-intro mb-14">{t('contests.intro')}</p>
 
         {feedbackError && (
           <div
@@ -697,7 +698,7 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-8 px-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <ContestGrid
             isLoading={isLoading}
             isError={isLoadingError}

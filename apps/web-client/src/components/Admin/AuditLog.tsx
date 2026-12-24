@@ -1,6 +1,6 @@
 import { Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../UI/Loader';
+import { LoadingRegion, TableBones } from '../Skeletons/SkeletonBlocks';
 import { AuditLogProps } from './Audit/types';
 import { AuditFilters } from './Audit/AuditFilters';
 import { AuditTable } from './Audit/AuditTable';
@@ -77,9 +77,9 @@ export default function AuditLog(props: Readonly<AuditLogProps> = {}) {
       />
 
       {loading && (
-        <div className="audit-loading-state">
-          <Loader />
-        </div>
+        <LoadingRegion>
+          <TableBones />
+        </LoadingRegion>
       )}
 
       {!loading && logs.length === 0 && (

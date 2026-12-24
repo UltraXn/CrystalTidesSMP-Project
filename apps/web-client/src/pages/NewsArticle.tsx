@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Calendar, Tag, Eye, MessageSquare } from 'lucide-react';
 import MarkdownRenderer from '../components/UI/MarkdownRenderer';
-import Loader from '../components/UI/Loader';
+import { ArticleSkeleton } from '../components/Skeletons/PageSkeletons';
 import { useSEO } from '../hooks/useSEO';
 import { API_URL } from '../utils/apiConfig';
 
@@ -137,11 +137,7 @@ export default function NewsArticle() {
   });
 
   if (isLoading) {
-    return (
-      <div className="flex min-h-[70vh] items-center justify-center pt-24">
-        <Loader />
-      </div>
-    );
+    return <ArticleSkeleton image />;
   }
 
   if (isError && !article) {

@@ -64,7 +64,7 @@ describe("Admin/AuditLog", () => {
 
     const { container } = renderWithProviders(<AuditLog />);
     expect(
-      container.querySelector(".premium-loader-container"),
+      container.querySelector('[role="status"] .animate-pulse'),
     ).toBeInTheDocument();
   });
 

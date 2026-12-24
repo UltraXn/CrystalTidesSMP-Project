@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../UI/Loader';
+import { LoadingRegion, RowBones } from '../Skeletons/SkeletonBlocks';
 import { formatDate } from '../../utils/date';
 import NewsForm from './NewsForm';
 import { DeleteNewsModal } from './News/DeleteNewsModal';
@@ -116,9 +116,9 @@ export default function AdminNews() {
   const renderNewsContent = () => {
     if (loading) {
       return (
-        <div style={{ padding: '8rem', display: 'flex', justifyContent: 'center' }}>
-          <Loader />
-        </div>
+        <LoadingRegion>
+          <RowBones count={5} />
+        </LoadingRegion>
       );
     }
 

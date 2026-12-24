@@ -11,6 +11,7 @@ import { RuleEditorForm } from '../components/Rules/RuleEditorForm';
 import { RulesList } from '../components/Rules/RulesList';
 import { RulesAmbientLighting } from '../components/Rules/RulesAmbientLighting';
 import { useRulesManagement } from '../components/Rules/useRulesManagement';
+import AccentTitle from '../components/UI/AccentTitle';
 
 interface RulesProps {
   embedded?: boolean;
@@ -58,18 +59,24 @@ export default function Rules({ embedded = false }: Readonly<RulesProps> = {}) {
   return (
     <div className="relative w-full">
       <Section
-        title={t('rules.title') || 'Normas del Servidor'}
+        title={
+          <AccentTitle
+            title={t('rules.title', 'Normas del Servidor')}
+            accent={t('rules.title_accent')}
+          />
+        }
         headingLevel={embedded ? 'h2' : 'h1'}
       >
         <div className="relative z-10 flex w-full flex-col items-center pb-20">
-          <div className="mx-auto mb-12 w-full max-w-5xl space-y-6 text-center">
-            <p className="mx-auto max-w-3xl text-pretty text-base/relaxed text-slate-300 md:text-lg">
+          <div className="mb-8 w-full space-y-5">
+            <p className="section-intro mb-8">
               {t('rules.intro') ||
                 'Para mantener una comunidad sana y divertida, es fundamental respetar estas normas de convivencia. El incumplimiento puede llevar a sanciones severas.'}
             </p>
 
             <RulesSearchBar
               searchTerm={searchTerm}
+              resultCount={filteredRules.length}
               onSearchChange={(value) => {
                 setSearchTerm(value);
                 setExpandedRuleId(null);

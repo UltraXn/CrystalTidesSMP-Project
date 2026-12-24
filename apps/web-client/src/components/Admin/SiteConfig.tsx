@@ -16,7 +16,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import ConfirmationModal from '../UI/ConfirmationModal';
 import { useTranslation } from 'react-i18next';
-import Loader from '../UI/Loader';
+import { LoadingRegion, RowBones } from '../Skeletons/SkeletonBlocks';
 
 import {
   useSiteSettings,
@@ -290,7 +290,10 @@ function MaintenanceCard({
           }}
         >
           {maintenanceMode
-            ? t('admin.settings.maintenance.desc_on', 'El sitio está inaccesible para usuarios normales.')
+            ? t(
+                'admin.settings.maintenance.desc_on',
+                'El sitio está inaccesible para usuarios normales.',
+              )
             : t('admin.settings.maintenance.desc_off', 'El sitio está activo y visible.')}
         </p>
       </div>
@@ -330,19 +333,9 @@ export default function SiteConfig() {
 
   if (loading)
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '5rem',
-          background: 'rgba(0,0,0,0.1)',
-          borderRadius: '12px',
-        }}
-      >
-        <Loader text="" style={{ height: 'auto', minHeight: '120px' }} />
-      </div>
+      <LoadingRegion>
+        <RowBones avatar={false} />
+      </LoadingRegion>
     );
 
   return (
@@ -535,7 +528,10 @@ export default function SiteConfig() {
       </ConfigSection>
 
       {/* 2. BROADCAST (Alertas) */}
-      <ConfigSection title={t('admin.settings.sections.broadcast')} icon={<Megaphone aria-hidden="true" />}>
+      <ConfigSection
+        title={t('admin.settings.sections.broadcast')}
+        icon={<Megaphone aria-hidden="true" />}
+      >
         <BroadcastManager
           settings={settings}
           onUpdate={handleUpdate}
@@ -558,7 +554,10 @@ export default function SiteConfig() {
       </ConfigSection>
 
       {/* 5. DONADORES */}
-      <ConfigSection title={t('admin.settings.sections.donors')} icon={<Users aria-hidden="true" />}>
+      <ConfigSection
+        title={t('admin.settings.sections.donors')}
+        icon={<Users aria-hidden="true" />}
+      >
         <DonorsManager />
       </ConfigSection>
 

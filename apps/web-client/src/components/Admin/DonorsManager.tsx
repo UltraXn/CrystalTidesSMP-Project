@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Crown, Plus, CheckCircle, AlertCircle, X } from 'lucide-react';
 import { DropResult } from '@hello-pangea/dnd';
 import LoadError from '../UI/LoadError';
-import Loader from '../UI/Loader';
+import { CardBones, LoadingRegion } from '../Skeletons/SkeletonBlocks';
 import DonorFormModal, { Donor } from './Donors/DonorFormModal';
 import DonorsList from './Donors/DonorsList';
 import DonorsConfirmModal from './Donors/DonorsConfirmModal';
@@ -141,9 +141,9 @@ export default function DonorsManager() {
 
   if (loading)
     return (
-      <div style={{ padding: '8rem', display: 'flex', justifyContent: 'center' }}>
-        <Loader />
-      </div>
+      <LoadingRegion>
+        <CardBones count={6} />
+      </LoadingRegion>
     );
 
   // Without the saved list, any change would replace it with a shorter one.

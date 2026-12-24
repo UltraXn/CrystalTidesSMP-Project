@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { StaffPresenceMember } from '@crystaltides/shared';
 import { useTranslation } from 'react-i18next';
 import { isStaffRole } from '../../utils/roleUtils';
-import Loader from '../UI/Loader';
+import { LoadingRegion, StatBones } from '../Skeletons/SkeletonBlocks';
 import LoadError from '../UI/LoadError';
 import KPIStats, { type KPIStatsProps } from './Dashboard/KPIStats';
 import ResourceUsage, { type ResourceUsageProps } from './Dashboard/ResourceUsage';
@@ -81,11 +81,9 @@ export default function DashboardOverview() {
 
   if (queries.some(isFirstLoad)) {
     return (
-      <div
-        style={{ padding: '5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
-      >
-        <Loader style={{ height: 'auto', minHeight: '150px' }} />
-      </div>
+      <LoadingRegion>
+        <StatBones />
+      </LoadingRegion>
     );
   }
 

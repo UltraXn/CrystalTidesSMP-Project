@@ -2,7 +2,7 @@ import { secureRandom } from '../../../utils/random';
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2, X } from 'lucide-react';
-import Loader from '../../UI/Loader';
+import { CardBones, LoadingRegion } from '../../Skeletons/SkeletonBlocks';
 import ConfirmationModal from '../../UI/ConfirmationModal';
 import { useAdminDialog } from '../useAdminDialog';
 import { supabase } from '../../../services/supabaseClient';
@@ -141,9 +141,9 @@ export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) 
 
   if (loading)
     return (
-      <div style={{ padding: '2rem', display: 'flex', justifyContent: 'center' }}>
-        <Loader style={{ height: 'auto', minHeight: '100px' }} />
-      </div>
+      <LoadingRegion>
+        <CardBones count={6} />
+      </LoadingRegion>
     );
 
   return (

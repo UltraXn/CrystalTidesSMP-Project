@@ -7,7 +7,8 @@ import { UserIdentity, Provider, User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 import '../styles/pages/dashboard.css';
 import '../styles/pages/account.css';
-import Loader from '../components/UI/Loader';
+import { AccountSkeleton } from '../components/Skeletons/PageSkeletons';
+import { LoadingRegion, RadarSkeleton, RowBones } from '../components/Skeletons/SkeletonBlocks';
 import ConfirmationModal from '../components/UI/ConfirmationModal';
 import PlayerStats from '../components/Widgets/PlayerStats';
 import { MEDAL_ICONS } from '../utils/MedalIcons';
@@ -459,8 +460,10 @@ interface UnlinkedCardProps {
 
 function UnlinkedNotice({ onVerifyClick, t }: Readonly<UnlinkedCardProps>) {
   return (
-    <div className="dashboard-card animate-fade-in mb-8 rounded-3xl border border-[#e74c3c]/25 bg-[#e74c3c]/8 px-8 py-12 text-center backdrop-blur-md">
-      <div className="mb-6 text-6xl drop-shadow-[0_0_10px_rgba(231,76,60,0.3)]" aria-hidden="true">🔗</div>
+    <div className="dashboard-card animate-fade-in bg-[#e74c3c]/8 mb-8 rounded-3xl border border-[#e74c3c]/25 px-8 py-12 text-center backdrop-blur-md">
+      <div className="mb-6 text-6xl drop-shadow-[0_0_10px_rgba(231,76,60,0.3)]" aria-hidden="true">
+        🔗
+      </div>
       <h3 className="mb-4 text-3xl font-extrabold text-[#ff8585]">
         {t('account.overview.not_linked_title', { defaultValue: '¡Vincula tu cuenta!' })}
       </h3>
@@ -493,13 +496,7 @@ function PlaystyleRadarSection({ statsData, t }: Readonly<RadarSectionProps>) {
       <h3 className="mb-6 flex items-center gap-2.5 border-b border-white/5 pb-4 text-lg text-white">
         🎯 {t('account.overview.playstyle.title', { defaultValue: 'Estilo de Juego' })}
       </h3>
-      <Suspense
-        fallback={
-          <div className="flex items-center justify-center py-10">
-            <Loader />
-          </div>
-        }
-      >
+      <Suspense fallback={<RadarSkeleton />}>
         <PlaystyleRadar
           stats={{
             blocksPlaced: Number(statsData?.raw_blocks_placed ?? 0),
@@ -603,7 +600,7 @@ function PlaystyleRadarSection({ statsData, t }: Readonly<RadarSectionProps>) {
 
 function PlaystyleRankRulesCard({ t }: Readonly<{ t: TranslationFunction }>) {
   return (
-    <div className="mt-4 flex flex-col gap-2 rounded-xl border-t border-amber-400/25 bg-amber-500/8 p-4 text-xs/relaxed text-amber-100">
+    <div className="bg-amber-500/8 mt-4 flex flex-col gap-2 rounded-xl border-t border-amber-400/25 p-4 text-xs/relaxed text-amber-100">
       <div className="flex items-center gap-1.5 text-sm font-bold text-amber-400">
         🏆 {t('about.roles.rules.max_rank_title', { defaultValue: 'Reglas del Rango Máximo' })}
       </div>
@@ -922,9 +919,7 @@ function PlaystyleMetricCard({
   t: TranslationFunction;
 }>) {
   return (
-    <div
-      className="rounded-xl bg-black/25 p-3.5 transition-colors"
-    >
+    <div className="rounded-xl bg-black/25 p-3.5 transition-colors">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <div className={`flex items-center gap-2 text-sm font-bold ${config.textColor}`}>
           <img src={config.icon} className="size-4 object-contain" alt={config.titleDefault} />
@@ -941,7 +936,11 @@ function PlaystyleMetricCard({
 
           return (
             <span key={rank.nameDefault} className="inline-flex items-center gap-1.5">
-              {idx > 0 && <span className="text-gray-400" aria-hidden="true">→</span>}
+              {idx > 0 && (
+                <span className="text-gray-400" aria-hidden="true">
+                  →
+                </span>
+              )}
               {rank.isMax ? (
                 <span
                   className={`flex items-center gap-1 rounded-lg border ${config.maxBadgeBorder} ${config.maxBadgeBg} px-2.5 py-1 font-extrabold ${config.maxBadgeText}`}
@@ -1300,9 +1299,9 @@ function PrestigeAscendModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="prestige-ascend-modal-title"
-      className="animate-fade-in fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 p-4 backdrop-blur-md scrollbar-gutter-stable"
+      className="animate-fade-in scrollbar-gutter-stable fixed inset-0 z-50 flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 p-4 backdrop-blur-md"
     >
-      <div className="bg-linear-to-b relative flex max-h-[90dvh] w-full max-w-lg flex-col gap-6 overflow-y-auto overscroll-contain rounded-3xl border border-purple-400/40 from-purple-950/90 via-slate-950 to-black p-6 text-white shadow-[0_0_50px_rgba(147,51,234,0.3)] scrollbar-gutter-stable sm:p-8">
+      <div className="bg-linear-to-b scrollbar-gutter-stable relative flex max-h-[90dvh] w-full max-w-lg flex-col gap-6 overflow-y-auto overscroll-contain rounded-3xl border border-purple-400/40 from-purple-950/90 via-slate-950 to-black p-6 text-white shadow-[0_0_50px_rgba(147,51,234,0.3)] sm:p-8">
         <button
           aria-label="Cerrar modal"
           type="button"
@@ -1313,10 +1312,16 @@ function PrestigeAscendModal({
         </button>
 
         <div className="flex flex-col items-center gap-2 text-center">
-          <div className="mb-1 flex size-16 items-center justify-center rounded-2xl border border-purple-400/40 bg-purple-600/20 text-3xl shadow-[0_0_20px_rgba(147,51,234,0.4)]" aria-hidden="true">
+          <div
+            className="mb-1 flex size-16 items-center justify-center rounded-2xl border border-purple-400/40 bg-purple-600/20 text-3xl shadow-[0_0_20px_rgba(147,51,234,0.4)]"
+            aria-hidden="true"
+          >
             ⭐
           </div>
-          <h3 id="prestige-ascend-modal-title" className="text-xl font-black uppercase tracking-tight text-white">
+          <h3
+            id="prestige-ascend-modal-title"
+            className="text-xl font-black uppercase tracking-tight text-white"
+          >
             Maqueta de Ascenso — Prestigio I
           </h3>
           <p className="text-xs text-purple-100">
@@ -1328,7 +1333,9 @@ function PrestigeAscendModal({
         <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-black/50 p-4 text-xs">
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
             <span className="text-gray-300">Estado Actual:</span>
-            <span className="font-bold tabular-nums text-amber-300">Top 1 / Rango Máximo (100%)</span>
+            <span className="font-bold tabular-nums text-amber-300">
+              Top 1 / Rango Máximo (100%)
+            </span>
           </div>
           <div className="flex items-center justify-between border-b border-white/10 pb-2">
             <span className="text-gray-300">Nuevo Estado:</span>
@@ -1446,7 +1453,11 @@ interface PostsTabProps {
 
 function PostsTabContent({ threads, isLoading, t }: Readonly<PostsTabProps>) {
   if (isLoading) {
-    return <Loader text={t('account.posts.loading')} />;
+    return (
+      <LoadingRegion label={t('account.posts.loading')}>
+        <RowBones avatar={false} />
+      </LoadingRegion>
+    );
   }
 
   if (threads.length === 0) {
@@ -1500,7 +1511,13 @@ function PostsTabContent({ threads, isLoading, t }: Readonly<PostsTabProps>) {
           >
             <div>
               <h4 style={{ color: '#fff', margin: '0 0 0.3rem 0' }}>{thread.title}</h4>
-              <span style={{ fontSize: '0.8rem', color: 'var(--muted)', fontVariantNumeric: 'tabular-nums' }}>
+              <span
+                style={{
+                  fontSize: '0.8rem',
+                  color: 'var(--muted)',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
+              >
                 {formatDate(thread.created_at)}
               </span>
             </div>
@@ -2093,21 +2110,7 @@ export default function Account() {
   }, [user, loading, navigate]);
 
   if (loading || !user) {
-    return (
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          height: '100dvh',
-          background: '#080808',
-        }}
-      >
-        <Loader style={{ height: 'auto', minHeight: 'auto' }} />
-      </div>
-    );
+    return <AccountSkeleton />;
   }
 
   return (
@@ -2136,7 +2139,7 @@ export default function Account() {
         />
 
         {/* Main Content Area */}
-        <main className="animate-fade-in relative mt-8 flex-1 lg:mt-0">
+        <main className="animate-fade-in relative mt-8 min-w-0 flex-1 lg:mt-0">
           <AccountContentArea
             activeTab={activeTab}
             isLinked={isLinked}

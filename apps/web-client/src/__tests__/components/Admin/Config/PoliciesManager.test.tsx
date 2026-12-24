@@ -86,7 +86,7 @@ describe('PoliciesManager', () => {
         renderWithProviders(<PoliciesManager />);
 
         // Assert
-        expect(screen.getByAltText('Crystal Tides')).toBeInTheDocument();
+        expect(document.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
     });
 
     it('renders policy selector sidebar and loads default policy', () => {

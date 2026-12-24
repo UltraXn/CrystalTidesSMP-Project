@@ -3,6 +3,7 @@ import useEmblaCarousel from 'embla-carousel-react';
 import createAutoplay from 'embla-carousel-autoplay';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import '../../styles/widgets/donor-carousel.css';
 
 const SkinViewer = lazy(() => import('../Widgets/SkinViewer'));
 
@@ -18,6 +19,9 @@ interface EmblaCarouselProps {
   options?: Record<string, unknown>;
   loading?: boolean;
 }
+
+const ARROW_CLASS =
+  'hover:border-(--accent) hover:text-(--accent) flex size-13 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-(--bg) text-white transition-[border-color,color,transform] duration-200 active:scale-[0.96] xl:absolute xl:top-1/2 xl:-translate-y-1/2';
 
 // 3D Tilt Card Component for Premium Feel
 const TiltCard = ({ children, className }: { children: React.ReactNode; className?: string }) => {
@@ -89,9 +93,21 @@ const EmblaCarousel = (props: Readonly<EmblaCarouselProps>) => {
     }));
   }, [slides]);
 
-  const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'start', loop: true, ...options }, [
+  const [emblaRef, emblaApi] = useEmblaCarousel({ align: 'center', loop: true, ...options }, [
     createAutoplay({ delay: 6000, stopOnInteraction: false }),
   ]);
+
+  // The centred card is the highlighted one, so touch screens get the colour without a hover
+  const [activeIndex, setActiveIndex] = useState(0);
+  useEffect(() => {
+    if (!emblaApi) return;
+    const onSelect = () => setActiveIndex(emblaApi.selectedScrollSnap());
+    onSelect();
+    emblaApi.on('select', onSelect);
+    return () => {
+      emblaApi.off('select', onSelect);
+    };
+  }, [emblaApi]);
 
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
@@ -106,70 +122,41 @@ const EmblaCarousel = (props: Readonly<EmblaCarouselProps>) => {
       role="region"
       aria-roledescription="carousel"
       aria-label={t('donors.carousel_aria', 'Carrusel de donadores')}
-      className="group/carousel relative px-4 md:px-12"
+      className="donor-carousel relative"
     >
-      <div className="cursor-grab overflow-hidden active:cursor-grabbing" ref={emblaRef}>
-        <div className="-mx-3 flex md:-mx-5">
-          {effectiveSlides.map((donor) => (
-            <div
-              className="min-w-0 flex-[0_0_100%] px-3 py-6 sm:flex-[0_0_50%] md:px-5 lg:flex-[0_0_33.333%] xl:flex-[0_0_20%]"
-              key={donor.stableId}
-            >
-              <TiltCard className="hover:border-[--accent]/60 group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/15 bg-[#0a0a0a]/85 backdrop-blur-md transition-[border-color,box-shadow] duration-300 hover:shadow-[0_0_40px_rgba(var(--accent-rgb),0.15)]">
-                {/* Image Section - Full Bleed */}
-                <div
-                  className="aspect-3/4 relative w-full overflow-hidden bg-white/5"
-                  style={{ transform: 'translateZ(10px)' }}
-                >
-                  {/* Background Pattern */}
+      <div className="-mx-3 cursor-grab overflow-hidden active:cursor-grabbing" ref={emblaRef}>
+        <div className="flex">
+          {effectiveSlides.map((donor, index) => (
+            <div className="w-65 min-w-0 shrink-0 px-3 py-2 xl:w-1/5" key={donor.stableId}>
+              <TiltCard
+                className={`donor-card flex h-full flex-col overflow-hidden rounded-3xl border ${index === activeIndex ? 'is-active' : ''}`}
+              >
+                <div className="h-75 relative flex w-full items-end justify-center overflow-hidden pb-3">
                   <img
                     src="/images/ui/card-bg.webp"
                     alt=""
                     aria-hidden="true"
-                    className="absolute inset-0 size-full object-cover opacity-20 grayscale transition-[transform,opacity,filter] duration-700 group-hover:scale-105 group-hover:opacity-40 group-hover:grayscale-0"
+                    className="donor-card-backdrop absolute inset-0 size-full object-cover"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="bg-linear-to-t absolute inset-0 from-[#0a0a0a] to-transparent"
-                  />
-
-                  {/* Skin Viewer */}
-                  <div className="relative z-10 flex size-full items-end justify-center pb-4">
-                    <Suspense
-                      fallback={
-                        <div className="mb-10 animate-pulse text-xs font-bold text-white/75">
-                          {t('common.loading', 'Cargando...')}
-                        </div>
-                      }
-                    >
-                      <div className="drop-shadow-[0_5px_10px_rgba(0,0,0,0.5)] filter transition-[transform,filter] duration-300 hover:drop-shadow-[0_5px_20px_rgba(var(--accent-rgb),0.4)] group-hover:scale-105">
-                        <SkinViewer skinUrl={donor.image} width={220} height={360} />
+                  <Suspense
+                    fallback={
+                      <div className="relative mb-10 animate-pulse text-xs font-semibold text-white/75">
+                        {t('common.loading', 'Cargando...')}
                       </div>
-                    </Suspense>
-                  </div>
+                    }
+                  >
+                    <div className="relative">
+                      <SkinViewer skinUrl={donor.image} width={200} height={270} />
+                    </div>
+                  </Suspense>
                 </div>
 
-                {/* Content Section */}
-                <div
-                  className="flex flex-1 flex-col items-center gap-3 bg-[#0a0a0a]/90 p-4 text-center sm:p-5 md:p-6"
-                  style={{ transform: 'translateZ(20px)' }}
-                >
-                  <div className="w-full text-center">
-                    <h3 className="wrap-break-word mb-2 text-center text-sm/tight font-black uppercase tracking-tight text-white transition-colors group-hover:text-[--accent] sm:text-base xl:text-lg">
-                      {donor.name}
-                    </h3>
-                    <div className="flex flex-wrap justify-center gap-1.5 opacity-95">
-                      {donor.rank}
-                    </div>
-                  </div>
-
-                  {/* Divider */}
-                  <div
-                    aria-hidden="true"
-                    className="my-1 h-1 w-8 rounded-full bg-white/15 transition-[background-color,width] duration-500 group-hover:w-16 group-hover:bg-[--accent]"
-                  />
-
-                  <p className="line-clamp-3 text-center text-xs/relaxed font-medium italic text-gray-300 sm:text-sm">
+                <div className="min-h-54 flex flex-1 flex-col items-center gap-2.5 p-5 text-center">
+                  <h3 className="wrap-break-word text-xl/tight font-extrabold tracking-tight text-white">
+                    {donor.name}
+                  </h3>
+                  <div className="flex flex-wrap justify-center gap-1.5">{donor.rank}</div>
+                  <p className="line-clamp-5 text-sm/relaxed font-medium italic text-gray-200">
                     "{donor.description}"
                   </p>
                 </div>
@@ -179,22 +166,24 @@ const EmblaCarousel = (props: Readonly<EmblaCarouselProps>) => {
         </div>
       </div>
 
-      <button
-        type="button"
-        className="hover:bg-(--accent) hover:border-(--accent) absolute left-0 top-1/2 z-30 -ml-2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white shadow-2xl backdrop-blur-xl transition-[background-color,border-color,color,transform] duration-200 hover:scale-105 hover:text-black active:scale-[0.96] md:-ml-6 md:size-16"
-        onClick={scrollPrev}
-        aria-label={t('common.prev_slide', 'Diapositiva anterior')}
-      >
-        <ChevronLeft className="text-xl md:text-2xl" aria-hidden="true" />
-      </button>
-      <button
-        type="button"
-        className="hover:bg-(--accent) hover:border-(--accent) absolute right-0 top-1/2 z-30 -mr-2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/75 text-white shadow-2xl backdrop-blur-xl transition-[background-color,border-color,color,transform] duration-200 hover:scale-105 hover:text-black active:scale-[0.96] md:-mr-6 md:size-16"
-        onClick={scrollNext}
-        aria-label={t('common.next_slide', 'Diapositiva siguiente')}
-      >
-        <ChevronRight className="text-xl md:text-2xl" aria-hidden="true" />
-      </button>
+      <div className="mt-6 flex justify-center gap-4 xl:mt-0">
+        <button
+          type="button"
+          className={`${ARROW_CLASS} xl:-left-6.5 min-[1600px]:-left-19`}
+          onClick={scrollPrev}
+          aria-label={t('common.prev_slide', 'Diapositiva anterior')}
+        >
+          <ChevronLeft size={20} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={`${ARROW_CLASS} xl:-right-6.5 min-[1600px]:-right-19`}
+          onClick={scrollNext}
+          aria-label={t('common.next_slide', 'Diapositiva siguiente')}
+        >
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 };

@@ -6,7 +6,14 @@ const MotionDialog = m.dialog;
 import { ArrowRight, ArrowLeft, X, Keyboard, User, Bell, Check, UserPlus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../context/AuthContext';
+import { ACTION_OUTLINE, ACTION_PRIMARY, EYEBROW } from '../Layout/pageStyles';
+import AccentTitle from './AccentTitle';
 import { useNavigate } from 'react-router';
+
+const LANGUAGES = [
+  { code: 'es', ariaKey: 'common.change_language_es', ariaLabel: 'Cambiar idioma a Español' },
+  { code: 'en', ariaKey: 'common.change_language_en', ariaLabel: 'Change language to English' },
+] as const;
 
 export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: boolean }>) {
   const { t, i18n } = useTranslation();
@@ -65,206 +72,109 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
   const STEPS = [
     {
       title: t('tutorial.step1_title'),
+      accent: t('tutorial.step1_accent'),
       content: t('tutorial.step1_content'),
       icon: (
-        <img
-          src="/images/ui/logo.webp"
-          alt="Logo"
-          style={{ width: '80px', marginBottom: '1rem' }}
-        />
+        <img src="/images/ui/logo.webp" alt="" width={72} height={72} className="w-18 h-auto" />
       ),
       action: t('tutorial.step1_action'),
     },
     {
       title: t('tutorial.step2_title'),
+      accent: t('tutorial.step2_accent'),
       content: t('tutorial.step2_content'),
-      icon: <Keyboard size={50} color="var(--accent)" aria-hidden="true" />,
+      icon: <Keyboard size={48} strokeWidth={1.5} color="var(--accent)" aria-hidden="true" />,
       action: t('tutorial.step2_action'),
     },
     {
       title: t('tutorial.step3_title'),
+      accent: t('tutorial.step3_accent'),
       content: t('tutorial.step3_content'),
-      icon: <User size={50} color="#60a5fa" aria-hidden="true" />,
+      icon: <User size={48} strokeWidth={1.5} color="var(--accent)" aria-hidden="true" />,
       action: t('tutorial.step3_action'),
     },
     {
       title: t('tutorial.step4_title'),
+      accent: t('tutorial.step4_accent'),
       content: t('tutorial.step4_content'),
-      icon: <Bell size={50} color="#facc15" aria-hidden="true" />,
+      icon: <Bell size={48} strokeWidth={1.5} color="var(--accent)" aria-hidden="true" />,
       action: t('tutorial.step4_action'),
     },
     {
       title: t('tutorial.step5_title'),
+      accent: t('tutorial.step5_accent'),
       content: t('tutorial.step5_content'),
-      icon: <Check size={50} color="#4ade80" aria-hidden="true" />,
+      icon: <Check size={48} strokeWidth={1.5} color="var(--accent)" aria-hidden="true" />,
       action: t('tutorial.step5_action'),
     },
   ];
 
   if (!isOpen) return null;
 
+  const isLastStep = step === STEPS.length - 1;
+
   return (
     <AnimatePresence>
       {isOpen && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            width: '100%',
-            height: '100%',
-            background: 'rgba(0,0,0,0.8)',
-            zIndex: 99999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            backdropFilter: 'blur(8px)',
-          }}
-        >
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-black/80 p-4 backdrop-blur-sm">
           <button
             type="button"
             aria-label={t('common.dismiss_backdrop', 'Descartar fondo del diálogo')}
             tabIndex={-1}
             onClick={handleClose}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              width: '100%',
-              height: '100%',
-              background: 'transparent',
-              border: 'none',
-              padding: 0,
-              cursor: 'default',
-            }}
+            className="fixed inset-0 size-full cursor-default border-0 bg-transparent p-0"
           />
           <MotionDialog
             open
             aria-modal="true"
             aria-labelledby="tutorial-dialog-title"
-            initial={{ scale: 0.9, opacity: 0, y: 20 }}
+            initial={{ scale: 0.96, opacity: 0, y: 16 }}
             animate={{ scale: 1, opacity: 1, y: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 20 }}
-            transition={{ duration: 0.3 }}
-            style={{
-              background: '#1a1a2e',
-              border: '1px solid var(--accent)',
-              borderRadius: '20px',
-              width: '450px',
-              maxWidth: '90%',
-              padding: '2.5rem',
-              textAlign: 'center',
-              position: 'relative',
-              zIndex: 1,
-              boxShadow: '0 0 50px rgba(0,255,255,0.2)',
-            }}
+            exit={{ scale: 0.96, opacity: 0, y: 16 }}
+            transition={{ duration: 0.25 }}
+            className="z-1 max-w-130 border-white/12 relative m-auto w-full rounded-3xl border bg-[#0a0c11] p-6 text-left text-white sm:p-10"
           >
-            {/* Language Toggles */}
-            <div
-              style={{
-                position: 'absolute',
-                top: '12px',
-                left: '12px',
-                display: 'flex',
-                gap: '8px',
-              }}
-            >
+            <div className="flex items-center justify-between">
+              <div className="flex gap-1">
+                {LANGUAGES.map(({ code, ariaKey, ariaLabel }) => (
+                  <button
+                    key={code}
+                    type="button"
+                    onClick={() => changeLanguage(code)}
+                    aria-label={t(ariaKey, ariaLabel)}
+                    aria-pressed={i18n.language === code}
+                    className={`${EYEBROW} focus-visible:outline-(--accent) flex size-11 cursor-pointer items-center justify-center rounded-lg underline-offset-8 transition-colors focus-visible:outline-2 ${
+                      i18n.language === code
+                        ? 'text-(--accent) underline decoration-2'
+                        : 'text-gray-300 hover:text-white'
+                    }`}
+                  >
+                    {code}
+                  </button>
+                ))}
+              </div>
               <button
                 type="button"
-                onClick={() => changeLanguage('es')}
-                aria-label={t('common.change_language_es', 'Cambiar idioma a Español')}
-                aria-pressed={i18n.language === 'es'}
-                className="active:scale-[0.96]"
-                style={{
-                  background: i18n.language === 'es' ? 'var(--accent)' : 'transparent',
-                  color: i18n.language === 'es' ? '#000' : '#d4d4d8',
-                  border: '1px solid var(--accent)',
-                  borderRadius: '8px',
-                  minWidth: '40px',
-                  minHeight: '40px',
-                  padding: '4px 10px',
-                  cursor: 'pointer',
-                  fontSize: '0.8rem',
-                  fontWeight: 'bold',
-                  transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.15s',
-                }}
+                onClick={handleClose}
+                aria-label={t('tutorial.close_aria', 'Cerrar tutorial')}
+                className="focus-visible:outline-(--accent) -mr-3 flex size-11 cursor-pointer items-center justify-center rounded-lg text-gray-300 transition-colors hover:text-white focus-visible:outline-2"
               >
-                ES
-              </button>
-              <button
-                type="button"
-                onClick={() => changeLanguage('en')}
-                aria-label={t('common.change_language_en', 'Change language to English')}
-                aria-pressed={i18n.language === 'en'}
-                className="active:scale-[0.96]"
-                style={{
-                  background: i18n.language === 'en' ? 'var(--accent)' : 'transparent',
-                  color: i18n.language === 'en' ? '#000' : '#d4d4d8',
-                  border: '1px solid var(--accent)',
-                  borderRadius: '8px',
-                  minWidth: '40px',
-                  minHeight: '40px',
-                  padding: '4px 10px',
-                  cursor: 'pointer',
-                  fontSize: '0.8rem',
-                  fontWeight: 'bold',
-                  transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.15s',
-                }}
-              >
-                EN
+                <X size={20} aria-hidden="true" />
               </button>
             </div>
 
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={handleClose}
-              aria-label={t('tutorial.close_aria', 'Cerrar tutorial')}
-              className="hover:bg-white/10 active:scale-[0.96]"
-              style={{
-                position: 'absolute',
-                top: '12px',
-                right: '12px',
-                background: 'transparent',
-                border: 'none',
-                color: '#d4d4d8',
-                cursor: 'pointer',
-                minWidth: '44px',
-                minHeight: '44px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                borderRadius: '10px',
-                fontSize: '1.2rem',
-              }}
-            >
-              <X size={20} aria-hidden="true" />
-            </button>
-
-            {/* Progress Dots */}
-            <div
-              aria-hidden="true"
-              style={{
-                display: 'flex',
-                justifyContent: 'center',
-                gap: '8px',
-                marginBottom: '2rem',
-                marginTop: '1.5rem',
-              }}
-            >
+            <div aria-hidden="true" className="mb-10 mt-3 flex items-center gap-1.5">
               {STEPS.map((stepItem, i) => (
                 <div
                   key={stepItem.title}
-                  style={{
-                    width: '10px',
-                    height: '10px',
-                    borderRadius: '50%',
-                    background: i === step ? 'var(--accent)' : '#52525b',
-                    transition: 'background-color 0.3s',
-                  }}
+                  className={`h-0.5 flex-1 rounded-full transition-colors ${i <= step ? 'bg-(--accent)' : 'bg-white/15'}`}
                 />
               ))}
+              <span className="ml-2.5 text-xs tabular-nums text-gray-400">
+                {step + 1} / {STEPS.length}
+              </span>
             </div>
 
-            {/* Content */}
             <AnimatePresence mode="wait">
               <MotionDiv
                 key={step}
@@ -273,125 +183,42 @@ export default function Tutorial({ forceOpen = false }: Readonly<{ forceOpen?: b
                 exit={{ opacity: 0, x: -20 }}
                 transition={{ duration: 0.2 }}
               >
-                <div
-                  style={{
-                    marginBottom: '1.5rem',
-                    height: '80px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  {STEPS[step].icon}
-                </div>
+                <div className="h-18 flex items-center">{STEPS[step].icon}</div>
                 <h2
                   id="tutorial-dialog-title"
-                  style={{ marginBottom: '1rem', color: '#fff', fontSize: '1.8rem' }}
+                  className="[&_em]:text-(--accent) mt-7 text-[clamp(1.875rem,1.5rem+1.6vw,2.75rem)]/[1.05] font-extrabold tracking-[-0.03em]"
                 >
-                  {STEPS[step].title}
+                  <AccentTitle title={STEPS[step].title} accent={STEPS[step].accent} />
                 </h2>
-                <p
-                  style={{
-                    color: '#d4d4d8',
-                    lineHeight: '1.6',
-                    marginBottom: '2.5rem',
-                    minHeight: '60px',
-                  }}
-                >
+                <p className="mb-8 mt-4 min-h-14 text-pretty text-base/relaxed text-gray-200">
                   {STEPS[step].content}
                 </p>
               </MotionDiv>
             </AnimatePresence>
 
-            {/* Action Buttons */}
-            <div style={{ display: 'flex', gap: '1rem', flexDirection: 'column' }}>
-              <div style={{ display: 'flex', gap: '1rem', width: '100%' }}>
-                {step > 0 && (
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={prevStep}
-                    style={{
-                      padding: '0.8rem',
-                      minHeight: '44px',
-                      fontSize: '0.95rem',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      gap: '0.5rem',
-                      background: 'rgba(255,255,255,0.08)',
-                      border: '1px solid rgba(255,255,255,0.28)',
-                      color: '#fff',
-                      borderRadius: '8px',
-                      cursor: 'pointer',
-                      flex: 1,
-                      fontWeight: '600',
-                      transition:
-                        'color 0.2s, background-color 0.2s, border-color 0.2s, transform 0.15s',
-                      textTransform: 'uppercase',
-                      letterSpacing: '0.5px',
-                    }}
-                  >
-                    <ArrowLeft size={14} aria-hidden="true" /> {t('tutorial.back')}
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  className="btn-primary"
-                  onClick={() => {
-                    if (step < STEPS.length - 1) {
-                      nextStep();
-                    } else {
-                      handleClose();
-                    }
-                  }}
-                  style={{
-                    padding: '0.8rem',
-                    minHeight: '44px',
-                    fontSize: '0.95rem',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.8rem',
-                    flex: 2,
-                    borderRadius: '8px',
-                    fontWeight: '800',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px',
-                    boxShadow: '0 4px 15px rgba(0,0,0,0.2)',
-                  }}
-                >
-                  {STEPS[step].action} <ArrowRight size={14} aria-hidden="true" />
-                </button>
-              </div>
-
-              {step === STEPS.length - 1 && (
-                <button
-                  type="button"
-                  onClick={handleRegister}
-                  className="active:scale-[0.96]"
-                  style={{
-                    background: 'transparent',
-                    border: '1px solid var(--accent)',
-                    color: 'var(--accent)',
-                    minHeight: '44px',
-                    padding: '0.8rem',
-                    borderRadius: 'var(--radius)',
-                    cursor: 'pointer',
-                    fontWeight: 'bold',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    gap: '0.5rem',
-                    marginTop: '0.5rem',
-                    transition: 'background-color 0.2s, transform 0.15s',
-                  }}
-                >
-                  <UserPlus size={16} aria-hidden="true" /> {t('navbar.register', 'Registrarse')}
+            <div className="flex gap-3">
+              {step > 0 && (
+                <button type="button" onClick={prevStep} className={ACTION_OUTLINE}>
+                  <ArrowLeft size={16} aria-hidden="true" /> {t('tutorial.back')}
                 </button>
               )}
+              <button
+                type="button"
+                onClick={isLastStep ? handleClose : nextStep}
+                className={`${ACTION_PRIMARY} justify-between! flex-1`}
+              >
+                {STEPS[step].action} <ArrowRight size={16} aria-hidden="true" />
+              </button>
             </div>
+            {isLastStep && (
+              <button
+                type="button"
+                onClick={handleRegister}
+                className={`${ACTION_OUTLINE} justify-between! mt-3 w-full`}
+              >
+                {t('navbar.register', 'Registrarse')} <UserPlus size={16} aria-hidden="true" />
+              </button>
+            )}
           </MotionDialog>
         </div>
       )}

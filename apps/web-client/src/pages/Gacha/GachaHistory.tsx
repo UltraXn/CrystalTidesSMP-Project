@@ -1,3 +1,4 @@
+import { LoadingRegion, RowBones } from '../../components/Skeletons/SkeletonBlocks';
 import React, { useEffect, useRef } from 'react';
 import { X, Clock, Star, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -67,10 +68,9 @@ export const GachaHistory: React.FC<Readonly<GachaHistoryProps>> = ({
   const renderHistoryContent = () => {
     if (loading) {
       return (
-        <div role="status" aria-live="polite" className="history-loader">
-          <div className="spinner" style={{ borderTopColor: tierColor }} aria-hidden="true"></div>
-          <p>{t('gacha.history.loading', 'Cargando historial...')}</p>
-        </div>
+        <LoadingRegion label={t('gacha.history.loading', 'Cargando historial...')}>
+          <RowBones />
+        </LoadingRegion>
       );
     }
 

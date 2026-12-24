@@ -5,8 +5,9 @@ import Section from '../components/Layout/Section';
 import { useTranslation } from 'react-i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { getLocations, type WorldLocation } from '../services/locationService';
-import Loader from '../components/UI/Loader';
+import { CardBones, LoadingRegion } from '../components/Skeletons/SkeletonBlocks';
 import { useSEO } from '../hooks/useSEO';
+import AccentTitle from '../components/UI/AccentTitle';
 
 const DEFAULT_TP_Y_COORDINATE = '70';
 const TOAST_DURATION_MS = 2500;
@@ -44,9 +45,9 @@ interface StoryDropcapTextProps {
 function StoryDropcapText({ text }: Readonly<StoryDropcapTextProps>) {
   const { first, rest } = splitStoryText(text);
   return (
-    <p className="whitespace-pre-line text-pretty text-start font-serif text-lg/relaxed italic text-amber-100/85">
+    <p className="whitespace-pre-line text-pretty text-start text-lg/relaxed italic text-amber-100/85">
       {first && (
-        <span className="float-left mr-3 mt-1.5 border-b-2 border-amber-400/50 pb-1 font-serif text-5xl font-black leading-none text-amber-400 md:text-6xl">
+        <span className="float-left mr-3 mt-1.5 border-b-2 border-amber-400/50 pb-1 text-5xl font-black leading-none text-amber-400 md:text-6xl">
           {first}
         </span>
       )}
@@ -268,7 +269,7 @@ function StoryModal({ place, onClose, onCopyCoords }: Readonly<StoryModalProps>)
 
             <h2
               id="story-modal-title"
-              className="mb-2 text-balance font-serif text-3xl font-black uppercase leading-none tracking-tighter text-amber-100 sm:text-4xl md:text-5xl"
+              className="mb-2 text-balance text-3xl font-black uppercase leading-none tracking-tighter text-amber-100 sm:text-4xl md:text-5xl"
             >
               {place.title}
             </h2>
@@ -289,9 +290,9 @@ function EmptyStories() {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border-2 border-dashed border-white/15 py-20 text-center">
+    <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-white/10 py-20 text-center">
       <HelpCircle size={40} aria-hidden="true" className="text-slate-400" />
-      <p className="text-pretty text-sm font-bold uppercase tracking-widest text-slate-300">
+      <p className="text-pretty text-xl font-extrabold tracking-tight text-gray-100">
         {t('stories.empty', 'Aún no hay historias registradas en el servidor.')}
       </p>
     </div>
@@ -356,19 +357,15 @@ export default function Stories({ embedded = false }: Readonly<{ embedded?: bool
   const selectedPlace = locations.find((p) => p.id === selectedPlaceId);
 
   return (
-    <Section title={t('stories.title')}>
-      <div className="mx-auto mb-16 max-w-3xl rounded-2xl border border-white/15 bg-white/5 p-6 text-center shadow-xl backdrop-blur-xl sm:p-8">
-        <p className="text-pretty text-base/relaxed text-slate-200 sm:text-lg/relaxed">
-          {t('stories.intro')}
-        </p>
-      </div>
+    <Section title={<AccentTitle title={t('stories.title')} accent={t('stories.title_accent')} />}>
+      <p className="section-intro mb-14">{t('stories.intro')}</p>
 
       {loading ? (
-        <div className="flex justify-center p-20">
-          <Loader />
-        </div>
+        <LoadingRegion>
+          <CardBones media className="md:grid-cols-2 lg:grid-cols-3" />
+        </LoadingRegion>
       ) : (
-        <div className="grid grid-cols-1 gap-8 px-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {locations.map((place) => (
             <StoryCard
               key={place.id}

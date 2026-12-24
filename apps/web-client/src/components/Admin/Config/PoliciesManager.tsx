@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useMemo, useReducer, useCallback } from 'r
 import { Save, AlertTriangle, Shield, FileText, RefreshCw, Check, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import '../../../styles/admin/policies_manager.css';
-import Loader from '../../UI/Loader';
+import { FormBones, LoadingRegion, RowBones } from '../../Skeletons/SkeletonBlocks';
 import {
   usePolicies,
   useUpdatePolicy,
@@ -216,10 +216,16 @@ function PolicyLanguageTabs({
     >
       <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
         <button type="button" onClick={() => onSelectLang('es')} style={getTabStyle('es')}>
-          <span style={{ fontSize: '1.2rem' }} aria-hidden="true">🇪🇸</span> {t('admin.settings.policies.lang_es', 'Español (Principal)')}
+          <span style={{ fontSize: '1.2rem' }} aria-hidden="true">
+            🇪🇸
+          </span>{' '}
+          {t('admin.settings.policies.lang_es', 'Español (Principal)')}
         </button>
         <button type="button" onClick={() => onSelectLang('en')} style={getTabStyle('en')}>
-          <span style={{ fontSize: '1.2rem' }} aria-hidden="true">🇺🇸</span> {t('admin.settings.policies.lang_en', 'English (Translation)')}
+          <span style={{ fontSize: '1.2rem' }} aria-hidden="true">
+            🇺🇸
+          </span>{' '}
+          {t('admin.settings.policies.lang_en', 'English (Translation)')}
         </button>
       </div>
 
@@ -626,9 +632,9 @@ export default function PoliciesManager() {
 
   if (loading && policies.length === 0) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <Loader />
-      </div>
+      <LoadingRegion>
+        <RowBones avatar={false} />
+      </LoadingRegion>
     );
   }
 
@@ -697,19 +703,9 @@ export default function PoliciesManager() {
               />
             </>
           ) : (
-            <div
-              style={{
-                height: '400px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: STYLES.glassBg,
-                borderRadius: '24px',
-                border: STYLES.borderSubtle,
-              }}
-            >
-              <Loader />
-            </div>
+            <LoadingRegion>
+              <FormBones />
+            </LoadingRegion>
           )}
         </div>
       </div>

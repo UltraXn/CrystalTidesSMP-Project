@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { formatDate } from '../../../utils/date';
 import { Ticket } from './types';
 import { PriorityBadge, StatusBadge } from './Shared';
-import Loader from '../../UI/Loader';
+import { LoadingRegion, TableBones } from '../../Skeletons/SkeletonBlocks';
 
 const CELL_PADDING = '1.5rem 1rem';
 const TEXT_MUTED_75 = 'rgba(255,255,255,0.75)';
@@ -31,9 +31,9 @@ export default function TicketTable({
 
   if (loading) {
     return (
-      <div style={{ padding: '4rem', display: 'flex', justifyContent: 'center' }}>
-        <Loader text={t('admin.tickets.searching', 'Buscando tickets...')} minimal size={40} />
-      </div>
+      <LoadingRegion label={t('admin.tickets.searching', 'Buscando tickets...')}>
+        <TableBones />
+      </LoadingRegion>
     );
   }
 

@@ -71,7 +71,7 @@ describe("LocationsManager", () => {
     renderWithProviders(<LocationsManager />);
 
     // Assert
-    expect(screen.getByAltText("Crystal Tides")).toBeInTheDocument();
+    expect(document.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
   });
 
   it("renders locations list after fetching", async () => {

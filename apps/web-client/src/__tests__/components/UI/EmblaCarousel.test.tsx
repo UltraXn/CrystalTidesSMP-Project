@@ -53,6 +53,9 @@ describe('EmblaCarousel', () => {
       {
         scrollPrev: mockScrollPrev,
         scrollNext: mockScrollNext,
+        selectedScrollSnap: () => 0,
+        on: vi.fn(),
+        off: vi.fn(),
       } as unknown as ReturnType<typeof useEmblaCarousel>[1],
     ]);
   });
@@ -63,8 +66,8 @@ describe('EmblaCarousel', () => {
 
   it('renders slides and donor info correctly', () => {
     render(<EmblaCarousel slides={mockSlides} />);
-    
-    mockSlides.forEach(slide => {
+
+    mockSlides.forEach((slide) => {
       expect(screen.getAllByText(slide.name)[0]).toBeInTheDocument();
       expect(screen.getAllByText(slide.rank as string)[0]).toBeInTheDocument();
       expect(screen.getAllByText(`"${slide.description}"`)[0]).toBeInTheDocument();

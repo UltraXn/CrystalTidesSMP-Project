@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@supabase/supabase-js';
-import Loader from '../../components/UI/Loader';
+import { GachaSkeleton } from '../../components/Skeletons/PageSkeletons';
 import './GachaStyles.css';
 
 import { GachaUnauthorized } from './GachaUnauthorized';
@@ -63,11 +63,7 @@ export const Gacha = () => {
   } = useGachaGame();
 
   if (authLoading) {
-    return (
-      <div className="gacha-page">
-        <Loader />
-      </div>
-    );
+    return <GachaSkeleton />;
   }
 
   if (!activeUser) {

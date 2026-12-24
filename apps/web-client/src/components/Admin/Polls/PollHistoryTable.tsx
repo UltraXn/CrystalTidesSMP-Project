@@ -1,6 +1,6 @@
 import { Trash2, Square, History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../../UI/Loader';
+import { LoadingRegion, TableBones } from '../../Skeletons/SkeletonBlocks';
 import { formatDate } from '../../../utils/date';
 import { Poll } from './types';
 
@@ -33,12 +33,9 @@ export default function PollHistoryTable({
       </div>
 
       {loading ? (
-        <div style={{ padding: '4rem 0' }}>
-          <Loader
-            text={t('admin.polls.loading_history')}
-            style={{ height: 'auto', minHeight: '150px' }}
-          />
-        </div>
+        <LoadingRegion label={t('admin.polls.loading_history')}>
+          <TableBones />
+        </LoadingRegion>
       ) : (
         <div
           className="admin-table-container"

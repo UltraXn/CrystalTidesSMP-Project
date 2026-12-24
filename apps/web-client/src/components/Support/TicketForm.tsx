@@ -3,43 +3,20 @@ import { m } from 'framer-motion';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { Plus } from 'lucide-react';
 import { ticketFormSchema, type CreateTicketFormValues } from '@crystaltides/shared';
+import { ACTION_OUTLINE, ACTION_PRIMARY, EYEBROW, FIELD, NOTICE } from '../Layout/pageStyles';
 
 interface TicketFormProps {
   onClose: () => void;
   onSubmit: (data: CreateTicketFormValues) => Promise<void>;
 }
 
-const TICKET_LABEL_STYLE: React.CSSProperties = {
-  display: 'block',
-  marginBottom: '0.5rem',
-  fontSize: '0.9rem',
-  color: '#d4d4d8',
-};
-
-const TICKET_FIELD_STYLE: React.CSSProperties = {
-  width: '100%',
-  minHeight: '44px',
-  padding: '0.85rem 1rem',
-  borderRadius: '1rem',
-  background: 'rgba(255,255,255,0.04)',
-  border: '1px solid rgba(255,255,255,0.22)',
-  color: 'white',
-};
-
-const TICKET_SELECT_STYLE: React.CSSProperties = {
-  ...TICKET_FIELD_STYLE,
-  colorScheme: 'dark',
-};
-
-const TICKET_FIELD_CLASS =
-  'focus-visible:outline-(--accent) user-invalid:border-red-400/70 user-valid:border-emerald-400/50 focus-visible:outline-2 focus-visible:outline-offset-2';
+const LABEL = `${EYEBROW} text-(--accent) mb-2.5 block`;
 
 function TicketFieldError({ id, message }: Readonly<{ id: string; message?: string }>) {
   if (!message) return null;
   return (
-    <span id={id} role="alert" style={{ color: '#f87171', fontSize: '0.8rem' }}>
+    <span id={id} role="alert" className="block pt-2 text-sm font-medium text-red-300">
       {message}
     </span>
   );
@@ -50,7 +27,8 @@ export default function TicketForm({ onClose, onSubmit }: Readonly<TicketFormPro
   const [generalError, setGeneralError] = useState('');
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const supportsShowModal =
-    typeof HTMLDialogElement !== 'undefined' && typeof HTMLDialogElement.prototype.showModal === 'function';
+    typeof HTMLDialogElement !== 'undefined' &&
+    typeof HTMLDialogElement.prototype.showModal === 'function';
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -102,76 +80,29 @@ export default function TicketForm({ onClose, onSubmit }: Readonly<TicketFormPro
         e.preventDefault();
         onClose();
       }}
-      className="modal-content"
-      style={{
-        background: '#0B0C10',
-        padding: '2rem',
-        borderRadius: '2rem',
-        width: '100%',
-        maxWidth: '600px',
-        maxHeight: '90dvh',
-        overflowY: 'auto',
-        overscrollBehavior: 'contain',
-        scrollbarGutter: 'stable',
-        margin: 'auto',
-        border: '1px solid rgba(255,255,255,0.18)',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-        color: 'inherit',
-      }}
+      className="border-white/12 max-w-160 m-auto max-h-[90dvh] w-full overflow-y-auto overscroll-contain rounded-3xl border bg-[#0a0c11] p-6 text-inherit sm:p-8"
       onClick={(e) => e.stopPropagation()}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '2rem' }}>
-        <div
-          aria-hidden="true"
-          style={{
-            width: '3rem',
-            height: '3rem',
-            background: 'var(--accent-soft)',
-            borderRadius: '1rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
-          <Plus style={{ color: 'var(--accent)' }} aria-hidden="true" />
-        </div>
-        <h1 id="ticket-form-title" style={{ margin: 0, fontSize: '1.8rem', textWrap: 'balance' }}>
-          {t('support.new_ticket_title')}
-        </h1>
-      </div>
+      <h2
+        id="ticket-form-title"
+        className="mb-8 text-balance text-[1.75rem]/tight font-extrabold tracking-tight text-white"
+      >
+        {t('support.new_ticket_title')}
+      </h2>
 
       {generalError && (
         <div
           role="alert"
-          aria-live="polite"
-          style={{
-            color: '#fca5a5',
-            background: 'rgba(255, 107, 107, 0.14)',
-            padding: '0.75rem',
-            borderRadius: '8px',
-            marginBottom: '1.5rem',
-            textAlign: 'center',
-            fontSize: '0.9rem',
-            border: '1px solid rgba(248, 113, 113, 0.35)',
-          }}
+          className={`${NOTICE} mb-6 border-red-400/70 text-[15px] font-medium text-red-200`}
         >
           {generalError}
         </div>
       )}
 
-      <form
-        onSubmit={handleSubmit(handleFormSubmit)}
-        style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
-      >
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: '1rem',
-          }}
-        >
+      <form onSubmit={handleSubmit(handleFormSubmit)} className="space-y-6">
+        <div className="grid gap-6 sm:grid-cols-2">
           <div>
-            <label htmlFor="ticket-category" style={TICKET_LABEL_STYLE}>
+            <label htmlFor="ticket-category" className={LABEL}>
               {t('support.category', 'Category')}
             </label>
             <select
@@ -179,8 +110,7 @@ export default function TicketForm({ onClose, onSubmit }: Readonly<TicketFormPro
               {...register('category')}
               aria-invalid={!!errors.category}
               aria-describedby={errors.category ? 'ticket-category-error' : undefined}
-              className={TICKET_FIELD_CLASS}
-              style={TICKET_SELECT_STYLE}
+              className={FIELD}
             >
               <option value="general">{t('support.categories.general', 'General')}</option>
               <option value="bug">{t('support.categories.bug', 'Bug Report')}</option>
@@ -191,7 +121,7 @@ export default function TicketForm({ onClose, onSubmit }: Readonly<TicketFormPro
             <TicketFieldError id="ticket-category-error" message={errors.category?.message} />
           </div>
           <div>
-            <label htmlFor="ticket-priority" style={TICKET_LABEL_STYLE}>
+            <label htmlFor="ticket-priority" className={LABEL}>
               {t('support.priority', 'Priority')}
             </label>
             <select
@@ -199,8 +129,7 @@ export default function TicketForm({ onClose, onSubmit }: Readonly<TicketFormPro
               {...register('priority')}
               aria-invalid={!!errors.priority}
               aria-describedby={errors.priority ? 'ticket-priority-error' : undefined}
-              className={TICKET_FIELD_CLASS}
-              style={TICKET_SELECT_STYLE}
+              className={FIELD}
             >
               <option value="low">{t('support.priorities.low', 'Low')}</option>
               <option value="medium">{t('support.priorities.medium', 'Medium')}</option>
@@ -211,7 +140,7 @@ export default function TicketForm({ onClose, onSubmit }: Readonly<TicketFormPro
         </div>
 
         <div>
-          <label htmlFor="ticket-subject" style={TICKET_LABEL_STYLE}>
+          <label htmlFor="ticket-subject" className={LABEL}>
             {t('support.subject')}
           </label>
           <input
@@ -221,13 +150,12 @@ export default function TicketForm({ onClose, onSubmit }: Readonly<TicketFormPro
             {...register('title')}
             aria-invalid={!!errors.title}
             aria-describedby={errors.title ? 'ticket-subject-error' : undefined}
-            className={TICKET_FIELD_CLASS}
-            style={TICKET_FIELD_STYLE}
+            className={FIELD}
           />
           <TicketFieldError id="ticket-subject-error" message={errors.title?.message} />
         </div>
         <div>
-          <label htmlFor="ticket-message" style={TICKET_LABEL_STYLE}>
+          <label htmlFor="ticket-message" className={LABEL}>
             {t('support.message')}
           </label>
           <textarea
@@ -237,33 +165,20 @@ export default function TicketForm({ onClose, onSubmit }: Readonly<TicketFormPro
             {...register('description')}
             aria-invalid={!!errors.description}
             aria-describedby={errors.description ? 'ticket-message-error' : undefined}
-            className={TICKET_FIELD_CLASS}
-            style={{ ...TICKET_FIELD_STYLE, resize: 'vertical' }}
+            className={`${FIELD} resize-y`}
           ></textarea>
           <TicketFieldError id="ticket-message-error" message={errors.description?.message} />
         </div>
-        <div style={{ display: 'flex', gap: '1rem', marginTop: '1rem' }}>
+        <div className="grid grid-cols-2 gap-4 pt-2">
           <button
             type="button"
             onClick={onClose}
-            className="nav-btn focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+            className={ACTION_OUTLINE}
             disabled={isSubmitting}
-            style={{
-              flex: 1,
-              minHeight: '44px',
-              padding: '0.85rem 1rem',
-              background: 'rgba(255,255,255,0.08)',
-              border: '1px solid rgba(255,255,255,0.18)',
-            }}
           >
             {t('common.cancel', 'Cancel')}
           </button>
-          <button
-            type="submit"
-            className="nav-btn primary focus-visible:outline-(--accent) focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
-            disabled={isSubmitting}
-            style={{ flex: 1, minHeight: '44px', padding: '0.85rem 1rem', boxShadow: 'none' }}
-          >
+          <button type="submit" className={ACTION_PRIMARY} disabled={isSubmitting}>
             {isSubmitting ? t('common.loading', 'Loading...') : t('common.submit', 'Submit')}
           </button>
         </div>

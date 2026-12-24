@@ -1,7 +1,7 @@
 import { Edit, Trash2, Book, Globe, Tag, Box, Layers } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { WikiArticle, WIKI_CATEGORIES } from '../../../services/wikiService';
-import Loader from '../../UI/Loader';
+import { LoadingRegion, RowBones } from '../../Skeletons/SkeletonBlocks';
 
 interface WikiArticleListProps {
   articles: WikiArticle[];
@@ -19,7 +19,11 @@ export default function WikiArticleList({
   const { t } = useTranslation();
 
   if (loading) {
-    return <Loader text={t('admin.wiki.loading')} />;
+    return (
+      <LoadingRegion label={t('admin.wiki.loading')}>
+        <RowBones avatar={false} />
+      </LoadingRegion>
+    );
   }
 
   if (articles.length === 0) {

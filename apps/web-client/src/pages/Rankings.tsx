@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { Trophy, Clock, Coins, Swords, Skull, Search, Crown } from 'lucide-react';
 import Section from '../components/Layout/Section';
-import Loader from '../components/UI/Loader';
+import { RankingRowsSkeleton } from '../components/Skeletons/PageSkeletons';
 import { useSEO } from '../hooks/useSEO';
 import { API_URL } from '../utils/apiConfig';
 
@@ -135,11 +135,7 @@ export default function Rankings() {
           </div>
         </div>
 
-        {isLoading && (
-          <div className="flex justify-center py-20">
-            <Loader />
-          </div>
-        )}
+        {isLoading && <RankingRowsSkeleton />}
 
         {isError && (
           <div role="alert" className="py-10 text-center">

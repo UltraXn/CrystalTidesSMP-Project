@@ -12,7 +12,7 @@ import {
 } from '../../../services/locationService';
 import { supabase } from '../../../services/supabaseClient';
 import { useTranslation } from 'react-i18next';
-import Loader from '../../UI/Loader';
+import { CardBones, LoadingRegion } from '../../Skeletons/SkeletonBlocks';
 import { LocationCard } from './LocationCard';
 import { LocationEditorForm } from './LocationEditorForm';
 
@@ -136,9 +136,9 @@ export default function LocationsManager() {
 
   if (loading) {
     return (
-      <div style={{ padding: '5rem 0' }}>
-        <Loader text={t('locations_manager.loading', 'Sincronizando Lore...')} />
-      </div>
+      <LoadingRegion label={t('locations_manager.loading', 'Sincronizando Lore...')}>
+        <CardBones media count={6} />
+      </LoadingRegion>
     );
   }
 

@@ -2,7 +2,7 @@ import React from 'react';
 import KanbanColumn from './KanbanColumn';
 import { KanbanTask, KANBAN_COLUMNS } from '@crystaltides/shared';
 import CalendarView, { GoogleEvent } from './CalendarView';
-import Loader from '../../UI/Loader';
+import { CardBones, LoadingRegion } from '../../Skeletons/SkeletonBlocks';
 import ConfirmationModal from '../../UI/ConfirmationModal';
 import { useKanbanBoard } from './useKanbanBoard';
 import { KanbanHeader } from './KanbanHeader';
@@ -63,9 +63,9 @@ export default function KanbanBoard({
 
   if (loading) {
     return (
-      <div style={{ padding: '2rem', display: 'flex', justifyContent: 'center' }}>
-        <Loader style={{ minHeight: '100px' }} />
-      </div>
+      <LoadingRegion>
+        <CardBones count={6} />
+      </LoadingRegion>
     );
   }
 

@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import Loader from "../UI/Loader"
+import { LoadingRegion, RowBones } from "../Skeletons/SkeletonBlocks"
 import "../../styles/admin/suggestions_manager.css"
 
 import { 
@@ -65,9 +65,9 @@ export default function SuggestionsManager() {
             
             <div style={{ flex: 1 }}>
                 {loading ? (
-                    <div style={{ padding: '5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                        <Loader text="" style={{ height: 'auto', minHeight: '100px' }} />
-                    </div>
+                    <LoadingRegion>
+                        <RowBones />
+                    </LoadingRegion>
                 ) : (
                 <>
                     {filteredSuggestions.length > 0 ? (

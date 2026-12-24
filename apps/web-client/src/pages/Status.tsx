@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { m as motion, AnimatePresence } from 'framer-motion';
-import { Users, Cpu } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 import ServerStatusCard, { ServerStatusData } from '../components/Server/ServerStatusCard';
 import StatusSkeleton from '../components/Home/skeletons/StatusSkeleton';
+import PageHeader from '../components/Layout/PageHeader';
+import { ASIDE_GRID, EYEBROW, NOTICE, PAGE_WIDTH } from '../components/Layout/pageStyles';
 import LoadError from '../components/UI/LoadError';
 import { SERVER_ADDRESS } from '../config/server';
 import { useSEO } from '../hooks/useSEO';
@@ -43,18 +43,15 @@ function StatusPlayers({ players, t }: Readonly<StatusPlayersProps>) {
   const sample = players?.sample;
 
   return (
-    <section className="min-w-0 rounded-2xl border border-white/15 bg-slate-950/60 p-6 backdrop-blur-md">
-      <h2 className="mb-4 flex items-center gap-2 text-balance text-xl font-bold text-white">
-        <Users aria-hidden="true" className="text-(--accent) size-5 shrink-0" />
-        <span>{t('status.online_players')}</span>
-      </h2>
+    <section className="min-w-0">
+      <h2 className={`${EYEBROW} text-(--accent) mb-4`}>{t('status.online_players')}</h2>
 
       {sample && sample.length > 0 ? (
         <ul className="flex flex-wrap gap-3">
           {sample.map((p) => (
             <li
               key={p.name}
-              className="flex min-w-0 items-center gap-2.5 rounded-lg border border-white/15 bg-black/35 px-3 py-2"
+              className="flex min-w-0 items-center gap-2.5 rounded-xl border border-white/10 px-3 py-2"
             >
               <img
                 src={`https://minotar.net/helm/${p.name}/24.png`}
@@ -75,7 +72,7 @@ function StatusPlayers({ players, t }: Readonly<StatusPlayersProps>) {
           )}
         </ul>
       ) : (
-        <p className="text-pretty text-sm italic text-slate-300">
+        <p className="text-pretty text-base text-gray-300">
           {playerCount === 0 ? t('status.no_players') : t('status.list_unavailable')}
         </p>
       )}
@@ -91,31 +88,25 @@ interface StatusTechInfoProps {
 function StatusTechInfo({ latency, t }: Readonly<StatusTechInfoProps>) {
   const latencyColor = getLatencyColor(latency);
 
+  const rows = [
+    [t('status.latency'), latency != null ? `${Math.round(latency)}ms` : '--', latencyColor],
+    [t('status.mode'), t('status.mode_val', 'Survival Custom'), 'text-white'],
+    [t('status.platform'), t('status.platform_val', 'Java & Bedrock'), 'text-white'],
+  ];
+
   return (
-    <section className="flex min-w-0 flex-col gap-4 rounded-2xl border border-white/15 bg-slate-950/60 p-6 backdrop-blur-md">
-      <h2 className="flex items-center gap-2 text-balance text-xl font-bold text-white">
-        <Cpu aria-hidden="true" className="size-5 shrink-0 text-sky-400" />
-        <span>{t('status.tech_info')}</span>
-      </h2>
-      <dl className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/35 p-3">
-          <dt className="text-sm text-slate-300">{t('status.latency')}</dt>
-          <dd className={`font-mono text-sm font-bold tabular-nums ${latencyColor}`}>
-            {latency != null ? `${Math.round(latency)}ms` : '--'}
-          </dd>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/35 p-3">
-          <dt className="text-sm text-slate-300">{t('status.mode')}</dt>
-          <dd className="text-sm font-semibold text-white">
-            {t('status.mode_val', 'Survival Custom')}
-          </dd>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/10 bg-black/35 p-3">
-          <dt className="text-sm text-slate-300">{t('status.platform')}</dt>
-          <dd className="text-sm font-semibold text-white">
-            {t('status.platform_val', 'Java & Bedrock')}
-          </dd>
-        </div>
+    <section className="min-w-0">
+      <h2 className={`${EYEBROW} text-(--accent) mb-1`}>{t('status.tech_info')}</h2>
+      <dl>
+        {rows.map(([label, value, color]) => (
+          <div
+            key={label}
+            className="border-white/8 flex flex-wrap items-center justify-between gap-2 border-b py-3.5"
+          >
+            <dt className="text-sm text-gray-400">{label}</dt>
+            <dd className={`text-sm font-semibold tabular-nums ${color}`}>{value}</dd>
+          </div>
+        ))}
       </dl>
     </section>
   );
@@ -150,54 +141,48 @@ export default function Status() {
   const isOnline = status?.online ?? false;
 
   return (
-    <div className="page-container mx-auto max-w-[1000px] px-4 pb-12 pt-28 sm:pt-32">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="mb-12 text-center"
-      >
-        <h1 className="mb-4 text-balance text-[clamp(2rem,1.4rem+2.5vw,3rem)] font-black tracking-tight text-white">
-          {t('status.title')}
-        </h1>
-        <p className="mx-auto max-w-[60ch] text-pretty text-base text-slate-300">
-          {t('status.subtitle')}
-        </p>
-      </motion.div>
+    <div>
+      <PageHeader
+        title={t('status.title')}
+        accent={t('status.title_accent')}
+        subtitle={t('status.subtitle')}
+      />
 
-      {/* Main Status Card */}
-      <ServerStatusCard status={status} serverIp={SERVER_ADDRESS} />
+      <div className={`${PAGE_WIDTH} ${ASIDE_GRID} py-14 md:py-20`}>
+        <div>
+          <img
+            src="/images/server_icon.png"
+            alt=""
+            width={208}
+            height={208}
+            className="size-40 rounded-2xl object-cover lg:size-52"
+          />
+        </div>
 
-      {isError && <LoadError message={t('status.fetch_error')} onRetry={() => void refetch()} />}
+        <div className="min-w-0 space-y-10">
+          <ServerStatusCard status={status} serverIp={SERVER_ADDRESS} />
 
-      {/* Players Grid */}
-      <AnimatePresence>
-        {isOnline && (
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2"
-          >
-            <StatusPlayers players={status?.players} t={t} />
-            <StatusTechInfo latency={status?.latency} t={t} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+          {isError && (
+            <LoadError message={t('status.fetch_error')} onRetry={() => void refetch()} />
+          )}
 
-      {!isOnline && !isError && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="mt-6 rounded-xl border border-red-500/35 bg-red-500/10 p-8 text-center"
-        >
-          <h2 className="mb-2 text-balance text-xl font-bold text-red-300">
-            {t('status.offline_title')}
-          </h2>
-          <p className="mx-auto max-w-[55ch] text-pretty text-slate-300">
-            {t('status.offline_desc')}
-          </p>
-        </motion.div>
-      )}
+          {isOnline && (
+            <div className="grid gap-10 md:grid-cols-2">
+              <StatusPlayers players={status?.players} t={t} />
+              <StatusTechInfo latency={status?.latency} t={t} />
+            </div>
+          )}
+
+          {!isOnline && !isError && (
+            <div className={`${NOTICE} border-red-400/70`}>
+              <h2 className="text-lg font-semibold text-red-400">{t('status.offline_title')}</h2>
+              <p className="mt-2 max-w-[65ch] text-pretty text-base text-gray-200">
+                {t('status.offline_desc')}
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }

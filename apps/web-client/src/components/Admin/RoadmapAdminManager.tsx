@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Gift, Save, RefreshCw } from 'lucide-react';
+import { LoadingRegion, RowBones } from '../Skeletons/SkeletonBlocks';
+import { Gift, Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   roadmapConfigResponseSchema,
@@ -79,15 +80,11 @@ export default function RoadmapAdminManager() {
 
   if (loading) {
     return (
-      <div style={{ padding: 40, textAlign: 'center', color: '#2DD4BF' }}>
-        <RefreshCw
-          className="animate-spin"
-          size={32}
-          style={{ margin: '0 auto 12px' }}
-          aria-hidden="true"
-        />
-        {t('admin.roadmap.loading', 'Cargando Gestor de Recompensas del Roadmap...')}
-      </div>
+      <LoadingRegion
+        label={t('admin.roadmap.loading', 'Cargando Gestor de Recompensas del Roadmap...')}
+      >
+        <RowBones />
+      </LoadingRegion>
     );
   }
 

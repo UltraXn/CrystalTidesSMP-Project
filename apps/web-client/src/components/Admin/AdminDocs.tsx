@@ -1,3 +1,4 @@
+import { LoadingRegion, TextBones } from '../Skeletons/SkeletonBlocks';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   LucideIcon,
@@ -648,7 +649,11 @@ export default function AdminDocs({ mockDocs }: AdminDocsProps = {}) {
   };
 
   if (loading) {
-    return <div style={{ color: '#cbd5e1', padding: '2rem' }}>{t('admin.docs.loading')}</div>;
+    return (
+      <LoadingRegion label={t('admin.docs.loading')}>
+        <TextBones lines={9} />
+      </LoadingRegion>
+    );
   }
 
   return (
