@@ -125,7 +125,8 @@ function getLocalizedText(language: string, defaultText: string, englishText?: s
 }
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>?/g, '');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.body.textContent ?? '';
 }
 
 async function fetchActivePoll(apiUrl: string): Promise<Poll | null> {
