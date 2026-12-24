@@ -3066,32 +3066,32 @@
   },
   "launcher_page": {
     "seo_title": "Launcher Lite | Download the official CrystalTides SMP launcher",
-    "seo_desc": "Download CrystalTides Launcher Lite: install the modpack, keep it up to date and join the server in one click. Opens in 0.6 s and uses under 40 MB of RAM.",
+    "seo_desc": "Download CrystalTides Launcher Lite for Windows: a 15 MB file that sets up Java, NeoForge and the server mods so you can join CrystalTides SMP.",
     "hero": {
       "eyebrow": "Launcher Lite · v{{version}}",
-      "title": "Join CrystalTides in a single click",
-      "subtitle": "Install the modpack, keep it up to date and connect to the server without setting anything up. Light, fast and free.",
+      "title": "Play CrystalTides with nothing to set up",
+      "subtitle": "Press Play and it prepares Java, NeoForge and the server mods, and leaves CrystalTides in your multiplayer list. Free.",
       "cta_primary": "Download for Windows",
       "cta_secondary": "Other platforms",
       "meta": "Windows 10/11 · macOS and Linux coming soon · Free",
       "shot_alt": "CrystalTides Launcher Lite home screen",
-      "title_accent": "a single click"
+      "title_accent": "nothing to set up"
     },
     "trust": {
       "checksums": "SHA-256 checksums published with every release",
       "microsoft": "Official Microsoft sign-in",
-      "updates": "Automatic updates"
+      "updates": "Tells you when a new version is out"
     },
     "benefits": {
       "eyebrow": "Why use it",
       "title": "Everything you need to play, nothing more",
-      "fast_title": "Opens in 0.6 seconds",
-      "fast_body": "No endless loading screens: the launcher is ready before you've even sat down.",
-      "sync_title": "Mods always up to date",
-      "sync_body": "It compares your folder with the server's and downloads only what changed. No reinstalling.",
-      "light_title": "Genuinely lightweight",
-      "light_body": "It uses under 40 MB of RAM at idle, leaving the memory for Minecraft.",
-      "title_accent": "nothing more"
+      "sync_title": "Downloads only what is missing",
+      "sync_body": "When you press Play it compares your mods with the server's, downloads the ones you don't have and checks that each file arrived intact.",
+      "title_accent": "nothing more",
+      "size_title": "A single 15 MB file",
+      "size_body": "It uses the web engine Windows already has instead of bundling a whole browser.",
+      "java_title": "Java included",
+      "java_body": "If you don't have the version Minecraft needs, it downloads it and uses it only for the game."
     },
     "gallery": {
       "eyebrow": "Take a look",
@@ -3106,15 +3106,15 @@
     },
     "performance": {
       "eyebrow": "Performance",
-      "title": "Fast even on modest hardware",
-      "subtitle": "It's built with native technology instead of a bundled browser, so it starts instantly and barely uses any memory.",
-      "startup_value": "0.6 s",
-      "startup_label": "to open the launcher",
-      "ram_value": "< 40 MB",
-      "ram_label": "of RAM at idle",
-      "data_value": "95%",
-      "data_label": "less data on every update",
-      "title_accent": "modest hardware"
+      "title": "What you will download, with no surprises",
+      "subtitle": "Figures for version {{version}} and the server's official mods. All the mods are downloaded the first time; after that, only the ones that change.",
+      "title_accent": "no surprises",
+      "installer_value": "15 MB",
+      "installer_label": "installer size",
+      "mods_value": "184",
+      "mods_label": "official mods",
+      "modpack_value": "427 MB",
+      "modpack_label": "for all the mods"
     },
     "requirements": {
       "title": "System requirements",
@@ -3127,8 +3127,8 @@
       "label_format": "Format",
       "label_libraries": "Libraries",
       "windows_system": "Windows 10 / 11 (64-bit)",
-      "windows_ram": "4 GB (8 GB recommended)",
-      "storage_value": "250 MB free",
+      "windows_ram": "8 GB (16 GB recommended)",
+      "storage_value": "2 GB free",
       "macos_system": "macOS 11 Big Sur or later",
       "macos_processor": "Apple Silicon and Intel",
       "linux_distros": "Ubuntu 20.04+, Debian 11+, Arch, Fedora",
@@ -3145,7 +3145,7 @@
       "version_note": "Version {{version}} ·",
       "release_notes": "See release notes",
       "windows_format": ".exe · 64-bit",
-      "windows_desc": "Includes automatic background updates.",
+      "windows_desc": "It tells you when a new version is out, and installs it if you accept.",
       "windows_cta": "Download",
       "macos_format": ".dmg · Universal",
       "macos_desc": "For Macs with Apple Silicon and Intel. We're working on it.",
@@ -3164,16 +3164,16 @@
       "java_q": "Do I need Java installed?",
       "java_a": "No. If you don't have it, the launcher automatically downloads the right version (Java 21) and uses it only for the game.",
       "mods_q": "Can I add my own mods?",
-      "mods_a": "Yes. You can enable, disable or drag your own mods, shaders and resource packs into each profile.",
+      "mods_a": "Yes. Open each profile's mods folder to add your own, and enable, disable or delete them from the launcher.",
       "updates_q": "How do the server's mods get updated?",
-      "updates_a": "When you open it, it compares your files with the server's and downloads only what changed, in seconds.",
-      "memory_q": "Why does it use so little memory?",
-      "memory_a": "It uses the web engine your system already has instead of bundling a whole browser. That keeps it under 40 MB.",
-      "title_accent": "questions?"
+      "updates_a": "When you press Play, it compares your mods with the server's and downloads only the ones that changed.",
+      "title_accent": "questions?",
+      "size_q": "Why is it so small?",
+      "size_a": "It uses the web engine Windows already has instead of bundling a whole browser. What takes up space is Minecraft and its mods: set aside about 2 GB."
     },
     "cta": {
       "title": "Ready to play?",
-      "subtitle": "Download the launcher, sign in with your Microsoft account and join the server in under a minute.",
+      "subtitle": "Download the launcher, sign in and press Play. The first time takes longer, because it downloads Minecraft and the mods.",
       "primary": "Download for Windows",
       "discord": "Join the Discord",
       "title_accent": "play?"

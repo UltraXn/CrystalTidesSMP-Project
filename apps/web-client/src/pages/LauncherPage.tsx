@@ -49,7 +49,7 @@ const REQUIREMENT_ROWS: Record<PlatformId, readonly (readonly [string, string])[
 };
 
 const PLATFORMS: readonly PlatformId[] = ['windows', 'macos', 'linux'];
-const FAQ_IDS = ['security', 'java', 'mods', 'updates', 'memory'] as const;
+const FAQ_IDS = ['security', 'java', 'mods', 'updates', 'size'] as const;
 
 function SectionHeader({
   title,
@@ -158,9 +158,9 @@ function TrustStrip() {
 function BenefitsSection() {
   const { t } = useTranslation();
   const benefits = [
-    ['i.', 'fast'],
+    ['i.', 'size'],
     ['ii.', 'sync'],
-    ['iii.', 'light'],
+    ['iii.', 'java'],
   ];
   return (
     <section className={BAND_CLASS}>
@@ -256,14 +256,15 @@ function PlatformRequirements({ platform }: Readonly<{ platform: PlatformId }>) 
 
 function PerformanceSection() {
   const { t } = useTranslation();
-  const stats = ['startup', 'ram', 'data'];
+  // Installer of LAUNCHER_VERSION and the official mods as of 2026-12-23: check on each release.
+  const stats = ['installer', 'mods', 'modpack'];
   return (
     <section className={BAND_CLASS}>
       <div className={BAND_INNER_CLASS}>
         <SectionHeader
           title={t('launcher_page.performance.title')}
           accent={t('launcher_page.performance.title_accent')}
-          subtitle={t('launcher_page.performance.subtitle')}
+          subtitle={t('launcher_page.performance.subtitle', { version: LAUNCHER_VERSION })}
         />
         <dl className="border-white/8 max-md:divide-white/8 mt-16 grid border-y max-md:divide-y md:grid-cols-3">
           {stats.map((key) => (
