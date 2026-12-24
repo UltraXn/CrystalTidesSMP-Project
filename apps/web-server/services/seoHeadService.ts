@@ -183,7 +183,10 @@ const DYNAMIC_PAGES: [RegExp, (key: string, lang: SeoLang) => Promise<SeoHead | 
 /** Path of the address bar, decoded and without its final slash. Null when it is malformed. */
 function normalizePath(rawPath: string): string | null {
   try {
-    return decodeURIComponent(rawPath).replace(/\/+$/, '') || '/';
+    const path = decodeURIComponent(rawPath);
+    let end = path.length;
+    while (path[end - 1] === '/') end--;
+    return path.slice(0, end) || '/';
   } catch {
     return null;
   }
