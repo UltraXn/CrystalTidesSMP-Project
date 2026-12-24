@@ -103,5 +103,6 @@ export * from './schemas/index.js';
 export * from './types/database.js';
 export * from './env.js';
 export * from './security.js';
+export * from './language.js';
 export * from './forum.js';
 export * from './minecraft.js';
