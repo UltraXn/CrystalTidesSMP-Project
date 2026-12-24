@@ -27,6 +27,7 @@ export const API_ERROR_CODES = {
   INSUFFICIENT_PERMISSIONS: 'INSUFFICIENT_PERMISSIONS',
   SECOND_FACTOR_REQUIRED: '2FA_REQUIRED',
   ENROLMENT_REQUIRED: '2FA_ENROLLMENT_REQUIRED',
+  FOREIGN_SITE: 'FOREIGN_SITE',
 } as const;
 
 /** Codes for the older error shapes, which carry only text. */
@@ -42,9 +43,11 @@ const STATUS_CODES: Readonly<Record<number, string>> = {
 // The role check answers "Insufficent permissions" (sic), without a code. The cross-site
 // guard uses the same status and shape, so only the text tells them apart.
 const ROLE_DENIAL = /^insuffic/i;
+const CROSS_SITE_DENIAL = /^cross-site/i;
 
 function codeFromStatus(status: number, message: string): string {
   if (status === 403 && ROLE_DENIAL.test(message)) return API_ERROR_CODES.INSUFFICIENT_PERMISSIONS;
+  if (status === 403 && CROSS_SITE_DENIAL.test(message)) return API_ERROR_CODES.FOREIGN_SITE;
   return STATUS_CODES[status] ?? (status >= 500 ? 'INTERNAL_ERROR' : 'UNKNOWN_ERROR');
 }
 
@@ -97,6 +100,7 @@ export const API_ERROR_KEYS: Readonly<Record<string, string>> = {
   AUTH_UNEXPECTED: 'api_errors.unavailable',
   INSUFFICIENT_PERMISSIONS: 'api_errors.insufficient_permissions',
   FORBIDDEN: 'api_errors.forbidden',
+  FOREIGN_SITE: 'api_errors.foreign_site',
   '2FA_REQUIRED': 'api_errors.second_factor_required',
   '2FA_ENROLLMENT_REQUIRED': 'api_errors.second_factor_not_enabled',
   '2FA_NOT_ENABLED': 'api_errors.second_factor_not_enabled',

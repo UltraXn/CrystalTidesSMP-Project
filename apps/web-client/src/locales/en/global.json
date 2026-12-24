@@ -3376,6 +3376,7 @@
     "session_changed": "The session changed while this was loading. Try again.",
     "unauthorized": "Your session has expired. Sign in again.",
     "insufficient_permissions": "Your account does not have permission to do this.",
+    "foreign_site": "The server only accepts changes from the official website. Go to crystaltidessmp.net and try there.",
     "forbidden": "You cannot perform this action.",
     "second_factor_required": "Verify your second factor (2FA) to continue. If you do not have one yet, enable it in your account.",
     "second_factor_not_enabled": "Your account does not have the second factor (2FA) enabled.",

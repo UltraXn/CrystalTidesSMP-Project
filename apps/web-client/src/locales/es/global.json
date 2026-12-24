@@ -3376,6 +3376,7 @@
     "session_changed": "La sesión cambió mientras se cargaba. Inténtalo de nuevo.",
     "unauthorized": "Tu sesión ha caducado. Vuelve a iniciar sesión.",
     "insufficient_permissions": "Tu cuenta no tiene permiso para hacer esto.",
+    "foreign_site": "El servidor solo acepta cambios desde la web oficial. Entra en crystaltidessmp.net e inténtalo ahí.",
     "forbidden": "No puedes realizar esta acción.",
     "second_factor_required": "Verifica tu segundo factor (2FA) para continuar. Si aún no lo tienes, actívalo en tu cuenta.",
     "second_factor_not_enabled": "Tu cuenta no tiene activado el segundo factor (2FA).",

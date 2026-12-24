@@ -95,7 +95,7 @@ describe('apiRequest', () => {
     [401, { success: false, error: { code: 'AUTH_ERROR', message: 'x' } }, 'AUTH_ERROR'],
     [403, { success: false, error: { code: '2FA_REQUIRED', message: 'x' } }, '2FA_REQUIRED'],
     [403, { error: 'Insufficent permissions' }, 'INSUFFICIENT_PERMISSIONS'],
-    [403, { error: 'Cross-site request blocked' }, 'FORBIDDEN'],
+    [403, { error: 'Cross-site request blocked' }, 'FOREIGN_SITE'],
     [503, { success: false, error: { code: 'AUTH_UNEXPECTED', message: 'x' } }, 'AUTH_UNEXPECTED'],
     [502, '<html>Bad gateway</html>', 'INTERNAL_ERROR'],
     [400, { message: 'No file uploaded.' }, 'INVALID_REQUEST'],
