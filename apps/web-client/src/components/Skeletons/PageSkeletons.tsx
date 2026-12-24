@@ -132,13 +132,15 @@ export function AccountSkeleton() {
 
 export function GachaSkeleton() {
   return (
-    <LoadingRegion className="max-w-360 mx-auto w-full px-6 pb-12 pt-28">
-      <SkeletonBone className="mx-auto h-12 w-72 rounded-xl" />
-      <div className="min-[68.75rem]:grid-cols-[minmax(0,1fr)_390px] mt-10 grid gap-10">
-        <SkeletonBone className="h-140 rounded-3xl" />
-        <div className="space-y-6">
-          <SkeletonBone className="h-72 rounded-3xl" />
-          <SkeletonBone className="h-60 rounded-3xl" />
+    <LoadingRegion className={`${PAGE_WIDTH} lg:px-28! xl:px-36! pb-32 pt-28 md:pt-32`}>
+      <SkeletonBone className="h-14 w-72 max-w-full rounded-xl" />
+      <SkeletonBone className="mt-4 h-5 w-full max-w-lg rounded-lg" />
+      <div className="mt-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-6">
+        <SkeletonBone className="h-72 rounded-3xl md:h-auto" />
+        <div className="space-y-4">
+          <SkeletonBone className="h-28 rounded-2xl" />
+          <SkeletonBone className="h-90 rounded-3xl" />
+          <SkeletonBone className="h-16 rounded-xl" />
         </div>
       </div>
     </LoadingRegion>
@@ -353,7 +355,7 @@ export function RankingRowsSkeleton() {
     <LoadingRegion>
       <div className="mb-10 grid gap-4 md:grid-cols-3">
         {[1, 2, 3].map((i) => (
-          <SkeletonBone key={i} className="h-52 rounded-3xl" />
+          <SkeletonBone key={i} className="h-72 rounded-3xl" />
         ))}
       </div>
       <TableBones />

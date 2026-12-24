@@ -1,86 +1,70 @@
 import { GACHA_TIERS as SHARED_TIERS } from '@crystaltides/shared';
-import type { GachaTier } from './types';
+import type { GachaTier, Rarity } from './types';
 
 export { SHARED_TIERS };
 
-const COIN_IMAGES: Record<string, string> = {
-  bronze: '/images/killucoins/coin_cobre.webp',
-  silver: '/images/killucoins/coin_plata.webp',
-  gold: '/images/killucoins/coin_oro.webp',
-  emerald: '/images/killucoins/coin_esmeralda.webp',
-  diamond: '/images/killucoins/coin_diamante.webp',
-  iridium: '/images/killucoins/coin_iridium.webp',
+const RARITY_ORDER: Rarity[] = ['mythic', 'legendary', 'epic', 'rare', 'common'];
+
+/** Pixel art in `/images/items/` of the prizes that come without their own image. */
+const ITEM_IMAGES: Record<string, string> = {
+  b_coal: 'Coal_JE4_BE3.png',
+  b_copper: 'Raw_Copper_JE3_BE2.png',
+  b_torch: 'Torch.webp',
+  b_steak: 'Steak_JE4_BE3.png',
+  b_speed: 'Potion_of_Swiftness_JE3.png',
+  s_iron: 'Iron_Ingot_JE3_BE2.png',
+  s_lapis: 'Lapis_Lazuli_JE2_BE2.png',
+  s_carrot: 'Golden_Carrot_JE4_BE2.png',
+  s_gold: 'Gold_Ingot_JE4_BE2.webp',
+  s_upgrade: 'Netherite_Upgrade_Smithing_Template_JE1_BE1.png',
+  s_pick: 'Iron_Pickaxe_JE3_BE2.png',
+  s_shield: 'Shield_JE2_BE1.webp',
+  s_bucket: 'Water_Bucket_JE2_BE2.png',
+  g_gold: 'Gold_Ingot_JE4_BE2.webp',
+  g_diamond: 'Diamond_JE3_BE3.png',
+  g_pigstep: 'Music_Disc_Pigstep_JE1_BE1.png',
+  g_wither: 'Wither_Skeleton_Skull_(S)_JE2.png',
+  g_iblock: 'Bloque_hierro.webp',
+  g_totem: 'Totem_of_Undying_JE2_BE2.png',
+  g_apple: 'Golden_Apple_JE2_BE2.png',
+  g_saddle: 'Saddle_JE2_BE2.png',
+  e_sniffer: 'Sniffer_Egg_(item)_JE1_BE1.png',
+  e_emerald: 'Emerald_JE3_BE3.png',
+  e_dblock: 'Block_of_Diamond_JE5_BE3.webp',
+  e_gblock: 'Gold_block.webp',
+  e_mending: 'enchanted_book.webp',
+  e_beacon: 'Beacon_JE6_BE2.webp',
+  e_shulker_s: 'Shulker_Shell_JE2_BE2.png',
+  d_heavy: 'Heavy_Core_JE1_BE1.png',
+  d_notch: 'Enchanted_Golden_Apple_JE2_BE2.webp',
+  d_head: 'Dragon_Head_(S)_JE1.png',
+  d_silence: 'Silence_Armor_Trim_Smithing_Template_JE1_BE1.png',
+  d_dblocks: 'Block_of_Diamond_JE5_BE3.webp',
+  d_scrap: 'Netherite_Scrap_JE2_BE1.png',
+  d_eblocks: 'Bloque_Esmeralda.webp',
+  d_elytra: 'Elytra_JE2_BE2.png',
+  d_shulker_b: 'Caja_de_shulker.webp',
+  i_ingot: 'Netherite_Ingot_JE1_BE2.png',
+  i_scraps: 'Netherite_Scrap_JE2_BE1.png',
+  i_nblock: 'Block_of_Netherite_JE1_BE1.webp',
+  i_trident: 'Trident_(item).png',
+  i_star: 'Nether_Star.webp',
+  i_armor: 'Netherite_Chestplate_JE2_BE1.png',
 };
 
-const ITEM_FILENAME_MAP: Record<string, string> = {
-  carbón: 'Coal_JE4_BE3.png',
-  cobre: 'Raw_Copper_JE3_BE2.png',
-  hierro: 'Iron_Ingot_JE3_BE2.png',
-  oro: 'Gold_Ingot_JE4_BE2.webp',
-  diamante: 'Diamond_JE3_BE3.png',
-  esmeraldas: 'Emerald_JE3_BE3.png',
-  esmeralda: 'Emerald_JE3_BE3.png',
-  'netherite lingote': 'Netherite_Ingot_JE1_BE2.png',
-  elytra: 'Elytra_JE2_BE2.png',
-  totem: 'Totem_of_Undying_JE2_BE2.png',
-  mending: 'enchanted_book.webp',
-  'manzana dorada': 'Golden_Apple_JE2_BE2.png',
-  'pico hierro': 'Iron_Pickaxe_JE3_BE2.png',
-  antorchas: 'Torch.webp',
-  filetes: 'Steak_JE4_BE3.png',
-  lapislázuli: 'Lapis_Lazuli_JE2_BE2.png',
-  escudo: 'Shield_JE2_BE1.webp',
-  'cubo agua': 'Water_Bucket_JE2_BE2.png',
-  'bloque hierro': 'Bloque_hierro.webp',
-  montura: 'Saddle_JE2_BE2.png',
-  'bloque diamante': 'Block_of_Diamond_JE5_BE3.webp',
-  'bloque oro': 'Gold_block.webp',
-  beacon: 'Beacon_JE6_BE2.webp',
-  'caparazón shulker': 'Shulker_Shell_JE2_BE2.png',
-  'netherite scrap': 'Netherite_Scrap_JE2_BE1.png',
-  'bloque esmeralda': 'Bloque_Esmeralda.webp',
-  'caja shulker': 'Caja_de_shulker.webp',
-  'bloque netherite': 'Block_of_Netherite_JE1_BE1.webp',
-  tridente: 'Trident_(item).png',
-  'estrella nether': 'Nether_Star.webp',
-  velocidad: 'Potion_of_Swiftness_JE3.png',
-  'pechera netherite': 'Netherite_Chestplate_JE2_BE1.png',
-  'armadura netherite': 'Netherite_Chestplate_JE2_BE1.png',
-  silencio: 'Silence_Armor_Trim_Smithing_Template_JE1_BE1.png',
-  'mejora netherite': 'Netherite_Upgrade_Smithing_Template_JE1_BE1.png',
-  pigstep: 'Music_Disc_Pigstep_JE1_BE1.png',
-  wither: 'Wither_Skeleton_Skull_(S)_JE2.png',
-  'cabeza dragon': 'Dragon_Head_(S)_JE1.png',
-  sniffer: 'Sniffer_Egg_(item)_JE1_BE1.png',
-  'heavy core': 'Heavy_Core_JE1_BE1.png',
-  notch: 'Enchanted_Golden_Apple_JE2_BE2.webp',
-  zanahoria: 'Golden_Carrot_JE4_BE2.png',
-};
+const REWARD_IMAGES = new Map(
+  SHARED_TIERS.flatMap((tier) => tier.rewards).map((reward) => {
+    const file = ITEM_IMAGES[reward.id];
+    return [reward.id, reward.image_url ?? (file ? `/images/items/${file}` : null)] as const;
+  }),
+);
 
-const getKillucoinImage = (nameLower: string): string => {
-  if (nameLower.includes('250.000')) return COIN_IMAGES.diamond;
-  if (nameLower.includes('2.500.000')) return COIN_IMAGES.iridium;
-  if (nameLower.includes('25.000')) return COIN_IMAGES.emerald;
-  if (nameLower.includes('2.500')) return COIN_IMAGES.gold;
-  if (nameLower.includes('250')) return COIN_IMAGES.silver;
-  return COIN_IMAGES.bronze;
-};
+/** Id of the prize without the suffix that tells its copies in the reels apart. */
+export const baseRewardId = (id = ''): string => id.replace(/-slot-.*$/, '');
 
-const getItemImg = (name: string): string | null => {
-  const n = name.toLowerCase();
-
-  if (n.includes('xp')) return '/images/xp_bottle.webp';
-
-  if (n.includes('killucoins') || n.includes(' kc')) {
-    return getKillucoinImage(n);
-  }
-
-  for (const [key, filename] of Object.entries(ITEM_FILENAME_MAP)) {
-    if (n.includes(key)) return `/images/items/${filename}`;
-  }
-
-  return null;
-};
+/** Image of a prize by its id. Prizes this page does not know keep the one from the server. */
+export const getRewardImage = (id?: string, imageUrl?: string | null): string | null =>
+  REWARD_IMAGES.get(baseRewardId(id)) ?? imageUrl ?? null;
 
 /** Loss / miss reward (no prize). */
 export const isLossReward = (item: {
@@ -101,131 +85,35 @@ export const isLossReward = (item: {
   );
 };
 
-const FAILSAFE_PATTERNS: ReadonlyArray<readonly [string, string]> = [
-  ['xp', '/images/items/xp_bottle.webp'],
-  ['capa', '/images/items/Elytra_JE2_BE2.png'],
-  ['elytra', '/images/items/Elytra_JE2_BE2.png'],
-  ['estrella nether', '/images/items/Nether_Star.webp'],
-  ['mending', '/images/items/enchanted_book.webp'],
-  ['silencio', '/images/items/Silence_Armor_Trim_Smithing_Template_JE1_BE1.png'],
-  ['heavy core', '/images/items/Heavy_Core_JE1_BE1.png'],
-  ['sniffer', '/images/items/Sniffer_Egg_(item)_JE1_BE1.png'],
-  ['pigstep', '/images/items/Music_Disc_Pigstep_JE1_BE1.png'],
-  ['wither', '/images/items/Wither_Skeleton_Skull_(S)_JE2.png'],
-  ['notch', '/images/items/Enchanted_Golden_Apple_JE2_BE2.webp'],
-  ['escudo', '/images/items/Shield_JE2_BE1.webp'],
-  ['mejora netherite', '/images/items/Netherite_Upgrade_Smithing_Template_JE1_BE1.png'],
-  ['zanahoria oro', '/images/items/Golden_Carrot_JE4_BE2.png'],
-  ['carbón', '/images/items/Coal_JE4_BE3.png'],
-  ['cobre', '/images/items/Raw_Copper_JE3_BE2.png'],
-];
-
-const KILLUCOIN_TIERS: ReadonlyArray<readonly [string, string]> = [
-  ['2.500.000', COIN_IMAGES.iridium],
-  ['250.000', COIN_IMAGES.diamond],
-  ['25.000', COIN_IMAGES.emerald],
-  ['2.500', COIN_IMAGES.gold],
-  ['250', COIN_IMAGES.silver],
-];
-
-export function getGachaFailsafeImage(name: string): string | null {
-  const n = name.toLowerCase();
-  if (n.includes('killucoins') || n.includes(' kc')) {
-    for (const [amt, coin] of KILLUCOIN_TIERS) {
-      if (n.includes(amt)) return coin;
-    }
-    return COIN_IMAGES.bronze;
-  }
-  for (const [key, path] of FAILSAFE_PATTERNS) {
-    if (n.includes(key)) return path;
-  }
-  return null;
+export interface PrizeOdds {
+  id: string;
+  name: string;
+  rarity: Rarity;
+  image: string | null;
+  isLoss: boolean;
+  /** Chance of getting it in one spin, from 0 to 100. */
+  pct: number;
 }
 
-/** Prefer explicit image_url, otherwise map by reward name. */
-export const resolveRewardImage = (name: string, imageUrl?: string | null): string | null => {
-  if (imageUrl) return imageUrl;
-  if (isLossReward({ name })) return null;
-  return getItemImg(name);
-};
-
-interface RarityRateReward {
-  id?: string;
-  name?: string;
-  rarity: string;
-  chance: number;
-  value?: string | number;
-}
-
-const getBucketKey = (r: RarityRateReward): string => {
-  if (
-    r.id?.endsWith('_loss') ||
-    (typeof r.name === 'string' && (r.name.includes('PRÓXIMA') || r.name.includes('TRY AGAIN'))) ||
-    r.value === 0 ||
-    r.value === '0'
-  ) {
-    return 'miss';
-  }
-  return r.rarity;
-};
-
-/** Aggregate real weighted rates for the rates panel (matches server selectWeightedReward). */
-export const computeRarityRates = (
-  rewards: RarityRateReward[],
-): { key: string; label: string; pct: number }[] => {
-  const labels: Record<string, string> = {
-    miss: 'Sin premio',
-    mythic: 'Mítico',
-    legendary: 'Legendario',
-    epic: 'Épico',
-    rare: 'Raro',
-    common: 'Común',
-  };
-  const order = ['miss', 'mythic', 'legendary', 'epic', 'rare', 'common'] as const;
-
-  const totals: Record<string, number> = {};
-  let sum = 0;
-  for (const r of rewards) {
-    const key = getBucketKey(r);
-    totals[key] = (totals[key] || 0) + r.chance;
-    sum += r.chance;
-  }
-
-  if (sum <= 0) {
-    return order.reduce<Array<{ key: string; label: string; pct: number }>>((acc, key) => {
-      if (key !== 'miss') {
-        acc.push({ key, label: labels[key], pct: 0 });
-      }
-      return acc;
-    }, []);
-  }
-
-  // Largest-remainder so displayed ints always sum to 100
-  const raw = order.map((key) => {
-    const exact = ((totals[key] || 0) / sum) * 100;
-    return {
-      key,
-      label: labels[key],
-      exact,
-      pct: Math.floor(exact),
-      frac: exact - Math.floor(exact),
-    };
-  });
-  let leftover = 100 - raw.reduce((acc, row) => acc + row.pct, 0);
-  raw
-    .toSorted((a, b) => b.frac - a.frac)
-    .forEach((row) => {
-      if (leftover <= 0) return;
-      row.pct += 1;
-      leftover -= 1;
-    });
-
-  return raw.reduce<Array<{ key: string; label: string; pct: number }>>((acc, row) => {
-    if ((totals[row.key] || 0) > 0) {
-      acc.push({ key: row.key, label: row.label, pct: row.pct });
-    }
-    return acc;
-  }, []);
+/** Real odds of every prize, with the same weights as the server, from rarest to most common. */
+export const getPrizeOdds = (tierId: string): PrizeOdds[] => {
+  const rewards = SHARED_TIERS.find((tier) => tier.id === tierId)?.rewards ?? [];
+  const total = rewards.reduce((sum, reward) => sum + reward.chance, 0);
+  return rewards
+    .map((reward) => ({
+      id: reward.id,
+      name: reward.name,
+      rarity: reward.rarity,
+      image: getRewardImage(reward.id),
+      isLoss: isLossReward(reward),
+      pct: (reward.chance / total) * 100,
+    }))
+    .toSorted(
+      (a, b) =>
+        Number(a.isLoss) - Number(b.isLoss) ||
+        RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) ||
+        a.pct - b.pct,
+    );
 };
 
 export const DISPLAY_GACHA_TIERS: GachaTier[] = SHARED_TIERS.map((tier) => ({
@@ -239,7 +127,7 @@ export const DISPLAY_GACHA_TIERS: GachaTier[] = SHARED_TIERS.map((tier) => ({
     name: reward.name,
     rarity: reward.rarity,
     color: reward.color ?? '#ffffff',
-    image_url: reward.image_url ?? getItemImg(reward.name),
+    image_url: getRewardImage(reward.id),
   })),
 }));
 

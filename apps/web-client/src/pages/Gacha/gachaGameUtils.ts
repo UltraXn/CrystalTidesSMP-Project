@@ -1,5 +1,4 @@
-import React from 'react';
-import { Star, Sparkles, Gem, Trophy, Crown } from 'lucide-react';
+import type React from 'react';
 import { gsap } from 'gsap';
 import { User } from '@supabase/supabase-js';
 import { GACHA_SPIN_TARGET_INDEX } from '../../components/Gacha/gachaSpinSync';
@@ -25,19 +24,14 @@ export const CONSTANTS = {
 
 export const RARITY_COLORS: Record<string, string> = {
   common: '#b0c3d9',
-  rare: '#0070dd',
-  epic: '#a335ee',
-  legendary: '#ff8000',
-  mythic: '#ffcc00',
+  rare: '#6bb2ff',
+  epic: '#c99bff',
+  legendary: '#ffa552',
+  mythic: '#ffd84d',
 };
 
-export const RARITY_ICONS: Record<string, React.ElementType> = {
-  common: Star,
-  rare: Sparkles,
-  epic: Gem,
-  legendary: Trophy,
-  mythic: Crown,
-};
+/** Height in px of each prize in the reels. The spin distance depends on it. */
+export const REEL_ROW_HEIGHT = 120;
 
 export const EVENT_ONLY_TIERS = new Set<string>([CONSTANTS.TIER_ULTRA]);
 
@@ -198,9 +192,11 @@ export function canPerformRoll({
 export async function playSpinSequence(
   results: MappedGachaResult[],
   runSingleSpin: (item: MappedGachaResult, isBulk: boolean) => Promise<void>,
+  isSkipped: () => boolean,
 ): Promise<void> {
   const isBulk = results.length > 1;
   for (let i = 0; i < results.length; i++) {
+    if (isSkipped()) return;
     await runSingleSpin(results[i], isBulk);
     if (i < results.length - 1) {
       await new Promise((r) => setTimeout(r, 100));
@@ -274,15 +270,6 @@ export async function postRollRequest(
   return result;
 }
 
-export function triggerCelebration(
-  setIsCelebrating: (v: boolean) => void,
-  onComplete?: () => void,
-) {
-  setIsCelebrating(true);
-  window.setTimeout(() => setIsCelebrating(false), 2200);
-  onComplete?.();
-}
-
 export function runSpinTimeline(
   reelRefs: React.RefObject<HTMLDivElement | null>[],
   durations: readonly number[],
@@ -290,7 +277,7 @@ export function runSpinTimeline(
   ease: string,
   onComplete: () => void,
 ) {
-  const reelH = GACHA_SPIN_TARGET_INDEX * 160;
+  const reelH = GACHA_SPIN_TARGET_INDEX * REEL_ROW_HEIGHT;
   const tl = gsap.timeline({ onComplete });
   const baseDuration = durations[0];
   const stagger = isBulk ? 0.2 : 1;
@@ -309,4 +296,5 @@ export function runSpinTimeline(
       0,
     );
   });
+  return tl;
 }

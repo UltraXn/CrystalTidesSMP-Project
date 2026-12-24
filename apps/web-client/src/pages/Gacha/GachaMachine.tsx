@@ -1,110 +1,59 @@
 import React from 'react';
-import { Star } from 'lucide-react';
-import {
-  GachaReward,
-  MappedGachaResult,
-  GachaTier,
-  TIER_CLASS_MAP,
-  RARITY_CLASS_MAP,
-} from './types';
-import { isLossReward, resolveRewardImage } from './gachaDisplayUtils';
+import { useTranslation } from 'react-i18next';
+import type { GachaReward, MappedGachaResult } from './types';
+import { isLossReward } from './gachaDisplayUtils';
+import { REEL_ROW_HEIGHT } from './gachaGameUtils';
+import { rewardName } from './gachaText';
+import { RewardImage } from './RewardImage';
 
 interface GachaMachineProps {
   reelItemsSet: (GachaReward | MappedGachaResult)[][];
   reelRefs: React.RefObject<HTMLDivElement | null>[];
-  isOpening: boolean;
-  RARITY_ICONS: Record<string, React.ElementType>;
-  selectedTier: GachaTier;
+  machineName: string;
 }
 
-const LED_KEYS = ['led-0', 'led-1', 'led-2', 'led-3', 'led-4', 'led-5', 'led-6', 'led-7'] as const;
-const REEL_COLUMN_KEYS = ['reel-left', 'reel-mid', 'reel-right'] as const;
+const REEL_KEYS = ['left', 'middle', 'right'];
 
-export const GachaMachine: React.FC<Readonly<GachaMachineProps>> = ({
+export const GachaMachine = React.memo(function GachaMachine({
   reelItemsSet,
   reelRefs,
-  isOpening,
-  RARITY_ICONS,
-  selectedTier,
-}) => {
-  const tierClass = TIER_CLASS_MAP[selectedTier.id] || 'tier-1';
+  machineName,
+}: Readonly<GachaMachineProps>) {
+  const { t } = useTranslation();
 
   return (
     <section
-      id="gacha_machine_card"
-      aria-label={`Máquina tragamonedas ${selectedTier.name}`}
-      className={`slot-machine-wrapper ${isOpening ? 'is-opening' : ''} ${tierClass}`}
-      style={{ '--tier-color': selectedTier.color } as React.CSSProperties}
+      aria-label={t('gacha.machine_aria', { name: machineName })}
+      className="relative overflow-hidden rounded-3xl border border-white/10 bg-[#0b101c]"
+      style={{ height: REEL_ROW_HEIGHT * 3 }}
     >
-      <div className="slot-machine-frame">
-        <div className="slot-machine-lights left" aria-hidden="true">
-          {LED_KEYS.map((k) => (
-            <div key={`led-left-${k}`} className={`led ${isOpening ? 'animating' : ''}`} />
-          ))}
-        </div>
-
-        <div className="slot-machine-case">
-          <div className="slot-machine-container">
-            <div className="slot-glass-reflection" />
-            <div className="slot-selector">
-              <div className="selector-line top" />
-              <div className="selector-line bottom" />
-            </div>
-
-            <div className="slot-reels-container">
-              {reelItemsSet.map((items, reelIdx) => {
-                const reelKey = REEL_COLUMN_KEYS[reelIdx] || `reel-col-${reelIdx}`;
-                return (
-                  <React.Fragment key={reelKey}>
-                    <div className="slot-reel" ref={reelRefs[reelIdx]}>
-                      {items.map((item) => {
-                        const loss = isLossReward(item);
-                        const activeImg =
-                          resolveRewardImage(item.name, item.image_url) ??
-                          (loss ? '/images/items/Barrier_(held)_JE2_BE2.png' : null);
-                        const Icon = RARITY_ICONS[item.rarity] || Star;
-                        const rarityClass = RARITY_CLASS_MAP[item.rarity] || 'rarity-common';
-                        return (
-                          <div
-                            key={item.id}
-                            className={['slot-item', rarityClass, loss ? 'is-loss' : '']
-                              .filter(Boolean)
-                              .join(' ')}
-                          >
-                            <div
-                              className="item-icon-wrapper"
-                              style={
-                                {
-                                  color: item.color,
-                                  '--item-glow': `${item.color}80`,
-                                } as React.CSSProperties
-                              }
-                            >
-                              {activeImg ? (
-                                <img src={activeImg} alt={item.name} className="slot-item-sprite" />
-                              ) : (
-                                <Icon size={32} />
-                              )}
-                            </div>
-                            <span className="item-name">{item.name}</span>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {reelIdx < 2 && <div className="reel-divider" />}
-                  </React.Fragment>
-                );
-              })}
-            </div>
+      <div aria-hidden="true" className="grid grid-cols-3 divide-x divide-white/10">
+        {reelItemsSet.map((items, reelIdx) => (
+          <div key={REEL_KEYS[reelIdx]} ref={reelRefs[reelIdx]} className="min-w-0">
+            {items.map((item, itemIdx) => (
+              <div
+                key={`${itemIdx}-${item.id}`}
+                className="flex flex-col items-center justify-center gap-2.5 px-2 text-center"
+                style={{ height: REEL_ROW_HEIGHT }}
+              >
+                <RewardImage reward={item} className="size-12 shrink-0" />
+                <span
+                  className={`line-clamp-2 text-xs/tight font-semibold sm:text-[13px]/tight ${isLossReward(item) ? 'text-gray-500' : 'text-white'}`}
+                >
+                  {rewardName(t, item)}
+                </span>
+              </div>
+            ))}
           </div>
-        </div>
+        ))}
+      </div>
 
-        <div className="slot-machine-lights right">
-          {LED_KEYS.map((k) => (
-            <div key={`led-right-${k}`} className={`led ${isOpening ? 'animating' : ''}`} />
-          ))}
-        </div>
+      {/* The prize is the one that stops on the middle row */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 grid grid-rows-3">
+        <div className="bg-[#0b101c]/70" />
+        <div className="border-(--accent) border-y-2" />
+        <div className="bg-[#0b101c]/70" />
       </div>
     </section>
   );
-};
+});

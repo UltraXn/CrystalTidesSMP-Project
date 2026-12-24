@@ -1,82 +1,73 @@
-import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Lock } from 'lucide-react';
 import type { GachaTier } from './types';
-import { TIER_BTN_CLASS_MAP } from './types';
 import type { GachaStatusResponse } from './gachaDisplayUtils';
-import { CONSTANTS, EVENT_ONLY_TIERS, formatCost } from './gachaGameUtils';
+import { CONSTANTS, formatCost } from './gachaGameUtils';
 
 interface GachaTierSelectorProps {
   tiers: GachaTier[];
   selectedTier: GachaTier;
   setSelectedTier: (tier: GachaTier) => void;
   isOpening: boolean;
-  userIsAdmin: boolean;
-  unlockedTiers: string[];
+  isTierLocked: (tierId: string) => boolean;
   tierStatus: GachaStatusResponse['tiers'];
 }
 
-export const GachaTierSelector: React.FC<Readonly<GachaTierSelectorProps>> = ({
+export function GachaTierSelector({
   tiers,
   selectedTier,
   setSelectedTier,
   isOpening,
-  userIsAdmin,
-  unlockedTiers,
+  isTierLocked,
   tierStatus,
-}) => {
+}: Readonly<GachaTierSelectorProps>) {
   const { t } = useTranslation();
-  const unlockedSet = React.useMemo(() => new Set(unlockedTiers), [unlockedTiers]);
 
-  const renderTierCost = (tier: GachaTier, hasFreeRoll: boolean) => {
-    if (hasFreeRoll) {
-      return <span className="free-roll-badge">{t('gacha.free_roll', '¡Tiro Gratis!')}</span>;
-    }
-    if (tier.id === CONSTANTS.TIER_ULTRA) {
-      return <span className="event-only-badge">{t('gacha.event_only', 'Evento Especial')}</span>;
-    }
-    return <>{formatCost(tier.cost)} KC</>;
+  const priceOf = (tier: GachaTier) => {
+    if (tierStatus[tier.id]?.hasFreeRoll) return t('gacha.free');
+    if (tier.id === CONSTANTS.TIER_ULTRA) return t('gacha.event');
+    return `${formatCost(tier.cost)} KC`;
   };
 
   return (
-    <div className="tier-selector">
-      <h3 className="tier-selector-title">{t('gacha.select_tier', 'Tiers Disponibles')}</h3>
-      <div className="tier-list">
+    <fieldset disabled={isOpening} className="@container min-w-0">
+      <legend className="sr-only">{t('gacha.choose_machine')}</legend>
+      <div className="@md:gap-2 grid grid-cols-7 gap-1.5">
         {tiers.map((tier) => {
-          const isLocked =
-            EVENT_ONLY_TIERS.has(tier.id) && !userIsAdmin && !unlockedSet.has(tier.id);
-          const hasFreeRoll = tierStatus[tier.id]?.hasFreeRoll ?? false;
           const isSelected = selectedTier.id === tier.id;
           return (
             <button
               type="button"
               key={tier.id}
-              disabled={isLocked}
-              aria-disabled={isOpening || undefined}
               aria-pressed={isSelected}
-              aria-label={
-                isLocked
-                  ? t('gacha.tier_locked', '{{name}} (Bloqueado)', { name: tier.name })
-                  : undefined
-              }
-              className={`tier-btn ${TIER_BTN_CLASS_MAP[tier.id] || 'tier-btn-1'} ${isSelected ? 'active' : ''} ${isLocked ? 'locked' : ''}`}
-              onClick={() => !isOpening && !isLocked && setSelectedTier(tier)}
-              style={{ '--tier-color': tier.color } as React.CSSProperties}
+              onClick={() => setSelectedTier(tier)}
+              className={`focus-visible:outline-(--accent) @md:rounded-2xl @md:py-3 relative flex min-w-0 cursor-pointer flex-col items-center rounded-xl border px-0.5 py-2.5 text-center transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-default ${isSelected ? 'border-(--accent) bg-(--accent)/10' : 'border-white/10 bg-[#0b101c] enabled:hover:border-white/30'}`}
             >
-              <img src={tier.icon} alt="" aria-hidden="true" className="tier-icon" />
-              <div className="tier-info">
-                <span className="tier-name">{tier.name}</span>
-                <div className="tier-value">{renderTierCost(tier, hasFreeRoll)}</div>
-              </div>
-              {isLocked ? (
-                <Lock className="lock-icon" size={14} aria-hidden="true" />
-              ) : (
-                isSelected && <div className="tier-active-indicator" aria-hidden="true" />
+              <img
+                src={tier.icon}
+                alt=""
+                className={`size-8 object-contain [image-rendering:pixelated] ${isTierLocked(tier.id) ? 'opacity-50' : ''}`}
+              />
+              <span className="@max-md:sr-only @lg:text-[13px] mt-2 text-xs font-semibold text-white">
+                {t(`gacha.tiers.${tier.id}`)}
+              </span>
+              <span className="@max-md:sr-only mt-0.5 whitespace-nowrap text-xs tabular-nums text-gray-300">
+                {priceOf(tier)}
+              </span>
+              {isTierLocked(tier.id) && (
+                <Lock
+                  className="@md:right-2 @md:top-2 @md:size-3.5 absolute right-1 top-1 size-3 text-gray-400"
+                  aria-label={t('gacha.locked')}
+                />
               )}
             </button>
           );
         })}
       </div>
-    </div>
+      <p aria-hidden="true" className="@md:hidden mt-3 text-center text-sm text-gray-300">
+        <strong className="text-white">{t(`gacha.tiers.${selectedTier.id}`)}</strong>
+        {` · ${priceOf(selectedTier)}`}
+      </p>
+    </fieldset>
   );
-};
+}

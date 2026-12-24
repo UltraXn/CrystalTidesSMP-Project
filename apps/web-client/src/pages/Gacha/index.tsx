@@ -1,178 +1,159 @@
-import React from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { User } from '@supabase/supabase-js';
+import { Link } from 'react-router';
 import { GachaSkeleton } from '../../components/Skeletons/PageSkeletons';
-import './GachaStyles.css';
-
-import { GachaUnauthorized } from './GachaUnauthorized';
-import { GachaHeader } from './GachaHeader';
-import { GachaRewardsOverlay } from './GachaRewardsOverlay';
-import { GachaHistory } from './GachaHistory';
-import { GachaTierSelector } from './GachaTierSelector';
-import { GachaHeroStage } from './GachaHeroStage';
-import { GachaRatesCard } from './GachaRatesCard';
-import { useGachaGame } from './useGachaGame';
-import { TIER_CLASS_MAP } from './types';
-import { DISPLAY_GACHA_TIERS } from './gachaDisplayUtils';
-import { RARITY_COLORS, RARITY_ICONS } from './gachaGameUtils';
+import { PAGE_WIDTH } from '../../components/Layout/pageStyles';
 import { useSEO } from '../../hooks/useSEO';
+import { GachaCabinetStage } from './GachaCabinetStage';
+import { GachaControls } from './GachaControls';
+import { GachaDevBar } from './GachaDevBar';
+import { GachaHeader } from './GachaHeader';
+import { GachaHistoryDrawer } from './GachaHistory';
+import { GachaMachine } from './GachaMachine';
+import { GachaPillars, PILLARS_GUTTER } from './GachaPillars';
+import { GachaPrizes } from './GachaPrizes';
+import { GachaRewardsOverlay } from './GachaRewardsOverlay';
+import { GachaTierSelector } from './GachaTierSelector';
+import { GachaUnauthorized } from './GachaUnauthorized';
+import { DISPLAY_GACHA_TIERS } from './gachaDisplayUtils';
+import { calculateRollCost, EVENT_ONLY_TIERS } from './gachaGameUtils';
+import { useGachaGame } from './useGachaGame';
 
 export const Gacha = () => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   useSEO({
     title: t('seo.gacha.title'),
     description: t('seo.gacha.description'),
     canonical: 'https://crystaltidessmp.net/gacha',
   });
-  const {
-    authLoading,
-    rollError,
-    activeUser,
-    setMockUser,
-    userIsAdmin,
-    selectedTier,
-    setSelectedTier,
-    killuBalance,
-    isOpening,
-    isCelebrating,
-    tierStatus,
-    unlockedTiers,
-    isDevMode,
-    setIsDevMode,
-    testForceResult,
-    setTestForceResult,
-    forceDeduction,
-    setForceDeduction,
-    showBulkRewards,
-    setShowBulkRewards,
-    bulkRewards,
-    history,
-    historyLoading,
-    showHistory,
-    setShowHistory,
-    containerRef,
-    devBarRef,
-    reelRefs,
-    reelItemsSet,
-    spinSync,
-    rarityRates,
-    hasFreeRollForTier,
-    handleAddFunds,
-    handleOpen,
-    fetchHistory,
-  } = useGachaGame();
+  const spinButtonRef = useRef<HTMLButtonElement>(null);
+  const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const game = useGachaGame();
+  const { activeUser, selectedTier, killuBalance, isOpening } = game;
 
-  if (authLoading) {
+  if (game.authLoading) {
     return <GachaSkeleton />;
   }
 
   if (!activeUser) {
     return (
       <GachaUnauthorized
-        userRole={t('gacha.unauthorized.guest')}
         onMockLogin={(role) => {
-          const appMetadata = { role };
-          const userMetadata = { role };
-          setMockUser({
+          game.setMockUser({
             id: `mock-${role}-${Date.now()}`,
             email: `mock-${role}@crystaltides.local`,
-            app_metadata: appMetadata,
-            user_metadata: userMetadata,
+            app_metadata: { role },
+            user_metadata: { role },
           } as unknown as User);
         }}
       />
     );
   }
 
+  const isTierLocked = (tierId: string) =>
+    EVENT_ONLY_TIERS.has(tierId) && !game.userIsAdmin && !game.unlockedTiers.includes(tierId);
+  const isLocked = isTierLocked(selectedTier.id);
+  const machineName = t(`gacha.tiers.${selectedTier.id}`);
+  const missing =
+    calculateRollCost(selectedTier.cost, 1, { hasFreeRoll: game.hasFreeRollForTier }) -
+    killuBalance;
+
+  const renderNotice = (): ReactNode => {
+    if (!game.isLinked) {
+      return (
+        <>
+          {t('gacha.roll_link')}{' '}
+          <Link
+            to="/account?tab=connections"
+            className="text-(--accent) font-semibold underline underline-offset-4"
+          >
+            {t('gacha.link_account')}
+          </Link>
+        </>
+      );
+    }
+    if (game.rollError) return <span className="text-rose-200">{t(game.rollError)}</span>;
+    if (isOpening) return null;
+    if (isLocked) return t('gacha.event_only');
+    if (missing > 0) {
+      return t('gacha.missing_balance', { amount: missing.toLocaleString(i18n.resolvedLanguage) });
+    }
+    return null;
+  };
+
   return (
-    <div
-      id="gacha_viewport"
-      className={`gacha-page ${TIER_CLASS_MAP[selectedTier.id] || 'tier-1'}`}
-      ref={containerRef}
-      style={{ '--tier-color': selectedTier.color } as React.CSSProperties}
-    >
-      <div className="gacha-background">
-        <div className="gradient-sphere sphere-1" />
-        <div className="gradient-sphere sphere-2" />
-      </div>
+    <div className={`${PAGE_WIDTH} ${PILLARS_GUTTER} pb-32 pt-28 md:pt-32`}>
+      <GachaPillars />
+      <GachaHeader balance={killuBalance} onOpenHistory={() => setIsHistoryOpen(true)} />
 
-      <div className="gacha-container">
-        <GachaHeader
-          canAccessDev={import.meta.env.DEV && userIsAdmin && activeUser.id.startsWith('mock-')}
-          isDevMode={isDevMode}
-          setIsDevMode={setIsDevMode}
-          testForceResult={testForceResult}
-          setTestForceResult={setTestForceResult}
-          forceDeduction={forceDeduction}
-          setForceDeduction={setForceDeduction}
-          addFunds={handleAddFunds}
-          devBarRef={devBarRef}
-          GACHA_TIERS={DISPLAY_GACHA_TIERS}
-          selectedTier={selectedTier}
-          setSelectedTier={setSelectedTier}
-          isOpening={isOpening}
+      {import.meta.env.DEV && game.userIsAdmin && activeUser.id.startsWith('mock-') && (
+        <GachaDevBar
+          isDevMode={game.isDevMode}
+          setIsDevMode={game.setIsDevMode}
+          testForceResult={game.testForceResult}
+          setTestForceResult={game.setTestForceResult}
+          forceDeduction={game.forceDeduction}
+          setForceDeduction={game.setForceDeduction}
+          addFunds={game.handleAddFunds}
         />
+      )}
 
-        <div className="gacha-layout-grid">
-          {/* Main Slot Stage */}
-          <section className="gacha-stage-section">
-            {rollError && (
-              <p role="alert" className="text-center text-rose-200">
-                {t(rollError)}
-              </p>
-            )}
-            <GachaHeroStage
-              selectedTier={selectedTier}
-              isOpening={isOpening}
-              isCelebrating={isCelebrating}
-              spinSync={spinSync}
-              reelItemsSet={reelItemsSet}
-              reelRefs={reelRefs}
-              killuBalance={killuBalance}
-              hasFreeRollForTier={hasFreeRollForTier}
-              handleOpen={handleOpen}
-            />
-          </section>
-
-          {/* Sidebar: Tiers & Rates */}
-          <aside className="gacha-sidebar-section">
-            <div className="gacha-sidebar-card">
-              <GachaTierSelector
-                tiers={DISPLAY_GACHA_TIERS}
-                selectedTier={selectedTier}
-                setSelectedTier={setSelectedTier}
-                isOpening={isOpening}
-                userIsAdmin={userIsAdmin}
-                unlockedTiers={unlockedTiers}
-                tierStatus={tierStatus}
-              />
-            </div>
-
-            <GachaRatesCard rarityRates={rarityRates} />
-          </aside>
+      <div className="mt-8 grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] md:gap-6">
+        <GachaCabinetStage
+          level={DISPLAY_GACHA_TIERS.findIndex((tier) => tier.id === selectedTier.id)}
+          isOpening={isOpening}
+          spin={game.spinSync}
+          className="h-72 md:h-auto"
+        />
+        <div className="flex min-w-0 flex-col gap-4">
+          <GachaTierSelector
+            tiers={DISPLAY_GACHA_TIERS}
+            selectedTier={selectedTier}
+            setSelectedTier={game.setSelectedTier}
+            isOpening={isOpening}
+            isTierLocked={isTierLocked}
+            tierStatus={game.tierStatus}
+          />
+          <GachaMachine
+            reelItemsSet={game.reelItemsSet}
+            reelRefs={game.reelRefs}
+            machineName={machineName}
+          />
+          <GachaControls
+            cost={selectedTier.cost}
+            balance={killuBalance}
+            isOpening={isOpening}
+            canSkip={game.canSkip}
+            isBlocked={!game.isLinked || isLocked}
+            hasFreeRoll={game.hasFreeRollForTier}
+            onSpin={game.handleOpen}
+            onSkip={game.handleSkip}
+            spinButtonRef={spinButtonRef}
+            notice={renderNotice()}
+          />
         </div>
       </div>
 
-      <GachaRewardsOverlay
-        showBulkRewards={showBulkRewards}
-        bulkRewards={bulkRewards}
-        selectedTier={selectedTier}
-        setShowBulkRewards={setShowBulkRewards}
+      <div className="mt-16 md:mt-24">
+        <GachaPrizes tierId={selectedTier.id} />
+      </div>
+      <GachaHistoryDrawer
+        history={game.history}
+        loading={game.historyLoading}
+        isOpen={isHistoryOpen}
+        onToggle={() => setIsHistoryOpen((prev) => !prev)}
       />
 
-      <GachaHistory
-        isOpen={showHistory}
-        onClose={() => setShowHistory(false)}
-        onOpen={() => {
-          setShowHistory(true);
-          fetchHistory();
-        }}
-        history={history}
-        loading={historyLoading}
-        RARITY_ICONS={RARITY_ICONS}
-        RARITY_COLORS={RARITY_COLORS}
-        tierColor={selectedTier.color}
-      />
+      {game.showBulkRewards && game.bulkRewards && game.bulkRewards.length > 0 && (
+        <GachaRewardsOverlay
+          rewards={game.bulkRewards}
+          onClose={() => {
+            game.setShowBulkRewards(false);
+            spinButtonRef.current?.focus();
+          }}
+        />
+      )}
     </div>
   );
 };
