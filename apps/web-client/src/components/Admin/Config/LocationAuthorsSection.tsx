@@ -1,4 +1,4 @@
-import { Users, X, Plus } from 'lucide-react';
+import { X, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LocationAuthor } from '../../../services/locationService';
 
@@ -22,35 +22,12 @@ export function LocationAuthorsSection({
   const { t } = useTranslation();
 
   return (
-    <div
-      style={{
-        background: 'rgba(255,255,255,0.02)',
-        padding: '1.5rem',
-        borderRadius: '20px',
-        border: '1px solid rgba(255,255,255,0.05)',
-      }}
-    >
-      <div
-        style={{
-          display: 'block',
-          marginBottom: '1rem',
-          color: 'rgba(255,255,255,0.86)',
-          fontSize: '0.9rem',
-          fontWeight: '700',
-        }}
-      >
-        <Users style={{ marginRight: '8px' }} aria-hidden="true" />{' '}
+    <div>
+      <div className="admin-label-premium">
         {t('locations_manager.form.authors', 'Arquitectos / Autores')}
       </div>
 
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          gap: '0.8rem',
-          marginBottom: '1.5rem',
-        }}
-      >
+      <div className="location-authors">
         {authors?.map((auth, idx) => (
           <div
             key={auth.name}
@@ -58,10 +35,10 @@ export function LocationAuthorsSection({
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
-              background: 'rgba(59, 130, 246, 0.14)',
+              background: 'rgba(255, 255, 255, 0.06)',
               padding: '0.4rem 0.5rem 0.4rem 0.8rem',
               borderRadius: '50px',
-              border: '1px solid rgba(59, 130, 246, 0.25)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
             }}
           >
             <img
@@ -74,13 +51,13 @@ export function LocationAuthorsSection({
             </span>
             <span
               style={{
-                fontSize: '0.65rem',
-                textTransform: 'uppercase',
-                color: '#60a5fa',
-                fontWeight: '900',
+                fontSize: '0.75rem',
+                color: 'rgba(255,255,255,0.74)',
               }}
             >
-              {auth.role}
+              {AUTHOR_ROLES.includes(auth.role)
+                ? t(`locations_manager.form.roles.${auth.role}`)
+                : auth.role}
             </span>
             <button
               aria-label={t(
@@ -116,7 +93,7 @@ export function LocationAuthorsSection({
           placeholder={t('locations_manager.form.author_nick', 'Nick del Autor')}
           value={newAuthor.name}
           onChange={(e) => setNewAuthor({ ...newAuthor, name: e.target.value })}
-          style={{ flexGrow: 1, padding: '0.8rem' }}
+          style={{ flex: 1, minWidth: 0 }}
         />
         <select
           aria-label={t('locations_manager.form.author_role', 'Rol del autor')}
@@ -128,11 +105,11 @@ export function LocationAuthorsSection({
               role: e.target.value,
             })
           }
-          style={{ width: '140px', padding: '0.8rem' }}
+          style={{ width: '180px' }}
         >
           {AUTHOR_ROLES.map((r) => (
             <option key={r} value={r} style={{ background: '#0b0b10' }}>
-              {r}
+              {t(`locations_manager.form.roles.${r}`)}
             </option>
           ))}
         </select>
@@ -140,18 +117,9 @@ export function LocationAuthorsSection({
           aria-label={t('locations_manager.form.add_author', 'Añadir autor')}
           type="button"
           onClick={onAddAuthor}
-          className="modal-btn-primary hover-lift"
-          style={{
-            minWidth: '44px',
-            minHeight: '44px',
-            padding: '0 1.2rem',
-            borderRadius: '12px',
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+          className="modal-btn-secondary"
         >
-          <Plus aria-hidden="true" />
+          <Plus size={18} aria-hidden="true" />
         </button>
       </div>
     </div>

@@ -28,10 +28,10 @@ export default function PollActiveCard({
         <div>
           <h3
             style={{
-              fontSize: '1.75rem',
-              fontWeight: '900',
+              fontSize: '1.25rem',
+              fontWeight: '700',
               color: '#fff',
-              marginBottom: '0.75rem',
+              marginBottom: '0.5rem',
             }}
           >
             {t('admin.polls.no_active')}
@@ -40,7 +40,7 @@ export default function PollActiveCard({
             style={{
               color: 'rgba(255,255,255,0.74)',
               maxWidth: '400px',
-              margin: '0 auto 2.5rem',
+              margin: '0 auto 1.5rem',
               lineHeight: '1.6',
               textWrap: 'pretty',
             }}
@@ -51,14 +51,8 @@ export default function PollActiveCard({
             )}
           </p>
           {onCreate && (
-            <button
-              type="button"
-              onClick={onCreate}
-              className="btn-primary"
-              style={{ padding: '1rem 2.5rem', fontSize: '1rem' }}
-            >
-              <Plus style={{ marginRight: '10px' }} aria-hidden="true" />{' '}
-              {t('admin.polls.create_now_btn')}
+            <button type="button" onClick={onCreate} className="btn-primary">
+              <Plus size={18} aria-hidden="true" /> {t('admin.polls.create_now_btn')}
             </button>
           )}
         </div>
@@ -68,18 +62,14 @@ export default function PollActiveCard({
 
   return (
     <div className="poll-active-card">
-      <div className="poll-card-accent"></div>
-      {/* Decorative elements */}
-      <div className="deco-blob-1"></div>
-      <div className="deco-blob-2"></div>
-
-      <div style={{ position: 'relative', zIndex: 1 }}>
+      <div>
         <div
           style={{
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'flex-start',
-            marginBottom: '2.5rem',
+            gap: '1rem',
+            marginBottom: '1.25rem',
           }}
         >
           <div>
@@ -90,14 +80,12 @@ export default function PollActiveCard({
             <h2 className="poll-h2">{poll.title}</h2>
             <div
               style={{
-                fontSize: '0.95rem',
+                fontSize: '0.9375rem',
                 color: 'rgba(255,255,255,0.74)',
-                fontWeight: '800',
-                letterSpacing: '0.5px',
               }}
             >
               {t('admin.polls.ends_in', 'Finaliza en')}:{' '}
-              <span style={{ color: 'var(--accent)' }} className="tabular-nums">
+              <span style={{ color: '#fff', fontWeight: 600 }} className="tabular-nums">
                 {poll.closesIn}
               </span>
             </div>
@@ -131,21 +119,16 @@ export default function PollActiveCard({
           style={{
             display: 'flex',
             flexDirection: 'column',
-            gap: '1.75rem',
-            marginBottom: '3.5rem',
+            gap: '0.75rem',
+            marginBottom: '1.5rem',
           }}
         >
           {poll.options &&
             Array.isArray(poll.options) &&
             poll.options.map((opt) => (
               <div key={opt.id ?? opt.label} className="poll-option-bar">
-                {/* Progress Fill */}
                 <div className="poll-option-fill" style={{ width: `${opt.percent ?? 0}%` }}></div>
 
-                {/* Progress Line */}
-                <div className="poll-option-line" style={{ width: `${opt.percent ?? 0}%` }}></div>
-
-                {/* Content */}
                 <div className="poll-option-content">
                   <span className="poll-option-label">{opt.label}</span>
                   <div className="poll-option-stats">
@@ -165,7 +148,7 @@ export default function PollActiveCard({
             {t('admin.polls.total_votes', { count: poll.totalVotes })}
           </div>
           <button type="button" onClick={() => onClose(poll.id)} className="poll-btn-close">
-            <Square size={20} fill="currentColor" /> {t('admin.polls.close_btn')}
+            <Square size={14} fill="currentColor" aria-hidden="true" /> {t('admin.polls.close_btn')}
           </button>
         </div>
       </div>

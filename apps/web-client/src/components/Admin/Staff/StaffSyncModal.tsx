@@ -111,6 +111,7 @@ export default function StaffSyncModal({
                 <div
                   className="staff-role-badge"
                   style={{
+                    alignSelf: 'flex-start',
                     color: s.color,
                     background: `${s.color}15`,
                     border: `1px solid ${s.color}20`,

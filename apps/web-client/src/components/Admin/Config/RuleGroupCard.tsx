@@ -25,15 +25,13 @@ export function RuleGroupCard({
         style={{
           margin: '0 0 1rem',
           fontSize: '1.1rem',
-          fontWeight: 800,
+          fontWeight: 700,
           color: 'rgba(255,255,255,0.82)',
-          textTransform: 'uppercase',
-          letterSpacing: '1px',
         }}
       >
         {category}
       </h4>
-      <div style={{ display: 'grid', gap: '1rem' }}>
+      <div style={{ display: 'grid', gap: '0.75rem' }}>
         {categoryRules
           .toSorted((a: Rule, b: Rule) => (a.sort_order || 0) - (b.sort_order || 0))
           .map((rule: Rule) => (
@@ -41,10 +39,8 @@ export function RuleGroupCard({
               key={rule.id}
               className="admin-card"
               style={{
-                background: 'rgba(15, 15, 20, 0.4)',
-                border: '1px solid rgba(255, 255, 255, 0.08)',
-                borderRadius: '16px',
-                padding: '1.5rem',
+                margin: 0,
+                padding: '1.25rem',
                 display: 'flex',
                 justifyContent: JUSTIFY_SPACE_BETWEEN,
                 alignItems: 'flex-start',
@@ -69,8 +65,8 @@ export function RuleGroupCard({
                       color: rule.color ?? 'var(--accent)',
                       padding: '2px 8px',
                       borderRadius: '6px',
-                      fontSize: '0.7rem',
-                      fontWeight: 800,
+                      fontSize: '0.75rem',
+                      fontWeight: 700,
                       border: `1px solid ${rule.color ?? 'var(--accent)'}40`,
                     }}
                   >
@@ -111,20 +107,7 @@ export function RuleGroupCard({
                   })}
                   type="button"
                   onClick={() => onEdit(rule)}
-                  className="hover-lift"
-                  style={{
-                    background: 'rgba(255, 255, 255, 0.08)',
-                    border: '1px solid rgba(255, 255, 255, 0.14)',
-                    color: 'rgba(255, 255, 255, 0.88)',
-                    minWidth: '40px',
-                    minHeight: '40px',
-                    padding: '0.5rem',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                  className="admin-icon-btn"
                 >
                   <Edit2 size={18} aria-hidden="true" />
                 </button>
@@ -136,20 +119,7 @@ export function RuleGroupCard({
                   )}
                   type="button"
                   onClick={() => onDelete(rule.id)}
-                  className="hover-lift"
-                  style={{
-                    background: 'rgba(239, 68, 68, 0.14)',
-                    border: '1px solid rgba(248, 113, 113, 0.28)',
-                    color: '#f87171',
-                    minWidth: '40px',
-                    minHeight: '40px',
-                    padding: '0.5rem',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
+                  className="admin-icon-btn delete"
                 >
                   <Trash2 size={18} aria-hidden="true" />
                 </button>

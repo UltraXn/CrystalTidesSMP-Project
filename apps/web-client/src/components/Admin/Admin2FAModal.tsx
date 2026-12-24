@@ -88,9 +88,8 @@ export default function Admin2FAModal({
         style={{
           background: '#0a0a0a',
           border: '1px solid rgba(255,50,50,0.28)',
-          boxShadow: '0 0 40px rgba(220, 20, 60, 0.14)',
           padding: '2.5rem',
-          borderRadius: '24px',
+          borderRadius: '18px',
           maxWidth: '420px',
           width: '100%',
           position: 'relative',
@@ -145,7 +144,7 @@ export default function Admin2FAModal({
         <div>
           <h1
             id="admin-2fa-title"
-            style={{ color: '#fff', marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: '800' }}
+            style={{ color: '#fff', marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: '700' }}
           >
             {t('admin.2fa.title', 'Acceso Restringido')}
           </h1>
@@ -197,7 +196,6 @@ export default function Admin2FAModal({
                 color: '#fff',
                 fontSize: '1.8rem',
                 textAlign: 'center',
-                letterSpacing: '8px',
                 fontWeight: '700',
                 fontVariantNumeric: 'tabular-nums',
                 transition: 'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease',

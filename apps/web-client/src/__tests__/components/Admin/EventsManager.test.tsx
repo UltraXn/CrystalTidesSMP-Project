@@ -69,10 +69,10 @@ describe("Admin/EventsManager", () => {
     } as unknown as ReturnType<typeof adminDataHooks.useDeleteEvent>);
   });
 
-  it("renders header, create button, and events list", () => {
+  it("renders create button and events list", () => {
     renderWithProviders(<EventsManager />);
 
-    expect(screen.getByText("admin.events.title")).toBeInTheDocument();
+    expect(screen.queryByText("admin.events.title")).not.toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: /admin\.events\.create_title/i }),
     ).toBeInTheDocument();

@@ -95,7 +95,7 @@ export default function DonorsList({
                   textAlign: 'center',
                   padding: '6rem',
                   background: 'rgba(255,255,255,0.02)',
-                  borderRadius: '32px',
+                  borderRadius: '18px',
                   border: '2px dashed rgba(255,255,255,0.05)',
                 }}
               >

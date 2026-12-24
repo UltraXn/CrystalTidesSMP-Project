@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Users } from 'lucide-react';
+import { Plus, RefreshCw } from 'lucide-react';
 import { DropResult } from '@hello-pangea/dnd';
 import { CardBones, LoadingRegion } from '../Skeletons/SkeletonBlocks';
 import StaffFormModal, { StaffCardData as StaffCard } from './Staff/StaffFormModal';
@@ -217,11 +217,18 @@ export default function StaffCardsManager({
         onConfirm={confirmSync}
       />
 
-      <div className="staff-manager-header">
-        <h3>
-          <Users style={{ color: '#fbbf24' }} aria-hidden="true" /> {t('admin.staff.manager_title')}
-        </h3>
-      </div>
+      {!editingCard && !isNew && cards.length > 0 && (
+        <div className="staff-header-actions">
+          <button type="button" className="btn-secondary" onClick={startSync} disabled={syncing}>
+            <RefreshCw size={16} className={syncing ? 'spin-icon' : ''} aria-hidden="true" />
+            {syncing ? t('admin.staff.syncing') : t('admin.staff.sync_btn')}
+          </button>
+          <button type="button" className="btn-primary" onClick={handleAdd}>
+            <Plus size={18} aria-hidden="true" />
+            {t('admin.staff.add_member')}
+          </button>
+        </div>
+      )}
 
       {(editingCard || isNew) && (
         <StaffFormModal

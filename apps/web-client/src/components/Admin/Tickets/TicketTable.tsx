@@ -49,7 +49,7 @@ export default function TicketTable({
   }
 
   return (
-    <div style={{ overflowX: 'auto', scrollbarGutter: 'stable', overscrollBehaviorX: 'contain' }}>
+    <div style={{ overflowX: 'auto', overscrollBehaviorX: 'contain' }}>
       <table className="admin-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
         <thead>
           <tr
@@ -74,8 +74,6 @@ export default function TicketTable({
                 textAlign: 'left',
                 color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
               }}
             >
               {t('admin.tickets.table.id', 'ID')}
@@ -87,8 +85,6 @@ export default function TicketTable({
                 textAlign: 'left',
                 color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
               }}
             >
               {t('admin.tickets.table.user', 'Usuario')}
@@ -100,8 +96,6 @@ export default function TicketTable({
                 textAlign: 'left',
                 color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
               }}
             >
               {t('admin.tickets.table.subject', 'Asunto')}
@@ -113,8 +107,6 @@ export default function TicketTable({
                 textAlign: 'left',
                 color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
                 width: '120px',
               }}
             >
@@ -127,8 +119,6 @@ export default function TicketTable({
                 textAlign: 'left',
                 color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
                 width: '120px',
               }}
             >
@@ -141,8 +131,6 @@ export default function TicketTable({
                 textAlign: 'left',
                 color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
                 width: '150px',
               }}
             >
@@ -155,8 +143,6 @@ export default function TicketTable({
                 textAlign: 'right',
                 color: TEXT_MUTED_75,
                 fontSize: '0.8rem',
-                textTransform: 'uppercase',
-                letterSpacing: '1px',
                 width: '80px',
               }}
             >
@@ -176,7 +162,7 @@ export default function TicketTable({
                 }
               }}
               tabIndex={0}
-              className="hover-bg-glass focus:outline-hidden focus:ring-1 focus:ring-cyan-400"
+              className="focus:outline-hidden focus:ring-1 focus:ring-cyan-400"
               style={{
                 cursor: 'pointer',
                 borderBottom: '1px solid rgba(255,255,255,0.04)',
@@ -221,6 +207,7 @@ export default function TicketTable({
                         width: '32px',
                         height: '32px',
                         borderRadius: '50%',
+                        flexShrink: 0,
                         objectFit: 'cover',
                         border: '1px solid rgba(255,255,255,0.1)',
                       }}
@@ -231,6 +218,7 @@ export default function TicketTable({
                         width: '32px',
                         height: '32px',
                         borderRadius: '50%',
+                        flexShrink: 0,
                         background: 'rgba(255,255,255,0.1)',
                         display: 'flex',
                         alignItems: 'center',
@@ -240,7 +228,7 @@ export default function TicketTable({
                       <Users size={14} color="#cbd5e1" aria-hidden="true" />
                     </div>
                   )}
-                  <span style={{ fontWeight: '500' }}>
+                  <span className="ticket-user-name" style={{ fontWeight: '500' }}>
                     {ticketItem.profiles?.username ?? ticketItem.user_id?.substring(0, 8) ?? 'Anon'}
                   </span>
                 </div>
@@ -272,7 +260,6 @@ export default function TicketTable({
                     e.stopPropagation();
                     onViewTicket(ticketItem);
                   }}
-                  className="hover-scale"
                   style={{
                     minWidth: '40px',
                     minHeight: '40px',

@@ -1,75 +1,41 @@
 /* --- Staff Cards Manager Premium Styles --- */
 
 .staff-manager-container {
-  padding: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-}
-
-.staff-manager-header {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 1.5rem;
-  padding: 1.5rem;
-  background: rgba(15, 15, 20, 0.4);
-  backdrop-filter: blur(15px);
-  border-radius: 24px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  flex-direction: column;
-  align-items: stretch;
-  text-align: center;
-}
-
-.staff-manager-header h3 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 900;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: #fff;
-  justify-content: center;
+  gap: 1.25rem;
 }
 
 .staff-header-actions {
   display: flex;
-  gap: 1rem;
-  flex-direction: column;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.75rem;
 }
 
 /* --- Grid Layout --- */
 .staff-cards-grid {
   display: grid;
-  gap: 2rem;
-  padding: 0.5rem;
-  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
 }
 
 /* --- Staff Card Premium --- */
 .staff-card-premium {
-  background: rgba(15, 15, 20, 0.45);
-  backdrop-filter: blur(15px);
-  border-radius: 28px;
-  padding: 2.5rem 2rem;
   position: relative;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s, border-color 0.3s, box-shadow 0.35s;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  padding: 1.5rem 1.25rem 1.25rem;
+  transition: border-color 0.2s ease;
+  background: #111316;
+  border-radius: 18px;
 }
 
 .staff-card-premium:hover {
-  transform: translateY(-6px);
-  background: rgba(20, 20, 25, 0.65);
   border-color: rgba(255, 255, 255, 0.14);
-  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.5);
 }
 
 .staff-card-drag-handle {
@@ -95,17 +61,17 @@
 
 .staff-avatar-wrapper {
   position: relative;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 }
 
 .staff-avatar-ring {
-  width: 110px;
-  height: 110px;
   border-radius: 50%;
-  padding: 4px;
   position: relative;
   z-index: 1;
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+  width: 88px;
+  height: 88px;
+  padding: 3px;
 }
 
 .staff-avatar-content {
@@ -130,7 +96,6 @@
 
 .staff-status-orb.online {
   background: #22c55e;
-  box-shadow: 0 0 15px rgba(34, 197, 94, 0.5);
 }
 
 .staff-status-orb.offline {
@@ -157,17 +122,14 @@
 
 .status-orb-mini.online {
   background: #22c55e;
-  box-shadow: 0 0 8px rgba(34, 197, 94, 0.5);
 }
 
 .status-orb-mini.idle {
   background: #facc15;
-  box-shadow: 0 0 8px rgba(250, 204, 21, 0.5);
 }
 
 .status-orb-mini.dnd {
   background: #ef4444;
-  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5);
 }
 
 .status-orb-mini.offline {
@@ -182,10 +144,10 @@
 
 .staff-info-section h4 {
   margin: 0 0 0.5rem 0;
-  font-size: 1.4rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #fff;
-  letter-spacing: -0.5px;
+  font-size: 1.1875rem;
+  letter-spacing: -0.01em;
 }
 
 .staff-role-badge {
@@ -195,39 +157,35 @@
   padding: 6px 14px;
   border-radius: 12px;
   font-size: 0.8rem;
-  font-weight: 900;
-  text-transform: uppercase;
-  letter-spacing: 1px;
+  font-weight: 700;
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), filter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .staff-role-badge:hover {
   filter: brightness(1.2);
-  transform: scale(1.05);
 }
 
 .staff-description {
-  font-size: 0.95rem;
   color: rgba(255, 255, 255, 0.78);
-  line-height: 1.6;
   text-wrap: pretty;
-  margin: 1.5rem 0;
-  min-height: 3rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+  margin: 0.75rem 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
 }
 
 .staff-social-strip {
   display: flex;
   justify-content: center;
-  gap: 1rem;
-  padding: 1.25rem 0;
   margin-top: auto;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   width: 100%;
+  padding: 0.75rem 0;
+  gap: 0.5rem;
 }
 
 .staff-social-link {
@@ -247,7 +205,6 @@
 }
 
 .staff-social-link:hover {
-  transform: translateY(-2px);
   color: #fff;
   background: rgba(255, 255, 255, 0.08);
 }
@@ -256,7 +213,7 @@
   display: flex;
   gap: 0.75rem;
   width: 100%;
-  margin-top: 1rem;
+  margin-top: 0.25rem;
 }
 
 .staff-btn-edit {
@@ -265,16 +222,16 @@
   background: rgba(255, 255, 255, 0.06);
   border: 1px solid rgba(255, 255, 255, 0.14);
   color: #fff;
-  padding: 0.75rem 1rem;
   border-radius: 14px;
   font-size: 0.85rem;
-  font-weight: 800;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
   transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+  font-weight: 600;
+  padding: 0 1rem;
 }
 
 .staff-btn-edit:hover {
@@ -285,82 +242,47 @@
 .staff-btn-delete {
   min-width: 44px;
   min-height: 44px;
-  background: rgba(239, 68, 68, 0.14);
-  border: 1px solid rgba(248, 113, 113, 0.3);
-  color: #fca5a5;
-  padding: 0.75rem 1rem;
   border-radius: 14px;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+  font-weight: 600;
+  padding: 0 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.86);
 }
 
 .staff-btn-delete:hover {
   background: #b91c1c;
   color: #fff;
   border-color: #ef4444;
-  box-shadow: 0 0 20px rgba(185, 28, 28, 0.35);
 }
 
 /* --- Edit Form Premium --- */
 .staff-form-container {
-  background: rgba(15, 15, 20, 0.6);
-  backdrop-filter: blur(20px);
-  border-radius: 28px;
-  padding: 2.5rem;
+  position: static;
+  height: auto;
+  max-height: none;
+  margin: 0;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  margin-bottom: 3rem;
-  animation: slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  padding: 1.5rem;
+  background: #111316;
+  border-radius: 18px;
 }
 
 .staff-form-grid {
   display: grid;
-  gap: 3rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2rem;
 }
 
 .staff-form-inputs {
   display: grid;
-  gap: 1.5rem;
-  grid-template-columns: 1fr;
-}
-
-.staff-form-container .admin-label-premium {
-  display: block;
-  margin-bottom: 0.75rem;
-  color: rgba(255, 255, 255, 0.78);
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-}
-
-.staff-form-container .admin-input-premium,
-.staff-form-container .admin-select-premium,
-.staff-form-container .admin-textarea-premium {
-  width: 100%;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  padding: 0.8rem 1rem;
-  color: #fff;
-  font-size: 1rem;
-  font-weight: 500;
-  transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s;
-  outline: none;
-}
-
-.staff-form-container .admin-input-premium:focus,
-.staff-form-container .admin-select-premium:focus,
-.staff-form-container .admin-textarea-premium:focus,
-.staff-form-container .admin-input-premium:focus-visible,
-.staff-form-container .admin-select-premium:focus-visible,
-.staff-form-container .admin-textarea-premium:focus-visible {
-  background: rgba(0, 0, 0, 0.4);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 1.25rem;
 }
 
 .admin-select-premium option {
@@ -378,8 +300,6 @@
   flex-direction: column;
   align-items: center;
   gap: 1.5rem;
-  padding: 0 0 2rem 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
 }
 
 .staff-preview-info {
@@ -391,7 +311,7 @@
 }
 
 .preview-name {
-  font-weight: 900;
+  font-weight: 700;
   font-size: 1.2rem;
   color: #fff;
   letter-spacing: -0.5px;
@@ -425,31 +345,10 @@
   color: #fff;
 }
 
-.staff-form-container .btn-close-mini {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(255, 255, 255, 0.78);
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.staff-form-container .btn-close-mini:hover {
-  background: rgba(239, 68, 68, 0.2);
-  color: #fca5a5;
-  border-color: rgba(248, 113, 113, 0.35);
-}
-
 .input-tip-premium {
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.72);
   margin-top: 8px;
-  font-style: italic;
 }
 
 .role-badge-img {
@@ -468,8 +367,8 @@
 
 .verified-dot {
   position: absolute;
-  bottom: -4px;
-  right: -4px;
+  bottom: 6px;
+  right: 6px;
   font-size: 10px;
   color: #22c55e;
   background: #0f0f14;
@@ -482,53 +381,15 @@
 .no-socials-msg {
   color: rgba(255, 255, 255, 0.7);
   font-size: 0.8rem;
-  font-style: italic;
 }
 
 .modal-footer-premium {
-  padding: 2rem;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(0, 0, 0, 0.2);
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 1rem;
-}
-
-.staff-manager-container .modal-btn-primary {
-  background: var(--accent);
-  color: #000;
-  font-weight: 900;
-  min-height: 44px;
-  padding: 0.8rem 1.8rem;
-  border-radius: 14px;
-  border: none;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  box-shadow: 0 4px 20px color-mix(in oklab, var(--accent) 30%, transparent);
-  transition: transform 0.2s, box-shadow 0.2s, filter 0.2s;
-}
-
-.staff-manager-container .modal-btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px color-mix(in oklab, var(--accent) 45%, transparent);
-}
-
-.staff-manager-container .modal-btn-secondary {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #e2e8f0;
-  min-height: 44px;
-  padding: 0.8rem 1.5rem;
-  border-radius: 14px;
-  cursor: pointer;
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.staff-manager-container .modal-btn-secondary:hover {
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
-  border-color: rgba(255, 255, 255, 0.28);
+  padding: 1rem 1.5rem;
+  gap: 0.75rem;
 }
 
 .full-width {
@@ -563,7 +424,7 @@
   width: 600px;
   max-width: 90%;
   max-height: 85dvh;
-  border-radius: 32px;
+  border-radius: 22px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   flex-direction: column;
@@ -598,16 +459,9 @@
   transition: background-color 0.2s, border-color 0.2s;
 }
 
-.staff-manager-container .modal-accent-line {
-  height: 4px;
-  width: 100%;
-  background: linear-gradient(90deg, transparent, var(--accent), transparent);
-  box-shadow: 0 0 15px color-mix(in oklab, var(--accent) 32%, transparent);
-}
-
 .sync-modal-icon {
-  width: 64px;
-  height: 64px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   background: color-mix(in oklab, var(--accent) 12%, transparent);
   display: flex;
@@ -617,7 +471,6 @@
   color: var(--accent);
   font-size: 1.5rem;
   border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
-  box-shadow: 0 0 20px color-mix(in oklab, var(--accent) 12%, transparent);
 }
 
 .sync-modal-header p {
@@ -705,5 +558,33 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@media (max-width: 1024px) {
+  .staff-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+.sync-modal-header h3 {
+  margin: 0;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* On phones the list scrolls and the confirm button stays in view */
+@media (max-width: 768px) {
+  .staff-manager-container .sync-modal-content {
+    max-height: 100dvh !important;
+  }
+
+  .staff-manager-container .modal-footer-premium > button {
+    flex: 1 1 auto;
   }
 }

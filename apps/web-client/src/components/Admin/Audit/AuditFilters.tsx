@@ -1,4 +1,4 @@
-import { Globe, Gamepad2, Shield, Filter } from 'lucide-react';
+import { Globe, Gamepad2, Shield } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 interface AuditFiltersProps {
@@ -23,11 +23,10 @@ export function AuditFilters({
         aria-label={t('admin.audit.filter_by_source', 'Filtrar por origen')}
         style={{ border: 'none', margin: 0, padding: 0 }}
       >
-        <Filter size={16} aria-hidden="true" />
         <button
           type="button"
           aria-pressed={filterSource === 'all'}
-          className={`filter-btn ${filterSource === 'all' ? 'active' : ''}`}
+          className="admin-chip"
           onClick={() => onFilterChange('all')}
         >
           {t('admin.audit.source_all')}
@@ -35,7 +34,7 @@ export function AuditFilters({
         <button
           type="button"
           aria-pressed={filterSource === 'web'}
-          className={`filter-btn ${filterSource === 'web' ? 'active' : ''}`}
+          className="admin-chip"
           onClick={() => onFilterChange('web')}
         >
           <Globe size={14} aria-hidden="true" /> {t('admin.audit.source_web')}
@@ -43,7 +42,7 @@ export function AuditFilters({
         <button
           type="button"
           aria-pressed={filterSource === 'game'}
-          className={`filter-btn ${filterSource === 'game' ? 'active' : ''}`}
+          className="admin-chip"
           onClick={() => onFilterChange('game')}
         >
           <Gamepad2 size={14} aria-hidden="true" /> {t('admin.audit.source_game')}
@@ -51,7 +50,7 @@ export function AuditFilters({
         <button
           type="button"
           aria-pressed={filterSource === 'security-auditor'}
-          className={`filter-btn ${filterSource === 'security-auditor' ? 'active' : ''}`}
+          className="admin-chip"
           onClick={() => onFilterChange('security-auditor')}
         >
           <Shield size={14} aria-hidden="true" /> {t('admin.audit.source_security-auditor')}

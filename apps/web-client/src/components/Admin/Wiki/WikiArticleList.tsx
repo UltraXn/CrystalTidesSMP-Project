@@ -49,148 +49,77 @@ export default function WikiArticleList({
       className="article-grid"
       style={{
         display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 340px), 1fr))',
         gap: '1.2rem',
       }}
     >
       {articles.map((article) => {
         const categoryObj = WIKI_CATEGORIES.find((c) => c.id === article.category);
-        const categoryName = categoryObj ? categoryObj.name : article.category;
-        const categoryIcon = categoryObj ? categoryObj.icon : '🏷️';
+        const categoryName = t(
+          `admin.wiki.category_names.${article.category}`,
+          categoryObj?.name ?? article.category,
+        );
 
         return (
           <article
             key={article.id}
             className="article-card"
             style={{
-              background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid rgba(255, 255, 255, 0.07)',
-              borderRadius: '14px',
-              padding: '1.2rem',
-              transition:
-                'background 0.2s ease-in-out, border-color 0.2s ease-in-out, transform 0.2s ease-in-out',
-              position: 'relative',
-              overflow: 'hidden',
+              background: '#111316',
+              border: '1px solid rgba(255, 255, 255, 0.08)',
+              borderRadius: '18px',
+              padding: '1.25rem',
+              display: 'flex',
+              flexDirection: 'column',
             }}
           >
-            {/* Header Badges & Actions */}
             <div
               style={{
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'flex-start',
-                marginBottom: '0.8rem',
-                gap: '0.5rem',
-                flexWrap: 'wrap',
+                marginBottom: '0.75rem',
+                gap: '0.75rem',
               }}
             >
-              <div
-                style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center' }}
-              >
-                <span
-                  style={{
-                    fontSize: '0.7rem',
-                    fontWeight: 'bold',
-                    color: '#38bdf8',
-                    background: 'rgba(14, 165, 233, 0.12)',
-                    border: '1px solid rgba(14, 165, 233, 0.25)',
-                    padding: '2px 8px',
-                    borderRadius: '6px',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '4px',
-                  }}
-                >
-                  <span>{categoryIcon}</span>
-                  <span>{categoryName}</span>
-                </span>
-
+              <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', minWidth: 0 }}>
+                <span className="wiki-badge">{categoryName}</span>
                 {article.boss_mod_name && (
-                  <span
-                    style={{
-                      fontSize: '0.68rem',
-                      fontWeight: 'bold',
-                      color: '#e0e7ff',
-                      background: 'rgba(99, 102, 241, 0.15)',
-                      border: '1px solid rgba(99, 102, 241, 0.3)',
-                      padding: '2px 7px',
-                      borderRadius: '6px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '4px',
-                    }}
-                  >
-                    <Layers size={10} /> {article.boss_mod_name}
+                  <span className="wiki-badge">
+                    <Layers size={12} aria-hidden="true" /> {article.boss_mod_name}
                   </span>
                 )}
-
                 {article.model_3d_url && (
-                  <span
-                    style={{
-                      fontSize: '0.65rem',
-                      fontWeight: 'bold',
-                      color: '#fca5a5',
-                      background: 'rgba(239, 68, 68, 0.15)',
-                      border: '1px solid rgba(239, 68, 68, 0.3)',
-                      padding: '2px 6px',
-                      borderRadius: '6px',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: '3px',
-                    }}
-                  >
-                    <Box size={10} /> 3D
+                  <span className="wiki-badge">
+                    <Box size={12} aria-hidden="true" /> 3D
                   </span>
                 )}
               </div>
 
-              <div style={{ display: 'flex', gap: '0.3rem', marginLeft: 'auto' }}>
+              <div style={{ display: 'flex', gap: '0.5rem', flexShrink: 0 }}>
                 <button
-                  aria-label={`Editar artículo ${article.title}`}
+                  aria-label={t('admin.wiki.edit_article', `Editar artículo ${article.title}`, {
+                    title: article.title,
+                  })}
                   type="button"
                   onClick={() => onEdit(article)}
-                  style={{
-                    minWidth: '40px',
-                    minHeight: '40px',
-                    padding: '0.4rem',
-                    background: 'rgba(255,255,255,0.06)',
-                    borderRadius: '6px',
-                    border: '1px solid rgba(255,255,255,0.14)',
-                    color: '#fff',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  className="hover:text-amber-400"
+                  className="admin-icon-btn"
                 >
-                  <Edit size={13} aria-hidden="true" />
+                  <Edit size={16} aria-hidden="true" />
                 </button>
                 <button
-                  aria-label={`Eliminar artículo ${article.title}`}
+                  aria-label={t('admin.wiki.delete_article', `Eliminar artículo ${article.title}`, {
+                    title: article.title,
+                  })}
                   type="button"
                   onClick={() => onDelete(article.id)}
-                  style={{
-                    minWidth: '40px',
-                    minHeight: '40px',
-                    padding: '0.4rem',
-                    background: 'rgba(239,68,68,0.12)',
-                    borderRadius: '6px',
-                    border: '1px solid rgba(248,113,113,0.28)',
-                    color: '#fca5a5',
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                  className="hover:text-red-400"
+                  className="admin-icon-btn delete"
                 >
-                  <Trash2 size={13} aria-hidden="true" />
+                  <Trash2 size={16} aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            {/* Title & Slug */}
             <h3
               style={{
                 fontSize: '1.05rem',
@@ -219,10 +148,9 @@ export default function WikiArticleList({
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
-                fontSize: '0.72rem',
+                fontSize: '0.75rem',
                 color: '#cbd5e1',
-                borderTop: '1px solid rgba(255,255,255,0.08)',
-                paddingTop: '0.6rem',
+                marginTop: 'auto',
               }}
             >
               <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>

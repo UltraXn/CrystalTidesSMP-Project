@@ -208,19 +208,11 @@ const MedalCardView = ({ medal, onEdit, onDelete }: Readonly<MedalCardViewProps>
             >
               {Object.keys(MEDAL_ICONS).map((iconName) => (
                 <option key={iconName} value={iconName}>
-                  {iconName}
+                  {t(`admin.gamification.icons.${iconName}`, iconName)}
                 </option>
               ))}
             </select>
           </div>
-          <input
-            aria-label={t('admin.gamification.select_color', 'Color de la medalla')}
-            type="color"
-            value={medal.color}
-            disabled
-            className="color-picker"
-            style={{ cursor: 'default', opacity: 0.7 }}
-          />
         </div>
 
         <div className="action-buttons">
@@ -229,16 +221,16 @@ const MedalCardView = ({ medal, onEdit, onDelete }: Readonly<MedalCardViewProps>
             type="button"
             className="edit-btn"
             onClick={onEdit}
-            title="Editar"
+            title={t('common.edit')}
           >
             <Pencil size={18} aria-hidden="true" />
           </button>
           <button
             aria-label={t('common.delete', 'Eliminar medalla')}
             type="button"
-            className="delete-btn"
+            className="admin-icon-btn delete"
             onClick={onDelete}
-            title="Eliminar"
+            title={t('common.delete')}
           >
             <Trash2 size={18} aria-hidden="true" />
           </button>
@@ -250,18 +242,16 @@ const MedalCardView = ({ medal, onEdit, onDelete }: Readonly<MedalCardViewProps>
           aria-label={t('admin.gamification.name_es', 'Nombre de la medalla en español')}
           type="text"
           value={medal.name}
-          placeholder="Nombre (ES)"
+          placeholder={t('admin.gamification.name_es_ph')}
           readOnly
           className={CONSTANTS.INPUT_PREMIUM}
-          style={{ opacity: 0.8 }}
         />
         <textarea
           aria-label={t('admin.gamification.desc_es', 'Descripción de la medalla en español')}
           value={medal.description}
-          placeholder="Descripción (ES)"
+          placeholder={t('admin.gamification.desc_es_ph')}
           readOnly
           className={CONSTANTS.TEXTAREA_PREMIUM}
-          style={{ opacity: 0.8 }}
         />
       </div>
     </div>
@@ -323,7 +313,7 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
             >
               {Object.keys(MEDAL_ICONS).map((iconName) => (
                 <option key={iconName} value={iconName}>
-                  {iconName}
+                  {t(`admin.gamification.icons.${iconName}`, iconName)}
                 </option>
               ))}
             </select>
@@ -344,7 +334,7 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
             type="button"
             className="save-btn"
             onClick={() => onSave(formData)}
-            title="Guardar"
+            title={t('common.save')}
           >
             <Check size={18} aria-hidden="true" />
           </button>
@@ -353,7 +343,7 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
             type="button"
             className="cancel-btn"
             onClick={onCancel}
-            title="Cancelar"
+            title={t('common.cancel')}
           >
             <X size={18} aria-hidden="true" />
           </button>
@@ -365,18 +355,16 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
           aria-label={t('admin.gamification.name_es', 'Nombre de la medalla en español')}
           type="text"
           value={formData.name}
-          placeholder="Nombre (ES)"
+          placeholder={t('admin.gamification.name_es_ph')}
           onChange={(e) => handleChange('name', e.target.value)}
           className={CONSTANTS.INPUT_PREMIUM}
-          style={{ opacity: 1 }}
         />
         <textarea
           aria-label={t('admin.gamification.desc_es', 'Descripción de la medalla en español')}
           value={formData.description}
-          placeholder="Descripción (ES)"
+          placeholder={t('admin.gamification.desc_es_ph')}
           onChange={(e) => handleChange('description', e.target.value)}
           className={CONSTANTS.TEXTAREA_PREMIUM}
-          style={{ opacity: 1 }}
         />
 
         <div
@@ -398,11 +386,10 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
               style={{
                 fontSize: '0.75rem',
                 color: '#cbd5e1',
-                textTransform: 'uppercase',
                 fontWeight: 'bold',
               }}
             >
-              {t('admin.gamification.version_en', 'VERSIÓN INGLÉS')}
+              {t('admin.gamification.version_en', 'Versión en inglés')}
             </div>
             <AutoTranslateButton
               ariaLabel={t(
@@ -417,7 +404,7 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
             aria-label={t('admin.gamification.name_en', 'Nombre de la medalla en inglés')}
             type="text"
             value={formData.name_en ?? ''}
-            placeholder="Name (EN)"
+            placeholder={t('admin.gamification.name_en_ph')}
             onChange={(e) => handleChange('name_en', e.target.value)}
             className={CONSTANTS.INPUT_PREMIUM}
             style={{ fontSize: '0.9rem', marginBottom: '0.25rem' }}
@@ -425,7 +412,7 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
           <textarea
             aria-label={t('admin.gamification.desc_en', 'Descripción de la medalla en inglés')}
             value={formData.description_en ?? ''}
-            placeholder="Description (EN)"
+            placeholder={t('admin.gamification.desc_en_ph')}
             onChange={(e) => handleChange('description_en', e.target.value)}
             className={CONSTANTS.TEXTAREA_PREMIUM}
             style={{ fontSize: '0.85rem' }}
@@ -435,7 +422,7 @@ const MedalCardEdit = ({ medal, onSave, onCancel }: Readonly<MedalCardEditProps>
         <input
           aria-label={t('admin.gamification.image_url', 'URL manual de imagen de la medalla')}
           type="text"
-          placeholder="O URL manual imagen..."
+          placeholder={t('admin.gamification.image_url_ph')}
           value={formData.image_url ?? ''}
           onChange={(e) => handleChange('image_url', e.target.value)}
           className="input-premium url-input-small"
@@ -489,18 +476,11 @@ const AchievementCardView = ({
           {achievement.image_url ? (
             <img src={achievement.image_url} alt={achievement.name} style={PREVIEW_IMG_STYLE} />
           ) : (
-            <Trophy size={24} style={{ opacity: 0.3 }} />
+            <span className="achievement-icon">
+              {achievement.icon || <Trophy size={24} aria-hidden="true" />}
+            </span>
           )}
         </div>
-        <input
-          aria-label={t('admin.gamification.icon_input', 'Icono o emoji del logro')}
-          type="text"
-          value={achievement.icon}
-          className="icon-emoji-input"
-          placeholder="Icono"
-          readOnly
-          style={{ opacity: 0.8, cursor: 'default' }}
-        />
       </div>
 
       <div className="achievement-details">
@@ -510,18 +490,16 @@ const AchievementCardView = ({
             type="text"
             value={achievement.name}
             className={CONSTANTS.INPUT_PREMIUM}
-            placeholder="Nombre (ES)"
+            placeholder={t('admin.gamification.name_es_ph')}
             readOnly
-            style={{ opacity: 0.8 }}
           />
           <input
             aria-label={t('admin.gamification.criteria_es', 'Criterio del logro en español')}
             type="text"
             value={achievement.criteria}
             className="input-premium criteria"
-            placeholder="Criterio (ES)"
+            placeholder={t('admin.gamification.criteria_es_ph')}
             readOnly
-            style={{ opacity: 0.8 }}
           />
         </div>
         <textarea
@@ -531,28 +509,27 @@ const AchievementCardView = ({
           )}
           value={achievement.description}
           className={CONSTANTS.TEXTAREA_PREMIUM}
-          placeholder="Descripción (ES)"
+          placeholder={t('admin.gamification.desc_es_ph')}
           readOnly
-          style={{ opacity: 0.8 }}
         />
       </div>
 
-      <div className="achievement-actions action-buttons" style={{ flexDirection: 'column' }}>
+      <div className="achievement-actions action-buttons">
         <button
           aria-label={t('common.edit', 'Editar logro')}
           type="button"
           className="edit-btn"
           onClick={onEdit}
-          title="Editar"
+          title={t('common.edit')}
         >
           <Pencil size={18} aria-hidden="true" />
         </button>
         <button
           aria-label={t('common.delete', 'Eliminar logro')}
           type="button"
-          className="delete-btn"
+          className="admin-icon-btn delete"
           onClick={onDelete}
-          title="Eliminar"
+          title={t('common.delete')}
         >
           <Trash2 size={18} aria-hidden="true" />
         </button>
@@ -622,7 +599,7 @@ const AchievementCardEdit = ({
           value={formData.icon}
           onChange={(e) => handleChange('icon', e.target.value)}
           className="icon-emoji-input"
-          placeholder="Icono"
+          placeholder={t('admin.gamification.icon_ph')}
           style={{ opacity: 1, cursor: 'text' }}
         />
       </div>
@@ -635,8 +612,7 @@ const AchievementCardEdit = ({
             value={formData.name}
             onChange={(e) => handleChange('name', e.target.value)}
             className={CONSTANTS.INPUT_PREMIUM}
-            placeholder="Nombre (ES)"
-            style={{ opacity: 1 }}
+            placeholder={t('admin.gamification.name_es_ph')}
           />
           <input
             aria-label={t('admin.gamification.criteria_es', 'Criterio del logro en español')}
@@ -644,8 +620,7 @@ const AchievementCardEdit = ({
             value={formData.criteria}
             onChange={(e) => handleChange('criteria', e.target.value)}
             className="input-premium criteria"
-            placeholder="Criterio (ES)"
-            style={{ opacity: 1 }}
+            placeholder={t('admin.gamification.criteria_es_ph')}
           />
         </div>
         <textarea
@@ -656,8 +631,7 @@ const AchievementCardEdit = ({
           value={formData.description}
           onChange={(e) => handleChange('description', e.target.value)}
           className={CONSTANTS.TEXTAREA_PREMIUM}
-          placeholder="Descripción (ES)"
-          style={{ opacity: 1 }}
+          placeholder={t('admin.gamification.desc_es_ph')}
         />
 
         <div
@@ -679,11 +653,10 @@ const AchievementCardEdit = ({
               style={{
                 fontSize: '0.75rem',
                 color: '#cbd5e1',
-                textTransform: 'uppercase',
                 fontWeight: 'bold',
               }}
             >
-              {t('admin.gamification.version_en', 'VERSIÓN INGLÉS')}
+              {t('admin.gamification.version_en', 'Versión en inglés')}
             </div>
             <AutoTranslateButton
               ariaLabel={t(
@@ -701,7 +674,7 @@ const AchievementCardEdit = ({
               value={formData.name_en ?? ''}
               onChange={(e) => handleChange('name_en', e.target.value)}
               className={CONSTANTS.INPUT_PREMIUM}
-              placeholder="Name (EN)"
+              placeholder={t('admin.gamification.name_en_ph')}
               style={{ fontSize: '0.9rem' }}
             />
             <input
@@ -710,7 +683,7 @@ const AchievementCardEdit = ({
               value={formData.criteria_en ?? ''}
               onChange={(e) => handleChange('criteria_en', e.target.value)}
               className="input-premium criteria"
-              placeholder="Criteria (EN)"
+              placeholder={t('admin.gamification.criteria_en_ph')}
               style={{ fontSize: '0.9rem' }}
             />
           </div>
@@ -722,19 +695,19 @@ const AchievementCardEdit = ({
             value={formData.description_en ?? ''}
             onChange={(e) => handleChange('description_en', e.target.value)}
             className={CONSTANTS.TEXTAREA_PREMIUM}
-            placeholder="Description (EN)"
+            placeholder={t('admin.gamification.desc_en_ph')}
             style={{ fontSize: '0.85rem' }}
           />
         </div>
       </div>
 
-      <div className="achievement-actions action-buttons" style={{ flexDirection: 'column' }}>
+      <div className="achievement-actions action-buttons">
         <button
           aria-label={t('common.save', 'Guardar logro')}
           type="button"
           className="save-btn"
           onClick={() => onSave(formData)}
-          title="Guardar"
+          title={t('common.save')}
         >
           <Check size={18} aria-hidden="true" />
         </button>
@@ -743,7 +716,7 @@ const AchievementCardEdit = ({
           type="button"
           className="cancel-btn"
           onClick={onCancel}
-          title="Cancelar"
+          title={t('common.cancel')}
         >
           <X size={18} aria-hidden="true" />
         </button>

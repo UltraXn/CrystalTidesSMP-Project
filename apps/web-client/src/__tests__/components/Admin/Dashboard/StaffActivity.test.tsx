@@ -85,11 +85,11 @@ describe("StaffActivity", () => {
     );
 
     // Assert
-    expect(screen.getByText("2 ON")).toBeInTheDocument();
+    expect(screen.getByText("{{count}} en línea")).toBeInTheDocument();
     expect(screen.getByText("AlexDev")).toBeInTheDocument();
     expect(screen.getByText("SarahMod")).toBeInTheDocument();
-    expect(screen.getByText("JUGANDO")).toBeInTheDocument();
-    expect(screen.getByText("NO MOLESTAR")).toBeInTheDocument();
+    expect(screen.getByText("Jugando")).toBeInTheDocument();
+    expect(screen.getByText("admin.dashboard.staff.dnd_status")).toBeInTheDocument();
   });
 
   it("renders session duration when login_time is present and mc_status is online", () => {

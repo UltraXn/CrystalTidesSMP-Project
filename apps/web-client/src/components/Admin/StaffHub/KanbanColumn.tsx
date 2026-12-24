@@ -28,6 +28,7 @@ export default function KanbanColumn({
   onEdit,
 }: Readonly<KanbanColumnProps>) {
   const { t } = useTranslation();
+  const title = t(`admin.staff_hub.kanban.columns.${column.id}`, column.title);
 
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
@@ -40,19 +41,15 @@ export default function KanbanColumn({
 
   return (
     <section
-      aria-label={column.title}
+      aria-label={title}
       className="kanban-column"
       onDragOver={handleDragOver}
       onDrop={handleDrop}
     >
       <div className="column-header-premium">
         <div className="column-header-left">
-          <div
-            aria-hidden="true"
-            className="column-dot"
-            style={{ background: column.color, boxShadow: `0 0 12px ${column.color}` }}
-          />
-          <h4 className="column-title">{column.title}</h4>
+          <div aria-hidden="true" className="column-dot" style={{ background: column.color }} />
+          <h4 className="column-title">{title}</h4>
         </div>
         <span className="column-count-premium tabular-nums">{cards.length}</span>
       </div>

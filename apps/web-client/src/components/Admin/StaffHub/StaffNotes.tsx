@@ -149,11 +149,9 @@ export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) 
   return (
     <div className="staff-notes-container">
       <div className="notes-header-premium">
-        <h3 className="admin-page-title-small">
-          {t('admin.staff_hub.notes.title', 'Notas Rápidas')}
-        </h3>
+        <h3>{t('admin.staff_hub.notes.title', 'Notas Rápidas')}</h3>
         <div className="notes-header-actions">
-          <button type="button" onClick={() => setShowCreateModal(true)} className="new-note-btn">
+          <button type="button" onClick={() => setShowCreateModal(true)} className="btn-primary">
             <Plus size={14} aria-hidden="true" />{' '}
             {t('admin.staff_hub.notes.new_note_btn', 'Nueva Nota')}
           </button>
@@ -226,7 +224,7 @@ export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) 
             height: '100dvh',
             maxWidth: 'none',
             maxHeight: 'none',
-            zIndex: 1000,
+            zIndex: 10000,
           }}
         >
           <div
@@ -234,10 +232,6 @@ export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) 
             style={{
               width: '400px',
               maxWidth: '90%',
-              background: '#111',
-              border: '1px solid rgba(255,255,255,0.14)',
-              borderRadius: '12px',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
             }}
           >
             <div style={{ padding: '1.5rem' }}>
@@ -252,9 +246,6 @@ export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) 
                   gap: '10px',
                 }}
               >
-                <span style={{ color: 'var(--accent)', display: 'flex' }}>
-                  <Plus size={16} aria-hidden="true" />
-                </span>{' '}
                 {t('admin.staff_hub.notes.create_modal.title', 'Nueva Nota')}
               </h3>
 
@@ -270,20 +261,8 @@ export default function StaffNotes({ onClose }: Readonly<StaffNotesProps> = {}) 
                   'admin.staff_hub.notes.create_modal.placeholder',
                   'Escribe tu nota aquí...',
                 )}
-                style={{
-                  width: '100%',
-                  background: 'rgba(255,255,255,0.05)',
-                  border: '1px solid rgba(255,255,255,0.14)',
-                  borderRadius: '8px',
-                  color: '#fff',
-                  padding: '1rem',
-                  minHeight: '120px',
-                  resize: 'none',
-                  outline: 'none',
-                  marginBottom: '1.5rem',
-                  fontSize: '1rem',
-                  lineHeight: '1.5',
-                }}
+                className="admin-textarea-premium"
+                style={{ marginBottom: '1.25rem' }}
                 onKeyDown={(e) => {
                   if (e.nativeEvent.isComposing) return;
                   if (e.key === 'Enter' && !e.shiftKey) {

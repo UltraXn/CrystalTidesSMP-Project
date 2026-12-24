@@ -67,8 +67,8 @@ describe("Admin/DonationsManager", () => {
   it("renders donation statistics cards and table rows", () => {
     renderWithProviders(<DonationsManager />);
 
-    // Title & subtitle
-    expect(screen.getByText("admin.donations.title")).toBeInTheDocument();
+    // Subtitle (the title is in the panel header)
+    expect(screen.queryByText("admin.donations.title")).not.toBeInTheDocument();
     expect(
       screen.getByText("admin.donations.manager_desc"),
     ).toBeInTheDocument();

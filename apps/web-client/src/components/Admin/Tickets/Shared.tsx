@@ -56,8 +56,7 @@ export function CustomAlert({ message, type = 'error', onClose }: Readonly<Custo
           maxWidth: '90%',
           textAlign: 'center',
           padding: '2rem',
-          border: `1px solid ${colors[type]}`,
-          boxShadow: `0 0 30px ${colors[type]}20`,
+
         }}
       >
         <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
@@ -125,8 +124,7 @@ export function CustomConfirm({ message, onConfirm, onCancel }: Readonly<CustomC
           maxWidth: '90%',
           textAlign: 'center',
           padding: '2rem',
-          border: '1px solid #facc15',
-          boxShadow: '0 0 30px rgba(250, 204, 21, 0.2)',
+
         }}
       >
         <div style={{ marginBottom: '1.5rem', display: 'flex', justifyContent: 'center' }}>
@@ -220,7 +218,6 @@ export function StatusBadge({ status }: Readonly<{ status: string }>) {
         padding: '2px 8px',
         borderRadius: '12px',
         fontSize: '0.75rem',
-        textTransform: 'uppercase',
         fontWeight: 'bold',
       }}
     >

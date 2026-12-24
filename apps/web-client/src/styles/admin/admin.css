@@ -15,15 +15,13 @@
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 /* Dashboard Grids */
 .admin-kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
 }
 
 .admin-analytics-grid {
@@ -46,12 +44,10 @@
 /* Tablas Administrativas */
 .admin-table-container {
   overflow-x: auto;
-  scrollbar-gutter: stable;
   overscroll-behavior-x: contain;
-  border-radius: 14px;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(12, 14, 20, 0.7);
-  backdrop-filter: blur(12px);
+  background: #111316;
+  border-radius: 18px;
 }
 
 .admin-table {
@@ -63,14 +59,12 @@
 
 .admin-table th {
   background: rgba(255, 255, 255, 0.03);
-  color: #e2e8f0;
   padding: 1rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 0.75rem;
-  letter-spacing: 1px;
   text-wrap: balance;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .admin-table td {
@@ -89,15 +83,31 @@
   background: rgba(255, 255, 255, 0.03);
 }
 
+.tickets-table {
+  container-type: inline-size;
+}
+
+@container (max-width: 960px) {
+  .tickets-table .admin-table th,
+  .tickets-table .admin-table td {
+    width: auto !important;
+    padding: 0.85rem 0.5rem !important;
+    letter-spacing: 0 !important;
+  }
+
+  .tickets-table .ticket-user-name {
+    overflow-wrap: anywhere;
+    min-width: 6rem;
+  }
+}
+
 /* Admin Card */
 .admin-card {
-  background: rgba(15, 18, 26, 0.75);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
   padding: 1.5rem;
   margin-bottom: 2rem;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(16px);
+  background: #111316;
+  border-radius: 18px;
 }
 
 /* =========================================
@@ -118,18 +128,14 @@
 }
 
 .modal-content {
-  background: rgba(15, 20, 28, 0.96);
-  backdrop-filter: blur(24px);
   width: 100%;
   max-width: 800px;
   max-height: 90vh;
-  border-radius: 20px;
   border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow:
-    0 25px 60px rgba(0, 0, 0, 0.6),
-    0 0 40px rgba(var(--accent-rgb), 0.08);
   display: flex;
   flex-direction: column;
+  border-radius: 22px;
+  background: #101215;
 }
 
 /* Chat Styles en Tickets */
@@ -142,15 +148,15 @@
 }
 
 .msg-bubble.user {
-  background: #2a2a2a;
-  color: #eee;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
   align-self: flex-start;
   border-bottom-left-radius: 2px;
 }
 
 .msg-bubble.staff {
-  background: var(--accent);
-  color: #000;
+  background: color-mix(in oklab, var(--accent) 22%, #101215);
+  color: #fff;
   align-self: flex-end;
   margin-left: auto;
   border-bottom-right-radius: 2px;
@@ -161,8 +167,6 @@
   opacity: 0.8;
   margin-bottom: 0.4rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 /* Botones de Acción (Admin Actions) */
@@ -173,39 +177,38 @@
   gap: 0.5rem;
   min-height: 40px;
   padding: 0.6rem 1.2rem;
-  border: none;
-  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
   cursor: pointer;
   color: #fff;
-  font-weight: bold;
   font-size: 0.9rem;
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease,
     background-color 0.2s ease,
     opacity 0.2s ease;
+  border-radius: 12px;
+  font-weight: 600;
 }
 
 .btn-action:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  filter: brightness(1.12);
 }
 
 .btn-action:active:not(:disabled) {
   transform: scale(0.97);
 }
 
-.btn-action.ban {
-  background: #b91c1c;
-}
-.btn-action.resolve {
-  background: #047857;
-}
-.btn-action.close {
-  background: #4b5563;
-}
+.btn-action.ban,
 .btn-action.delete {
-  background: #991b1b;
+  color: #fca5a5;
+}
+
+.btn-action.ban:hover,
+.btn-action.delete:hover {
+  background: #b91c1c;
+  border-color: #b91c1c;
+  color: #fff;
 }
 
 /* Form Elements */
@@ -215,15 +218,12 @@
   color: #e2e8f0;
   font-size: 0.9rem;
   font-weight: 600;
-  letter-spacing: 0.5px;
 }
 
 .admin-input {
   width: 100%;
   padding: 0.8rem 1rem;
   background-color: rgba(255, 255, 255, 0.04);
-  border: 1px solid #6b7280;
-  border-radius: 12px;
   color: #fff;
   font-family: inherit;
   font-size: 0.95rem;
@@ -231,6 +231,9 @@
     border-color 0.2s ease,
     background-color 0.2s ease,
     box-shadow 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  min-height: 44px;
 }
 
 .admin-input:hover:not(:disabled) {
@@ -248,10 +251,6 @@
 .admin-input:not([type='range']):user-invalid {
   border-color: #f87171;
   box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.2);
-}
-
-.admin-input:not([type='range']):user-valid {
-  border-color: #34d399;
 }
 
 .admin-input::placeholder {
@@ -303,7 +302,6 @@ input[type='checkbox']:focus-visible {
 input[type='checkbox']:checked {
   background-color: var(--accent);
   border-color: var(--accent);
-  box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 28%, transparent);
 }
 
 input[type='checkbox']::after {
@@ -330,21 +328,11 @@ input[type='checkbox']:checked::after {
 }
 
 /* Utilities */
-.hover-lift {
-  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.hover-lift:hover {
-  transform: translateY(-3px);
-  filter: brightness(1.1);
-}
-
 /* Donors Manager Layout */
 .donor-manager-container {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
-  padding-bottom: 4rem;
+  gap: 1.5rem;
   height: auto;
 }
 
@@ -467,29 +455,24 @@ input[type='checkbox']:checked::after {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  min-height: 44px;
-  padding: 0.8rem 1.6rem;
   background: var(--accent);
   color: #000;
   border: none;
-  border-radius: 14px;
-  font-weight: 700;
-  font-size: 0.95rem;
   cursor: pointer;
   transition:
     transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
     filter 0.2s ease,
     opacity 0.2s ease;
-  box-shadow: 0 4px 15px color-mix(in oklab, var(--accent) 22%, transparent);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  padding: 0 1.25rem;
+  min-height: 44px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  gap: 0.5rem;
 }
 
 .btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px color-mix(in oklab, var(--accent) 40%, transparent);
   filter: brightness(1.08);
 }
 
@@ -511,16 +494,16 @@ input[type='checkbox']:checked::after {
 .wiki-manager {
   display: flex;
   flex-direction: column;
-  gap: 2rem;
   width: 100%;
+  gap: 1.25rem;
 }
 
 .wiki-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 2rem;
   gap: 1rem;
+  margin-bottom: 0;
 }
 
 .search-box-wrapper {
@@ -536,13 +519,13 @@ input[type='checkbox']:checked::after {
   background: rgba(255, 255, 255, 0.05);
   min-height: 44px;
   padding: 0.6rem 1rem;
-  border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   width: 300px;
   max-width: 100%;
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease;
+  border-radius: 14px;
 }
 
 .search-box:focus-within {
@@ -607,32 +590,27 @@ input[type='checkbox']:checked::after {
    PREMIUM MODAL BUTTONS
    ========================================= */
 .modal-btn-primary {
-  min-height: 52px;
-  padding: 0 2.5rem;
-  border-radius: 18px;
   background: var(--accent);
   color: #000;
   border: none;
-  font-size: 0.95rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
   cursor: pointer;
   transition:
     transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
     box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
     filter 0.2s ease;
-  box-shadow: 0 10px 20px color-mix(in oklab, var(--accent) 22%, transparent);
   flex-shrink: 0;
+  padding: 0 1.5rem;
+  min-height: 44px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  gap: 0.5rem;
 }
 
 .modal-btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 28px color-mix(in oklab, var(--accent) 38%, transparent);
   filter: brightness(1.08);
 }
 
@@ -648,16 +626,9 @@ input[type='checkbox']:checked::after {
 }
 
 .modal-btn-secondary {
-  min-height: 52px;
-  padding: 0 2rem;
-  border-radius: 18px;
   background: rgba(255, 255, 255, 0.06);
   color: #fff;
   border: 1px solid rgba(255, 255, 255, 0.16);
-  font-size: 0.9rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 1px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -666,12 +637,17 @@ input[type='checkbox']:checked::after {
     background-color 0.25s ease,
     border-color 0.25s ease,
     transform 0.2s ease;
+  padding: 0 1.25rem;
+  min-height: 44px;
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  gap: 0.5rem;
 }
 
 .modal-btn-secondary:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.12);
   border-color: rgba(255, 255, 255, 0.28);
-  transform: translateY(-2px);
 }
 
 .modal-btn-secondary:active:not(:disabled) {
@@ -689,23 +665,20 @@ input[type='checkbox']:checked::after {
   border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 10px;
   color: rgba(255, 255, 255, 0.8);
-  font-size: 0.75rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   cursor: pointer;
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease,
     color 0.2s ease,
     transform 0.2s ease;
+  font-weight: 600;
+  font-size: 0.8125rem;
 }
 
 .btn-premium-mini:hover:not(:disabled) {
   background: color-mix(in oklab, var(--accent) 12%, transparent);
   border-color: color-mix(in oklab, var(--accent) 40%, transparent);
   color: var(--accent);
-  transform: translateY(-2px);
 }
 
 .btn-premium-mini:active:not(:disabled) {
@@ -755,6 +728,545 @@ input[type='checkbox']:checked::after {
 
 @media (max-width: 768px) {
   .btn-premium-mini {
+    min-height: 44px;
+  }
+}
+
+/* Quiet actions */
+.btn-secondary,
+.poll-btn-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 14px;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.btn-secondary:hover:not(:disabled),
+.poll-btn-close:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.btn-secondary:active:not(:disabled),
+.poll-btn-close:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-secondary:disabled,
+.poll-btn-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-icon-premium,
+.poll-btn-action,
+.admin-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.btn-icon-premium:hover,
+.poll-btn-action:hover:not(.delete),
+.admin-icon-btn:hover:not(.delete) {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #fff;
+}
+
+.poll-btn-action.delete:hover,
+.admin-icon-btn.delete:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
+}
+
+/* Filter chips and tabs share one look: the selected one is filled. */
+.admin-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 40px;
+  padding: 0 0.875rem;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 12px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.admin-chip:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.admin-chip[aria-pressed='true'] {
+  background: color-mix(in oklab, var(--accent) 16%, transparent);
+  border-color: color-mix(in oklab, var(--accent) 45%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Sentence under the page title: says what the section is for. */
+.admin-section-intro {
+  margin: 0;
+  max-width: 70ch;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.admin-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+}
+
+@media (max-width: 768px) {
+  .btn-icon-premium,
+  .poll-btn-action,
+  .admin-icon-btn,
+  .admin-chip {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Icon buttons over an image need their own ground to stay legible. */
+.admin-icon-btn.on-media {
+  background: rgba(11, 13, 15, 0.82);
+  color: #fff;
+}
+
+.admin-icon-btn.on-media:hover:not(.delete) {
+  background: #22262b;
+}
+
+.admin-icon-btn.on-media.delete:hover {
+  background: #7f1d1d;
+}
+
+.admin-search-form {
+  display: flex;
+  gap: 0.75rem;
+  flex: 1 1 340px;
+  max-width: 560px;
+}
+
+.admin-search-form .poll-search-wrapper {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Roadmap */
+.roadmap-day-card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.875rem 0.75rem;
+  padding: 1.25rem;
+  background: #111316;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+}
+
+.roadmap-day-card.jackpot {
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.roadmap-day-card .wide,
+.roadmap-day-head {
+  grid-column: 1 / -1;
+}
+
+.roadmap-day-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.roadmap-day-head svg {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.roadmap-day-card.jackpot .roadmap-day-head svg {
+  color: #fbbf24;
+}
+
+.roadmap-day-badge {
+  margin-left: auto;
+  padding: 0.2rem 0.6rem;
+  background: rgba(251, 191, 36, 0.14);
+  color: #fbbf24;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+/* Wiki */
+.wiki-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.wiki-filters .admin-select-premium {
+  width: auto;
+  max-width: 100%;
+  flex: 0 1 auto;
+}
+
+.wiki-filters .admin-chip {
+  min-height: 44px;
+  border-radius: 14px;
+}
+
+.wiki-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.wiki-active-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding-left: 0.875rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+}
+
+.wiki-active-filter button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.78);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.wiki-active-filter button:hover {
+  color: #fff;
+}
+
+.wiki-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.6rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.86);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .admin-search-form {
+    flex-basis: 100%;
+    max-width: none;
+  }
+
+  .wiki-filters .admin-select-premium {
+    width: 100%;
+  }
+}
+
+/* On/off switch. Its base styles live in the account page, which the panel never loads. */
+.admin-layout-content .switch {
+  position: relative;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 50px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.admin-layout-content .switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.admin-layout-content .switch .slider {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  pointer-events: none;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admin-layout-content .switch .slider::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  background: #fff;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.admin-layout-content .switch input:checked + .slider {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.admin-layout-content .switch input:checked + .slider::before {
+  background: #0b0d0f;
+  transform: translateX(22px);
+}
+
+.admin-layout-content .switch input:focus-visible + .slider {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Forms: a label with its translate action, without pushing the field down. */
+.admin-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.admin-label-row .admin-label-premium {
+  margin-bottom: 0;
+}
+
+.admin-label-row .admin-translate-btn {
+  margin-block: -0.75rem;
+}
+
+.admin-translate-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 0.5rem;
+  background: none;
+  border: none;
+  border-radius: 12px;
+  color: var(--accent);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-translate-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.admin-translate-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.admin-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.admin-form-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  color: #fff;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.admin-form-heading svg {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.admin-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.admin-choice-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+}
+
+.admin-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.admin-setting-row strong {
+  color: #fff;
+  font-weight: 600;
+}
+
+.admin-setting-row p {
+  margin: 0.25rem 0 0;
+  color: rgba(255, 255, 255, 0.74);
+  font-size: 0.875rem;
+}
+
+.broadcast-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  padding: 0.875rem 1rem;
+  border-radius: 14px;
+  color: #0b0d0f;
+  font-weight: 600;
+  text-align: center;
+}
+
+.broadcast-preview svg {
+  flex-shrink: 0;
+}
+
+.broadcast-preview.off {
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.74);
+  font-weight: 400;
+}
+
+.policies-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.policies-sidebar .admin-form-heading {
+  margin-bottom: 0.375rem;
+}
+
+.policies-note {
+  display: flex;
+  gap: 0.625rem;
+  margin: 0.75rem 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.policies-note svg {
+  flex-shrink: 0;
+  color: #fbbf24;
+}
+
+.location-authors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-bottom: 0.875rem;
+}
+
+.location-authors:empty {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .admin-form-actions button {
+    flex: 1;
+  }
+}
+
+.policies-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 2rem;
+}
+
+@media (max-width: 1024px) {
+  .policies-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.user-cell-gamification > div {
+  flex-direction: column;
+}
+
+.news-header.with-title,
+.event-header.with-title {
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+}
+
+@media (max-width: 768px) {
+  .user-cell-gamification {
+    display: block;
+    padding: 0.75rem 1rem;
+    border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    border-block: none !important;
+  }
+
+  .user-cell-gamification > div {
+    flex-direction: row;
+  }
+
+  .user-cell-gamification button {
+    flex: 1;
     min-height: 44px;
   }
 }

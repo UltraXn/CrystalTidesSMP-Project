@@ -34,7 +34,6 @@ export function UserTableRow({
       className="user-table-row"
       style={{
         background: 'rgba(255, 255, 255, 0.02)',
-        transition: 'transform 0.2s',
         cursor: 'default',
       }}
     >
@@ -62,7 +61,7 @@ export function UserTableRow({
               height: '42px',
               minWidth: '42px',
               borderRadius: '12px',
-              background: 'linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05))',
+              background: 'rgba(255,255,255,0.08)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -93,7 +92,7 @@ export function UserTableRow({
           <div style={{ flex: '1', minWidth: '0' }}>
             <div
               style={{
-                fontWeight: '800',
+                fontWeight: '700',
                 color: '#fff',
                 fontSize: '1rem',
                 overflow: 'hidden',
@@ -106,7 +105,7 @@ export function UserTableRow({
             <div
               style={{
                 fontSize: '0.75rem',
-                color: 'rgba(255,255,255,0.4)',
+                color: 'rgba(255,255,255,0.7)',
                 marginTop: '2px',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -131,7 +130,7 @@ export function UserTableRow({
           style={{
             fontFamily: 'monospace',
             fontSize: '0.75rem',
-            color: 'rgba(255,255,255,0.3)',
+            color: 'rgba(255,255,255,0.7)',
             background: 'rgba(0,0,0,0.3)',
             padding: '4px 8px',
             borderRadius: '6px',

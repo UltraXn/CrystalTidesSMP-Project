@@ -43,10 +43,7 @@ export function KanbanHeader({
 
   return (
     <div className="kanban-header">
-      <div className="flex items-center gap-3">
-        <div className="bg-(--accent) size-2 rounded-full shadow-[0_0_10px_var(--accent)]" />
-        <h3>{t('admin.staff_hub.kanban.title', 'Tablero')}</h3>
-      </div>
+      <h3>{t('admin.staff_hub.kanban.title', 'Tablero')}</h3>
       <div className="kanban-controls">
         <div className="view-mode-toggle">
           <button
@@ -119,7 +116,7 @@ export function KanbanHeader({
           </button>
         )}
 
-        <button type="button" onClick={onOpenNewTaskModal} className="new-task-btn">
+        <button type="button" onClick={onOpenNewTaskModal} className="btn-primary">
           <Plus size={15} aria-hidden="true" />{' '}
           {t('admin.staff_hub.kanban.new_task_btn', 'Nueva Tarea')}
         </button>

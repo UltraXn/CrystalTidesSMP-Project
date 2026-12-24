@@ -66,7 +66,7 @@ export function KanbanTaskModal({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        zIndex: 1000,
+        zIndex: 10000,
         backdropFilter: 'blur(8px)',
         border: 'none',
         margin: 0,
@@ -85,7 +85,7 @@ export function KanbanTaskModal({
               style={{
                 margin: 0,
                 fontSize: '1.75rem',
-                fontWeight: '950',
+                fontWeight: '700',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
@@ -220,31 +220,10 @@ export function KanbanTaskModal({
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: '1fr 1fr',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 210px), 1fr))',
               gap: '1.5rem',
-              position: 'relative',
             }}
           >
-            {(!editingTask || editingTask.columnId === 'idea') && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '-22px',
-                  right: '0',
-                  fontSize: '0.65rem',
-                  color: 'var(--accent)',
-                  opacity: 0.8,
-                  fontWeight: '900',
-                  letterSpacing: '0.5px',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {t(
-                  'admin.staff_hub.kanban.create_modal.optional_dates',
-                  'Fechas opcionales para backlog',
-                )}
-              </div>
-            )}
             <div className="form-group">
               <label htmlFor="kanban-task-start" className="admin-label-premium">
                 <Calendar size={12} aria-hidden="true" />{' '}
@@ -281,6 +260,15 @@ export function KanbanTaskModal({
               />
             </div>
           </div>
+
+          {(!editingTask || editingTask.columnId === 'idea') && (
+            <p className="kanban-dates-hint">
+              {t(
+                'admin.staff_hub.kanban.create_modal.optional_dates',
+                'Fechas opcionales para backlog',
+              )}
+            </p>
+          )}
 
           <div className="form-group">
             <label htmlFor="kanban-task-assignee" className="admin-label-premium">

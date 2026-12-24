@@ -146,8 +146,6 @@ export function Boss3DPreviewPane(props: Readonly<Boss3DPreviewPaneProps>) {
             fontSize: '0.75rem',
             fontWeight: 'bold',
             color: '#f87171',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
             display: 'flex',
             alignItems: 'center',
             gap: '0.4rem',
@@ -160,7 +158,7 @@ export function Boss3DPreviewPane(props: Readonly<Boss3DPreviewPaneProps>) {
         {previewClip && (
           <span
             style={{
-              fontSize: '0.7rem',
+              fontSize: '0.75rem',
               color: '#60a5fa',
               fontWeight: 'bold',
               background: 'rgba(59, 130, 246, 0.2)',

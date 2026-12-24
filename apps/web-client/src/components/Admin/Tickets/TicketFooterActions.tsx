@@ -28,10 +28,7 @@ export function TicketFooterActions({
     <div
       style={{
         padding: '1.5rem',
-        borderTop: '1px solid #333',
-        background: '#222',
-        borderBottomLeftRadius: 'var(--radius)',
-        borderBottomRightRadius: 'var(--radius)',
+        borderTop: '1px solid rgba(255,255,255,0.08)',
       }}
     >
       {ticket.status !== 'closed' ? (
@@ -41,7 +38,7 @@ export function TicketFooterActions({
         >
           <input
             aria-label={t('admin.tickets.detail.reply_placeholder', 'Escribe una respuesta...')}
-            className="admin-input"
+            className="admin-input-premium"
             value={newMessage}
             onChange={(e) => setNewMessage(e.target.value)}
             placeholder={t('admin.tickets.detail.reply_placeholder', 'Escribe una respuesta...')}
@@ -66,15 +63,17 @@ export function TicketFooterActions({
         <div
           style={{
             padding: '1rem',
-            background: '#2a1a1a',
-            color: '#888',
-            textAlign: 'center',
-            borderRadius: '8px',
+            background: 'rgba(255,255,255,0.05)',
+            color: 'rgba(255,255,255,0.78)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: '0.5rem',
+            borderRadius: '14px',
             marginBottom: '1.5rem',
-            border: '1px solid #442222',
           }}
         >
-          <Lock style={{ marginRight: '0.5rem', width: '0.8rem' }} />{' '}
+          <Lock size={16} aria-hidden="true" />
           {t(
             'admin.tickets.detail.closed_msg',
             'Este ticket ha sido cerrado y no se pueden enviar más mensajes.',
@@ -105,12 +104,7 @@ export function TicketFooterActions({
             {t('admin.tickets.actions.close', 'Cerrar')}
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={() => onAction('open')}
-            className="btn-action"
-            style={{ background: '#555' }}
-          >
+          <button type="button" onClick={() => onAction('open')} className="btn-action">
             {t('admin.tickets.actions.reopen', 'Reabrir')}
           </button>
         )}

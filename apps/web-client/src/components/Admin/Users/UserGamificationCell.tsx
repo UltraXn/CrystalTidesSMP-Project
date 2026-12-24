@@ -23,7 +23,7 @@ export function UserGamificationCell({
 
   return (
     <td
-      className="th-mobile-hide"
+      className="user-cell-gamification"
       aria-label={t('admin.users.medals_achievements', 'Medallas y Logros')}
       style={{
         border: CELL_BORDER,
@@ -31,7 +31,7 @@ export function UserGamificationCell({
         borderRight: 'none',
       }}
     >
-      <div style={{ display: 'flex', gap: '0.5rem', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', gap: '0.5rem' }}>
         <button
           type="button"
           disabled={!canEdit}
@@ -41,8 +41,9 @@ export function UserGamificationCell({
             border: hasMedals
               ? '1px solid rgba(251, 191, 36, 0.3)'
               : '1px solid rgba(255, 255, 255, 0.1)',
-            color: hasMedals ? '#fbbf24' : 'rgba(255, 255, 255, 0.4)',
+            color: hasMedals ? '#fbbf24' : 'rgba(255, 255, 255, 0.7)',
             borderRadius: '10px',
+            minHeight: '36px',
             padding: '0.4rem 0.8rem',
             cursor: canEdit ? 'pointer' : 'default',
             display: 'flex',
@@ -55,7 +56,6 @@ export function UserGamificationCell({
             whiteSpace: 'nowrap',
             width: '100%',
           }}
-          className="hover-lift"
         >
           <Medal size={14} /> {u.medals?.length ?? 0} {t('admin.users.medals', 'Medallas')}
         </button>
@@ -68,8 +68,9 @@ export function UserGamificationCell({
             border: hasAchievements
               ? '1px solid rgba(16, 185, 129, 0.3)'
               : '1px solid rgba(255, 255, 255, 0.1)',
-            color: hasAchievements ? '#10b981' : 'rgba(255, 255, 255, 0.4)',
+            color: hasAchievements ? '#10b981' : 'rgba(255, 255, 255, 0.7)',
             borderRadius: '10px',
+            minHeight: '36px',
             padding: '0.4rem 0.8rem',
             cursor: canEdit ? 'pointer' : 'default',
             display: 'flex',
@@ -82,7 +83,6 @@ export function UserGamificationCell({
             whiteSpace: 'nowrap',
             width: '100%',
           }}
-          className="hover-lift"
         >
           <Trophy size={14} /> {u.achievements?.length ?? 0}{' '}
           {t('admin.users.achievements', 'Logros')}

@@ -64,10 +64,10 @@ describe('Admin/RoadmapAdminManager', () => {
     });
   });
 
-  it('renders the heading with roadmap title', () => {
+  it('does not repeat the title shown in the panel header', () => {
     renderWithProviders(<RoadmapAdminManager />);
 
-    expect(screen.getByText(/Gestor de Recompensas y Roadmap Mensual/)).toBeInTheDocument();
+    expect(screen.queryByText(/Gestor de Recompensas y Roadmap Mensual/)).not.toBeInTheDocument();
   });
 
   it('renders the save button', () => {
@@ -122,7 +122,7 @@ describe('Admin/RoadmapAdminManager', () => {
 
     // Wait for the status message to appear
     const statusMsg = await screen.findByRole('status');
-    expect(statusMsg).toHaveTextContent('✅ Configuración de Roadmap actualizada correctamente.');
+    expect(statusMsg).toHaveTextContent('Configuración de Roadmap actualizada correctamente.');
   });
 
   it('sends the session and lets the cookie of the second factor travel when saving', async () => {
@@ -150,6 +150,6 @@ describe('Admin/RoadmapAdminManager', () => {
     await user.click(saveBtn);
 
     const statusMsg = await screen.findByRole('status');
-    expect(statusMsg).toHaveTextContent('❌ Error guardando configuración.');
+    expect(statusMsg).toHaveTextContent('Error guardando configuración.');
   });
 });

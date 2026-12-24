@@ -115,7 +115,7 @@ export default function TicketDetailModal({
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 1000,
+        zIndex: 10000,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -151,13 +151,10 @@ export default function TicketDetailModal({
           <div
             style={{
               padding: '1.5rem',
-              borderBottom: '1px solid #333',
+              borderBottom: '1px solid rgba(255,255,255,0.08)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'flex-start',
-              background: '#222',
-              borderTopLeftRadius: 'var(--radius)',
-              borderTopRightRadius: 'var(--radius)',
             }}
           >
             <div>
@@ -189,19 +186,7 @@ export default function TicketDetailModal({
               aria-label={t('common.close', 'Cerrar ticket')}
               type="button"
               onClick={onClose}
-              style={{
-                background: 'transparent',
-                border: 'none',
-                borderRadius: '8px',
-                minWidth: '40px',
-                minHeight: '40px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#cbd5e1',
-                cursor: 'pointer',
-                padding: '0.5rem',
-              }}
+              className="btn-close-mini"
             >
               <X size={22} aria-hidden="true" />
             </button>

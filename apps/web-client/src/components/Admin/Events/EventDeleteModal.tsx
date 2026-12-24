@@ -67,7 +67,7 @@ export default function EventDeleteModal({
         </div>
         <h3
           id="event-delete-modal-title"
-          style={{ margin: '0 0 1rem 0', fontSize: '1.75rem', fontWeight: '900', color: '#fff' }}
+          style={{ margin: '0 0 1rem 0', fontSize: '1.75rem', fontWeight: '700', color: '#fff' }}
         >
           {t('admin.events.delete_modal.title')}
         </h3>
@@ -101,7 +101,6 @@ export default function EventDeleteModal({
               background: '#b91c1c',
               color: '#fff',
               height: '54px',
-              boxShadow: '0 10px 30px rgba(185, 28, 28, 0.3)',
             }}
           >
             {deleting ? t('common.deleting') : t('admin.events.delete_modal.confirm')}

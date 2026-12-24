@@ -45,7 +45,7 @@ function RegistrationAvatar({ avatarUrl }: Readonly<RegistrationAvatarProps>) {
       style={{
         color: STYLES.MUTED_WHITE,
         fontSize: '1rem',
-        fontWeight: '900',
+        fontWeight: '700',
       }}
     >
       CT
@@ -61,7 +61,6 @@ function RegistrationStatusIndicator() {
         height: 10,
         borderRadius: '50%',
         background: STYLES.ACCENT_COLOR,
-        boxShadow: `0 0 10px ${STYLES.ACCENT_COLOR}`,
       }}
     />
   );
@@ -96,7 +95,7 @@ function RegistrationsEmptyState({ label }: Readonly<{ label: string }>) {
   return (
     <div className="poll-empty-state" style={{ padding: '3rem 1rem', marginTop: 0 }}>
       <Users size={40} aria-hidden="true" style={{ color: 'rgba(255,255,255,0.35)' }} />
-      <p style={{ color: STYLES.MUTED_WHITE, fontWeight: '800', textWrap: 'pretty' }}>{label}</p>
+      <p style={{ color: STYLES.MUTED_WHITE, fontWeight: '700', textWrap: 'pretty' }}>{label}</p>
     </div>
   );
 }
@@ -213,7 +212,7 @@ export default function RegistrationsModal({
               alignItems: 'center',
               gap: '12px',
               fontSize: '1.4rem',
-              fontWeight: '900',
+              fontWeight: '700',
               color: '#fff',
             }}
           >

@@ -21,7 +21,7 @@ export function TicketChatBody({ ticket, messages, scrollRef }: Readonly<TicketC
         display: 'flex',
         flexDirection: 'column',
         gap: '1rem',
-        background: '#181818',
+        background: '#0b0d0f',
       }}
     >
       {/* Mensaje original del usuario (Descripción) */}
@@ -34,10 +34,12 @@ export function TicketChatBody({ ticket, messages, scrollRef }: Readonly<TicketC
         </div>
       </div>
 
-      <div style={{ height: '1px', background: '#333', margin: '1rem 0' }}></div>
+      <div
+        style={{ height: '1px', background: 'rgba(255,255,255,0.08)', margin: '0.25rem 0' }}
+      ></div>
 
       {messages.length === 0 && (
-        <div style={{ textAlign: 'center', color: '#555', padding: '2rem' }}>
+        <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.74)', padding: '2rem' }}>
           {t('admin.tickets.detail.no_history', 'No hay historial de chat')}
         </div>
       )}
@@ -46,8 +48,8 @@ export function TicketChatBody({ ticket, messages, scrollRef }: Readonly<TicketC
         <div key={msg.id} className={`msg-bubble ${msg.is_staff ? 'staff' : 'user'}`}>
           <div className="msg-header">
             {msg.is_staff
-              ? t('admin.tickets.staff_label', 'STAFF')
-              : t('admin.tickets.table.user', 'USUARIO').toUpperCase()}{' '}
+              ? t('admin.tickets.staff_label', 'Staff')
+              : t('admin.tickets.table.user', 'Usuario')}{' '}
             •{' '}
             {formatTime(msg.created_at, {
               hour: '2-digit',

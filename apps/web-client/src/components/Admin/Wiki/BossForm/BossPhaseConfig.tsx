@@ -55,7 +55,6 @@ export function BossPhaseConfig({
             fontSize: '0.8rem',
             fontWeight: 'bold',
             color: '#fca5a5',
-            textTransform: 'uppercase',
           }}
         >
           Configuración de {activePhase.phase_name || `Fase ${activePhase.phase_number}`}
@@ -70,7 +69,7 @@ export function BossPhaseConfig({
               color: '#fca5a5',
               padding: '0.25rem 0.5rem',
               borderRadius: '4px',
-              fontSize: '0.7rem',
+              fontSize: '0.75rem',
               cursor: 'pointer',
             }}
           >
@@ -91,7 +90,7 @@ export function BossPhaseConfig({
           <span
             style={{
               display: 'block',
-              fontSize: '0.68rem',
+              fontSize: '0.75rem',
               color: '#aaa',
               marginBottom: '0.2rem',
             }}
@@ -120,7 +119,7 @@ export function BossPhaseConfig({
           <span
             style={{
               display: 'block',
-              fontSize: '0.68rem',
+              fontSize: '0.75rem',
               color: '#aaa',
               marginBottom: '0.2rem',
             }}
@@ -161,7 +160,7 @@ export function BossPhaseConfig({
           <span
             style={{
               display: 'block',
-              fontSize: '0.68rem',
+              fontSize: '0.75rem',
               color: '#aaa',
               marginBottom: '0.2rem',
             }}
@@ -190,7 +189,7 @@ export function BossPhaseConfig({
           <span
             style={{
               display: 'block',
-              fontSize: '0.68rem',
+              fontSize: '0.75rem',
               color: '#aaa',
               marginBottom: '0.2rem',
             }}
@@ -228,14 +227,12 @@ export function BossPhaseConfig({
       >
         <div
           style={{
-            fontSize: '0.68rem',
+            fontSize: '0.75rem',
             fontWeight: 'bold',
             color: '#93c5fd',
             display: 'flex',
             alignItems: 'center',
             gap: '0.3rem',
-            textTransform: 'uppercase',
-            letterSpacing: '0.05em',
             marginBottom: '0.4rem',
           }}
         >
@@ -246,7 +243,7 @@ export function BossPhaseConfig({
         {loadingClips && (
           <span
             style={{
-              fontSize: '0.7rem',
+              fontSize: '0.75rem',
               color: '#60a5fa',
               display: 'inline-flex',
               alignItems: 'center',
@@ -260,7 +257,7 @@ export function BossPhaseConfig({
         {!loadingClips && detectedClips.length === 0 && (
           <span
             style={{
-              fontSize: '0.7rem',
+              fontSize: '0.75rem',
               color: '#94a3b8',
               fontStyle: 'italic',
             }}
@@ -284,7 +281,7 @@ export function BossPhaseConfig({
                 color: '#bfdbfe',
                 padding: '0.2rem 0.45rem',
                 borderRadius: '4px',
-                fontSize: '0.68rem',
+                fontSize: '0.75rem',
                 fontWeight: 'bold',
                 cursor: 'pointer',
                 display: 'inline-flex',

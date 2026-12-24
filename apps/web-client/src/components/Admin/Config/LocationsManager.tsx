@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, MapPin } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import '../../../styles/admin/locations_manager.css';
 import ConfirmationModal from '../../UI/ConfirmationModal';
 import {
@@ -145,43 +145,15 @@ export default function LocationsManager() {
   return (
     <div className="locations-manager-container animate-fade-in">
       <div className="manager-header">
-        <div>
-          <h3
-            style={{
-              margin: 0,
-              fontSize: '1.5rem',
-              fontWeight: '900',
-              color: '#fff',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '1rem',
-            }}
-          >
-            <MapPin style={{ color: 'var(--accent)' }} aria-hidden="true" />{' '}
-            {t('locations_manager.title', 'Gestor de Lugares y Lore')}
-          </h3>
-          <p style={{ margin: '4px 0 0 0', fontSize: '0.9rem', color: 'rgba(255,255,255,0.74)' }}>
-            {t(
-              'locations_manager.subtitle',
-              'Administra los puntos de interés y la historia del mundo.',
-            )}
-          </p>
-        </div>
+        <p className="admin-section-intro">
+          {t(
+            'locations_manager.subtitle',
+            'Administra los puntos de interés y la historia del mundo.',
+          )}
+        </p>
         {!isCreating && (
-          <button
-            type="button"
-            onClick={() => setIsCreating(true)}
-            className="modal-btn-primary hover-lift"
-            style={{
-              padding: '0.8rem 1.5rem',
-              borderRadius: '16px',
-              fontWeight: '800',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '10px',
-            }}
-          >
-            <Plus /> {t('locations_manager.create_btn', 'Nuevo Lugar')}
+          <button type="button" onClick={() => setIsCreating(true)} className="btn-primary">
+            <Plus size={18} aria-hidden="true" /> {t('locations_manager.create_btn', 'Nuevo Lugar')}
           </button>
         )}
       </div>
@@ -204,8 +176,8 @@ export default function LocationsManager() {
       <div
         style={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-          gap: '2rem',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 300px), 1fr))',
+          gap: '1.25rem',
         }}
       >
         {locations.map((loc) => (

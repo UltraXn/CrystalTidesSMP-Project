@@ -103,18 +103,18 @@ const useDocsDefaults = (): AdminDoc[] => {
 
 ${t('admin.docs.content.intro_msg', 'Bienvenido al centro de control. Desde aquí puedes gestionar casi todos los aspectos del servidor y la comunidad.')}
 
-⚠️ **${t('admin.docs.content.warning_title', 'Advertencia')}**: ${t('admin.docs.content.warning_msg', 'Las acciones realizadas aquí tienen impacto directo en el juego y la base de datos en vivo. Úsalas con responsabilidad.')}
+**${t('admin.docs.content.warning_title', 'Advertencia')}**: ${t('admin.docs.content.warning_msg', 'Las acciones realizadas aquí tienen impacto directo en el juego y la base de datos en vivo. Úsalas con responsabilidad.')}
             `,
       },
       {
         id: 'security',
         title: t(I18N_KEYS.SECURITY_TITLE, 'Seguridad (2FA)'),
         content: `
-# 🛡️ ${t(I18N_KEYS.SECURITY_TITLE, 'Seguridad (2FA)')}
+# ${t(I18N_KEYS.SECURITY_TITLE, 'Seguridad (2FA)')}
 
 ${t('admin.docs.content.security_desc', 'Protección de acceso al panel administrativo.')}
 
-### 🔐 ${t(I18N_KEYS.SECURITY_TITLE, '2FA')}
+### ${t(I18N_KEYS.SECURITY_TITLE, '2FA')}
 - **TOTP**: ${t('admin.docs.content.security_2fa', 'El Panel requiere Autenticación de Dos Factores (TOTP) para acceder a funciones críticas.')}
 - **Tokens**: ${t('admin.docs.content.security_tokens', 'Se emite un Token de Admin temporal tras la verificación válida.')}
             `,
@@ -123,17 +123,17 @@ ${t('admin.docs.content.security_desc', 'Protección de acceso al panel administ
         id: 'staff-hub',
         title: t(I18N_KEYS.STAFF_HUB_TITLE, 'Staff Hub'),
         content: `
-# 📋 ${t(I18N_KEYS.STAFF_HUB_TITLE, 'Staff Hub')}
+# ${t(I18N_KEYS.STAFF_HUB_TITLE, 'Staff Hub')}
 
 ${t('admin.docs.content.staff_intro', 'Herramientas para la organización interna del equipo.')}
 
-### 📋 Kanban Board (Tareas)
+### Kanban Board (Tareas)
 ${t('admin.docs.content.kanban_desc', 'Un tablero de gestión de proyectos simple.')}
 - **To Do**: ${t('admin.docs.content.kanban_todo', 'Tareas pendientes.')}
 - **In Progress**: ${t('admin.docs.content.kanban_progress', 'En lo que se está trabajando actualmente.')}
 - **Done**: ${t('admin.docs.content.kanban_done', 'Tareas finalizadas.')}
 
-### 📝 ${t('admin.docs.content.notes_title', 'Notas de Staff')}
+### ${t('admin.docs.content.notes_title', 'Notas de Staff')}
 ${t('admin.docs.content.notes_desc', 'Un muro de post-its compartidos. Úsalo para dejar recordatorios rápidos.')}
             `,
       },
@@ -141,14 +141,14 @@ ${t('admin.docs.content.notes_desc', 'Un muro de post-its compartidos. Úsalo pa
         id: 'moderation',
         title: t('admin.docs.titles.moderation', 'Moderación & Usuarios'),
         content: `
-# 👮 ${t('admin.docs.titles.users_manage', 'Gestión de Usuarios')}
+# ${t('admin.docs.titles.users_manage', 'Gestión de Usuarios')}
 
 ### Users Manager
 ${t('admin.docs.content.users_desc', 'Lista completa de usuarios registrados y control de staff.')}
 - **Roles**: Asignar roles (Admin, Staff, Developer) con jerarquía protegida.
 - **Auditoría**: Cada cambio de rol queda registrado en los logs.
 
-### 🎟️ Tickets System (Soporte)
+### Tickets System (Soporte)
 Centro de soporte avanzado para la comunidad. 
 - **Modales Premium**: Interfaz mejorada con Portals para evitar errores visuales (z-index).
 - **Gestión**: Prioriza, asigna y resuelve dudas de los usuarios en tiempo real.
@@ -158,14 +158,14 @@ Centro de soporte avanzado para la comunidad.
         id: 'discord',
         title: t('admin.docs.titles.discord', 'Integración Discord'),
         content: `
-# 🤖 ${t('admin.docs.titles.discord', 'Integración Discord')}
+# ${t('admin.docs.titles.discord', 'Integración Discord')}
 
 ${t('admin.docs.content.discord_desc', 'Sincronización entre la web y la comunidad de Discord.')}
 
-### 🔗 ${t('admin.docs.content.discord_linking', 'Vinculación')}
+### ${t('admin.docs.content.discord_linking', 'Vinculación')}
 - **Sync**: Los roles de Discord se sincronizan automáticamente con la cuenta web.
 
-### 📢 ${t('admin.docs.content.discord_announcements', 'Anuncios')}
+### ${t('admin.docs.content.discord_announcements', 'Anuncios')}
 - **Noticias**: Al publicar una noticia, se envía automáticamente un aviso al canal configurado en Discord.
             `,
       },
@@ -173,7 +173,7 @@ ${t('admin.docs.content.discord_desc', 'Sincronización entre la web y la comuni
         id: 'audit',
         title: t('admin.docs.titles.audit', 'Logs de Auditoría'),
         content: `
-# 📝 ${t('admin.docs.titles.audit', 'Logs de Auditoría')}
+# ${t('admin.docs.titles.audit', 'Logs de Auditoría')}
 
 ${t('admin.docs.content.audit_desc', 'Registro histórico de todas las acciones administrativas.')}
 
@@ -185,11 +185,11 @@ ${t('admin.docs.content.audit_desc', 'Registro histórico de todas las acciones 
         id: 'console',
         title: t('admin.docs.titles.console', 'Consola & Comandos'),
         content: `
-# 💻 ${t('admin.docs.titles.console_bridge', 'Consola Remota (Secure Bridge)')}
+# ${t('admin.docs.titles.console_bridge', 'Consola Remota (Secure Bridge)')}
 
 ${t('admin.docs.content.console_desc', 'Ejecuta comandos en el servidor de Minecraft en tiempo real.')}
 
-### 🔥 Seguridad de Acciones
+### Seguridad de Acciones
 - **Premium Confirmation**: Toda acción destructiva (Kick, Ban total) requiere confirmación mediante el nuevo sistema de seguridad visual.
             `,
       },
@@ -197,12 +197,12 @@ ${t('admin.docs.content.console_desc', 'Ejecuta comandos en el servidor de Minec
         id: 'content',
         title: t('admin.docs.titles.content', 'Gestión de Contenido'),
         content: `
-# 📢 ${t('admin.docs.titles.content_web', 'Contenido Web')}
+# ${t('admin.docs.titles.content_web', 'Contenido Web')}
 
-### 📝 Noticias & Encuestas
+### Noticias & Encuestas
 Editor de Markdown integrado para publicar anuncios ricos y votaciones interactivas para los jugadores.
 
-### 🛰️ Broadcasts
+### Broadcasts
 Mensajes emergentes globales en la parte superior de la web para avisos de mantenimiento o eventos inminentes.
             `,
       },
@@ -210,16 +210,16 @@ Mensajes emergentes globales en la parte superior de la web para avisos de mante
         id: 'gamification',
         title: t('admin.docs.titles.gamification', 'Gamificación (Medallas)'),
         content: `
-# 🏆 Sistema de Medallas Premium
+# Sistema de Medallas Premium
 
 Gestión visual completa de los logros y medallas del servidor.
 
-### 🏅 Medal Definitions
+### Medal Definitions
 - **Upload Directo**: Ahora puedes subir imágenes personalizadas directamente desde el panel (vía Supabase Storage).
 - **Control de Estética**: Ajuste de colores dinámicos y previsualización en tiempo real.
 - **Iconografía**: Soporte para cientos de iconos de React Icons o archivos PNG/WebP personalizados.
 
-### 🔒 Confirmaciones
+### Confirmaciones
 Sistema de eliminación protegido con modales animados para evitar pérdidas accidentales de definiciones de medallas.
             `,
       },
@@ -388,8 +388,7 @@ function DocHeader({
   return (
     <div className="docs-header">
       <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-        <DocIcon id={activeDoc.id} size={30} color={UI_CONSTANTS.ACCENT_COLOR} aria-hidden="true" />
-        <h2 style={{ margin: 0, fontSize: '1.8rem' }}>{activeDoc.title}</h2>
+        <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>{activeDoc.title}</h2>
       </div>
 
       <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -400,21 +399,11 @@ function DocHeader({
               type="button"
               onClick={onReset}
               className="btn-secondary"
-              style={{
-                minHeight: '40px',
-                padding: '0.5rem 1rem',
-                background: UI_CONSTANTS.FADE_WHITE_BORDER,
-              }}
               title={t(I18N_KEYS.RESET)}
             >
               <Undo2 aria-hidden="true" />
             </button>
-            <button
-              type="button"
-              onClick={onCancelEdit}
-              className="btn-secondary"
-              style={{ minHeight: '40px', color: '#f87171' }}
-            >
+            <button type="button" onClick={onCancelEdit} className="btn-secondary">
               <X aria-hidden="true" /> {t('admin.actions.cancel')}
             </button>
             <button
@@ -430,17 +419,8 @@ function DocHeader({
           </>
         )}
         {!isEditing && canEdit && (
-          <button
-            type="button"
-            onClick={onStartEdit}
-            className="btn-primary"
-            style={{
-              background: 'color-mix(in oklab, var(--accent) 18%, transparent)',
-              border: '1px solid var(--accent)',
-              color: UI_CONSTANTS.ACCENT_COLOR,
-            }}
-          >
-            <Edit aria-hidden="true" /> {t('admin.docs.edit_section')}
+          <button type="button" onClick={onStartEdit} className="btn-secondary">
+            <Edit size={16} aria-hidden="true" /> {t('admin.docs.edit_section')}
           </button>
         )}
       </div>
@@ -517,11 +497,51 @@ function DocEditor({ value, onChange, uploading, onUploadImage }: Readonly<DocEd
   );
 }
 
+/** The card header already shows the title, so the document's own `# title` is left out. */
 function DocViewer({ content }: Readonly<{ content: string }>) {
+  const blocks = content
+    .trim()
+    .replace(/^# .*\n?/, '')
+    .replace(/^#{2,3} .*$/gm, '\n$&\n')
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+
   return (
-    <div className="markdown-body" style={{ color: '#ddd', lineHeight: 1.6 }}>
-      <MarkdownRenderer content={content} />
+    <div className="docs-body">
+      {blocks.map((block) => {
+        const heading = /^#{2,3} (.*)$/.exec(block);
+        return heading ? <h3 key={block}>{heading[1]}</h3> : <DocBlock key={block} block={block} />;
+      })}
     </div>
+  );
+}
+
+function DocBlock({ block }: Readonly<{ block: string }>) {
+  const lines = block.split('\n').map((line) => line.trim());
+  const text = lines
+    .filter((line) => !line.startsWith('- '))
+    .join('\n')
+    .trim();
+  const items = lines.filter((line) => line.startsWith('- '));
+
+  return (
+    <>
+      {text && (
+        <p>
+          <MarkdownRenderer content={text} />
+        </p>
+      )}
+      {items.length > 0 && (
+        <ul>
+          {items.map((item) => (
+            <li key={item}>
+              <MarkdownRenderer content={item.slice(2)} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

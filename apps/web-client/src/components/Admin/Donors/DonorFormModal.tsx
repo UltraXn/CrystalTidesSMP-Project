@@ -115,7 +115,7 @@ export default function DonorFormModal({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        zIndex: 1000,
+        zIndex: 10000,
         backdropFilter: 'blur(8px)',
         border: 'none',
         margin: 0,
@@ -137,7 +137,7 @@ export default function DonorFormModal({
               gap: '12px',
               color: '#fff',
               fontSize: '1.5rem',
-              fontWeight: '900',
+              fontWeight: '700',
             }}
           >
             <Crown style={{ color: 'var(--accent)' }} aria-hidden="true" />

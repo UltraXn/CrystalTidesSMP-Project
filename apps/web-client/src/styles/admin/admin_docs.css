@@ -1,52 +1,46 @@
 .admin-docs-container {
     display: flex;
-    gap: 2rem;
-    height: calc(100dvh - 150px);
     color: #fff;
     position: relative;
+    gap: 1.5rem;
+    align-items: flex-start;
 }
 .docs-sidebar {
-    width: 250px;
     flex-shrink: 0;
-    border-right: 1px solid rgba(255,255,255,0.1);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-    padding-bottom: 2rem;
+    width: 230px;
+    position: sticky;
+    top: 96px;
 }
 .docs-content {
     flex: 1;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-    padding-right: 2rem;
     display: flex;
     flex-direction: column;
+    min-width: 0;
 }
 .docs-card {
-    background: rgba(0,0,0,0.2);
-    padding: 2rem;
-    border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.08);
     flex: 1;
     display: flex;
     flex-direction: column;
+    padding: 1.75rem;
+    background: #111316;
+    border-radius: 18px;
 }
 .sidebar-btn {
     display: flex;
     align-items: center;
     gap: 0.8rem;
     min-height: 40px;
-    padding: 0.8rem 1rem;
     background: transparent;
     color: #e2e8f0;
     border: none;
-    border-radius: 0 8px 8px 0;
     cursor: pointer;
     text-align: left;
     width: 100%;
     transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
-    font-size: 0.95rem;
+    border-radius: 10px;
+    padding: 0.6rem 0.875rem;
+    font-size: 0.9rem;
 }
 .sidebar-btn:hover {
     background: rgba(255,255,255,0.06);
@@ -56,23 +50,23 @@
     transform: scale(0.98);
 }
 .sidebar-btn.active {
-    background: var(--accent);
-    color: #000;
-    font-weight: bold;
+    background: color-mix(in oklab, var(--accent) 16%, transparent);
+    color: var(--accent);
+    font-weight: 600;
 }
 
 .docs-editor {
     width: 100%;
     min-height: 400px;
-    background: #111;
     color: #eee;
-    border: 1px solid #4b5563;
-    border-radius: 8px;
     padding: 1rem;
     font-family: monospace;
     font-size: 1rem;
     line-height: 1.5;
     resize: vertical;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.35);
 }
 .docs-editor:focus-visible {
     outline: 2px solid var(--accent);
@@ -94,12 +88,12 @@
     border: 1px solid rgba(255,255,255,0.14);
     color: #fff;
     padding: 1rem;
-    border-radius: 8px;
     display: flex;
     justify-content: space-between;
     align-items: center;
     font-weight: bold;
     cursor: pointer;
+    border-radius: 14px;
 }
 .mobile-dropdown-list {
     position: absolute;
@@ -108,11 +102,11 @@
     width: 100%;
     background: #1a1a1a;
     border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 8px;
     margin-top: 0.5rem;
     box-shadow: 0 10px 40px rgba(0,0,0,0.5);
     overflow: hidden;
     animation: fadeIn 0.2s ease;
+    border-radius: 14px;
 }
 .mobile-dropdown-item {
     width: 100%;
@@ -139,9 +133,11 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 2rem;
-    border-bottom: 1px solid var(--accent);
-    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.25rem;
+    padding-bottom: 1.25rem;
+    gap: 1rem;
+    flex-wrap: wrap;
 }
 
 @media (max-width: 768px) {
@@ -184,3 +180,27 @@
     }
 }
 @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
+
+.docs-body {
+    display: grid;
+    gap: 0.875rem;
+    max-width: 72ch;
+    color: rgba(255, 255, 255, 0.86);
+    line-height: 1.65;
+}
+.docs-body p {
+    margin: 0;
+}
+.docs-body h3 {
+    margin: 0.75rem 0 0;
+    color: #fff;
+    font-size: 1.0625rem;
+    font-weight: 600;
+}
+.docs-body ul {
+    display: grid;
+    gap: 0.4rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+}

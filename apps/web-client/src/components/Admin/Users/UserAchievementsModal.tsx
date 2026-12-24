@@ -45,7 +45,7 @@ export default function UserAchievementsModal({
           <div>
             <h3
               id="user-achievements-modal-title"
-              style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800' }}
+              style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700' }}
             >
               {t('admin.users.achievements_of', 'Logros de')}{' '}
               <span style={{ color: 'var(--accent)' }}>{displayName}</span>

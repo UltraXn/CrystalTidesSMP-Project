@@ -50,10 +50,7 @@ export default function AuditLog(props: Readonly<AuditLogProps> = {}) {
   return (
     <div className="audit-log-container">
       <div className="audit-log-header">
-        <div>
-          <h3>{t('admin.audit.title')}</h3>
-          <p>{t('admin.audit.subtitle')}</p>
-        </div>
+        <p className="admin-section-intro">{t('admin.audit.subtitle')}</p>
 
         <div className="audit-log-controls">
           <div className="audit-search-box">

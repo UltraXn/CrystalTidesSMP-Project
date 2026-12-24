@@ -1622,7 +1622,7 @@
     },
     "back_home": "Volver al Inicio",
     "access_denied": {
-      "title": "ACCESO DENEGADO 🛑",
+      "title": "Acceso denegado",
       "msg": "No tienes los permisos necesarios para estar aquí.",
       "back_home": "Volver al Inicio"
     },
@@ -1676,8 +1676,8 @@
       "title": "Gestor de Encuestas",
       "active_title": "Encuesta Activa",
       "create_title": "Nueva Encuesta",
-      "status_active": "EN PROGRESO",
-      "ends_in": "Termina: ",
+      "status_active": "En progreso",
+      "ends_in": "Termina",
       "votes": "votos",
       "total_votes": "Total: {{count}} votos",
       "close_btn": "Finalizar Encuesta",
@@ -1686,7 +1686,7 @@
       "create_now_btn": "Crear una encuesta ahora",
       "history_title": "Historial de Encuestas",
       "loading_history": "Cargando historial...",
-      "new_btn": "NUEVA ENCUESTA",
+      "new_btn": "Nueva encuesta",
       "edit_btn": "Editar",
       "delete_tooltip": "Eliminar Encuesta",
       "delete_confirm_title": "¿Eliminar Encuesta?",
@@ -1705,8 +1705,8 @@
         "actions": "Acciones"
       },
       "status_chip": {
-        "active": "ACTIVA",
-        "closed": "CERRADA"
+        "active": "Activa",
+        "closed": "Cerrada"
       },
       "no_history": "No se encontraron encuestas anteriores.",
       "form": {
@@ -1718,7 +1718,7 @@
         "option_ph": "Opción ",
         "add_option": "Añadir Opción",
         "duration": "Duración (Días)",
-        "warning_active": "⚠️ Al crear una nueva encuesta, la actual se cerrará automáticamente.",
+        "warning_active": "Al crear una nueva encuesta, la actual se cerrará automáticamente.",
         "submit": "Lanzar Encuesta",
         "success": "¡Encuesta lanzada!",
         "error_options": "Necesitas al menos 2 opciones",
@@ -1825,7 +1825,7 @@
           "title_edit": "Editar Tarea",
           "subtitle_new": "Planifica una nueva actividad para el equipo",
           "subtitle_edit": "Actualiza los detalles de tu tarea",
-          "task_title": "TÍTULO DE LA TAREA",
+          "task_title": "Título de la tarea",
           "task_placeholder": "¿En qué vamos a trabajar?",
           "priority": "Prioridad",
           "type": "Tipo",
@@ -1834,9 +1834,9 @@
           "start_date": "Inicio",
           "end_date": "Fin",
           "optional_dates": "Fechas opcionales para backlog",
-          "cancel": "CANCELAR",
-          "create": "CREAR TAREA",
-          "save": "GUARDAR CAMBIOS",
+          "cancel": "Cancelar",
+          "create": "Crear tarea",
+          "save": "Guardar cambios",
           "date_error": "La fecha de fin no puede ser anterior a la de inicio"
         },
         "delete_modal": {
@@ -1877,7 +1877,15 @@
         },
         "edit_task": "Editar tarea: {{title}}",
         "delete_task": "Eliminar tarea: {{title}}",
-        "add_to_calendar_title": "Añadir el calendario de CrystalTides a tu Google Calendar"
+        "add_to_calendar_title": "Añadir el calendario de CrystalTides a tu Google Calendar",
+        "columns": {
+          "idea": "Ideas / Backlog",
+          "pending": "Pendiente",
+          "in_progress": "En progreso",
+          "review": "Revisión",
+          "done": "Completado",
+          "blocked": "Bloqueado"
+        }
       },
       "notes": {
         "title": "Notas Rápidas",
@@ -1928,7 +1936,7 @@
         "ranks": "Rangos"
       },
       "delete_confirm": "¿Estás seguro de que quieres eliminar este artículo?",
-      "add_mod_btn": "+ Mod",
+      "add_mod_btn": "Añadir mod",
       "add_mod_title": "Agregar un nuevo filtro de Mod al servidor",
       "all_categories": "Todas las Categorías",
       "clear_filters": "Limpiar",
@@ -1943,7 +1951,29 @@
       "tab_preview": "Vista Previa en Vivo",
       "char_count": "caracteres",
       "img_label": "Imagen de Portada (Opcional)",
-      "delete_title": "Eliminar Artículo"
+      "delete_title": "Eliminar Artículo",
+      "filter_mod": "Filtrar por mod",
+      "all_mods": "Todos los mods",
+      "add_mod_prompt": "Nombre del mod (ej. Twilight Forest, Alex's Mobs, Create):",
+      "edit_article": "Editar artículo: {{title}}",
+      "delete_article": "Eliminar artículo: {{title}}",
+      "category_names": {
+        "mobs_hostiles": "Mobs hostiles",
+        "mobs_pacificos": "Mobs pacíficos y domesticables",
+        "bosses": "Bosses y jefes imperiales",
+        "aquaculture": "Aquaculture 2 (vida marina y pesca)",
+        "mercaderes": "Mercaderes y NPC",
+        "guias_generales": "Guías generales del servidor",
+        "guias_items": "Guías de ítems y equipamiento",
+        "comandos": "Comandos y utilidades"
+      },
+      "new_category": "Nueva categoría",
+      "new_category_prompt": "Nombre de la nueva categoría (ej. Eventos y festivales):",
+      "category_slug": "ID de la categoría",
+      "custom_category": "Personalizada: {{name}}",
+      "preview_title": "Título de ejemplo",
+      "preview_empty": "_Escribe contenido en el editor para previsualizarlo._",
+      "preview_3d": "Vista previa del modelo 3D"
     },
     "2fa": {
       "title": "Verificación de Seguridad",
@@ -1957,11 +1987,11 @@
     "dashboard": {
       "stats": {
         "server_status": "Estado del Servidor",
-        "server_online": "EN LÍNEA",
-        "server_offline": "OFFLINE",
-        "server_error": "ERROR",
+        "server_online": "En línea",
+        "server_offline": "Fuera de línea",
+        "server_error": "Error",
         "running_smooth": "El servidor responde",
-        "check_console": "Revisa la consola ⚠️",
+        "check_console": "Revisa la consola",
         "players": "Jugadores Simultáneos",
         "capacity": "Capacidad",
         "pending_tickets": "Tickets Pendientes",
@@ -1992,9 +2022,12 @@
         "load_error": "No se pudo cargar la presencia del equipo.",
         "active_badge": "Activos",
         "online_status": "En línea",
-        "dnd_status": "NO MOLESTAR",
-        "playing_badge": "JUGANDO",
-        "playing_mc": "Jugando en Minecraft"
+        "dnd_status": "No molestar",
+        "playing_badge": "Jugando",
+        "playing_mc": "Jugando en Minecraft",
+        "idle_status": "Ausente",
+        "offline_status": "Desconectado",
+        "online_count": "{{count}} en línea"
       },
       "reading": {
         "unavailable": "No disponible",
@@ -2042,7 +2075,7 @@
         "error_create": "Error creando ticket"
       },
       "detail": {
-        "original_desc": "DESCRIPCIÓN ORIGINAL",
+        "original_desc": "Descripción original",
         "no_desc": "Sin descripción detallada.",
         "no_history": "No hay mensajes en el historial.",
         "reply_placeholder": "Escribe una respuesta para el usuario...",
@@ -2052,9 +2085,9 @@
       },
       "view_details_tooltip": "Ver Detalles",
       "subject_ph": "Ej: No puedo entrar al server",
-      "staff_label": "STAFF",
+      "staff_label": "Staff",
       "actions": {
-        "ban": "Banear User",
+        "ban": "Banear usuario",
         "resolve": "Marcar Resuelto",
         "close": "Cerrar Ticket",
         "reopen": "Reabrir Ticket",
@@ -2129,8 +2162,8 @@
       "error_save": "Error al guardar donación",
       "error_conn": "Error de conexión",
       "empty_desc": "No hay registros de donaciones que coincidan con tu búsqueda.",
-      "of_label": "DE",
-      "page_label": "PÁGINA",
+      "of_label": "de",
+      "page_label": "Página",
       "sim_error": "Error simulando:",
       "table": {
         "actions": "Acciones"
@@ -2292,7 +2325,7 @@
         "content_en_ph": "Desarrolla el contenido de la noticia en inglés...",
         "config_es": "Contenido en Español"
       },
-      "no_cover_image": "SIN IMAGEN PORTADA",
+      "no_cover_image": "Sin imagen de portada",
       "upload_image": "Subir imagen",
       "empty_search_desc": "No se han encontrado noticias que coincidan con tu búsqueda o aún no hay entradas.",
       "upload_content_image": "Subir imagen para el contenido de la noticia"
@@ -2432,7 +2465,7 @@
       "translate_btn": "Auto-traducir",
       "translate_title": "Traducir automáticamente (vía MyMemory API)",
       "translating": "Traduciendo...",
-      "version_en": "VERSIÓN INGLÉS",
+      "version_en": "Versión en inglés",
       "select_icon": "Icono de la medalla",
       "select_color": "Color de la medalla",
       "name_es": "Nombre de la medalla en español",
@@ -2449,7 +2482,28 @@
       "achievement_name_en": "Nombre del logro en inglés",
       "criteria_en": "Criterio del logro en inglés",
       "achievement_desc_en": "Descripción del logro en inglés",
-      "tabs": "Secciones de gamificación"
+      "tabs": "Secciones de gamificación",
+      "name_es_ph": "Nombre (español)",
+      "desc_es_ph": "Descripción (español)",
+      "criteria_es_ph": "Criterio (español)",
+      "name_en_ph": "Nombre (inglés)",
+      "desc_en_ph": "Descripción (inglés)",
+      "criteria_en_ph": "Criterio (inglés)",
+      "icon_ph": "Icono",
+      "image_url_ph": "O pega la URL de una imagen",
+      "icons": {
+        "FaMedal": "Medalla",
+        "FaDragon": "Fantasma",
+        "FaCrown": "Corona",
+        "FaShieldAlt": "Escudo",
+        "FaGem": "Gema",
+        "FaSkull": "Calavera",
+        "FaFire": "Fuego",
+        "FaBolt": "Rayo",
+        "FaStar": "Estrella",
+        "FaHeart": "Corazón",
+        "FaTrophy": "Trofeo"
+      }
     },
     "settings": {
       "loading": "Cargando configuración...",
@@ -2474,7 +2528,7 @@
         "maintenance_desc": "Si activas esto, solo los administradores podrán acceder al sitio. Los usuarios verán una pantalla de 'En construcción'."
       },
       "maintenance_modal": {
-        "title_on": "⚠️ ACTIVAR Mantenimiento",
+        "title_on": "Activar mantenimiento",
         "title_off": "Desactivar Mantenimiento",
         "msg_on": "Si activas esto, solo los administradores podrán acceder al sitio. ¿Seguro?",
         "msg_off": "El sitio volverá a ser público para todos.",
@@ -2492,11 +2546,11 @@
         "console": "Consola Segura (RCON)",
         "policies": "Políticas del Sitio"
       },
-      "maintenance_label": "MANTENIMIENTO",
+      "maintenance_label": "Mantenimiento",
       "recruitment": {
         "title": "Reclutamiento",
-        "status_open": "ABIERTO",
-        "status_closed": "CERRADO",
+        "status_open": "Abierto",
+        "status_closed": "Cerrado",
         "status_label": "Estado de postulaciones",
         "link_label": "Enlace al Formulario",
         "link_ph": "https://forms.google.com/...",
@@ -2512,10 +2566,15 @@
         "type_label": "Tipo de Alerta",
         "preview": "Vista Previa",
         "empty_msg": "(Mensaje vacío)",
-        "disabled_msg": "(La alerta está desactivada)",
+        "disabled_msg": "La alerta está desactivada",
         "save_btn": "Guardar Configuración",
         "hidden_desc": "La alerta está oculta para los usuarios.",
-        "visible_desc": "La alerta es visible en toda la web."
+        "visible_desc": "La alerta es visible en toda la web.",
+        "types": {
+          "info": "Información",
+          "alert": "Aviso",
+          "error": "Error"
+        }
       },
       "hero": {
         "title": "Banners Home",
@@ -2595,7 +2654,7 @@
       "policies": {
         "lang_en": "Inglés (Traducción)",
         "lang_es": "Español (Principal)",
-        "live_editing": "EDICIÓN EN VIVO",
+        "live_editing": "Edición en vivo",
         "markdown_supported": "Markdown Soportado",
         "select_title": "Documentos Legales",
         "warning": "Los cambios se reflejan inmediatamente en la web pública.",
@@ -2605,34 +2664,38 @@
         "translate_success": "Traducido con éxito. Revisa el contenido.",
         "translate_error": "Error al traducir.",
         "save_success": "Política actualizada con éxito",
-        "save_error": "Error al guardar la política"
+        "save_error": "Error al guardar la política",
+        "names": {
+          "privacy": "Privacidad",
+          "tos": "Términos de servicio"
+        }
       },
       "save_recruitment_link": "Guardar enlace de reclutamiento"
     },
     "logs": {
       "search_placeholder": "Buscar usuario, comando...",
-      "filter_source": "FUENTE:",
-      "filter_all": "TODOS",
-      "filter_web": "WEB",
-      "filter_game": "JUEGO"
+      "filter_source": "Fuente:",
+      "filter_all": "Todos",
+      "filter_web": "Web",
+      "filter_game": "Juego"
     },
     "audit": {
       "title": "Registro de Auditoría",
       "subtitle": "Historial detallado de todas las acciones administrativas y eventos del sistema.",
       "search_placeholder": "Buscar por usuario, acción o detalles...",
-      "source_all": "TODOS",
-      "source_web": "WEB",
-      "source_game": "JUEGO",
+      "source_all": "Todos",
+      "source_web": "Web",
+      "source_game": "Juego",
       "source_security": "Alerta",
       "source_security-auditor": "Seguridad",
       "showing": "Mostrando {{count}} de {{total}} eventos",
       "no_logs_found": "No se encontraron registros",
       "try_adjust_filters": "Intenta ajustar los filtros o la búsqueda.",
-      "table_date": "FECHA",
-      "table_user": "USUARIO",
-      "table_source": "FUENTE",
-      "table_action": "ACCIÓN",
-      "table_details": "DETALLES",
+      "table_date": "Fecha",
+      "table_user": "Usuario",
+      "table_source": "Fuente",
+      "table_action": "Acción",
+      "table_details": "Detalles",
       "filter_by_source": "Filtrar por origen",
       "table_accessible_name": "Tabla de registros de auditoría"
     },
@@ -2675,10 +2738,10 @@
         "save": "Guardar Cambios",
         "create": "Crear Evento",
         "types": {
-          "hammer": "Construcción 🔨",
-          "dice": "Rol / Azar 🎲",
-          "map": "Exploración 🗺️",
-          "running": "Carrera / Parkour 🏃"
+          "hammer": "Construcción",
+          "dice": "Rol / Azar",
+          "map": "Exploración",
+          "running": "Carrera / Parkour"
         },
         "statuses": {
           "active": "Activo (En Curso)",
@@ -2742,7 +2805,8 @@
       "delete_modal": {
         "title": "Eliminar Registro de Lore",
         "msg": "¿Estás seguro de que quieres borrar este lugar? La historia asociada se perderá permanentemente."
-      }
+      },
+      "no_image": "Sin imagen"
     },
     "nav": {
       "sidebar": "Navegación del panel",
@@ -2754,13 +2818,13 @@
       "field_title": "Título",
       "field_type": "Tipo",
       "field_value": "Valor Base",
-      "jackpot_badge": "PREMIO MAYOR X50",
+      "jackpot_badge": "Premio mayor x50",
       "loading": "Cargando Gestor de Recompensas del Roadmap...",
       "save_aria": "Guardar configuración del roadmap",
       "save_btn": "Guardar Cambios",
-      "save_conn_error": "❌ Error de conexión al guardar.",
-      "save_error": "❌ Error guardando configuración.",
-      "save_success": "✅ Configuración de Roadmap actualizada correctamente.",
+      "save_conn_error": "Error de conexión al guardar.",
+      "save_error": "Error guardando configuración.",
+      "save_success": "Configuración de Roadmap actualizada correctamente.",
       "saving": "Guardando...",
       "title": "Gestor de Recompensas y Roadmap Mensual (30 Días)",
       "type_achievement": "Logro Único",
@@ -2962,7 +3026,15 @@
       "error_save": "Error al guardar",
       "remove_author": "Eliminar autor: {{name}}",
       "author_role": "Rol del autor",
-      "add_author": "Añadir autor"
+      "add_author": "Añadir autor",
+      "roles": {
+        "architect": "Arquitecto",
+        "co_founder": "Cofundador",
+        "staff": "Staff",
+        "team": "Equipo",
+        "builder": "Constructor",
+        "developer": "Desarrollador"
+      }
     },
     "secret": "¿Secreto?",
     "edit_location": "Editar localización: {{title}}",

@@ -73,7 +73,7 @@ export default function DonorsConfirmModal({
         </div>
         <h3
           id="donors-confirm-modal-title"
-          style={{ marginBottom: '1rem', color: '#fff', fontSize: '1.75rem', fontWeight: '900' }}
+          style={{ marginBottom: '1rem', color: '#fff', fontSize: '1.75rem', fontWeight: '700' }}
         >
           {type === 'delete'
             ? t('admin.donors.delete_confirm.title')

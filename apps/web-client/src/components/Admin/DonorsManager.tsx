@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Crown, Plus, CheckCircle, AlertCircle, X } from 'lucide-react';
+import { Plus, CheckCircle, AlertCircle, X } from 'lucide-react';
 import { DropResult } from '@hello-pangea/dnd';
 import LoadError from '../UI/LoadError';
 import { CardBones, LoadingRegion } from '../Skeletons/SkeletonBlocks';
@@ -160,22 +160,11 @@ export default function DonorsManager() {
               display: 'flex',
               alignItems: 'center',
               gap: '1rem',
-              fontSize: '1.5rem',
-              fontWeight: 900,
+              fontSize: '1.0625rem',
+              fontWeight: 700,
               color: '#fff',
             }}
           >
-            <div
-              style={{
-                padding: '8px',
-                background: 'color-mix(in oklab, var(--accent) 14%, transparent)',
-                borderRadius: '12px',
-                display: 'flex',
-                color: 'var(--accent)',
-              }}
-            >
-              <Crown aria-hidden="true" />
-            </div>
             {t('admin.donors.manager_title')}
           </h3>
           <p style={{ margin: '0.5rem 0 0', color: 'rgba(255,255,255,0.74)', fontSize: '0.9rem' }}>
@@ -232,7 +221,6 @@ export default function DonorsManager() {
           <div
             style={{
               background: 'rgba(0,0,0,0.8)',
-              backdropFilter: 'blur(20px)',
               border: `1px solid ${ALERT_BORDER_COLORS[alert.type] ?? '#facc15'}`,
               padding: '1rem 1.5rem',
               borderRadius: '16px',

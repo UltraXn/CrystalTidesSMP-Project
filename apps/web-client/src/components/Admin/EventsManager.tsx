@@ -99,7 +99,6 @@ export default function EventsManager({
   return (
     <div className="event-manager-container">
       <div className="event-header">
-        <h3>{t('admin.events.title')}</h3>
         <button type="button" className="btn-primary poll-new-btn" onClick={handleNew}>
           <Plus size={14} /> {t('admin.events.create_title')}
         </button>

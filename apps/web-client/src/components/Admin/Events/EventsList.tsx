@@ -42,7 +42,7 @@ export default function EventsList({
           <h3
             style={{
               fontSize: '1.75rem',
-              fontWeight: '900',
+              fontWeight: '700',
               color: '#fff',
               marginBottom: '0.75rem',
             }}

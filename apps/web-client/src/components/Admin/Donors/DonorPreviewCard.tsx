@@ -16,10 +16,8 @@ export function DonorPreviewCard({ formData }: Readonly<DonorPreviewCardProps>) 
       <span
         style={{
           fontSize: '0.75rem',
-          fontWeight: 900,
+          fontWeight: 700,
           color: 'rgba(255,255,255,0.72)',
-          textTransform: 'uppercase',
-          letterSpacing: '0.1em',
         }}
       >
         {t('admin.donors.form.preview', 'Vista previa')}

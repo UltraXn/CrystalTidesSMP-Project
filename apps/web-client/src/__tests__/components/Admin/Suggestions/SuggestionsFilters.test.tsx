@@ -22,10 +22,10 @@ describe('SuggestionsFilters', () => {
         setFilterStatus: vi.fn(),
     };
 
-    it('renders heading and all filter buttons', () => {
+    it('renders subtitle and all filter buttons', () => {
         renderWithProviders(<SuggestionsFilters {...defaultProps} />);
 
-        expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('admin.suggestions.title');
+        expect(screen.queryByText('admin.suggestions.title')).not.toBeInTheDocument();
         expect(screen.getByText('Gestione el feedback de la comunidad')).toBeInTheDocument();
 
         // Type filter buttons

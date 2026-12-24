@@ -1613,7 +1613,7 @@
     },
     "back_home": "Back to Home",
     "access_denied": {
-      "title": "ACCESS DENIED 🛑",
+      "title": "Access denied",
       "msg": "You do not have the necessary permissions to be here.",
       "back_home": "Back to Home"
     },
@@ -1667,8 +1667,8 @@
       "title": "Poll Manager",
       "active_title": "Active Poll",
       "create_title": "New Poll",
-      "status_active": "IN PROGRESS",
-      "ends_in": "Ends in: ",
+      "status_active": "In progress",
+      "ends_in": "Ends in",
       "votes": "votes",
       "total_votes": "Total: {{count}} votes",
       "close_btn": "End Poll",
@@ -1677,7 +1677,7 @@
       "create_now_btn": "Create a poll now",
       "history_title": "Poll History",
       "loading_history": "Loading history...",
-      "new_btn": "NEW POLL",
+      "new_btn": "New poll",
       "edit_btn": "Edit",
       "delete_tooltip": "Delete Poll",
       "delete_confirm_title": "Delete Poll?",
@@ -1696,8 +1696,8 @@
         "actions": "Actions"
       },
       "status_chip": {
-        "active": "ACTIVE",
-        "closed": "CLOSED"
+        "active": "Active",
+        "closed": "Closed"
       },
       "no_history": "No history found",
       "form": {
@@ -1710,7 +1710,7 @@
         "add_option": "Add Option",
         "duration": "Duration (Days)",
         "days": "days",
-        "warning_active": "⚠️ When creating a new poll, the current one will be automatically closed.",
+        "warning_active": "When creating a new poll, the current one will be automatically closed.",
         "submit": "Launch Poll",
         "success": "Poll launched!",
         "error_options": "You need at least 2 options",
@@ -1816,7 +1816,7 @@
           "title_edit": "Edit Task",
           "subtitle_new": "Plan a new activity for the team",
           "subtitle_edit": "Update your task details",
-          "task_title": "TASK TITLE",
+          "task_title": "Task title",
           "task_placeholder": "What are we working on?",
           "priority": "Priority",
           "type": "Type",
@@ -1825,9 +1825,9 @@
           "start_date": "Start",
           "end_date": "End",
           "optional_dates": "Optional dates for backlog",
-          "cancel": "CANCEL",
-          "create": "CREATE TASK",
-          "save": "SAVE CHANGES",
+          "cancel": "Cancel",
+          "create": "Create task",
+          "save": "Save changes",
           "date_error": "End date cannot be before start date"
         },
         "delete_modal": {
@@ -1868,7 +1868,15 @@
         },
         "edit_task": "Edit task: {{title}}",
         "delete_task": "Delete task: {{title}}",
-        "add_to_calendar_title": "Add CrystalTides Calendar to your Google Calendar"
+        "add_to_calendar_title": "Add CrystalTides Calendar to your Google Calendar",
+        "columns": {
+          "idea": "Ideas / Backlog",
+          "pending": "To do",
+          "in_progress": "In progress",
+          "review": "Review",
+          "done": "Done",
+          "blocked": "Blocked"
+        }
       },
       "notes": {
         "title": "Quick Notes",
@@ -1894,11 +1902,11 @@
     "dashboard": {
       "stats": {
         "server_status": "Server Status",
-        "server_online": "ONLINE",
-        "server_offline": "OFFLINE",
-        "server_error": "ERROR",
+        "server_online": "Online",
+        "server_offline": "Offline",
+        "server_error": "Error",
         "running_smooth": "The server is responding",
-        "check_console": "Check console ⚠️",
+        "check_console": "Check console",
         "players": "Concurrent Players",
         "capacity": "Capacity",
         "pending_tickets": "Pending Tickets",
@@ -1928,10 +1936,13 @@
         "load_error": "Staff presence could not be loaded.",
         "active_badge": "Active",
         "online_status": "Online",
-        "dnd_status": "DO NOT DISTURB",
-        "playing_badge": "PLAYING",
+        "dnd_status": "Do not disturb",
+        "playing_badge": "Playing",
         "playing_mc": "Playing Minecraft",
-        "coming_soon": "Coming soon: Real-time staff list"
+        "coming_soon": "Coming soon: Real-time staff list",
+        "idle_status": "Idle",
+        "offline_status": "Offline",
+        "online_count": "{{count}} online"
       },
       "reading": {
         "unavailable": "Not available",
@@ -1979,7 +1990,7 @@
         "error_create": "Error creating ticket"
       },
       "detail": {
-        "original_desc": "ORIGINAL DESCRIPTION",
+        "original_desc": "Original description",
         "no_desc": "No detailed description.",
         "no_history": "No messages in history.",
         "reply_placeholder": "Write a reply to the user...",
@@ -1989,7 +2000,7 @@
       },
       "view_details_tooltip": "View Details",
       "subject_ph": "Ex: Cannot join server",
-      "staff_label": "STAFF",
+      "staff_label": "Staff",
       "actions": {
         "ban": "Ban User",
         "resolve": "Mark Resolved",
@@ -2009,7 +2020,7 @@
         "type": "Sanction Type",
         "temp": "Temporary",
         "perm": "Permanent",
-        "amount": "Amout",
+        "amount": "Amount",
         "unit": "Unit",
         "reason": "Reason",
         "reason_ph": "Ex: Hacking (KillAura)",
@@ -2055,7 +2066,7 @@
         "commands": "Commands",
         "ranks": "Ranks"
       },
-      "add_mod_btn": "+ Mod",
+      "add_mod_btn": "Add mod",
       "add_mod_title": "Add a new Mod filter to the server",
       "all_categories": "All Categories",
       "clear_filters": "Clear",
@@ -2069,7 +2080,29 @@
       "tab_editor": "Editor",
       "tab_preview": "Live Preview",
       "chars": "characters",
-      "delete_title": "Delete Article"
+      "delete_title": "Delete Article",
+      "filter_mod": "Filter by mod",
+      "all_mods": "All mods",
+      "add_mod_prompt": "Mod name (e.g. Twilight Forest, Alex's Mobs, Create):",
+      "edit_article": "Edit article: {{title}}",
+      "delete_article": "Delete article: {{title}}",
+      "category_names": {
+        "mobs_hostiles": "Hostile mobs",
+        "mobs_pacificos": "Peaceful and tameable mobs",
+        "bosses": "Bosses and imperial chiefs",
+        "aquaculture": "Aquaculture 2 (sea life and fishing)",
+        "mercaderes": "Merchants and NPCs",
+        "guias_generales": "General server guides",
+        "guias_items": "Item and gear guides",
+        "comandos": "Commands and utilities"
+      },
+      "new_category": "New category",
+      "new_category_prompt": "Name of the new category (e.g. Events and festivals):",
+      "category_slug": "Category ID",
+      "custom_category": "Custom: {{name}}",
+      "preview_title": "Sample title",
+      "preview_empty": "_Write content in the editor to preview it._",
+      "preview_3d": "3D model preview"
     },
     "2fa": {
       "title": "Security Verification",
@@ -2120,8 +2153,8 @@
       "error_save": "Error saving donation",
       "error_conn": "Connection error",
       "empty_desc": "No donation records match your search.",
-      "of_label": "OF",
-      "page_label": "PAGE",
+      "of_label": "of",
+      "page_label": "Page",
       "sim_error": "Simulation error:",
       "table": {
         "actions": "Actions"
@@ -2283,7 +2316,7 @@
         "content_en_ph": "Develop the news content in English...",
         "config_es": "Spanish Content"
       },
-      "no_cover_image": "NO COVER IMAGE",
+      "no_cover_image": "No cover image",
       "upload_image": "Upload image",
       "empty_search_desc": "No news matches your search, or there are no entries yet.",
       "upload_content_image": "Upload image for the news content"
@@ -2417,7 +2450,7 @@
       "translate_btn": "Auto-translate",
       "translate_title": "Auto-translate (via MyMemory API)",
       "translating": "Translating...",
-      "version_en": "ENGLISH VERSION",
+      "version_en": "English version",
       "medals_tab": "Medals",
       "achievements_tab": "Achievements",
       "add_medal": "Add Medal",
@@ -2440,7 +2473,28 @@
       "achievement_name_en": "Achievement name in English",
       "criteria_en": "Achievement criteria in English",
       "achievement_desc_en": "Achievement description in English",
-      "tabs": "Gamification sections"
+      "tabs": "Gamification sections",
+      "name_es_ph": "Name (Spanish)",
+      "desc_es_ph": "Description (Spanish)",
+      "criteria_es_ph": "Criteria (Spanish)",
+      "name_en_ph": "Name (English)",
+      "desc_en_ph": "Description (English)",
+      "criteria_en_ph": "Criteria (English)",
+      "icon_ph": "Icon",
+      "image_url_ph": "Or paste an image URL",
+      "icons": {
+        "FaMedal": "Medal",
+        "FaDragon": "Ghost",
+        "FaCrown": "Crown",
+        "FaShieldAlt": "Shield",
+        "FaGem": "Gem",
+        "FaSkull": "Skull",
+        "FaFire": "Fire",
+        "FaBolt": "Lightning",
+        "FaStar": "Star",
+        "FaHeart": "Heart",
+        "FaTrophy": "Trophy"
+      }
     },
     "settings": {
       "loading": "Loading settings...",
@@ -2465,7 +2519,7 @@
         "maintenance_desc": "If enabled, only admins can access the site. Users will see an 'Under Construction' screen."
       },
       "maintenance_modal": {
-        "title_on": "⚠️ ENABLE Maintenance",
+        "title_on": "Enable maintenance",
         "title_off": "Disable Maintenance",
         "msg_on": "If enabled, only admins can access the site. Are you sure?",
         "msg_off": "The site will be public for everyone again.",
@@ -2483,11 +2537,11 @@
         "console": "Secure Console (RCON)",
         "policies": "Site Policies"
       },
-      "maintenance_label": "MAINTENANCE",
+      "maintenance_label": "Maintenance",
       "recruitment": {
         "title": "Recruitment",
-        "status_open": "OPEN",
-        "status_closed": "CLOSED",
+        "status_open": "Open",
+        "status_closed": "Closed",
         "status_label": "Application Status",
         "link_label": "Form Link",
         "link_ph": "https://forms.google.com/...",
@@ -2503,10 +2557,15 @@
         "type_label": "Alert Type",
         "preview": "Preview",
         "empty_msg": "(Empty message)",
-        "disabled_msg": "(Disabled)",
+        "disabled_msg": "The alert is off",
         "save_btn": "Save Config",
         "hidden_desc": "The alert is hidden from users.",
-        "visible_desc": "The alert is visible across the entire site."
+        "visible_desc": "The alert is visible across the entire site.",
+        "types": {
+          "info": "Information",
+          "alert": "Warning",
+          "error": "Error"
+        }
       },
       "hero": {
         "title": "Home Banners",
@@ -2586,7 +2645,7 @@
       "policies": {
         "lang_en": "English (Translation)",
         "lang_es": "Spanish (Primary)",
-        "live_editing": "LIVE EDITING",
+        "live_editing": "Live editing",
         "markdown_supported": "Markdown Supported",
         "select_title": "Legal Documents",
         "warning": "Changes appear on the public website immediately.",
@@ -2596,34 +2655,38 @@
         "translate_success": "Translated successfully. Please review the content.",
         "translate_error": "Error translating.",
         "save_success": "Policy updated successfully",
-        "save_error": "Error saving the policy"
+        "save_error": "Error saving the policy",
+        "names": {
+          "privacy": "Privacy",
+          "tos": "Terms of service"
+        }
       },
       "save_recruitment_link": "Save recruitment link"
     },
     "logs": {
       "search_placeholder": "Search user, command...",
-      "filter_source": "SOURCE:",
-      "filter_all": "ALL",
-      "filter_web": "WEB",
-      "filter_game": "GAME"
+      "filter_source": "Source:",
+      "filter_all": "All",
+      "filter_web": "Web",
+      "filter_game": "Game"
     },
     "audit": {
       "title": "Audit Log",
       "subtitle": "Detailed history of all administrative actions and system events.",
       "search_placeholder": "Search by user, action or details...",
-      "source_all": "ALL",
-      "source_web": "WEB",
-      "source_game": "GAME",
+      "source_all": "All",
+      "source_web": "Web",
+      "source_game": "Game",
       "source_security": "Alert",
       "source_security-auditor": "Security",
       "showing": "Showing {{count}} of {{total}} events",
       "no_logs_found": "No logs found",
       "try_adjust_filters": "Try adjusting the filters or search term.",
-      "table_date": "DATE",
-      "table_user": "USER",
-      "table_source": "SOURCE",
-      "table_action": "ACTION",
-      "table_details": "DETAILS",
+      "table_date": "Date",
+      "table_user": "User",
+      "table_source": "Source",
+      "table_action": "Action",
+      "table_details": "Details",
       "filter_by_source": "Filter by source",
       "table_accessible_name": "Audit log table"
     },
@@ -2641,10 +2704,10 @@
         "save": "Save Changes",
         "create": "Create Event",
         "types": {
-          "hammer": "Construction 🔨",
-          "dice": "Roleplay / RNG 🎲",
-          "map": "Exploration 🗺️",
-          "running": "Race / Parkour 🏃"
+          "hammer": "Construction",
+          "dice": "Roleplay / RNG",
+          "map": "Exploration",
+          "running": "Race / Parkour"
         },
         "statuses": {
           "active": "Active (In Progress)",
@@ -2717,7 +2780,8 @@
       "delete_modal": {
         "title": "Delete Lore Record",
         "msg": "Are you sure you want to delete this place? Its lore will be permanently lost."
-      }
+      },
+      "no_image": "No image"
     },
     "nav": {
       "sidebar": "Panel navigation",
@@ -2754,13 +2818,13 @@
       "field_title": "Title",
       "field_type": "Type",
       "field_value": "Base Value",
-      "jackpot_badge": "JACKPOT X50",
+      "jackpot_badge": "Jackpot x50",
       "loading": "Loading Roadmap Rewards Manager...",
       "save_aria": "Save roadmap configuration",
       "save_btn": "Save Changes",
-      "save_conn_error": "❌ Connection error while saving.",
-      "save_error": "❌ Error saving configuration.",
-      "save_success": "✅ Roadmap configuration updated successfully.",
+      "save_conn_error": "Connection error while saving.",
+      "save_error": "Error saving configuration.",
+      "save_success": "Roadmap configuration updated successfully.",
       "saving": "Saving...",
       "title": "Monthly Rewards & Roadmap Manager (30 Days)",
       "type_achievement": "Unique Achievement",
@@ -2962,7 +3026,15 @@
       "error_save": "Error saving",
       "remove_author": "Remove author: {{name}}",
       "author_role": "Author role",
-      "add_author": "Add author"
+      "add_author": "Add author",
+      "roles": {
+        "architect": "Architect",
+        "co_founder": "Co-founder",
+        "staff": "Staff",
+        "team": "Team",
+        "builder": "Builder",
+        "developer": "Developer"
+      }
     },
     "secret": "Secret?",
     "edit_location": "Edit location: {{title}}",

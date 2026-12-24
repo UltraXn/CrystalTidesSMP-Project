@@ -36,7 +36,7 @@ describe('UserRoleModal', () => {
 
         expect(screen.getByRole('heading', { level: 3 })).toHaveTextContent('admin.users.role_modal.title');
         expect(screen.getByText('AlexAdmin')).toBeInTheDocument();
-        expect(screen.getByText('moderator')).toBeInTheDocument();
+        expect(screen.getByText('account.roles.moderator')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'admin.users.role_modal.cancel' })).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'admin.users.role_modal.confirm' })).toBeInTheDocument();
     });

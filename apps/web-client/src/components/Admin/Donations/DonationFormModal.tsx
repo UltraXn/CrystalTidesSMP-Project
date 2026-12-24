@@ -102,7 +102,7 @@ export default function DonationFormModal({
               gap: '12px',
               color: '#fff',
               fontSize: '1.5rem',
-              fontWeight: '900',
+              fontWeight: '700',
             }}
           >
             <CircleDollarSign style={{ color: 'var(--accent)' }} aria-hidden="true" />

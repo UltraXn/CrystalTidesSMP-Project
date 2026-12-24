@@ -36,7 +36,6 @@ export function NewsEnglishFields({
   return (
     <div className="news-form-section">
       <h4>
-        <Languages aria-hidden="true" />{' '}
         {t('admin.news.form_extras.config_en', 'English Version')}
       </h4>
 
@@ -76,7 +75,7 @@ export function NewsEnglishFields({
             {translating ? (
               <Loader2 className="spin" aria-hidden="true" />
             ) : (
-              <Languages aria-hidden="true" />
+              <Languages size={16} aria-hidden="true" />
             )}{' '}
             {t('admin.news.translate_to_es_title')}
           </button>
@@ -122,7 +121,7 @@ export function NewsEnglishFields({
             {translating ? (
               <Loader2 className="spin" aria-hidden="true" />
             ) : (
-              <Languages aria-hidden="true" />
+              <Languages size={16} aria-hidden="true" />
             )}{' '}
             {t('admin.news.translate_to_es_content')}
           </button>
@@ -139,7 +138,7 @@ export function NewsEnglishFields({
           ) : (
             <div style={{ textAlign: 'center', color: 'rgba(255,255,255,0.74)' }}>
               <ImageIcon size={40} style={{ marginBottom: '10px', opacity: 0.65 }} aria-hidden="true" />
-              <p style={{ fontSize: '0.8rem', fontWeight: 800 }}>
+              <p style={{ fontSize: '0.8rem', fontWeight: 700 }}>
                 {t('admin.news.no_cover_image', 'SIN IMAGEN PORTADA')}
               </p>
             </div>

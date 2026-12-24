@@ -34,9 +34,8 @@ export default function StaffActivity({ staff, serverOnline }: Readonly<StaffAct
     <div
       style={{
         background: 'rgba(10, 10, 15, 0.6)',
-        backdropFilter: 'blur(20px)',
         border: '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: '24px',
+        borderRadius: '18px',
         padding: '1.5rem',
         height: '100%',
         display: 'flex',
@@ -56,7 +55,7 @@ export default function StaffActivity({ staff, serverOnline }: Readonly<StaffAct
         >
           <Users style={{ color: 'var(--accent)' }} aria-hidden="true" />
         </div>
-        <span style={{ fontSize: '1.1rem', fontWeight: '800', color: '#fff' }}>
+        <span style={{ fontSize: '1.1rem', fontWeight: '700', color: '#fff' }}>
           {t('admin.dashboard.staff.title')}
         </span>
         {staffOnline.length > 0 && (
@@ -65,16 +64,17 @@ export default function StaffActivity({ staff, serverOnline }: Readonly<StaffAct
               background: 'rgba(34, 197, 94, 0.2)',
               color: '#4ade80',
               border: '1px solid rgba(34, 197, 94, 0.3)',
-              fontSize: '0.7rem',
-              fontWeight: '800',
+              fontSize: '0.75rem',
+              fontWeight: 600,
               padding: '4px 10px',
               borderRadius: '8px',
               marginLeft: 'auto',
-              letterSpacing: '0.5px',
               fontVariantNumeric: 'tabular-nums',
             }}
           >
-            {staffOnline.length} ON
+            {t('admin.dashboard.staff.online_count', '{{count}} en línea', {
+              count: staffOnline.length,
+            })}
           </span>
         )}
       </h3>
@@ -125,7 +125,6 @@ export default function StaffActivity({ staff, serverOnline }: Readonly<StaffAct
                 <p
                   style={{
                     margin: 0,
-                    fontStyle: 'italic',
                     color: 'rgba(255,255,255,0.74)',
                     fontWeight: '500',
                   }}
