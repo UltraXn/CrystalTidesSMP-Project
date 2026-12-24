@@ -1,9 +1,7 @@
 import { useState, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Minus, Plus } from 'lucide-react';
-
-/** Each one has a label, a question and an answer under `home.faq`. */
-const FAQ_IDS = ['join', 'bedrock', 'launcher', 'survival', 'kofi', 'voice', 'support'] as const;
+import { FAQ_IDS } from '../../config/faq';
 
 export default function FaqSection() {
   const { t } = useTranslation();

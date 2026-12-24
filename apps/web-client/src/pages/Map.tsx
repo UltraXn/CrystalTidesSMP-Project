@@ -3,11 +3,22 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import PageHeader from '../components/Layout/PageHeader';
 import { ASIDE_GRID, NOTICE, PAGE_WIDTH, TEXT_LINK } from '../components/Layout/pageStyles';
+import { useSEO } from '../hooks/useSEO';
 
 export default function MapPage() {
   const { t } = useTranslation();
   // Cuando tengas la URL real de tu Dynmap/BlueMap, ponla aquí
   const MAP_URL = ''; // Ej: "http://mc.crystaltides.net:8123"
+
+  useSEO({
+    title: `${t('map.title', 'Mapa en Tiempo Real')} | CrystalTides SMP`,
+    description: t(
+      'map.description',
+      'Explora el mundo de CrystalTides desde tu navegador. Observa construcciones, jugadores y territorios en vivo.',
+    ),
+    canonical: 'https://crystaltidessmp.net/map',
+    noindex: !MAP_URL,
+  });
 
   if (MAP_URL) {
     return (

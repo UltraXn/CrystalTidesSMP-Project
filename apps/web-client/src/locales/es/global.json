@@ -23,7 +23,7 @@
   },
   "seo": {
     "title": "CrystalTides SMP | Servidor de Minecraft Survival Java {{serverVersion}}",
-    "description": "CrystalTides SMP: Servidor exclusivo de Minecraft Java Edition {{serverVersion}} Survival RPG con jefes 3D, economía KilluCoins, rankings globales, eventos en vivo y launcher oficial 1-Click.",
+    "description": "CrystalTides SMP: Servidor exclusivo de Minecraft Java Edition {{serverVersion}} Survival RPG con jefes 3D, economía KilluCoins, eventos en vivo y launcher oficial.",
     "keywords": "Servidor Minecraft Java {{serverVersion}}, Minecraft Survival RPG, CrystalTides SMP, Servidor Minecraft Español, Modded Survival SMP",
     "blog": {
       "title": "Noticias y Notas de Parche Java {{serverVersion}} | CrystalTides SMP",
@@ -36,7 +36,7 @@
       "keywords": "eventos minecraft, concursos minecraft, torneos smp, crystaltides eventos"
     },
     "donors": {
-      "title": "Donadores y Rangos Exclusivos",
+      "title": "Donadores y Rangos Exclusivos | CrystalTides SMP",
       "description": "Conoce la lista de donadores de CrystalTides SMP y apoya el mantenimiento del servidor para obtener rangos y beneficios únicos.",
       "keywords": "rangos minecraft, donadores smp, tienda minecraft, apoyo servidor minecraft, kofi minecraft"
     },
@@ -90,9 +90,14 @@
       "title": "Marea de la suerte | CrystalTides SMP",
       "description": "Gasta tus KilluCoins en la máquina de CrystalTides SMP. Siete máquinas y la probabilidad de cada premio a la vista."
     },
+    "forum": {
+      "title": "Foro Oficial de la Comunidad | CrystalTides SMP",
+      "description": "Participa en los debates, comparte tus construcciones e historias y conéctate con los jugadores en el foro de CrystalTides SMP.",
+      "keywords": "foro minecraft, comunidad smp, debate minecraft, historias minecraft, foro español"
+    },
     "policy_title": "Políticas y Términos | CrystalTides SMP",
     "policy_desc": "Políticas de privacidad, términos de servicio y avisos legales de CrystalTides SMP.",
-    "wiki_title": "Guía de Juego, Bestiario y Comandos (Wiki)",
+    "wiki_title": "Guía de Juego, Bestiario y Comandos (Wiki) | CrystalTides SMP",
     "wiki_desc": "Manual completo del jugador para CrystalTides SMP {{serverVersion}}. Tutoriales, Bestiario con Tarjetas 3D Interactivas, protecciones y economía.",
     "wiki_keywords": "wiki minecraft, bestiario minecraft, comandos smp, guia minecraft, protecciones minecraft, economia minecraft",
     "thread_title": "Hilo del Foro | CrystalTides SMP",
@@ -1640,6 +1645,7 @@
     "visit_youtube": "Visitar YouTube"
   },
   "admin": {
+    "title": "Panel de Administración",
     "close": "Cerrar",
     "loading_panel": "Cargando panel...",
     "sidebar": {
@@ -2883,6 +2889,7 @@
     }
   },
   "support": {
+    "ticket_detail_title": "Ticket de Soporte",
     "title": "Centro de Soporte",
     "subtitle": "¿Tienes problemas? Abre un ticket y te ayudaremos.",
     "create_ticket": "Nuevo Ticket",
@@ -3389,6 +3396,7 @@
     "title_accent": "Contraseña"
   },
   "verify": {
+    "title": "Vincular Cuenta",
     "verifying": "Verificando...",
     "invalid_link": "Enlace inválido. No se encontró ningún token.",
     "error_link": "Error al vincular la cuenta.",

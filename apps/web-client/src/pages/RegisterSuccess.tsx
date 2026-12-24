@@ -3,9 +3,14 @@ import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import AuthLayout from '../components/Auth/AuthLayout';
 import { ACTION_PRIMARY, TEXT_LINK } from '../components/Layout/pageStyles';
+import { useSEO } from '../hooks/useSEO';
 
 export default function RegisterSuccess() {
   const { t } = useTranslation();
+  useSEO({
+    title: `${t('register.success_title', '¡Registro Exitoso!')} | CrystalTides SMP`,
+    noindex: true,
+  });
 
   return (
     <AuthLayout

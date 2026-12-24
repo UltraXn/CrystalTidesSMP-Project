@@ -81,7 +81,7 @@ describe('WikiArticleFormModal', () => {
     await user.click(previewTabBtn);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Nether Fortress Exploration' }),
+      screen.getByRole('heading', { level: 2, name: 'Nether Fortress Exploration' }),
     ).toBeInTheDocument();
     expect(screen.getByText('How to safely navigate the nether fortress.')).toBeInTheDocument();
 

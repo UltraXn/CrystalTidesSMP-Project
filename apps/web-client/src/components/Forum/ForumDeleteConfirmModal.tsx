@@ -115,12 +115,12 @@ export default function ForumDeleteConfirmModal({
         >
           <Trash2 />
         </div>
-        <h1
+        <h2
           id="delete-modal-title"
           style={{ margin: '0 0 0.5rem 0', fontSize: '1.4rem', color: '#fff', textWrap: 'balance' }}
         >
           {t('forum_thread.delete_modal.title', '¿Estás seguro?')}
-        </h1>
+        </h2>
         <p style={{ color: '#d4d4d8', marginBottom: '2rem', lineHeight: '1.5', textWrap: 'pretty' }}>
           {deleteModal.type === 'thread'
             ? t(

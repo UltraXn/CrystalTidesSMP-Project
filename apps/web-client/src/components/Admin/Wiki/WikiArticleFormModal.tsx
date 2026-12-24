@@ -106,9 +106,9 @@ function WikiArticlePreview({ formData }: Readonly<WikiArticlePreviewProps>) {
       >
         {t('admin.wiki.category_label')}: <span style={{ color: '#fff' }}>{formData.category}</span>
       </div>
-      <h1 style={{ fontSize: '2rem', fontWeight: '700', color: '#fff', marginBottom: '1.5rem' }}>
+      <h2 style={{ fontSize: '2rem', fontWeight: '700', color: '#fff', marginBottom: '1.5rem' }}>
         {formData.title ?? t('admin.wiki.preview_title')}
-      </h1>
+      </h2>
 
       <div style={{ color: '#ddd', fontSize: '0.95rem', lineHeight: '1.7', marginBottom: '2rem' }}>
         <ReactMarkdown>

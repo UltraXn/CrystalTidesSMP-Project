@@ -18,6 +18,29 @@ interface ForumThreadItem {
   created_at: string;
 }
 
+const buildHreflangXml = (url: string): string => {
+  const cleanUrl = url.split('?')[0];
+  return (
+    `    <xhtml:link rel="alternate" hreflang="es" href="${cleanUrl}" />\n` +
+    `    <xhtml:link rel="alternate" hreflang="en" href="${cleanUrl}?lang=en" />\n` +
+    `    <xhtml:link rel="alternate" hreflang="x-default" href="${cleanUrl}" />\n`
+  );
+};
+
+const buildUrlEntryXml = (
+  url: string,
+  lastmod: string,
+  changefreq: string,
+  priority: string,
+): string =>
+  `  <url>\n` +
+  `    <loc>${url}</loc>\n` +
+  buildHreflangXml(url) +
+  `    <lastmod>${lastmod}</lastmod>\n` +
+  `    <changefreq>${changefreq}</changefreq>\n` +
+  `    <priority>${priority}</priority>\n` +
+  `  </url>\n`;
+
 const buildStaticPagesXml = (baseUrl: string, now: string): string => {
   const staticPages = [
     { url: `${baseUrl}/`, priority: '1.0', changefreq: 'daily' },
@@ -25,7 +48,6 @@ const buildStaticPagesXml = (baseUrl: string, now: string): string => {
     { url: `${baseUrl}/wiki`, priority: '0.9', changefreq: 'daily' },
     { url: `${baseUrl}/forum`, priority: '0.9', changefreq: 'daily' },
     { url: `${baseUrl}/news`, priority: '0.9', changefreq: 'daily' },
-    { url: `${baseUrl}/rankings`, priority: '0.8', changefreq: 'daily' },
     { url: `${baseUrl}/vote`, priority: '0.8', changefreq: 'weekly' },
     { url: `${baseUrl}/rules`, priority: '0.8', changefreq: 'monthly' },
     { url: `${baseUrl}/donors`, priority: '0.8', changefreq: 'weekly' },
@@ -39,12 +61,7 @@ const buildStaticPagesXml = (baseUrl: string, now: string): string => {
 
   let xml = '';
   for (const page of staticPages) {
-    xml += `  <url>\n`;
-    xml += `    <loc>${page.url}</loc>\n`;
-    xml += `    <lastmod>${now}</lastmod>\n`;
-    xml += `    <changefreq>${page.changefreq}</changefreq>\n`;
-    xml += `    <priority>${page.priority}</priority>\n`;
-    xml += `  </url>\n`;
+    xml += buildUrlEntryXml(page.url, now, page.changefreq, page.priority);
   }
   return xml;
 };
@@ -54,12 +71,12 @@ const buildNewsXml = (newsItems: NewsItem[] | null, baseUrl: string): string => 
   let xml = '';
   for (const item of newsItems) {
     const slugOrId = item.slug?.trim() ? item.slug.trim() : String(item.id);
-    xml += `  <url>\n`;
-    xml += `    <loc>${baseUrl}/news/${encodeURIComponent(slugOrId)}</loc>\n`;
-    xml += `    <lastmod>${new Date(item.created_at).toISOString()}</lastmod>\n`;
-    xml += `    <changefreq>weekly</changefreq>\n`;
-    xml += `    <priority>0.7</priority>\n`;
-    xml += `  </url>\n`;
+    xml += buildUrlEntryXml(
+      `${baseUrl}/news/${encodeURIComponent(slugOrId)}`,
+      new Date(item.created_at).toISOString(),
+      'weekly',
+      '0.7',
+    );
   }
   return xml;
 };
@@ -70,12 +87,12 @@ const buildWikiXml = (wikiArticles: WikiArticleItem[] | null, baseUrl: string): 
   for (const article of wikiArticles) {
     if (!article.slug) continue;
     const lastmod = new Date(article.updated_at ?? article.created_at).toISOString();
-    xml += `  <url>\n`;
-    xml += `    <loc>${baseUrl}/wiki/${encodeURIComponent(article.slug)}</loc>\n`;
-    xml += `    <lastmod>${lastmod}</lastmod>\n`;
-    xml += `    <changefreq>weekly</changefreq>\n`;
-    xml += `    <priority>0.8</priority>\n`;
-    xml += `  </url>\n`;
+    xml += buildUrlEntryXml(
+      `${baseUrl}/wiki/${encodeURIComponent(article.slug)}`,
+      lastmod,
+      'weekly',
+      '0.8',
+    );
   }
   return xml;
 };
@@ -85,12 +102,12 @@ const buildForumXml = (forumThreads: ForumThreadItem[] | null, baseUrl: string):
   let xml = '';
   for (const thread of forumThreads) {
     if (!thread.slug) continue;
-    xml += `  <url>\n`;
-    xml += `    <loc>${baseUrl}/forum/thread/${encodeURIComponent(thread.slug)}</loc>\n`;
-    xml += `    <lastmod>${new Date(thread.created_at).toISOString()}</lastmod>\n`;
-    xml += `    <changefreq>daily</changefreq>\n`;
-    xml += `    <priority>0.6</priority>\n`;
-    xml += `  </url>\n`;
+    xml += buildUrlEntryXml(
+      `${baseUrl}/forum/thread/${encodeURIComponent(thread.slug)}`,
+      new Date(thread.created_at).toISOString(),
+      'daily',
+      '0.6',
+    );
   }
   return xml;
 };
@@ -132,7 +149,7 @@ export const getSitemapXml = async (_req: Request, res: Response): Promise<void>
       .limit(100);
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n`;
-    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
+    xml += `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n`;
 
     xml += buildStaticPagesXml(baseUrl, now);
     xml += buildNewsXml(newsItems, baseUrl);

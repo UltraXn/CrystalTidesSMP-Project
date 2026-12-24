@@ -47,17 +47,25 @@ export default function ForumThread() {
     language,
   } = useForumThread();
 
+  const threadPlainText = thread?.content ? thread.content.replace(/[#*_`>[\]]/g, '').trim() : '';
+  const threadCanonical =
+    typeof window !== 'undefined'
+      ? `https://crystaltidessmp.net${window.location.pathname}`
+      : 'https://crystaltidessmp.net/forum';
+
   useSEO({
     title: thread?.title ? t('seo.forum_title', { title: thread.title }) : t('seo.thread_title'),
-    description: thread?.content
-      ? thread.content.replace(/[#*_`>[\]]/g, '').slice(0, 155)
-      : t('seo.thread_desc'),
+    description: threadPlainText ? threadPlainText.slice(0, 155) : t('seo.thread_desc'),
     ogType: 'article',
+    noindex: !loading && (Boolean(error) || !thread),
     jsonLd: thread
       ? {
           '@context': 'https://schema.org',
           '@type': 'DiscussionForumPosting',
           headline: thread.title,
+          text: threadPlainText.slice(0, 500),
+          url: threadCanonical,
+          mainEntityOfPage: threadCanonical,
           datePublished: thread.date,
           author: {
             '@type': 'Person',

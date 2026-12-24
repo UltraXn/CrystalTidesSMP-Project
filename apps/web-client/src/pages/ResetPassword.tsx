@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import AuthLayout from '../components/Auth/AuthLayout';
 import { AuthAlert, PasswordField } from '../components/Auth/AuthFields';
 import { ACTION_PRIMARY, NOTICE, TEXT_LINK } from '../components/Layout/pageStyles';
+import { useSEO } from '../hooks/useSEO';
 import { supabase } from '../services/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -25,6 +26,10 @@ function validateResetPasswords(
 
 export default function ResetPassword() {
   const { t } = useTranslation();
+  useSEO({
+    title: `${t('reset_password.title', 'Restablecer Contraseña')} | CrystalTides SMP`,
+    noindex: true,
+  });
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');

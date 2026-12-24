@@ -7,6 +7,7 @@ import { Request, Response } from 'express';
 import { WebhookClient, EmbedBuilder } from 'discord.js';
 import { ensureString } from '../utils/typeUtils.js';
 import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { notifyIndexNow } from '../services/indexNowService.js';
 import { auditOperation } from '../services/auditService.js';
 import { authorize, missingFactor } from '../services/authorizationService.js';
 
@@ -397,6 +398,7 @@ export const createNews = async (req: Request, res: Response) => {
 
     if (status === 'Published') {
       sendNewsWebhook({ title, category, content, image, slug }).catch(console.error);
+      void notifyIndexNow(`/news/${slug}`, '/news');
     }
 
     res.status(201).json(data[0]);
@@ -437,6 +439,10 @@ export const updateNews = async (req: Request, res: Response) => {
         source: CONSTANTS.WEB,
       })
       .catch(console.error);
+
+    if (data[0]?.status === 'Published') {
+      void notifyIndexNow(`/news/${data[0].slug || data[0].id}`, '/news');
+    }
 
     res.status(200).json(data[0]);
   } catch (error) {

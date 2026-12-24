@@ -70,14 +70,6 @@ const LANG_EN = 'en';
 const NO_DATE = '-';
 const DEFAULT_PLACEHOLDER_IMAGE = '/img/placeholder.webp';
 
-const SEO_CONFIG = {
-  title: 'Foro Oficial de la Comunidad',
-  description:
-    'Participa en los debates, comparte tus construcciones e historias y conéctate con los jugadores en el foro de CrystalTides SMP.',
-  keywords: 'foro minecraft, comunidad smp, debate minecraft, historias minecraft, foro espanol',
-  canonical: 'https://crystaltidessmp.net/forum',
-} as const;
-
 const INITIAL_CATEGORIES: Category[] = [
   {
     id: 1,
@@ -387,7 +379,12 @@ function mergeCategoryStats(
 export default function Forum() {
   const { t } = useTranslation();
 
-  useSEO(SEO_CONFIG);
+  useSEO({
+    title: t('seo.forum.title'),
+    description: t('seo.forum.description'),
+    keywords: t('seo.forum.keywords'),
+    canonical: 'https://crystaltidessmp.net/forum',
+  });
 
   const API_URL = import.meta.env.VITE_API_URL || '/api';
 

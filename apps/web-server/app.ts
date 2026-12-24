@@ -111,7 +111,7 @@ if (process.env.NODE_ENV !== 'test') {
 app.use(hpp()); // Protect against HTTP Parameter Pollution attacks
 
 // Routes
-app.use('/', sitemapRoutes); // Dynamic XML sitemap for search engines
+app.use('/', sitemapRoutes); // Sitemap and head tags for search engines
 app.use('/', honeypotRoutes); // Stealth honeypot & scanner decoys
 app.use('/api/system', systemRoutes);
 app.use('/api/admin', adminRoutes);

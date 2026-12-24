@@ -10,6 +10,7 @@ import { useGrantedAccess } from '../components/Admin/adminAccessContext';
 import { ADMIN_TAB_GROUPS, getAllowedTabs, type AdminTab } from '../components/Admin/adminTabs';
 import { getRoleInfo } from '../components/Admin/Users/userRoles';
 import { useScrollDirection } from '../hooks/useScrollDirection';
+import { useSEO } from '../hooks/useSEO';
 
 import '../styles/admin/admin-layout.css';
 import '../styles/admin/admin.css';
@@ -311,6 +312,11 @@ function AdminWorkspace() {
 }
 
 export default function AdminPanel() {
+  const { t } = useTranslation();
+  useSEO({
+    title: `${t('admin.title', 'Panel de Administración')} | CrystalTides SMP`,
+    noindex: true,
+  });
   return (
     <AdminAccessGate>
       <AdminWorkspace />

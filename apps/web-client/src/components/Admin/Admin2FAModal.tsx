@@ -142,12 +142,12 @@ export default function Admin2FAModal({
         </div>
 
         <div>
-          <h1
+          <h2
             id="admin-2fa-title"
             style={{ color: '#fff', marginBottom: '0.5rem', fontSize: '1.5rem', fontWeight: '700' }}
           >
             {t('admin.2fa.title', 'Acceso Restringido')}
-          </h1>
+          </h2>
           <p style={{ color: 'rgba(255,255,255,0.72)', fontSize: '0.95rem', lineHeight: '1.5' }}>
             {t(
               'admin.2fa.desc',

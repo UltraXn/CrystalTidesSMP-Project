@@ -23,7 +23,7 @@
   },
   "seo": {
     "title": "CrystalTides SMP | Minecraft Survival RPG Java {{serverVersion}} Server",
-    "description": "CrystalTides SMP: Exclusive Minecraft Java Edition {{serverVersion}} Survival RPG server featuring 3D bosses, KilluCoins economy, global leaderboards, live events and 1-Click official launcher.",
+    "description": "CrystalTides SMP: Exclusive Minecraft Java Edition {{serverVersion}} Survival RPG server featuring 3D bosses, KilluCoins economy, live events and an official launcher.",
     "keywords": "Minecraft Java {{serverVersion}} Server, Minecraft Survival RPG, CrystalTides SMP, Modded Survival SMP, Best Minecraft {{serverVersion}} Server",
     "blog": {
       "title": "Java {{serverVersion}} news and patch notes | CrystalTides SMP",
@@ -90,9 +90,14 @@
       "title": "Lucky tide | CrystalTides SMP",
       "description": "Spend your KilluCoins on the CrystalTides SMP slot machine. Seven machines, with the odds of every prize shown."
     },
+    "forum": {
+      "title": "Official community forum | CrystalTides SMP",
+      "description": "Join the discussions, share your builds and stories, and meet other players on the CrystalTides SMP forum.",
+      "keywords": "Minecraft forum, SMP community, Minecraft discussions, player stories"
+    },
     "policy_title": "Policies and terms | CrystalTides SMP",
     "policy_desc": "Privacy policies, terms of service and legal notices for CrystalTides SMP.",
-    "wiki_title": "Game guide, bestiary and commands (Wiki)",
+    "wiki_title": "Game guide, bestiary and commands (Wiki) | CrystalTides SMP",
     "wiki_desc": "CrystalTides SMP {{serverVersion}} player guide with tutorials, an interactive 3D bestiary, land protection and the economy.",
     "wiki_keywords": "Minecraft wiki, bestiary, SMP commands, player guide, economy",
     "thread_title": "Forum thread | CrystalTides SMP",
@@ -1640,6 +1645,7 @@
     "visit_youtube": "Visit YouTube"
   },
   "admin": {
+    "title": "Admin panel",
     "close": "Close",
     "loading_panel": "Loading panel...",
     "sidebar": {
@@ -2883,6 +2889,7 @@
     }
   },
   "support": {
+    "ticket_detail_title": "Support ticket",
     "title": "Support Center",
     "subtitle": "Having issues? Open a ticket and we will help you.",
     "create_ticket": "New Ticket",
@@ -3389,6 +3396,7 @@
     "title_accent": "Password"
   },
   "verify": {
+    "title": "Link account",
     "verifying": "Verifying...",
     "invalid_link": "Invalid link. No token found.",
     "error_link": "Error linking account.",
