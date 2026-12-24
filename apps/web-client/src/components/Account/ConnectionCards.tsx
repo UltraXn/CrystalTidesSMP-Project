@@ -220,6 +220,11 @@ const MicrosoftLinkSection: React.FC<Readonly<MicrosoftLinkSectionProps>> = ({
     onLinkMicrosoftRef.current = onLinkMicrosoft;
   }, [onLinkMicrosoft]);
 
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+  }, [t]);
+
   useEffect(() => {
     if (!signIn) return;
 
@@ -229,14 +234,22 @@ const MicrosoftLinkSection: React.FC<Readonly<MicrosoftLinkSectionProps>> = ({
     };
 
     const processAuthCode = async (code: string) => {
-      setMsStatusMsg('Autenticando con Microsoft y Xbox Live...');
+      setMsStatusMsg(
+        tRef.current(
+          'account.connections.ms_authenticating',
+          'Autenticando con Microsoft y Xbox Live...',
+        ),
+      );
       try {
         await exchangeMicrosoftAuthCode(code, signIn.codeVerifier);
         onLinkMicrosoftRef.current?.();
       } catch (err: unknown) {
         console.error('Microsoft popup auth error:', err);
         const msg = err instanceof Error ? err.message : String(err);
-        setMsErrorMsg(msg || 'Error al autenticar con Microsoft');
+        setMsErrorMsg(
+          msg ||
+            tRef.current('account.connections.ms_auth_error', 'Error al autenticar con Microsoft'),
+        );
       } finally {
         setMsAuthLoading(false);
         setSignIn(null);
@@ -252,7 +265,7 @@ const MicrosoftLinkSection: React.FC<Readonly<MicrosoftLinkSectionProps>> = ({
         return;
       }
       console.error('Microsoft sign-in refused:', answer.error);
-      setMsErrorMsg(t('account.connections.ms_refused'));
+      setMsErrorMsg(tRef.current('account.connections.ms_refused'));
       setMsAuthLoading(false);
       setSignIn(null);
     };
@@ -267,17 +280,30 @@ const MicrosoftLinkSection: React.FC<Readonly<MicrosoftLinkSectionProps>> = ({
     }, 1000);
 
     return stopWaiting;
-  }, [signIn, t]);
+  }, [signIn]);
 
   const handleStartMicrosoftLink = async () => {
     setMsAuthLoading(true);
     setMsErrorMsg(null);
-    setMsStatusMsg('Abriendo ventana de inicio de sesión de Microsoft...');
-    const attempt = await startMicrosoftSignIn();
-    setSignIn(attempt);
-    if (!attempt) {
+    setMsStatusMsg(
+      t(
+        'account.connections.ms_opening_window',
+        'Abriendo ventana de inicio de sesión de Microsoft...',
+      ),
+    );
+    try {
+      const attempt = await startMicrosoftSignIn();
+      setSignIn(attempt);
+      if (!attempt) {
+        setMsAuthLoading(false);
+        setMsErrorMsg(t('account.connections.ms_popup_blocked'));
+      }
+    } catch (err: unknown) {
+      console.error('Failed to start Microsoft sign-in:', err);
       setMsAuthLoading(false);
-      setMsErrorMsg(t('account.connections.ms_popup_blocked'));
+      setSignIn(null);
+      const msg = err instanceof Error ? err.message : String(err);
+      setMsErrorMsg(msg || t('account.connections.ms_auth_error', 'Error al autenticar con Microsoft'));
     }
   };
 
@@ -318,7 +344,7 @@ const MicrosoftLinkSection: React.FC<Readonly<MicrosoftLinkSectionProps>> = ({
                 <path fill="#05a6f0" d="M1 12h10v10H1z" />
                 <path fill="#ffba08" d="M12 12h10v10H12z" />
               </svg>
-              <span>Vincular Premium (Microsoft)</span>
+              <span>{t('account.connections.ms_link_premium', 'Vincular Premium (Microsoft)')}</span>
             </>
           )}
         </button>
@@ -443,7 +469,9 @@ const MinecraftCard: React.FC<Readonly<MinecraftCardProps>> = ({
                   aria-expanded={showNoPremiumSection}
                   className="focus-visible:outline-(--accent) flex min-h-11 w-full items-center justify-between rounded-xl px-2 py-1 text-[11px] font-bold text-gray-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2"
                 >
-                  <span>¿Usas cuenta No-Premium / Offline?</span>
+                  <span>
+                    {t('account.connections.no_premium_toggle', '¿Usas cuenta No-Premium / Offline?')}
+                  </span>
                   {showNoPremiumSection ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
                 </button>
 
