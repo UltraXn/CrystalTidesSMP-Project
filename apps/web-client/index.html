@@ -6,51 +6,59 @@
     <link rel="icon" type="image/webp" href="/images/ui/logo.webp" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
+    <!-- The "#" comments are instructions for nginx (SSI); anything else ignores them. -->
+    <!-- Only the home page shows this image. -->
+    <!--# if expr="$seo_is_home" -->
     <link rel="preload" as="image" href="/images/backgrounds/hero-bg-1.webp" fetchpriority="high" />
+    <!--# endif -->
     <link rel="preconnect" href="https://mc-heads.net" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="robots" content="index, follow" />
-    <meta
-      name="description"
-      content="CrystalTides SMP: Servidor de Minecraft Java Edition 1.21+ con supervivencia RPG, economía KilluCoins, jefes 3D, eventos en vivo y comunidad activa. ¡Únete ya!"
-    />
     <meta
       name="keywords"
       content="Minecraft, SMP, Servidor Minecraft, Servidor Español, Survival RPG, Java Edition 1.21+, CrystalTides, Minecraft SMP, Comunidad Minecraft"
     />
+    <!-- Default tags of the page. nginx puts the ones of the requested path here (/seo/head in the API). -->
+    <!--# block name="seo" -->
+    <title>CrystalTides SMP — Servidor de Minecraft Survival Java 1.21+</title>
+    <meta
+      name="description"
+      content="CrystalTides SMP: Servidor de Minecraft Java Edition 1.21+ con supervivencia RPG, economía KilluCoins, jefes 3D, eventos en vivo y comunidad activa. ¡Únete ya!"
+    />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://crystaltidessmp.net/" />
-    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
-
-    <!-- Universal Open Graph (Discord, Reddit, WhatsApp, Facebook, LinkedIn, Telegram) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_ES" />
     <meta property="og:url" content="https://crystaltidessmp.net/" />
-    <meta property="og:site_name" content="CrystalTides SMP" />
     <meta property="og:title" content="CrystalTides SMP - Servidor de Minecraft Survival Java 1.21+" />
     <meta
       property="og:description"
-      content="Servidor exclusivo de Minecraft Java Edition 1.21+ con comunidad activa, economía KilluCoins, jefes RPG 3D, eventos en vivo y lanzador oficial en 1-Click."
+      content="Servidor exclusivo de Minecraft Java Edition 1.21+ con comunidad activa, economía KilluCoins, jefes RPG 3D, eventos en vivo y lanzador oficial."
     />
     <meta property="og:image" content="https://crystaltidessmp.net/images/og-default.jpg" />
-    <meta property="og:image:secure_url" content="https://crystaltidessmp.net/images/og-default.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="CrystalTides SMP — Servidor de Minecraft Java 1.21+" />
-
-    <!-- Twitter / X Cards -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@CrystalTidesSMP" />
-    <meta name="twitter:creator" content="@CrystalTidesSMP" />
     <meta name="twitter:title" content="CrystalTides SMP - Servidor de Minecraft Survival Java 1.21+" />
     <meta
       name="twitter:description"
       content="Servidor exclusivo de Minecraft Java Edition 1.21+ con comunidad activa, economía, jefes RPG 3D y eventos en vivo."
     />
     <meta name="twitter:image" content="https://crystaltidessmp.net/images/og-default.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CrystalTides SMP — Servidor de Minecraft Java 1.21+" />
+    <meta name="twitter:image:alt" content="CrystalTides SMP — Servidor de Minecraft Java 1.21+" />
+    <!--# endblock -->
+    <!--# include virtual="/_seo_head" stub="seo" -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
+
+    <!-- Universal Open Graph (Discord, Reddit, WhatsApp, Facebook, LinkedIn, Telegram) -->
+    <meta property="og:site_name" content="CrystalTides SMP" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@CrystalTidesSMP" />
+    <meta name="twitter:creator" content="@CrystalTidesSMP" />
 
     <!-- Theme Color for Discord Embed Accent & Mobile Browsers -->
     <meta name="theme-color" content="#0F969C" />
-    <title>CrystalTides SMP — Servidor de Minecraft Survival Java 1.21+</title>
 
     <!-- Schema.org JSON-LD Structured Data Graph for Google & AI LLMs (GEO/AIO) -->
     <script type="application/ld+json">
@@ -86,36 +94,6 @@
           "author": {
             "@id": "https://crystaltidessmp.net/#organization"
           }
-        },
-        {
-          "@type": "FAQPage",
-          "@id": "https://crystaltidessmp.net/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "¿Cuál es la IP del servidor CrystalTides SMP?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "La IP oficial para unirse a CrystalTides SMP en Minecraft Java Edition (1.21+) es mc.crystaltidessmp.net."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "¿Qué versión y edición de Minecraft es necesaria para jugar en CrystalTides SMP?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "CrystalTides SMP es exclusivo para Minecraft Java Edition 1.21 y superiores en PC (Windows, macOS y Linux)."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "¿Qué características tiene el servidor CrystalTides SMP?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "El servidor incluye supervivencia RPG modded con jefes 3D, economía propia con KilluCoins, sistema Gacha cosmético Anti-P2W, rankings globales, chat de voz de proximidad, foro de la comunidad y lanzador oficial en 1-Click."
-              }
-            }
-          ]
         }
       ]
     }
@@ -126,7 +104,7 @@
       "prefetch": [
         {
           "source": "list",
-          "urls": ["/wiki", "/forum", "/rankings", "/vote", "/status", "/launcher"]
+          "urls": ["/wiki", "/forum", "/vote", "/status", "/launcher"]
         }
       ]
     }
@@ -162,20 +140,18 @@
         <p>
           Bienvenido a CrystalTides SMP, el servidor exclusivo de Minecraft Java Edition (versiones 1.21+) con la mejor
           comunidad hispanohablante. Disfruta de una experiencia de supervivencia RPG mejorada, jefes 3D exclusivos,
-          economía propia impulsada por KilluCoins, sistema cosmético Gacha, rankings globales, eventos dinámicos en vivo
-          y lanzador oficial en 1-Click.
+          economía propia impulsada por KilluCoins, eventos en vivo y un lanzador oficial que instala los mods del servidor.
         </p>
         <section>
           <h2>Conectarse al Servidor</h2>
           <p>Dirección IP de conexión: <strong>mc.crystaltidessmp.net</strong></p>
-          <p>Versión admitida: Minecraft Java Edition 1.21+</p>
+          <p>Versión admitida: Minecraft Java Edition 1.21+ con los mods del servidor</p>
         </section>
         <nav aria-label="Navegación de recursos">
           <ul>
-            <li><a href="/launcher">Launcher oficial en 1-Click</a></li>
+            <li><a href="/launcher">Launcher oficial para Windows</a></li>
             <li><a href="/wiki">Wiki oficial y bestiario 3D</a></li>
-            <li><a href="/rankings">Rankings globales de jugadores</a></li>
-            <li><a href="/vote">Votar por el servidor y ganar recompensas</a></li>
+            <li><a href="/vote">Votar por el servidor</a></li>
             <li><a href="/rules">Reglas y normativas del servidor</a></li>
             <li><a href="/forum">Foro y discusiones de la comunidad</a></li>
             <li><a href="/status">Estado del servidor en tiempo real</a></li>
