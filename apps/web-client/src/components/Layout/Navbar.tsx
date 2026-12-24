@@ -12,6 +12,7 @@ import {
   Server,
   User as UserIcon,
   Link as LinkIcon,
+  ChevronDown,
 } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
@@ -19,8 +20,22 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
 import { useActivePath } from '../../hooks/useActivePath';
 
+interface NavbarLink {
+  to: string;
+  label: string;
+  prefetch: () => Promise<unknown>;
+  /** Width from which the link sits in the bar. Below it, it lives in the "More" menu. */
+  from?: 'mid' | 'full';
+}
+
+const INLINE_VISIBILITY = {
+  md: 'inline-flex',
+  mid: 'min-[56rem]:inline-flex hidden',
+  full: 'min-[69rem]:inline-flex hidden',
+};
+
 export default function Navbar() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { user, profile, logout } = useAuth();
   const navigate = useNavigate();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -53,10 +68,6 @@ export default function Navbar() {
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  const changeLanguage = (lng: string) => {
-    i18n.changeLanguage(lng);
-  };
-
   const closeUserDropdown = () => setDropdownOpen(false);
 
   const handleLogout = async () => {
@@ -74,6 +85,60 @@ export default function Navbar() {
   const activePath = useActivePath();
   const isStaffUser = isStaff(profile);
 
+  const links: NavbarLink[] = [
+    {
+      to: '/launcher',
+      label: t('navbar.launcher', 'Launcher'),
+      prefetch: () => import('../../pages/LauncherPage'),
+    },
+    {
+      to: '/rules',
+      label: t('navbar.rules', 'Reglas'),
+      prefetch: () => import('../../pages/Rules'),
+    },
+    {
+      to: '/donors',
+      from: 'mid',
+      label: t('navbar.donors', 'Donadores'),
+      prefetch: () => import('../../pages/Donors'),
+    },
+    {
+      to: '/news',
+      label: t('navbar.news', 'Noticias'),
+      prefetch: () => import('../../pages/Blog'),
+    },
+    {
+      to: '/suggestions',
+      from: 'full',
+      label: t('navbar.suggestions', 'Sugerencias'),
+      prefetch: () => import('../../pages/Suggestions'),
+    },
+    {
+      to: '/forum',
+      from: 'mid',
+      label: t('navbar.forum', 'Foro'),
+      prefetch: () => import('../../pages/Forum'),
+    },
+    {
+      to: '/wiki',
+      from: 'full',
+      label: t('navbar.wiki', 'Guía'),
+      prefetch: () => import('../../pages/Wiki'),
+    },
+    {
+      to: '/support',
+      from: 'full',
+      label: t('navbar.support', 'Soporte'),
+      prefetch: () => import('../../pages/Support'),
+    },
+    {
+      to: '/map',
+      from: 'full',
+      label: t('navbar.map', 'Mapa'),
+      prefetch: () => import('../../pages/Map'),
+    },
+  ];
+
   // Hide navbar on policy pages if requested
   if (location.pathname.startsWith('/policies')) return null;
 
@@ -82,10 +147,10 @@ export default function Navbar() {
       className={`z-100 fixed inset-x-0 top-0 box-border transition-[padding] duration-500 ${scrolled ? 'py-2' : 'py-4'}`}
     >
       <div
-        className={`mx-auto transition-[padding] duration-500 ${scrolled ? 'max-w-screen-2xl px-4' : 'min-[69rem]:max-[80rem]:px-4 max-w-screen-2xl px-4 md:px-8'}`}
+        className={`mx-auto transition-[padding] duration-500 ${scrolled ? 'max-w-screen-2xl px-4' : 'md:max-[80rem]:px-4 max-w-screen-2xl px-4 md:px-8'}`}
       >
         <div
-          className={`min-[69rem]:max-[90rem]:px-5 relative flex h-14 items-center justify-between rounded-full border border-white/10 px-4 transition-[background-color,box-shadow,border-color] duration-500 md:h-16 md:px-8 ${scrolled ? 'bg-black/75 shadow-2xl backdrop-blur-xl' : 'backdrop-blur-xs bg-black/25'}`}
+          className={`md:max-[90rem]:px-5 relative flex h-14 items-center justify-between rounded-full border border-white/10 px-4 transition-[background-color,box-shadow,border-color] duration-500 md:h-16 md:px-8 ${scrolled ? 'bg-black/75 shadow-2xl backdrop-blur-xl' : 'backdrop-blur-xs bg-black/25'}`}
         >
           {/* 1. Logo Section (Left) */}
           <div className="flex shrink-0 items-center">
@@ -99,9 +164,9 @@ export default function Navbar() {
                 alt="CrystalTides Logo"
                 className="size-8 object-contain md:size-9"
               />
-              <span className="min-[69rem]:max-[80rem]:flex-col min-[69rem]:max-[80rem]:items-start min-[69rem]:max-[80rem]:leading-none min-[69rem]:max-[76rem]:text-xs min-[76rem]:max-[80rem]:text-sm min-[80rem]:max-[90rem]:text-base max-[25rem]:text-xs relative flex items-center text-sm font-extrabold tracking-tight sm:text-lg md:text-xl">
+              <span className="md:max-[80rem]:flex-col md:max-[80rem]:items-start md:max-[80rem]:leading-none md:max-[76rem]:text-xs min-[76rem]:max-[80rem]:text-sm min-[80rem]:max-[90rem]:text-base max-[25rem]:text-xs relative flex items-center text-sm font-extrabold tracking-tight sm:text-lg md:text-xl">
                 <span className={user ? 'max-[23rem]:hidden' : undefined}>CrystalTides</span>
-                <span className="min-[69rem]:max-[80rem]:ml-0 min-[69rem]:max-[80rem]:text-[10px] ml-1.5 text-xs font-bold text-gray-300 max-md:hidden">
+                <span className="md:max-[80rem]:ml-0 md:max-[80rem]:text-[10px] ml-1.5 text-xs font-bold text-gray-300 max-md:hidden">
                   SMP
                 </span>
               </span>
@@ -111,56 +176,10 @@ export default function Navbar() {
           {/* 2. Navigation (Flexible Center) */}
           <nav
             aria-label={t('navbar.aria_primary', 'Principal')}
-            className="min-[69rem]:flex hidden min-w-0 flex-1 items-center justify-center px-1 py-1.5"
+            className="hidden min-w-0 flex-1 items-center justify-center px-1 py-1.5 md:flex"
           >
             <div className="min-[90rem]:gap-1 flex items-center gap-0.5">
-              {[
-                {
-                  to: '/launcher',
-                  label: t('navbar.launcher', 'Launcher'),
-                  prefetch: () => import('../../pages/LauncherPage'),
-                },
-                {
-                  to: '/rules',
-                  label: t('navbar.rules', 'Reglas'),
-                  prefetch: () => import('../../pages/Rules'),
-                },
-                {
-                  to: '/donors',
-                  label: t('navbar.donors', 'Donadores'),
-                  prefetch: () => import('../../pages/Donors'),
-                },
-                {
-                  to: '/news',
-                  label: t('navbar.news', 'Noticias'),
-                  prefetch: () => import('../../pages/Blog'),
-                },
-                {
-                  to: '/suggestions',
-                  label: t('navbar.suggestions', 'Sugerencias'),
-                  prefetch: () => import('../../pages/Suggestions'),
-                },
-                {
-                  to: '/forum',
-                  label: t('navbar.forum', 'Foro'),
-                  prefetch: () => import('../../pages/Forum'),
-                },
-                {
-                  to: '/wiki',
-                  label: t('navbar.wiki', 'Guía'),
-                  prefetch: () => import('../../pages/Wiki'),
-                },
-                {
-                  to: '/support',
-                  label: t('navbar.support', 'Soporte'),
-                  prefetch: () => import('../../pages/Support'),
-                },
-                {
-                  to: '/map',
-                  label: t('navbar.map', 'Mapa'),
-                  prefetch: () => import('../../pages/Map'),
-                },
-              ].map((link) => {
+              {links.map((link) => {
                 const isActive = activePath === link.to;
                 return (
                   <Link
@@ -168,48 +187,20 @@ export default function Navbar() {
                     to={link.to}
                     onMouseEnter={link.prefetch}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`min-[76rem]:px-2 min-[90rem]:px-2.5 min-[90rem]:text-sm inline-flex min-h-10 items-center whitespace-nowrap px-1.5 py-2 text-[13px] font-semibold transition-colors ${isActive ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
+                    className={`${INLINE_VISIBILITY[link.from ?? 'md']} min-[69rem]:max-[76rem]:px-1.5 min-[69rem]:max-[90rem]:text-[13px] min-[90rem]:px-2.5 min-h-10 items-center whitespace-nowrap px-2 py-2 text-sm font-semibold transition-colors ${isActive ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
                   >
                     {link.label}
                   </Link>
                 );
               })}
+              <MoreMenu links={links.filter((link) => link.from)} activePath={activePath} />
             </div>
           </nav>
 
           {/* 3. Right Actions (Right) */}
           <div className="min-[90rem]:gap-4 flex shrink-0 items-center gap-2">
             {/* Selector de Idioma */}
-            <div className="min-[90rem]:p-1 box-border hidden items-center rounded-xl border border-white/15 bg-black/50 p-0.5 shadow-inner sm:flex">
-              <button
-                type="button"
-                onClick={() => changeLanguage('es')}
-                aria-label={t('common.change_language_es', 'Cambiar idioma a Español')}
-                aria-pressed={i18n.resolvedLanguage === 'es'}
-                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'es' ? 'bg-(--accent) text-black' : 'text-gray-300 hover:text-white'}`}
-              >
-                <img
-                  src="/images/flags/es.svg"
-                  alt=""
-                  aria-hidden="true"
-                  className="min-[90rem]:w-4.5 min-[90rem]:h-3 h-2.5 w-4 shrink-0 rounded-[1px] object-cover"
-                />
-              </button>
-              <button
-                type="button"
-                onClick={() => changeLanguage('en')}
-                aria-label={t('common.change_language_en', 'Change language to English')}
-                aria-pressed={i18n.resolvedLanguage === 'en'}
-                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'en' ? 'bg-(--accent) text-black' : 'text-gray-300 hover:text-white'}`}
-              >
-                <img
-                  src="/images/flags/us.svg"
-                  alt=""
-                  aria-hidden="true"
-                  className="min-[90rem]:w-4.5 min-[90rem]:h-3 h-2.5 w-4 shrink-0 rounded-[1px] object-cover"
-                />
-              </button>
-            </div>
+            <LanguageSwitch className="max-sm:hidden md:max-lg:hidden" />
 
             {/* User Profile / Login */}
             <div className="flex items-center gap-4">
@@ -241,13 +232,13 @@ export default function Navbar() {
                 <div className="hidden items-center gap-2 sm:flex">
                   <Link
                     to="/login"
-                    className="min-[69rem]:max-[90rem]:px-2.5 min-[90rem]:px-6 inline-flex min-h-10 items-center px-4 py-2 text-sm font-semibold text-gray-200 transition-colors hover:text-white"
+                    className="md:max-[90rem]:px-2.5 min-[90rem]:px-6 inline-flex min-h-10 items-center px-4 py-2 text-sm font-semibold text-gray-200 transition-colors hover:text-white"
                   >
                     {t('navbar.login')}
                   </Link>
                   <Link
                     to="/register"
-                    className="hover:bg-(--accent) min-[69rem]:max-[90rem]:px-4 min-[90rem]:px-6 inline-flex min-h-10 items-center rounded-xl bg-white px-5 py-2 text-sm font-bold text-black transition-[background-color,transform] duration-200 active:scale-[0.96]"
+                    className="hover:bg-(--accent) md:max-[90rem]:px-4 min-[90rem]:px-6 inline-flex min-h-10 items-center rounded-xl bg-white px-5 py-2 text-sm font-bold text-black transition-[background-color,transform] duration-200 active:scale-[0.96]"
                   >
                     {t('navbar.register')}
                   </Link>
@@ -258,6 +249,119 @@ export default function Navbar() {
         </div>
       </div>
     </header>
+  );
+}
+
+const LANGUAGES = [
+  { code: 'es', flag: 'es', ariaKey: 'common.change_language_es' },
+  { code: 'en', flag: 'us', ariaKey: 'common.change_language_en' },
+];
+
+function LanguageSwitch({ className = '' }: Readonly<{ className?: string }>) {
+  const { t, i18n } = useTranslation();
+  return (
+    <div
+      className={`min-[90rem]:p-1 box-border flex w-fit items-center rounded-xl border border-white/15 bg-black/50 p-0.5 shadow-inner ${className}`}
+    >
+      {LANGUAGES.map(({ code, flag, ariaKey }) => {
+        const isCurrent = i18n.resolvedLanguage === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            onClick={() => i18n.changeLanguage(code)}
+            aria-label={t(ariaKey)}
+            aria-pressed={isCurrent}
+            className={`flex min-h-10 min-w-10 items-center justify-center rounded-lg px-2 py-1.5 transition-[background-color,transform] active:scale-[0.96] ${isCurrent ? 'bg-(--accent)' : 'hover:bg-white/10'}`}
+          >
+            <img
+              src={`/images/flags/${flag}.svg`}
+              alt=""
+              aria-hidden="true"
+              className="min-[90rem]:w-4.5 min-[90rem]:h-3 h-2.5 w-4 shrink-0 rounded-[1px] object-cover"
+            />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function MoreMenu({
+  links,
+  activePath,
+}: Readonly<{ links: NavbarLink[]; activePath: string | null }>) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event: MouseEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      setOpen(false);
+      triggerRef.current?.focus();
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
+  const activeLink = links.find((link) => link.to === activePath);
+  let triggerColor = 'text-gray-300 hover:text-white';
+  if (activeLink) {
+    triggerColor = `text-(--accent) ${activeLink.from === 'mid' ? 'min-[56rem]:text-gray-300' : ''}`;
+  }
+
+  return (
+    <div ref={containerRef} className="min-[69rem]:hidden relative">
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-expanded={open}
+        aria-controls="navbar-more"
+        onClick={() => setOpen((prev) => !prev)}
+        className={`inline-flex min-h-10 cursor-pointer items-center gap-1 whitespace-nowrap px-2 py-2 text-sm font-semibold transition-colors ${triggerColor}`}
+      >
+        {t('navbar.more', 'Más')}
+        <ChevronDown
+          size={14}
+          aria-hidden="true"
+          className={`transition-transform ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+
+      {open && (
+        <div
+          id="navbar-more"
+          className="absolute right-0 top-full mt-4 w-52 rounded-3xl border border-white/15 bg-[#0a0a0a] p-2 shadow-2xl"
+        >
+          {links.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              onMouseEnter={link.prefetch}
+              onClick={() => setOpen(false)}
+              aria-current={link.to === activePath ? 'page' : undefined}
+              className={`flex min-h-11 items-center rounded-2xl px-4 text-sm font-semibold transition-colors hover:bg-white/10 ${link.from === 'mid' ? 'min-[56rem]:hidden' : ''} ${link.to === activePath ? 'text-(--accent)' : 'text-gray-200 hover:text-white'}`}
+            >
+              {link.label}
+            </Link>
+          ))}
+          <div className="mt-2 flex items-center justify-between border-t border-white/10 px-4 pb-1 pt-3 lg:hidden">
+            <span className="text-sm text-gray-300">{t('navbar.language', 'Idioma')}</span>
+            <LanguageSwitch />
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -315,7 +419,7 @@ function UserDropdownMenu({
         <div className="size-6 overflow-hidden rounded-lg border border-black/15">
           <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
         </div>
-        <span className="max-w-30 min-[69rem]:max-[90rem]:hidden truncate text-sm font-bold text-black max-md:hidden">
+        <span className="max-w-30 md:max-[90rem]:hidden truncate text-sm font-bold text-black max-md:hidden">
           {user.user_metadata?.minecraft_nick || user.user_metadata?.username || 'User'}
         </span>
       </button>

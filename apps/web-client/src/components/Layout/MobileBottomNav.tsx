@@ -58,7 +58,7 @@ export default function MobileBottomNav() {
       {/* Bottom Navigation Bar */}
       <nav
         aria-label={t('navbar.aria_mobile', 'Móvil')}
-        className="pb-safe z-150 animate-slide-up min-[69rem]:hidden fixed bottom-0 left-0 w-full border-t border-white/10 bg-[#0a0a0a]/95 backdrop-blur-2xl"
+        className={`pb-safe z-150 animate-slide-up fixed bottom-0 left-0 w-full border-t border-white/10 bg-[#0a0a0a]/95 backdrop-blur-2xl ${isAccountPage ? 'lg:hidden' : 'md:hidden'}`}
       >
         <div className="flex h-20 items-center justify-around px-2 pb-2">
           <NavLink

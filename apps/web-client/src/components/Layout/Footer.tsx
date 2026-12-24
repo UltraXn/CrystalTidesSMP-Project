@@ -172,7 +172,7 @@ export default function Footer() {
         type="button"
         aria-hidden={!showScrollBtn}
         tabIndex={showScrollBtn ? 0 : -1}
-        className={`hover:bg-(--accent) min-[69rem]:flex fixed bottom-8 right-8 z-40 hidden size-14 cursor-pointer items-center justify-center rounded-2xl bg-white text-xl text-black shadow-2xl transition-[opacity,transform,background-color] duration-200 active:scale-[0.96] ${showScrollBtn ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-10 opacity-0'}`}
+        className={`hover:bg-(--accent) fixed bottom-8 right-8 z-40 hidden size-14 cursor-pointer items-center justify-center rounded-2xl bg-white text-xl text-black shadow-2xl transition-[opacity,transform,background-color] duration-200 active:scale-[0.96] md:flex ${showScrollBtn ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-10 opacity-0'}`}
         onClick={scrollToTop}
         aria-label={t('footer.aria_scroll_top', 'Volver arriba')}
       >

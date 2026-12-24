@@ -5,7 +5,7 @@ export default function ServerHistorySkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="max-w-360 xl:px-30 min-[69rem]:pb-16 relative mx-auto flex h-svh w-full animate-pulse flex-col justify-end px-4 pb-28 motion-reduce:animate-none sm:px-8"
+      className="max-w-360 xl:px-30 relative mx-auto flex h-svh w-full animate-pulse flex-col justify-end px-4 pb-28 motion-reduce:animate-none sm:px-8 md:pb-16"
     >
       <SkeletonBone className="absolute top-32 h-7 w-72 rounded-lg max-sm:hidden" />
       <div className="absolute inset-x-4 top-24 flex gap-1.5 sm:hidden">

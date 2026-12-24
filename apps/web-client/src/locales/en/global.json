@@ -801,7 +801,9 @@
     "tagline": "CrystalTides SMP, explore the abyss",
     "aria_social": "Social links",
     "account_menu": "Account",
-    "launcher": "Launcher"
+    "launcher": "Launcher",
+    "more": "More",
+    "language": "Language"
   },
   "features": {
     "economy_title": "Dynamic Economy",

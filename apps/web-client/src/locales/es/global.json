@@ -624,7 +624,9 @@
     "tagline": "CrystalTides SMP, explora el abismo",
     "aria_social": "Redes sociales",
     "account_menu": "Cuenta",
-    "launcher": "Launcher"
+    "launcher": "Launcher",
+    "more": "Más",
+    "language": "Idioma"
   },
   "features": {
     "economy_title": "Economía Dinámica",
