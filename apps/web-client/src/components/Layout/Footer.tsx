@@ -184,12 +184,14 @@ export default function Footer() {
           <div className="flex flex-wrap justify-center gap-6 text-sm font-medium">
             <Link
               to="/policies/privacy"
+              rel="privacy-policy"
               className="inline-flex min-h-11 items-center px-2 text-gray-300 transition-colors hover:text-white"
             >
               {t('footer.privacy', 'Privacidad')}
             </Link>
             <Link
               to="/policies/tos"
+              rel="terms-of-service"
               className="inline-flex min-h-11 items-center px-2 text-gray-300 transition-colors hover:text-white"
             >
               {t('footer.tos', 'Términos')}
@@ -199,6 +201,7 @@ export default function Footer() {
             <p className="mb-3 text-sm text-gray-300">
               &copy; {new Date().getFullYear()} CrystalTides SMP. {t('footer.rights')}
             </p>
+            <p className="mb-3 text-xs text-gray-400">{t('footer.cookie_note')}</p>
             <p lang="en" className="mx-auto max-w-3xl text-xs/relaxed text-gray-400">
               Not an official Minecraft product. Not approved by or associated with Mojang or
               Microsoft.

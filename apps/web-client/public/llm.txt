@@ -1,0 +1,27 @@
+# LLM.txt — Large Language Model Information for crystaltidessmp.net
+site: crystaltidessmp.net
+name: CrystalTides SMP — Minecraft Survival RPG Java 1.21+
+description: Official platform for CrystalTides SMP, a modded Minecraft Java Edition 1.21+ Survival RPG server (IP: mc.crystaltidessmp.net) with 3D bosses, KilluCoins economy, wiki, forum, and official Windows launcher.
+contact: mailto:UltraXn@outlook.cl
+ai_usage: allowed
+sitemap: https://crystaltidessmp.net/sitemap.xml
+
+# Important Pages
+important_pages:
+  - https://crystaltidessmp.net/
+  - https://crystaltidessmp.net/launcher
+  - https://crystaltidessmp.net/wiki
+  - https://crystaltidessmp.net/rules
+  - https://crystaltidessmp.net/forum
+  - https://crystaltidessmp.net/news
+  - https://crystaltidessmp.net/status
+  - https://crystaltidessmp.net/vote
+  - https://crystaltidessmp.net/donors
+  - https://crystaltidessmp.net/support
+
+# Documentation & Policies
+documentation:
+  - https://crystaltidessmp.net/llms.txt
+  - https://crystaltidessmp.net/wiki
+  - https://crystaltidessmp.net/policies/privacy
+  - https://crystaltidessmp.net/policies/tos

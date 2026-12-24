@@ -1,0 +1,4 @@
+Contact: mailto:UltraXn@outlook.cl
+Preferred-Languages: es, en
+Canonical: https://crystaltidessmp.net/.well-known/security.txt
+Expires: 2027-12-24T00:00:00Z

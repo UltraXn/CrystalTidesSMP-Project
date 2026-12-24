@@ -1,0 +1,56 @@
+# AI.txt — AI Crawler Policy for crystaltidessmp.net
+site: crystaltidessmp.net
+name: CrystalTides SMP
+description: Minecraft Java Edition 1.21+ modded Survival RPG server with custom 3D bosses, KilluCoins economy, live events, and an official desktop launcher.
+contact: mailto:UltraXn@outlook.cl
+
+# Explicit AI Policy
+ai_training: allowed
+ai_crawling: allowed
+ai_summarization: allowed
+allowed_agents: GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, Claude-SearchBot, Claude-User, PerplexityBot, Perplexity-User, Google-Extended, Applebot-Extended, CCBot
+
+# Crawler Path Rules
+User-Agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /login
+Disallow: /register
+Disallow: /register/success
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /account
+Disallow: /verify
+Disallow: /maintenance
+Disallow: /about-redesign
+Disallow: /forum/create
+
+User-Agent: GPTBot
+User-Agent: OAI-SearchBot
+User-Agent: ChatGPT-User
+User-Agent: ClaudeBot
+User-Agent: Claude-SearchBot
+User-Agent: Claude-User
+User-Agent: PerplexityBot
+User-Agent: Perplexity-User
+User-Agent: Google-Extended
+User-Agent: Applebot-Extended
+User-Agent: CCBot
+Allow: /
+Disallow: /admin
+Disallow: /api
+Disallow: /login
+Disallow: /register
+Disallow: /register/success
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /account
+Disallow: /verify
+Disallow: /maintenance
+Disallow: /about-redesign
+Disallow: /forum/create
+
+# Machine-readable references
+llms: https://crystaltidessmp.net/llms.txt
+sitemap: https://crystaltidessmp.net/sitemap.xml

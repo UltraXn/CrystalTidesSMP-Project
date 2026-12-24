@@ -1,0 +1,5 @@
+# https://crystaltidessmp.net does not sell programmatic advertising inventory.
+# Official IAB Tech Lab v1.1 placeholder record declaring no authorized digital sellers.
+OWNERDOMAIN=crystaltidessmp.net
+CONTACT=UltraXn@outlook.cl
+placeholder.example.com, placeholder, DIRECT, placeholder
