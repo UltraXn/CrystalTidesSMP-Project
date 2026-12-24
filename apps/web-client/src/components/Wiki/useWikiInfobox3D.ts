@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { resolveCachedAssetUrl } from '../../utils/r2AssetCache';
+import { mountWikiModel } from './wikiModel';
 
 function configureInfoboxMaterials(child: THREE.Object3D): void {
   if (!(child instanceof THREE.Mesh)) return;
@@ -193,31 +194,15 @@ export function useWikiInfobox3D(modelPath: string | null | undefined) {
         resolvedUrl,
         (gltf) => {
           if (isCancelled || !sceneRef.current) return;
-          const model = gltf.scene;
+          const { pivot, mixer } = mountWikiModel(gltf.scene, gltf.animations, {
+            height: 1.8,
+            width: 1.8,
+          });
+          pivot.traverse(configureInfoboxMaterials);
+          mixerRef.current = mixer;
 
-          const box = new THREE.Box3().setFromObject(model);
-          const size = box.getSize(new THREE.Vector3());
-          const center = box.getCenter(new THREE.Vector3());
-
-          const maxDim = Math.max(size.x, size.y, size.z);
-          const scale = 1.8 / (maxDim || 1);
-          model.scale.setScalar(scale);
-
-          model.position.x = -center.x * scale;
-          model.position.y = -box.min.y * scale;
-          model.position.z = -center.z * scale;
-
-          model.traverse(configureInfoboxMaterials);
-
-          if (gltf.animations && gltf.animations.length > 0) {
-            const mixer = new THREE.AnimationMixer(model);
-            mixerRef.current = mixer;
-            const action = mixer.clipAction(gltf.animations[0]);
-            action.play();
-          }
-
-          sceneRef.current.add(model);
-          currentModelRef.current = model;
+          sceneRef.current.add(pivot);
+          currentModelRef.current = pivot;
           setLoadState({ path: modelPath, loading: false, error: null });
         },
         undefined,

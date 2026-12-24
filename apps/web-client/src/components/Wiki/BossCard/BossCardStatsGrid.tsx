@@ -1,15 +1,6 @@
-import { Sparkles, Heart, Zap, Shield, Compass } from 'lucide-react';
-import ReactMarkdown from 'react-markdown';
-import { BossCardTheme } from './bossCardTheme';
+import { useTranslation } from 'react-i18next';
 
 interface BossCardStatsGridProps {
-  threatLabel?: string;
-  subtitle?: string;
-  category?: string;
-  bossName: string;
-  currentPhaseName?: string;
-  description?: string;
-  themeStyles: BossCardTheme;
   hpLabel?: string;
   damageLabel?: string;
   speedLabel?: string;
@@ -20,13 +11,6 @@ interface BossCardStatsGridProps {
 }
 
 export function BossCardStatsGrid({
-  threatLabel,
-  subtitle,
-  category = '',
-  bossName,
-  currentPhaseName,
-  description,
-  themeStyles,
   hpLabel,
   damageLabel,
   speedLabel,
@@ -35,56 +19,26 @@ export function BossCardStatsGrid({
   armor,
   speed,
 }: Readonly<BossCardStatsGridProps>) {
-  const badgeText = threatLabel ?? subtitle ?? category.toUpperCase() ?? 'ENTIDAD OFICIAL';
+  const { t } = useTranslation();
+  const stats = [
+    { id: 'hp', label: hpLabel ?? t('wiki.boss.hp', 'Salud'), value: currentHp },
+    { id: 'damage', label: damageLabel ?? t('wiki.boss.damage', 'Ataque'), value: currentDamage },
+    { id: 'armor', label: t('wiki.boss.armor', 'Armadura'), value: armor },
+    { id: 'speed', label: speedLabel ?? t('wiki.boss.speed', 'Velocidad'), value: speed },
+  ];
 
   return (
-    <div>
-      <div
-        className={`mb-2 inline-flex items-center gap-1.5 rounded-md border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${themeStyles.badgeBg}`}
-      >
-        <Sparkles size={11} className={themeStyles.accentText} />
-        <span>{badgeText}</span>
-      </div>
-
-      <h1 className="text-2xl font-black uppercase tracking-tight text-balance text-white sm:text-3xl">
-        {bossName} {currentPhaseName ? `• ${currentPhaseName}` : ''}
-      </h1>
-
-      {description && (
-        <div className="mt-2 space-y-1 text-xs/relaxed text-pretty font-normal text-neutral-300 [&_strong]:text-white">
-          <ReactMarkdown>{description.replaceAll('\\n', '\n')}</ReactMarkdown>
+    <dl className="divide-y divide-white/10 border-y border-white/10">
+      {stats.map((stat) => (
+        <div key={stat.id} className="py-4">
+          <dt className="text-xs font-medium uppercase tracking-wider text-gray-300">
+            {stat.label}
+          </dt>
+          <dd className="mt-1.5 text-pretty text-xl/snug font-bold tabular-nums tracking-tight text-white">
+            {stat.value}
+          </dd>
         </div>
-      )}
-
-      <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-        <div className="space-y-0.5 rounded-xl bg-black/35 p-2.5">
-          <div className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-neutral-300">
-            <Heart size={11} aria-hidden="true" className={themeStyles.accentText} /> {hpLabel ?? 'Salud'}
-          </div>
-          <div className="font-mono text-xs font-bold tabular-nums text-white">{currentHp}</div>
-        </div>
-
-        <div className="space-y-0.5 rounded-xl bg-black/35 p-2.5">
-          <div className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-neutral-300">
-            <Zap size={11} aria-hidden="true" className={themeStyles.accentText} /> {damageLabel ?? 'Ataque'}
-          </div>
-          <div className="truncate text-xs font-bold tabular-nums text-white">{currentDamage}</div>
-        </div>
-
-        <div className="space-y-0.5 rounded-xl bg-black/35 p-2.5">
-          <div className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-neutral-300">
-            <Shield size={11} aria-hidden="true" className="text-neutral-300" /> Armadura
-          </div>
-          <div className="truncate text-xs font-bold tabular-nums text-white">{armor}</div>
-        </div>
-
-        <div className="space-y-0.5 rounded-xl bg-black/35 p-2.5">
-          <div className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-neutral-300">
-            <Compass size={11} aria-hidden="true" className="text-neutral-300" /> {speedLabel ?? 'Velocidad'}
-          </div>
-          <div className="font-mono text-xs font-bold tabular-nums text-white">{speed}</div>
-        </div>
-      </div>
-    </div>
+      ))}
+    </dl>
   );
 }

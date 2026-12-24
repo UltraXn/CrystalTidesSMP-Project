@@ -1,5 +1,5 @@
+import { useTranslation } from 'react-i18next';
 import { MapPin, Award, Coins } from 'lucide-react';
-import { BossCardTheme } from './bossCardTheme';
 
 interface BossCardDropsSectionProps {
   locationLabel?: string;
@@ -9,8 +9,10 @@ interface BossCardDropsSectionProps {
   dropsLabel?: string;
   kcReward?: number;
   bountyLabel?: string;
-  themeStyles: BossCardTheme;
 }
+
+const HEADING =
+  'flex items-center gap-3 text-2xl/tight font-extrabold tracking-tight text-white sm:text-[28px]/tight';
 
 export function BossCardDropsSection({
   locationLabel,
@@ -20,53 +22,57 @@ export function BossCardDropsSection({
   dropsLabel,
   kcReward,
   bountyLabel,
-  themeStyles,
 }: Readonly<BossCardDropsSectionProps>) {
+  const { t } = useTranslation();
+
   return (
     <>
-      <div className="space-y-1 rounded-xl bg-black/35 p-3 text-xs">
-        <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-200">
-          <MapPin size={12} aria-hidden="true" className={themeStyles.accentText} />{' '}
-          {locationLabel ?? 'Ubicación & Método de Aparición'}
-        </div>
-        <p className="text-[11px] leading-normal text-neutral-300">
-          <strong className="text-neutral-100">Hábitat:</strong> {location}
-        </p>
-        {spawnMethod && (
-          <p className="text-[11px] leading-normal text-neutral-300">
-            <strong className="text-neutral-100">Aparición:</strong> {spawnMethod}
+      <section>
+        <h2 className={HEADING}>
+          <MapPin size={20} aria-hidden="true" className="text-(--accent) shrink-0" />
+          {locationLabel ?? t('wiki.boss.location', 'Ubicación & Método de Aparición')}
+        </h2>
+        <div className="mt-5 space-y-3 text-pretty text-base/relaxed text-gray-200">
+          <p>
+            <strong className="text-white">{t('wiki.boss.habitat', 'Hábitat:')}</strong> {location}
           </p>
-        )}
-      </div>
+          {spawnMethod && (
+            <p>
+              <strong className="text-white">{t('wiki.boss.spawn', 'Aparición:')}</strong>{' '}
+              {spawnMethod}
+            </p>
+          )}
+        </div>
+      </section>
 
       {drops && drops.length > 0 && (
-        <div>
-          <h3 className="mb-1 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-300">
-            <Award className="size-3.5 text-neutral-300" aria-hidden="true" /> {dropsLabel ?? 'Botín & Drops'}
-          </h3>
-          <div className="flex flex-wrap gap-1.5">
-            {drops.map((drop) => (
-              <span
-                key={drop}
-                className="flex items-center gap-1.5 rounded-md border border-white/10 bg-neutral-950 px-2 py-0.5 text-[10px] font-medium text-neutral-200"
-              >
-                <span className="size-1.5 rounded-full bg-neutral-400" aria-hidden="true" />
+        <section>
+          <h2 className={HEADING}>
+            <Award size={20} aria-hidden="true" className="text-(--accent) shrink-0" />
+            {dropsLabel ?? t('wiki.boss.drops', 'Botín & Drops')}
+          </h2>
+          <ol className="mt-5 divide-y divide-white/10 border-y border-white/10">
+            {drops.map((drop, index) => (
+              <li key={drop} className="min-h-13 flex items-center gap-5 py-2 text-base text-white">
+                <span aria-hidden="true" className="text-(--accent) text-[13px] tabular-nums">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
                 {drop}
-              </span>
+              </li>
             ))}
-          </div>
-        </div>
+          </ol>
+        </section>
       )}
 
       {kcReward ? (
-        <div className="flex items-center justify-between border-t border-white/10 pt-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-neutral-300">
-            <Coins size={14} aria-hidden="true" className="text-amber-400" />
-            <span>{bountyLabel ?? 'Recompensa de Caza'}</span>
-          </div>
-          <span className="font-mono text-base font-bold tabular-nums text-amber-300">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-y border-white/10 py-5">
+          <p className={HEADING}>
+            <Coins size={20} aria-hidden="true" className="shrink-0 text-amber-400" />
+            {bountyLabel ?? t('wiki.boss.bounty', 'Recompensa de Caza')}
+          </p>
+          <p className="text-3xl/none font-extrabold tabular-nums tracking-tight text-amber-400 sm:text-4xl/none">
             +{kcReward.toLocaleString()} KC
-          </span>
+          </p>
         </div>
       ) : null}
     </>

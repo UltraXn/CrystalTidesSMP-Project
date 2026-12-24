@@ -1,78 +1,25 @@
 import { useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
-import type { TFunction } from 'i18next';
-import { m as motion, AnimatePresence } from 'framer-motion';
-import Loader from '../components/UI/Loader';
+import { m as motion } from 'framer-motion';
+import { WikiMainSkeleton, WikiTreeSkeleton } from '../components/Skeletons/PageSkeletons';
 import { useSEO } from '../hooks/useSEO';
 import { useWikiData } from '../hooks/useWikiData';
 import WikiTreeSidebar from '../components/Wiki/WikiTreeSidebar';
 import WikiPortalView from '../components/Wiki/WikiPortalView';
 import WikiArticleToolbar from '../components/Wiki/WikiArticleToolbar';
+import WikiArticleHeader from '../components/Wiki/WikiArticleHeader';
+import AccentTitle from '../components/UI/AccentTitle';
 import WikiArticleDetail from '../components/Wiki/WikiArticleDetail';
 import type { WikiArticle } from '../services/wikiService';
 import '../styles/pages/wiki.css';
 
-function renderArticleContent(
-  articleLoading: boolean,
-  currentArticle: WikiArticle | null,
-  isMobArticle: boolean,
-  t: TFunction,
-) {
-  if (articleLoading) {
-    return (
-      <div className="flex items-center justify-center rounded-3xl border border-neutral-800 bg-neutral-900/80 py-32 shadow-xl">
-        <Loader text={t('wiki.loading_article', 'Abriendo artículo e invocando modelo...')} />
-      </div>
-    );
-  }
+const PAGE_WIDTH = 'max-w-360 xl:px-30 mx-auto w-full px-4 sm:px-8';
 
-  if (currentArticle) {
-    return (
-      <div className="space-y-6">
-        <WikiArticleDetail article={currentArticle} isMobArticle={isMobArticle} />
-      </div>
-    );
-  }
-
-  return null;
-}
-
-function renderWikiMainView(
-  loading: boolean,
-  slug: string | undefined,
-  portalView: React.ReactNode,
-  articleView: React.ReactNode,
-  t: TFunction,
-) {
-  if (loading) {
-    return (
-      <motion.div
-        key="wiki-loading"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        className="flex items-center justify-center rounded-3xl border border-neutral-800 bg-neutral-900/80 py-32 shadow-xl"
-      >
-        <Loader text={t('wiki.loading_catalog', 'Abriendo los tomos de la Wiki...')} />
-      </motion.div>
-    );
-  }
-
-  if (!slug) {
-    return (
-      <motion.div
-        key="wiki-portal"
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -10 }}
-        transition={{ duration: 0.2 }}
-      >
-        {portalView}
-      </motion.div>
-    );
-  }
-
-  return articleView;
+/** Splits the opening paragraph (page header) from the rest (article body). */
+function splitLead(article: WikiArticle): { lead: string; body: string } {
+  const text = (article.content || article.description || '').replaceAll('\\n', '\n').trim();
+  const [lead, ...rest] = text.split(/\n\s*\n/);
+  return { lead, body: rest.join('\n\n') };
 }
 
 export default function Wiki() {
@@ -104,43 +51,93 @@ export default function Wiki() {
     isMobArticle,
   } = useWikiData(slug);
 
-  const portalContent = (
-    <WikiPortalView
-      portalArticles={portalArticles}
-      portalSearch={portalSearch}
-      onSearchChange={setPortalSearch}
-      categoryCounts={categoryCounts}
-    />
-  );
+  const { lead, body } = currentArticle ? splitLead(currentArticle) : { lead: '', body: '' };
 
-  const articleContent = (
-    <motion.div
-      key={currentArticle?.slug ?? 'wiki-article'}
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: -10 }}
-      transition={{ duration: 0.2 }}
-      className="space-y-6"
-    >
-      <WikiArticleToolbar
-        currentArticle={currentArticle}
-        prevArticle={prevArticle}
-        nextArticle={nextArticle}
-      />
-      {renderArticleContent(articleLoading, currentArticle, isMobArticle, t)}
-    </motion.div>
-  );
+  const renderHeader = () => {
+    if (!slug) {
+      return (
+        <header>
+          <h1 className="[&_em]:text-(--accent) max-w-4xl text-balance text-4xl/tight font-extrabold tracking-tight text-white sm:text-[68px]/[1.05]">
+            <AccentTitle
+              title={t('wiki.portal.title', 'Bienvenido a la Wiki de CrystalTides')}
+              accent={t('wiki.portal.title_accent')}
+            />
+          </h1>
+          <p className="section-intro mt-7">
+            {t(
+              'wiki.portal.intro',
+              'El compendio definitivo para aventureros de CrystalTides SMP. Consulta información técnica, modelos 3D de criaturas con sus animaciones, estadísticas de combate, comandos esenciales y guías de economía.',
+            )}
+          </p>
+        </header>
+      );
+    }
+
+    return (
+      <>
+        <WikiArticleToolbar
+          currentArticle={currentArticle}
+          prevArticle={prevArticle}
+          nextArticle={nextArticle}
+        />
+        {currentArticle && (
+          <WikiArticleHeader article={currentArticle} lead={isMobArticle ? lead : undefined} />
+        )}
+      </>
+    );
+  };
+
+  const renderMain = () => {
+    if (loading || articleLoading) {
+      return (
+        <WikiMainSkeleton
+          isArticle={Boolean(slug)}
+          label={
+            loading
+              ? t('wiki.loading_catalog', 'Abriendo los tomos de la Wiki...')
+              : t('wiki.loading_article', 'Abriendo artículo e invocando modelo...')
+          }
+        />
+      );
+    }
+    if (!slug) {
+      return (
+        <WikiPortalView
+          portalArticles={portalArticles}
+          portalSearch={portalSearch}
+          onSearchChange={setPortalSearch}
+          categoryCounts={categoryCounts}
+        />
+      );
+    }
+    return (
+      currentArticle && (
+        <WikiArticleDetail article={currentArticle} isMobArticle={isMobArticle} body={body} />
+      )
+    );
+  };
 
   return (
-    <div className="wiki-container max-w-437.5 mx-auto flex min-h-dvh flex-col items-start gap-8 px-4 pb-20 pt-24 md:px-8 lg:flex-row">
-      {/* 1. Iconic Left Navigation Tree Sidebar (Always Available) */}
-      <WikiTreeSidebar articles={articles} />
+    <div className="wiki-container min-h-dvh pb-24">
+      <div className="border-b border-white/10">
+        <div className={`${PAGE_WIDTH} pb-16 ${slug ? 'pt-28' : 'pt-32 lg:pt-52'}`}>
+          {renderHeader()}
+        </div>
+      </div>
 
-      {/* 2. Main Wiki Content Area (Full Width Space) */}
-      <div className="w-full min-w-0 flex-1 space-y-6">
-        <AnimatePresence mode="wait">
-          {renderWikiMainView(loading, slug, portalContent, articleContent, t)}
-        </AnimatePresence>
+      <div
+        className={`${PAGE_WIDTH} grid grid-cols-1 items-start gap-16 pt-16 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-12`}
+      >
+        {loading ? <WikiTreeSkeleton /> : <WikiTreeSidebar articles={articles} />}
+        <motion.div
+          key={slug ?? 'portal'}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className="min-w-0"
+        >
+          {renderMain()}
+        </motion.div>
       </div>
     </div>
   );
