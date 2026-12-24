@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import * as wikiService from '../services/wikiService.js';
+import { notifyIndexNow } from '../services/indexNowService.js';
 import { sendSuccess, sendError } from '../utils/responseHandler.js';
 import { ensureString } from '../utils/typeUtils.js';
 
@@ -24,11 +25,18 @@ export const getArticle = async (req: Request, res: Response) => {
   }
 };
 
+const announceArticle = (article: Record<string, unknown> | null) => {
+  if (typeof article?.slug === 'string') {
+    void notifyIndexNow(`/wiki/${encodeURIComponent(article.slug)}`, '/wiki');
+  }
+};
+
 export const createWikiArticle = async (req: Request, res: Response) => {
   try {
     const user = req.user;
     const articleData = { ...req.body, author_id: user?.id };
     const article = await wikiService.createArticle(articleData);
+    announceArticle(article);
     return sendSuccess(res, article, 'Article created');
   } catch (error) {
     return sendError(res, error instanceof Error ? error.message : 'Error creating wiki article');
@@ -39,6 +47,7 @@ export const updateWikiArticle = async (req: Request, res: Response) => {
   try {
     const id = ensureString(req.params.id);
     const article = await wikiService.updateArticle(Number.parseInt(id, 10), req.body);
+    announceArticle(article);
     return sendSuccess(res, article, 'Article updated');
   } catch (error) {
     return sendError(res, error instanceof Error ? error.message : 'Error updating wiki article');
