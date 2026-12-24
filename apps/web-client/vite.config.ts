@@ -185,7 +185,7 @@ export default defineConfig(async () => {
         },
       },
       fs: {
-        allow: ['..'],
+        allow: ['../..'],
       },
     },
     test: {

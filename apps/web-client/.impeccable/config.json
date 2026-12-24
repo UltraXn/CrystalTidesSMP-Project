@@ -16,6 +16,20 @@
         "files": ["apps/web-client/src/pages/Stories.tsx"],
         "createdAt": "2026-12-15T02:45:32.352Z",
         "reason": "Claude: CodexCornerDecorations son esquineros en L (dos bordes por esquina) que enmarcan el códice, no una barra lateral"
+      },
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": ["src/pages/Stories.tsx"],
+        "createdAt": "2026-12-23T19:57:25.119Z",
+        "reason": "Claude: CodexCornerDecorations are four aria-hidden 32px corner brackets of the codex frame, two borders each, not a card with a side bar"
+      },
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": ["src/pages/Stories.tsx"],
+        "createdAt": "2026-12-23T19:57:25.405Z",
+        "reason": "Claude: CodexCornerDecorations are four aria-hidden 32px corner brackets of the codex frame, two borders each, not a card with a side bar"
       }
     ]
   }

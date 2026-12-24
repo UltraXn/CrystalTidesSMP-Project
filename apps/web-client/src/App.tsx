@@ -4,6 +4,29 @@ import { MotionConfig, LazyMotion, domAnimation } from 'framer-motion';
 import LazyWrapper from './components/Utils/LazyWrapper';
 import { SidebarProvider } from './context/SidebarContext';
 import RootLayout from './components/Layout/RootLayout';
+import StatusSkeleton from './components/Home/skeletons/StatusSkeleton';
+import {
+  AccountSkeleton,
+  AdminSkeleton,
+  ArticleSkeleton,
+  AuthSkeleton,
+  CreateThreadSkeleton,
+  ForumCategorySkeleton,
+  ForumSkeleton,
+  ForumThreadSkeleton,
+  GachaSkeleton,
+  LauncherSkeleton,
+  MapSkeleton,
+  NotFoundSkeleton,
+  NoticeSkeleton,
+  ProfileSkeleton,
+  RankingsSkeleton,
+  SupportSkeleton,
+  TicketSkeleton,
+  VoteSkeleton,
+  WikiSkeleton,
+} from './components/Skeletons/PageSkeletons';
+import { LANDING_SECTIONS } from './config/landingSections';
 
 // Static Pages
 import Home from './pages/Home';
@@ -38,32 +61,33 @@ const PolicyPage = lazy(() => import('./pages/PolicyPage'));
 const Wiki = lazy(() => import('./pages/Wiki'));
 const AboutRedesign = lazy(() => import('./pages/AboutRedesign'));
 const LauncherPage = lazy(() => import('./pages/LauncherPage'));
-const Rules = lazy(() => import('./pages/Rules'));
-const Donors = lazy(() => import('./pages/Donors'));
-const Blog = lazy(() => import('./pages/Blog'));
 const NewsArticle = lazy(() => import('./pages/NewsArticle'));
 const Vote = lazy(() => import('./pages/Vote'));
 const Rankings = lazy(() => import('./pages/Rankings'));
-const Suggestions = lazy(() => import('./pages/Suggestions'));
-const Contests = lazy(() => import('./pages/Contests'));
-const Stories = lazy(() => import('./pages/Stories'));
 
 const router = createBrowserRouter([
   {
     path: '/',
     element: <RootLayout />,
     errorElement: (
-      <LazyWrapper>
+      <LazyWrapper fallback={<NoticeSkeleton />}>
         <NotFound />
       </LazyWrapper>
     ),
     children: [
-      { index: true, element: <Home /> },
+      {
+        // The landing stays mounted while the path moves between its sections
+        element: <Home />,
+        children: [
+          { index: true, element: null },
+          ...LANDING_SECTIONS.map((path) => ({ path, element: null })),
+        ],
+      },
 
       {
         path: 'u/:username',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<ProfileSkeleton />}>
             <PublicProfile />
           </LazyWrapper>
         ),
@@ -71,7 +95,7 @@ const router = createBrowserRouter([
       {
         path: 'account',
         element: (
-          <LazyWrapper minHeight="80vh">
+          <LazyWrapper minHeight="80vh" fallback={<AccountSkeleton />}>
             <Account />
           </LazyWrapper>
         ),
@@ -79,7 +103,7 @@ const router = createBrowserRouter([
       {
         path: 'login',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<AuthSkeleton />}>
             <Login />
           </LazyWrapper>
         ),
@@ -87,7 +111,7 @@ const router = createBrowserRouter([
       {
         path: 'forgot-password',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<AuthSkeleton fields={1} />}>
             <ForgotPassword />
           </LazyWrapper>
         ),
@@ -95,7 +119,7 @@ const router = createBrowserRouter([
       {
         path: 'reset-password',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<AuthSkeleton />}>
             <ResetPassword />
           </LazyWrapper>
         ),
@@ -103,7 +127,7 @@ const router = createBrowserRouter([
       {
         path: 'register',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<AuthSkeleton fields={4} />}>
             <Register />
           </LazyWrapper>
         ),
@@ -111,7 +135,7 @@ const router = createBrowserRouter([
       {
         path: 'register/success',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<AuthSkeleton fields={0} />}>
             <RegisterSuccess />
           </LazyWrapper>
         ),
@@ -119,7 +143,7 @@ const router = createBrowserRouter([
       {
         path: 'gacha',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<GachaSkeleton />}>
             <Gacha />
           </LazyWrapper>
         ),
@@ -127,7 +151,7 @@ const router = createBrowserRouter([
       {
         path: 'admin',
         element: (
-          <LazyWrapper minHeight="80vh">
+          <LazyWrapper minHeight="80vh" fallback={<AdminSkeleton />}>
             <AdminPanel />
           </LazyWrapper>
         ),
@@ -136,7 +160,7 @@ const router = createBrowserRouter([
       {
         path: 'forum',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<ForumSkeleton />}>
             <Forum />
           </LazyWrapper>
         ),
@@ -144,7 +168,7 @@ const router = createBrowserRouter([
       {
         path: 'forum/create',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<CreateThreadSkeleton />}>
             <CreateThread />
           </LazyWrapper>
         ),
@@ -152,7 +176,7 @@ const router = createBrowserRouter([
       {
         path: 'forum/:id',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<ForumCategorySkeleton />}>
             <ForumCategory />
           </LazyWrapper>
         ),
@@ -160,7 +184,7 @@ const router = createBrowserRouter([
       {
         path: 'forum/thread/:id',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<ForumThreadSkeleton />}>
             <ForumThread />
           </LazyWrapper>
         ),
@@ -168,7 +192,7 @@ const router = createBrowserRouter([
       {
         path: 'forum/thread/:type/:id',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<ForumThreadSkeleton />}>
             <ForumThread />
           </LazyWrapper>
         ),
@@ -176,7 +200,7 @@ const router = createBrowserRouter([
       {
         path: 'map',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<MapSkeleton />}>
             <MapPage />
           </LazyWrapper>
         ),
@@ -184,7 +208,7 @@ const router = createBrowserRouter([
       {
         path: 'status',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<StatusSkeleton />}>
             <Status />
           </LazyWrapper>
         ),
@@ -193,7 +217,7 @@ const router = createBrowserRouter([
       {
         path: 'support',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<SupportSkeleton />}>
             <Support />
           </LazyWrapper>
         ),
@@ -201,7 +225,7 @@ const router = createBrowserRouter([
       {
         path: 'support/:id',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<TicketSkeleton />}>
             <TicketDetail />
           </LazyWrapper>
         ),
@@ -209,7 +233,7 @@ const router = createBrowserRouter([
       {
         path: 'policies/:slug',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<ArticleSkeleton />}>
             <PolicyPage />
           </LazyWrapper>
         ),
@@ -217,7 +241,7 @@ const router = createBrowserRouter([
       {
         path: 'wiki',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<WikiSkeleton />}>
             <Wiki />
           </LazyWrapper>
         ),
@@ -225,7 +249,7 @@ const router = createBrowserRouter([
       {
         path: 'wiki/:slug',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<WikiSkeleton />}>
             <Wiki />
           </LazyWrapper>
         ),
@@ -233,7 +257,7 @@ const router = createBrowserRouter([
       {
         path: 'about-redesign',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<ArticleSkeleton />}>
             <AboutRedesign />
           </LazyWrapper>
         ),
@@ -241,7 +265,7 @@ const router = createBrowserRouter([
       {
         path: 'launcher',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<LauncherSkeleton />}>
             <LauncherPage />
           </LazyWrapper>
         ),
@@ -250,7 +274,7 @@ const router = createBrowserRouter([
       {
         path: 'verify',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<NoticeSkeleton />}>
             <Verify />
           </LazyWrapper>
         ),
@@ -258,46 +282,16 @@ const router = createBrowserRouter([
       {
         path: 'maintenance',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<NoticeSkeleton />}>
             <Maintenance />
           </LazyWrapper>
         ),
       },
 
       {
-        path: 'rules',
-        element: (
-          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
-            <LazyWrapper>
-              <Rules />
-            </LazyWrapper>
-          </div>
-        ),
-      },
-      {
-        path: 'donors',
-        element: (
-          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
-            <LazyWrapper>
-              <Donors />
-            </LazyWrapper>
-          </div>
-        ),
-      },
-      {
-        path: 'news',
-        element: (
-          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
-            <LazyWrapper>
-              <Blog />
-            </LazyWrapper>
-          </div>
-        ),
-      },
-      {
         path: 'news/:slug',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<ArticleSkeleton image />}>
             <NewsArticle />
           </LazyWrapper>
         ),
@@ -305,7 +299,7 @@ const router = createBrowserRouter([
       {
         path: 'vote',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<VoteSkeleton />}>
             <Vote />
           </LazyWrapper>
         ),
@@ -313,46 +307,16 @@ const router = createBrowserRouter([
       {
         path: 'rankings',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<RankingsSkeleton />}>
             <Rankings />
           </LazyWrapper>
-        ),
-      },
-      {
-        path: 'suggestions',
-        element: (
-          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
-            <LazyWrapper>
-              <Suggestions />
-            </LazyWrapper>
-          </div>
-        ),
-      },
-      {
-        path: 'contests',
-        element: (
-          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
-            <LazyWrapper>
-              <Contests />
-            </LazyWrapper>
-          </div>
-        ),
-      },
-      {
-        path: 'stories',
-        element: (
-          <div className="max-w-360 mx-auto w-full pb-16 pt-24">
-            <LazyWrapper>
-              <Stories />
-            </LazyWrapper>
-          </div>
         ),
       },
 
       {
         path: '*',
         element: (
-          <LazyWrapper>
+          <LazyWrapper fallback={<NotFoundSkeleton />}>
             <NotFound />
           </LazyWrapper>
         ),

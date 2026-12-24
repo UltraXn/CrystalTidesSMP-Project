@@ -2,11 +2,9 @@ export default function SectionDivider() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none flex w-full select-none items-center justify-center gap-8 py-10 opacity-50"
+      className="max-w-360 xl:px-30 pointer-events-none mx-auto w-full select-none px-4 sm:px-8"
     >
-      <div className="bg-linear-to-r to-(--accent) h-px w-32 from-transparent sm:w-64"></div>
-      <div className="bg-(--accent) size-3 rotate-45 animate-pulse shadow-[0_0_15px_var(--accent)]"></div>
-      <div className="bg-linear-to-l to-(--accent) h-px w-32 from-transparent sm:w-64"></div>
+      <div className="h-px bg-white/10" />
     </div>
   );
 }

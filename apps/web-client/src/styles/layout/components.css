@@ -88,3 +88,57 @@
     transform: scale(0.96);
   }
 }
+
+/* Landing section heading and its introduction */
+.section-title {
+  font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.section-title em {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.section-intro {
+  max-width: 38em;
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+  color: rgb(243 244 246 / 0.82);
+}
+
+/* Darkens a history stage where the text (left) and the years (right) sit. */
+.history-veil {
+  background: linear-gradient(
+    to bottom,
+    rgb(6 7 11 / 0.45),
+    rgb(6 7 11 / 0.35) 35%,
+    rgb(6 7 11 / 0.92) 62%,
+    rgb(6 7 11)
+  );
+}
+
+@media (min-width: 40rem) {
+  .history-veil {
+    background: linear-gradient(
+      to right,
+      rgb(6 7 11 / 0.9),
+      rgb(6 7 11 / 0.6) 42%,
+      rgb(6 7 11 / 0.2) 66%,
+      rgb(6 7 11 / 0.72) 84%,
+      rgb(6 7 11 / 0.85)
+    );
+  }
+}
+
+/* The first stage emerges from the hero and the last one dissolves into the page. */
+.history-fade-in {
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) 12svh, #000 38svh);
+}
+
+.history-fade-out {
+  mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.35) 12svh, #000 38svh);
+}

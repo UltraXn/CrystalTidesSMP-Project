@@ -1,4 +1,26 @@
 {
+  "notifications": {
+    "label_unread_one": "Notifications: {{count}} unread",
+    "label_unread_other": "Notifications: {{count}} unread",
+    "unread": "unread",
+    "someone": "Someone",
+    "load_error": "Your notifications could not be loaded.",
+    "types": {
+      "ticket_new": "New support ticket",
+      "ticket_reply": "Your ticket has a new reply",
+      "ticket_status": "Your ticket is now: {{status}}",
+      "suggestion_status": "Your suggestion is now: {{status}}",
+      "forum_reply": "{{author}} replied to your topic",
+      "profile_comment": "{{author}} commented on your profile",
+      "news": "New announcement"
+    },
+    "suggestion_status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "implemented": "Implemented"
+    }
+  },
   "seo": {
     "title": "CrystalTides SMP | Minecraft Survival RPG Java {{serverVersion}} Server",
     "description": "CrystalTides SMP: Exclusive Minecraft Java Edition {{serverVersion}} Survival RPG server featuring 3D bosses, KilluCoins economy, global leaderboards, live events and 1-Click official launcher.",
@@ -104,6 +126,7 @@
     "roles": {
       "badge": "Custom Mechanics System Built to Measure",
       "title": "Choose Your Path in CrystalTides",
+      "title_accent": "Path",
       "subtitle": "The main goal of the server is to be fun and have a great time playing, whether relaxing (chill) with friends or tryharding to climb the rankings. Your progress unlocks cosmetic titles and prestige levels.",
       "step1_title": "1. Play Your Way",
       "step1_desc": "Build, fight, trade, or explore freely. No playstyle restrictions.",
@@ -153,7 +176,7 @@
       "titles_tab": "Titles (1-5)",
       "prestige_tab": "Prestige",
       "level": "LEVEL {{level}}",
-      "top": "⭐ TOP",
+      "top": "TOP",
       "track_progress": "Track Your Progress in Real-Time",
       "track_desc": "Link your Minecraft account to update your badges.",
       "view_status": "View My Status",
@@ -457,10 +480,13 @@
   },
   "history_section": {
     "title": "CrystalTides SMP History",
+    "title_accent": "CrystalTides SMP",
     "desc": "Welcome to the history of CrystalTides SMP, where you can explore the project timeline and milestones.",
+    "stages_nav": "History stages",
     "stage1": {
       "stageName": "STATION 01",
       "title": "Killufishies' Fishbowl",
+      "title_accent": "Fishbowl",
       "subtitle": "Community Origins on Twitch",
       "badge": "✦ THE ORIGINS",
       "summary": "The birth of our story on Killu's Twitch streams: a dedicated space for art, illustration, and initial casual gaming nights.",
@@ -472,6 +498,7 @@
     "stage2": {
       "stageName": "STATION 02",
       "title": "Staff Creation",
+      "title_accent": "Creation",
       "subtitle": "Formation of Dev, Art & QA Core Team",
       "badge": "✦ STAFF CORE",
       "banner_badge": "✦ OUR BRAND & SERVER ORIGIN ✦",
@@ -511,6 +538,7 @@
     "stage3": {
       "stageName": "STATION 03",
       "title": "Evolution to CrystalTides SMP",
+      "title_accent": "CrystalTides SMP",
       "subtitle": "RPG System, LIVE Economy & Nether Bosses",
       "badge": "✦ EVOLUTION",
       "summary": "The fishbowl evolved into CrystalTides SMP, a brand new server with fresh mechanics and epic bosses.",
@@ -536,6 +564,7 @@
     "stage4": {
       "stageName": "STATION 04",
       "title": "Dedicated Era & Launcher",
+      "title_accent": "Launcher",
       "subtitle": "Dedicated Servers, Official Domain & Future",
       "badge": "✦ DEDICATED ERA",
       "summary": "Migration to enterprise Ubuntu Server infrastructure (MySQL, Redis, distributed nodes), official domain, and Launcher Beta.",
@@ -572,7 +601,7 @@
     "reset_altar": "Reset Altar",
     "prev_stage": "Previous stage",
     "next_stage": "Next stage",
-    "active_view": "IN FOCUS",
+    "view_stage": "View stage",
     "drag_cylinder": "DRAG THE CYLINDER",
     "drag_hint": "Drag to rotate the 3D cylinder • Click any card to focus",
     "explore_stage_btn": "Explore Station",
@@ -581,18 +610,94 @@
     "explore_stage_3": "View Battle & Photos",
     "explore_stage_4": "View Infrastructure",
     "close_stage_modal": "Close",
-    "modal_interactive_hint": "Full interactive experience"
+    "modal_interactive_hint": "Full interactive experience",
+    "detail": {
+      "highlights": "What this stage brought",
+      "team": "The team",
+      "team_hint": "Press each member to link them to the beacon. With all four, it unleashes.",
+      "photos": "Screenshots from back then",
+      "upgrades": "What got better for players",
+      "close_photo": "Close the screenshot"
+    }
   },
   "forum_category": {
     "back_link": "Back to Forum",
     "new_thread": "New Thread",
     "loading": "Loading threads...",
     "no_threads": "No threads in this category yet.",
+    "load_error": "The threads could not be loaded.",
     "be_first": "Be the first to create one!",
     "replies": "Replies",
     "views": "Views"
   },
   "wiki": {
+    "category": {
+      "bosses": "Boss",
+      "mobs_hostiles": "Hostile mob",
+      "mobs_pacificos": "Peaceful mob",
+      "guias_generales": "General guide",
+      "comandos": "Commands",
+      "guias_items": "Item guide"
+    },
+    "portal": {
+      "title": "Welcome to the CrystalTides Wiki",
+      "title_accent": "Wiki",
+      "intro": "The definitive compendium for CrystalTides SMP adventurers. Look up technical information, 3D creature models with their animations, combat stats, essential commands and economy guides.",
+      "bosses_unit": "Bosses",
+      "bosses_title": "Imperial Bosses",
+      "bosses_desc": "Mythical bosses with multiple phases and epic loot.",
+      "hostiles_unit": "Mobs",
+      "hostiles_title": "Mythical Hostiles",
+      "hostiles_desc": "Predators and constructs that patrol the world.",
+      "critters_unit": "Species",
+      "critters_title": "Fauna & Companions",
+      "critters_desc": "Peaceful creatures and tameable pets.",
+      "guides_unit": "Guides",
+      "guides_title": "Guides & Server",
+      "guides_desc": "Essential commands and the KilluCoins system.",
+      "index_title": "Master Article Index",
+      "index_title_accent": "Master",
+      "index_desc": "Pick any entity or guide from the list or from the sidebar.",
+      "search_label": "Search articles or guides by title or mod",
+      "search_placeholder": "Search by title or mod..."
+    },
+    "tree": {
+      "aria_label": "Wiki compendium navigation",
+      "title": "Wiki Compendium",
+      "total": "Entities & Guides",
+      "filter_label": "Filter Wiki compendium",
+      "filter_placeholder": "Filter compendium...",
+      "clear_filter": "Clear filter",
+      "empty": "No matching articles",
+      "bosses": "Supreme Bosses",
+      "hostiles": "Mythical Hostile Mobs",
+      "critters": "Fauna & Pets",
+      "guides": "Guides & Commands",
+      "portal": "Main Wiki Portal"
+    },
+    "article": {
+      "breadcrumb": "Breadcrumb"
+    },
+    "boss": {
+      "phases": "Phases",
+      "phase": "Phase {{number}}",
+      "hp": "Health",
+      "damage": "Attack",
+      "armor": "Armor",
+      "speed": "Speed",
+      "attacks": "Abilities & 3D Animations",
+      "attacks_hint": "Pick an ability to see it on the 3D model.",
+      "location": "Location & Spawn Method",
+      "habitat": "Habitat:",
+      "spawn": "Spawn:",
+      "drops": "Loot & Drops",
+      "bounty": "Hunting Bounty",
+      "viewer": "Interactive 3D viewer",
+      "drag_hint": "Drag to rotate 360°",
+      "reset_camera": "Reset 360° camera",
+      "fullscreen": "3D fullscreen",
+      "no_model": "This boss does not have a 3D model yet."
+    },
     "title": "Guide",
     "search_placeholder": "Search the guide...",
     "loading_article": "Opening tome...",
@@ -782,7 +887,8 @@
     "back_home": "Back to home",
     "error_invalid_credentials": "Invalid credentials. Please check your email and password.",
     "error_generic": "Error signing in",
-    "error_provider": "Error signing in with {{provider}}: {{message}}"
+    "error_provider": "Error signing in with {{provider}}: {{message}}",
+    "title_accent": "Login"
   },
   "register": {
     "title": "Create Account",
@@ -803,7 +909,9 @@
     "error_generic": "Error",
     "success_title": "You have registered!",
     "success_msg": "Welcome to CrystalTides SMP. We have sent a confirmation link to your email.",
-    "go_to_login": "Go to Login"
+    "go_to_login": "Go to Login",
+    "title_accent": "Account",
+    "success_title_accent": "registered!"
   },
   "forum_page": {
     "title": "Community Forum",
@@ -819,19 +927,23 @@
     "categories": {
       "announcements": {
         "title": "Announcements & News",
-        "desc": "Official updates, patch notes and important events."
+        "desc": "Official updates, patch notes and important events.",
+        "title_accent": "News"
       },
       "general": {
         "title": "General Discussion",
-        "desc": "Talk about anything related to CrystalTides SMP."
+        "desc": "Talk about anything related to CrystalTides SMP.",
+        "title_accent": "Discussion"
       },
       "support": {
         "title": "Support & Help",
-        "desc": "Having trouble? Ask the community or staff for help."
+        "desc": "Having trouble? Ask the community or staff for help.",
+        "title_accent": "Help"
       },
       "offtopic": {
         "title": "Off-Topic",
-        "desc": "Free zone to talk about other games or various topics."
+        "desc": "Free zone to talk about other games or various topics.",
+        "title_accent": "Topic"
       }
     },
     "official_poll_section": "Official Poll",
@@ -844,19 +956,22 @@
     "loading_news": "Loading news...",
     "view_all_news": "View all",
     "news_error": "Could not load news.",
-    "no_news": "No recent news available."
+    "no_news": "No recent news available.",
+    "no_activity": "No activity yet",
+    "title_accent": "Forum"
   },
   "rules": {
     "title": "Server Rules",
+    "title_accent": "Rules",
     "search_placeholder": "Search rules... (e.g. pvp, chat, claims)",
     "delete_confirm": "Are you sure you want to delete this rule?",
     "delete_error": "Error deleting rule",
     "save_error": "Error saving rule",
     "view_more": "View details ↓",
     "view_less": "View less ↑",
-    "allowed": "ALLOWED",
-    "forbidden": "FORBIDDEN / PUNISHABLE",
-    "useful_commands": "USEFUL COMMANDS",
+    "allowed": "Allowed",
+    "forbidden": "Forbidden and punishable",
+    "useful_commands": "Useful commands",
     "copied": "Copied to clipboard:",
     "severity": {
       "mild": "Mild",
@@ -945,10 +1060,13 @@
     "expand_rule": "Expand rule",
     "filter_label": "Filter rules by category",
     "search_label": "Search server rules",
-    "clear_search": "Clear search"
+    "clear_search": "Clear search",
+    "results_one": "{{count}} rule",
+    "results_other": "{{count}} rules"
   },
   "donors": {
     "title": "Donors Hall",
+    "title_accent": "Donors",
     "intro": "Maintaining a quality server requires passion, time, and resources. The people listed below have decided to go a step further to ensure the stability and future of CrystalTides. 100% of these contributions go to host maintenance, plugin development, and infrastructure improvements. Thank you for believing in us! 💜.",
     "latest_title": "Latest Donations",
     "profiles": {
@@ -982,6 +1100,7 @@
   },
   "contests": {
     "title": "Contests and Events",
+    "title_accent": "Events",
     "intro": "Participate in our regular events to win exclusive prizes, temporary ranks, and unique items. Competition is part of our essence!",
     "status": {
       "active": "Ongoing",
@@ -1024,6 +1143,7 @@
   },
   "blog": {
     "title": "News and Announcements",
+    "title_accent": "Announcements",
     "load_error": "The news could not be loaded.",
     "all_categories": "All",
     "loading": "Loading news...",
@@ -1039,6 +1159,7 @@
   },
   "stories": {
     "title": "Places and Lore",
+    "title_accent": "Lore",
     "intro": "Discover the points of interest of our world. Click on the cards to see details.",
     "roles": {
       "architect": "Architect",
@@ -1071,6 +1192,7 @@
   },
   "suggestions": {
     "title": "Suggestions and Polls",
+    "title_accent": "Polls",
     "form_title": "Send your Proposal",
     "poll_title": "Active Poll",
     "no_active_poll": "No active polls at the moment.",
@@ -1079,7 +1201,7 @@
     "thanks_vote": "Thanks for your vote!",
     "form": {
       "nick": "Your Nick / Email",
-      "nick_placeholder": "Ex: Steve or steve@mail.com",
+      "nick_placeholder": "Steve or your email",
       "type": "Type",
       "options": {
         "general": "General",
@@ -1096,10 +1218,13 @@
       "success_msg": "Your suggestion has been sent to the staff and our Discord.",
       "send_another": "Send another",
       "error_msg": "Error sending suggestion.",
-      "kc_awarded": "Proposal validated by AI! Rewarded with +{{amount}} KilluCoins",
-      "sent_success": "Suggestion submitted successfully!",
-      "send_failed": "Could not send suggestion.",
-      "connection_error": "Server connection error.",
+      "login_required": "Sign in to send it",
+      "errors": {
+        "too_short": "This is too short. Tell us a bit more.",
+        "too_long": "This is too long. Shorten it a bit.",
+        "offensive": "There is offensive language here. Change it to send this.",
+        "invalid": "Check this field."
+      },
       "validating": "Validating proposal with AI..."
     },
     "closes_in": "Closes in: {{time}}",
@@ -1112,8 +1237,9 @@
       "complaint": "Complaint",
       "poll": "Poll"
     },
-    "vote_up": "Upvote",
-    "vote_down": "Downvote",
+    "show_more": "Show more suggestions",
+    "load_error": "The suggestions could not be loaded.",
+    "empty": "No suggestions yet. Yours could be the first.",
     "recent_title": "Recent Suggestions"
   },
   "account": {
@@ -2693,7 +2819,10 @@
       "medium": "Medium"
     },
     "error_create": "Error creating ticket. Please try again.",
-    "send_message": "Send message"
+    "load_error": "Your tickets could not be loaded.",
+    "send_message": "Send message",
+    "title_accent": "Center",
+    "breadcrumb": "Breadcrumb"
   },
   "tutorial": {
     "step1_title": "Welcome to CrystalTides!",
@@ -2712,18 +2841,34 @@
     "step5_content": "Explore the web, join the server, and have fun. See you in CrystalTides!",
     "step5_action": "Finish",
     "back": "Back",
-    "close_aria": "Close tutorial"
+    "close_aria": "Close tutorial",
+    "step1_accent": "CrystalTides!",
+    "step2_accent": "Navigation",
+    "step3_accent": "Achievements",
+    "step4_accent": "Informed",
+    "step5_accent": "Set!"
   },
   "staff": {
     "title": "Our Team",
+    "title_accent": "Team",
     "subtitle": "A team of 4 people united by passion, code, art, and controlled chaos: Killu's voice & community, Nero's euphoric infrastructure, Churly's clean aesthetic, and Japa's relentless testing.",
     "hiring_title": "We're hiring!",
     "hiring_action": "Apply here",
     "loading": "Loading team...",
     "discord_banner_title": "Killufishies' Fishbowl",
+    "discord_banner_title_accent": "Fishbowl",
+    "discord_eyebrow": "Official Discord community",
+    "discord_channel_desc": {
+      "0": "The daily conversation and welcome hub of the community.",
+      "1": "A space to share illustrations, designs and creations from staff and members.",
+      "2": "Talk about survival, game screenshots and projects on the server.",
+      "3": "Official log of patches, launcher updates and technical infrastructure.",
+      "4": "Important announcements, server openings, maintenance and release notes.",
+      "5": "Quick channel for alerts, assistance and direct support tickets."
+    },
     "discord_active_badge": "Active Community & 24/7 Support",
     "discord_join_cta": "Join Official Discord",
-    "discord_featured_channels": "Live Featured Channels",
+    "discord_featured_channels": "Featured channels",
     "discord_channels_group": "Discord channels",
     "select_discord_channel": "Channel {{channel}}",
     "discord_banner_desc": "Join the CrystalTides SMP Discord server: chat live with the staff, read patch notes, request technical support and share your artwork."
@@ -2731,7 +2876,8 @@
   "not_found_page": {
     "title": "404 You fell into the void!",
     "description": "It seems this chunk failed to generate properly or you teleported to invalid coordinates.",
-    "button": "RESPAWN AT SPAWN"
+    "button": "RESPAWN AT SPAWN",
+    "title_accent": "void!"
   },
   "status": {
     "title": "Server Status",
@@ -2756,7 +2902,10 @@
     "platform_val": "Java Edition {{serverVersion}}",
     "refresh_btn": "Refresh Status",
     "copy_ip_btn": "Copy IP",
-    "today": "Today"
+    "today": "Today",
+    "title_accent": "Status",
+    "state": "Status",
+    "server_name": "Minecraft Server"
   },
   "roulette": {
     "title": "Daily Roulette",
@@ -2865,7 +3014,9 @@
       "mock_user_aria": "Simulate standard user view",
       "mock_user": "Standard User View",
       "mock_admin_aria": "Simulate admin view",
-      "mock_admin": "Admin View (Dev Bar)"
+      "mock_admin": "Admin View (Dev Bar)",
+      "title_accent": "ACCESS",
+      "staff_only": "AUTHORIZED PERSONNEL ONLY"
     },
     "add_test_funds": "Add 5,000,000 KC (Test Mode)",
     "add_test_funds_title": "Click to add +5,000,000 KC (Test Mode)",
@@ -2923,7 +3074,8 @@
       "cta_primary": "Download for Windows",
       "cta_secondary": "Other platforms",
       "meta": "Windows 10/11 · macOS and Linux coming soon · Free",
-      "shot_alt": "CrystalTides Launcher Lite home screen"
+      "shot_alt": "CrystalTides Launcher Lite home screen",
+      "title_accent": "a single click"
     },
     "trust": {
       "checksums": "SHA-256 checksums published with every release",
@@ -2938,7 +3090,8 @@
       "sync_title": "Mods always up to date",
       "sync_body": "It compares your folder with the server's and downloads only what changed. No reinstalling.",
       "light_title": "Genuinely lightweight",
-      "light_body": "It uses under 40 MB of RAM at idle, leaving the memory for Minecraft."
+      "light_body": "It uses under 40 MB of RAM at idle, leaving the memory for Minecraft.",
+      "title_accent": "nothing more"
     },
     "gallery": {
       "eyebrow": "Take a look",
@@ -2948,7 +3101,8 @@
       "instances_alt": "Launcher Lite instance manager",
       "settings_title": "Settings",
       "settings_desc": "Change the language, background and accent colour to your liking.",
-      "settings_alt": "Launcher Lite settings"
+      "settings_alt": "Launcher Lite settings",
+      "title_accent": "not for configuring"
     },
     "performance": {
       "eyebrow": "Performance",
@@ -2959,7 +3113,8 @@
       "ram_value": "< 40 MB",
       "ram_label": "of RAM at idle",
       "data_value": "95%",
-      "data_label": "less data on every update"
+      "data_label": "less data on every update",
+      "title_accent": "modest hardware"
     },
     "requirements": {
       "title": "System requirements",
@@ -2997,7 +3152,8 @@
       "macos_cta": "Available soon",
       "linux_format": ".AppImage · .deb",
       "linux_desc": "For Ubuntu, Debian, Arch and Fedora. We're working on it.",
-      "linux_cta": "Available soon"
+      "linux_cta": "Available soon",
+      "title_accent": "start playing"
     },
     "faq": {
       "eyebrow": "FAQ",
@@ -3012,13 +3168,15 @@
       "updates_q": "How do the server's mods get updated?",
       "updates_a": "When you open it, it compares your files with the server's and downloads only what changed, in seconds.",
       "memory_q": "Why does it use so little memory?",
-      "memory_a": "It uses the web engine your system already has instead of bundling a whole browser. That keeps it under 40 MB."
+      "memory_a": "It uses the web engine your system already has instead of bundling a whole browser. That keeps it under 40 MB.",
+      "title_accent": "questions?"
     },
     "cta": {
       "title": "Ready to play?",
       "subtitle": "Download the launcher, sign in with your Microsoft account and join the server in under a minute.",
       "primary": "Download for Windows",
-      "discord": "Join the Discord"
+      "discord": "Join the Discord",
+      "title_accent": "play?"
     }
   },
   "bounty": {
@@ -3031,7 +3189,8 @@
     "title": "Live World Map",
     "iframe_title": "CrystalTides SMP interactive live map",
     "description": "Explore every corner of the server in real time from our interactive map.",
-    "unavailable_notice": "The interactive live map is currently unavailable."
+    "unavailable_notice": "The interactive live map is currently unavailable.",
+    "title_accent": "World Map"
   },
   "maintenance": {
     "title": "Under Maintenance",
@@ -3052,7 +3211,8 @@
     "sending": "Sending...",
     "submit": "Send Link",
     "back_to_login": "Back to Login",
-    "back_sign_in": "Back to Sign In"
+    "back_sign_in": "Back to Sign In",
+    "title_accent": "Password"
   },
   "reset_password": {
     "no_session": "The recovery link is invalid or has expired. Please request a new one.",
@@ -3064,7 +3224,8 @@
     "saving": "Saving...",
     "submit": "Update Password",
     "title": "New Password",
-    "subtitle": "Enter your new password"
+    "subtitle": "Enter your new password",
+    "title_accent": "Password"
   },
   "verify": {
     "verifying": "Verifying...",

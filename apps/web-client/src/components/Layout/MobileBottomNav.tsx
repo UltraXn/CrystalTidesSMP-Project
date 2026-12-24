@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Home, Store, Menu, Gamepad2, X, Shield, MessageSquare } from 'lucide-react';
 import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
+import { useActivePath } from '../../hooks/useActivePath';
 import { useSidebar } from '../../hooks/useSidebar';
 import { gsap } from 'gsap';
 import { isStaff } from '../../utils/roleUtils';
@@ -38,6 +39,7 @@ export default function MobileBottomNav() {
   const { t } = useTranslation();
   const { user, profile } = useAuth();
   const location = useLocation();
+  const activePath = useActivePath();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   // Check for admin/staff role
@@ -56,20 +58,20 @@ export default function MobileBottomNav() {
       {/* Bottom Navigation Bar */}
       <nav
         aria-label={t('navbar.aria_mobile', 'Móvil')}
-        className="pb-safe z-150 animate-slide-up fixed bottom-0 left-0 w-full border-t border-white/10 bg-[#0a0a0a]/95 backdrop-blur-2xl lg:hidden"
+        className="pb-safe z-150 animate-slide-up min-[69rem]:hidden fixed bottom-0 left-0 w-full border-t border-white/10 bg-[#0a0a0a]/95 backdrop-blur-2xl"
       >
         <div className="flex h-20 items-center justify-around px-2 pb-2">
           <NavLink
             to="/"
             icon={<Home size={20} aria-hidden="true" />}
             label={t('common.home', 'Inicio')}
-            active={location.pathname === '/'}
+            active={activePath === '/'}
           />
           <NavLink
             to="/donors"
             icon={<Store size={20} aria-hidden="true" />}
             label={t('navbar.donors', 'Tienda')}
-            active={location.pathname === '/donors'}
+            active={activePath === '/donors'}
           />
 
           {/* Center Action Button (PFP or Status) */}
@@ -100,7 +102,7 @@ export default function MobileBottomNav() {
               <button
                 type="button"
                 onClick={toggleSidebar}
-                className="top-12 text-(--accent) absolute inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/85 px-3 py-2 text-[10px] font-black uppercase tracking-widest backdrop-blur-md active:scale-[0.96]"
+                className="text-(--accent) absolute top-12 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/85 px-3 py-2 text-[10px] font-black uppercase tracking-widest backdrop-blur-md active:scale-[0.96]"
               >
                 {t('navbar.account_menu', 'Cuenta')}
               </button>
@@ -259,7 +261,10 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
 
         <div className="flex h-[calc(100dvh-5rem)] flex-col overflow-y-auto overscroll-contain px-6 py-5 [scrollbar-gutter:stable] sm:px-8 sm:py-8">
           {/* Navigation Links */}
-          <nav aria-label={t('navbar.aria_mobile_links', 'Enlaces móviles')} className="mb-6 flex flex-col gap-1.5">
+          <nav
+            aria-label={t('navbar.aria_mobile_links', 'Enlaces móviles')}
+            className="mb-6 flex flex-col gap-1.5"
+          >
             {[
               { to: '/rules', label: t('navbar.rules') },
               { to: '/donors', label: t('navbar.donors'), highlight: true },
@@ -273,7 +278,7 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
               <Link
                 key={link.to}
                 to={link.to}
-                className={`group flex min-h-11 items-center justify-between rounded-2xl px-4 py-2.5 transition-colors ${link.highlight ? 'border border-(--accent)/45 bg-(--accent)/15 text-(--accent)' : 'text-gray-100 hover:bg-white/5 hover:text-white'}`}
+                className={`group flex min-h-11 items-center justify-between rounded-2xl px-4 py-2.5 transition-colors ${link.highlight ? 'border-(--accent)/45 bg-(--accent)/15 text-(--accent) border' : 'text-gray-100 hover:bg-white/5 hover:text-white'}`}
                 onClick={onClose}
                 ref={addToRefs}
               >
@@ -296,7 +301,12 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
                 onClick={() => i18n.changeLanguage('es')}
                 className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl py-2.5 text-xs font-black tracking-widest transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'es' ? 'bg-white text-black shadow-xl ring-2 ring-white/20' : 'text-gray-200 hover:text-white'}`}
               >
-                <img src="/images/flags/es.svg" alt="" aria-hidden="true" className="h-auto w-5 rounded-sm" />
+                <img
+                  src="/images/flags/es.svg"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-auto w-5 rounded-sm"
+                />
                 <span>ESPAÑOL</span>
               </button>
               <button
@@ -306,7 +316,12 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
                 onClick={() => i18n.changeLanguage('en')}
                 className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl py-2.5 text-xs font-black tracking-widest transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'en' ? 'bg-white text-black shadow-xl ring-2 ring-white/20' : 'text-gray-200 hover:text-white'}`}
               >
-                <img src="/images/flags/us.svg" alt="" aria-hidden="true" className="h-auto w-5 rounded-sm" />
+                <img
+                  src="/images/flags/us.svg"
+                  alt=""
+                  aria-hidden="true"
+                  className="h-auto w-5 rounded-sm"
+                />
                 <span>ENGLISH</span>
               </button>
             </div>

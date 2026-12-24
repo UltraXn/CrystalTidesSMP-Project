@@ -17,6 +17,7 @@ import { useRef, useState, useEffect } from 'react';
 import { m as motion, AnimatePresence } from 'framer-motion';
 
 import { useTranslation } from 'react-i18next';
+import { useActivePath } from '../../hooks/useActivePath';
 import '../../styles/layout/navbar.css';
 
 export default function Navbar() {
@@ -71,6 +72,7 @@ export default function Navbar() {
   };
 
   const location = useLocation();
+  const activePath = useActivePath();
   const isStaffUser = isStaff(profile);
 
   // Hide navbar on policy pages if requested
@@ -81,10 +83,10 @@ export default function Navbar() {
       className={`z-100 fixed inset-x-0 top-0 box-border transition-[padding] duration-500 ${scrolled ? 'py-2' : 'py-4'}`}
     >
       <div
-        className={`mx-auto transition-[padding] duration-500 ${scrolled ? 'max-w-screen-2xl px-4' : 'max-w-screen-2xl px-4 md:px-8'}`}
+        className={`mx-auto transition-[padding] duration-500 ${scrolled ? 'max-w-screen-2xl px-4' : 'min-[69rem]:max-[80rem]:px-4 max-w-screen-2xl px-4 md:px-8'}`}
       >
         <div
-          className={`relative flex h-14 items-center justify-between rounded-full border border-white/10 px-4 transition-[background-color,box-shadow,border-color] duration-500 md:h-16 md:px-8 ${scrolled ? 'bg-black/75 shadow-2xl backdrop-blur-xl' : 'bg-black/25 backdrop-blur-xs'}`}
+          className={`min-[69rem]:max-[90rem]:px-5 relative flex h-14 items-center justify-between rounded-full border border-white/10 px-4 transition-[background-color,box-shadow,border-color] duration-500 md:h-16 md:px-8 ${scrolled ? 'bg-black/75 shadow-2xl backdrop-blur-xl' : 'backdrop-blur-xs bg-black/25'}`}
         >
           {/* 1. Logo Section (Left) */}
           <div className="flex shrink-0 items-center">
@@ -105,11 +107,15 @@ export default function Navbar() {
                   className="bg-(--accent)/30 absolute inset-0 z-0 animate-pulse rounded-full blur-xl"
                 />
               </div>
-              <span className="relative flex items-center text-sm font-black uppercase tracking-tight sm:text-lg md:text-xl">
-                <span className="brand-text-shimmer inline-block lg:hidden xl:inline-block">
+              <span className="min-[69rem]:max-[80rem]:flex-col min-[69rem]:max-[80rem]:items-start min-[69rem]:max-[80rem]:leading-none min-[69rem]:max-[76rem]:text-xs min-[76rem]:max-[80rem]:text-sm min-[80rem]:max-[90rem]:text-base max-[25rem]:text-xs relative flex items-center text-sm font-black uppercase tracking-tight sm:text-lg md:text-xl">
+                <span
+                  className={`brand-text-shimmer inline-block ${user ? 'max-[23rem]:hidden' : ''}`}
+                >
                   CrystalTides
                 </span>
-                <span className="ml-1.5 hidden text-xs text-gray-300 2xl:inline">SMP</span>
+                <span className="min-[69rem]:max-[80rem]:ml-0 min-[69rem]:max-[80rem]:text-[10px] ml-1.5 text-xs text-gray-300 max-md:hidden">
+                  SMP
+                </span>
               </span>
             </Link>
           </div>
@@ -117,9 +123,9 @@ export default function Navbar() {
           {/* 2. Navigation (Flexible Center) */}
           <nav
             aria-label={t('navbar.aria_primary', 'Principal')}
-            className="hidden min-w-0 flex-1 items-center justify-center overflow-x-auto overflow-y-visible px-2 py-1.5 lg:flex"
+            className="min-[69rem]:flex hidden min-w-0 flex-1 items-center justify-center px-1 py-1.5"
           >
-            <div className="flex items-center gap-0.5 xl:gap-1.5">
+            <div className="min-[90rem]:gap-1 flex items-center gap-0.5">
               {[
                 {
                   to: '/launcher',
@@ -167,14 +173,14 @@ export default function Navbar() {
                   prefetch: () => import('../../pages/Map'),
                 },
               ].map((link) => {
-                const isActive = location.pathname === link.to;
+                const isActive = activePath === link.to;
                 return (
                   <Link
                     key={link.to}
                     to={link.to}
                     onMouseEnter={link.prefetch}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`inline-flex min-h-10 items-center whitespace-nowrap px-1.5 py-2 text-[11px] font-black uppercase tracking-wider transition-colors xl:px-2.5 xl:text-xs ${isActive ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
+                    className={`min-[76rem]:px-1.5 min-[76rem]:text-[11px] min-[90rem]:px-2 inline-flex min-h-10 items-center whitespace-nowrap px-1 py-2 text-[10px] font-bold uppercase tracking-[0.04em] transition-colors ${isActive ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
                   >
                     {link.label}
                   </Link>
@@ -184,39 +190,36 @@ export default function Navbar() {
           </nav>
 
           {/* 3. Right Actions (Right) */}
-          <div className="flex shrink-0 items-center gap-2 xl:gap-6">
+          <div className="min-[90rem]:gap-4 flex shrink-0 items-center gap-2">
             {/* Selector de Idioma */}
-            <div className="box-border hidden items-center rounded-xl border border-white/15 bg-black/50 p-0.5 shadow-inner sm:flex xl:p-1">
+            <div className="min-[90rem]:p-1 box-border hidden items-center rounded-xl border border-white/15 bg-black/50 p-0.5 shadow-inner sm:flex">
               <button
                 type="button"
                 onClick={() => changeLanguage('es')}
                 aria-label={t('common.change_language_es', 'Cambiar idioma a Español')}
                 aria-pressed={i18n.resolvedLanguage === 'es'}
-                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] xl:gap-2 xl:px-3 ${i18n.resolvedLanguage === 'es' ? 'bg-(--accent) shadow-(--accent)/20 text-black shadow-lg' : 'text-gray-300 hover:text-white'}`}
+                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'es' ? 'bg-(--accent) shadow-(--accent)/20 text-black shadow-lg' : 'text-gray-300 hover:text-white'}`}
               >
                 <img
                   src="/images/flags/es.svg"
                   alt=""
                   aria-hidden="true"
-                  className="xl:w-4.5 h-2.5 w-4 shrink-0 rounded-[1px] object-cover xl:h-3"
+                  className="min-[90rem]:w-4.5 min-[90rem]:h-3 h-2.5 w-4 shrink-0 rounded-[1px] object-cover"
                 />
-                <span className="hidden min-[1500px]:inline">ES</span>
               </button>
-              <div className="mx-0.5 hidden h-3 w-px bg-white/15 xl:mx-1 min-[1500px]:block" />
               <button
                 type="button"
                 onClick={() => changeLanguage('en')}
                 aria-label={t('common.change_language_en', 'Change language to English')}
                 aria-pressed={i18n.resolvedLanguage === 'en'}
-                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] xl:gap-2 xl:px-3 ${i18n.resolvedLanguage === 'en' ? 'bg-(--accent) shadow-(--accent)/20 text-black shadow-lg' : 'text-gray-300 hover:text-white'}`}
+                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'en' ? 'bg-(--accent) shadow-(--accent)/20 text-black shadow-lg' : 'text-gray-300 hover:text-white'}`}
               >
                 <img
                   src="/images/flags/us.svg"
                   alt=""
                   aria-hidden="true"
-                  className="xl:w-4.5 h-2.5 w-4 shrink-0 rounded-[1px] object-cover xl:h-3"
+                  className="min-[90rem]:w-4.5 min-[90rem]:h-3 h-2.5 w-4 shrink-0 rounded-[1px] object-cover"
                 />
-                <span className="hidden min-[1500px]:inline">EN</span>
               </button>
             </div>
 
@@ -235,7 +238,7 @@ export default function Navbar() {
                       <span className="sr-only">{t('account.admin_panel', 'Panel Admin')}</span>
                     </Link>
                   )}
-                  <NotificationCenter />
+                  <NotificationCenter userId={user.id} />
                   <UserDropdownMenu
                     user={user}
                     isAdmin={isStaffUser}
@@ -250,13 +253,13 @@ export default function Navbar() {
                 <div className="hidden items-center gap-2 sm:flex">
                   <Link
                     to="/login"
-                    className="inline-flex min-h-10 items-center px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-200 transition-colors hover:text-white xl:px-6"
+                    className="min-[69rem]:max-[90rem]:px-2.5 min-[90rem]:px-6 inline-flex min-h-10 items-center px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-200 transition-colors hover:text-white"
                   >
                     {t('navbar.login')}
                   </Link>
                   <Link
                     to="/register"
-                    className="hover:bg-(--accent) inline-flex min-h-10 items-center rounded-xl bg-white px-5 py-2 text-xs font-black uppercase tracking-widest text-black shadow-xl transition-[background-color,color,transform] duration-200 hover:scale-[1.03] active:scale-[0.96] xl:px-6"
+                    className="hover:bg-(--accent) min-[69rem]:max-[90rem]:px-4 min-[90rem]:px-6 inline-flex min-h-10 items-center rounded-xl bg-white px-5 py-2 text-xs font-black uppercase tracking-widest text-black shadow-xl transition-[background-color,color,transform] duration-200 hover:scale-[1.03] active:scale-[0.96]"
                   >
                     {t('navbar.register')}
                   </Link>
@@ -318,13 +321,13 @@ function UserDropdownMenu({
         aria-label={t('navbar.user_menu_aria', 'Menú de perfil de usuario')}
         aria-expanded={dropdownOpen}
         aria-haspopup="menu"
-        className="bg-(--accent) shadow-(--accent)/20 group flex min-h-10 cursor-pointer items-center gap-3 rounded-xl px-4 py-2 shadow-lg transition-[filter,transform] hover:brightness-110 active:scale-[0.96]"
+        className="bg-(--accent) shadow-(--accent)/20 group flex min-h-10 cursor-pointer items-center gap-3 rounded-xl px-4 py-2 shadow-lg transition-[filter,transform] hover:brightness-110 active:scale-[0.96] max-sm:px-2"
         onClick={() => setDropdownOpen((prev) => !prev)}
       >
         <div className="size-6 overflow-hidden rounded-lg border border-black/15">
           <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
         </div>
-        <span className="max-w-30 truncate text-[11px] font-black uppercase tracking-widest text-black">
+        <span className="max-w-30 min-[69rem]:max-[90rem]:hidden truncate text-[11px] font-black uppercase tracking-widest text-black max-md:hidden">
           {user.user_metadata?.minecraft_nick || user.user_metadata?.username || 'User'}
         </span>
       </button>

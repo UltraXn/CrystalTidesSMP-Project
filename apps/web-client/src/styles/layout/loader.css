@@ -196,7 +196,7 @@
 
 /* --- Typography --- */
 .loader-text-premium {
-  font-family: 'Outfit', sans-serif;
+  font-family: var(--font-sans);
   font-size: 0.9rem;
   font-weight: 800;
   color: rgba(255, 255, 255, 0.88);

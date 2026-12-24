@@ -2,6 +2,7 @@ import { ArrowUp } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect } from 'react';
+import { PAGE_WIDTH } from './pageStyles';
 
 const scrollToTop = () => {
   window.scrollTo({
@@ -24,7 +25,7 @@ export default function Footer() {
 
   return (
     <footer className="relative w-full overflow-hidden border-t border-white/10 bg-[#050505] pb-16 pt-32">
-      <div className="max-w-350 relative z-10 mx-auto mb-24 grid grid-cols-1 gap-20 px-6 lg:grid-cols-2">
+      <div className={`${PAGE_WIDTH} relative z-10 mb-24 grid grid-cols-1 gap-20 lg:grid-cols-2`}>
         <div className="flex flex-col items-start gap-8 text-left">
           <Link
             to="/"
@@ -190,7 +191,7 @@ export default function Footer() {
                   href="https://discord.com/invite/TDmwYNnvyT"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="group relative inline-block text-[#8ea1e1] transition-colors hover:translate-x-1 hover:text-white"
+                  className="group relative inline-flex min-h-10 items-center text-[#8ea1e1] transition-[color,transform] duration-200 hover:translate-x-1 hover:text-white"
                 >
                   <span className="relative z-10">{t('footer.discord', 'Discord Oficial')}</span>
                   <div className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-full bg-[#5865F2]/25 opacity-0 blur-xl transition-opacity group-hover:opacity-100"></div>
@@ -222,39 +223,41 @@ export default function Footer() {
         type="button"
         aria-hidden={!showScrollBtn}
         tabIndex={showScrollBtn ? 0 : -1}
-        className={`hover:bg-(--accent) fixed bottom-8 right-8 z-40 hidden size-14 cursor-pointer items-center justify-center rounded-2xl bg-white text-xl text-black shadow-2xl transition-[opacity,transform,background-color] duration-200 hover:-translate-y-1 active:scale-[0.96] lg:flex ${showScrollBtn ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-10 opacity-0'}`}
+        className={`hover:bg-(--accent) min-[69rem]:flex fixed bottom-8 right-8 z-40 hidden size-14 cursor-pointer items-center justify-center rounded-2xl bg-white text-xl text-black shadow-2xl transition-[opacity,transform,background-color] duration-200 hover:-translate-y-1 active:scale-[0.96] ${showScrollBtn ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-10 opacity-0'}`}
         onClick={scrollToTop}
         aria-label={t('footer.aria_scroll_top', 'Volver arriba')}
       >
         <ArrowUp aria-hidden="true" />
       </button>
 
-      <div className="max-w-350 mx-auto flex flex-col items-center gap-8 border-t border-white/10 px-6 pt-16">
-        <div className="flex flex-wrap justify-center gap-6 text-xs font-black uppercase tracking-[0.2em]">
-          <Link
-            to="/policies/privacy"
-            className="inline-flex min-h-11 items-center px-2 text-gray-300 transition-colors hover:text-white"
-          >
-            {t('footer.privacy', 'Privacidad')}
-          </Link>
-          <Link
-            to="/policies/tos"
-            className="inline-flex min-h-11 items-center px-2 text-gray-300 transition-colors hover:text-white"
-          >
-            {t('footer.tos', 'Términos')}
-          </Link>
-        </div>
-        <div className="text-center">
-          <p className="mb-3 text-xs font-bold uppercase tracking-widest text-gray-300">
-            &copy; {new Date().getFullYear()} CrystalTides SMP. {t('footer.rights')}
-          </p>
-          <p
-            lang="en"
-            className="mx-auto max-w-3xl text-[11px] font-bold uppercase leading-loose tracking-[0.2em] text-gray-400"
-          >
-            NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR
-            MICROSOFT.
-          </p>
+      <div className={PAGE_WIDTH}>
+        <div className="flex flex-col items-center gap-8 border-t border-white/10 pt-16">
+          <div className="flex flex-wrap justify-center gap-6 text-xs font-black uppercase tracking-[0.2em]">
+            <Link
+              to="/policies/privacy"
+              className="inline-flex min-h-11 items-center px-2 text-gray-300 transition-colors hover:text-white"
+            >
+              {t('footer.privacy', 'Privacidad')}
+            </Link>
+            <Link
+              to="/policies/tos"
+              className="inline-flex min-h-11 items-center px-2 text-gray-300 transition-colors hover:text-white"
+            >
+              {t('footer.tos', 'Términos')}
+            </Link>
+          </div>
+          <div className="text-center">
+            <p className="mb-3 text-xs font-bold uppercase tracking-widest text-gray-300">
+              &copy; {new Date().getFullYear()} CrystalTides SMP. {t('footer.rights')}
+            </p>
+            <p
+              lang="en"
+              className="mx-auto max-w-3xl text-[11px] font-bold uppercase leading-loose tracking-[0.2em] text-gray-400"
+            >
+              NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR
+              MICROSOFT.
+            </p>
+          </div>
         </div>
       </div>
 

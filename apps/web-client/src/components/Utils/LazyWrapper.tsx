@@ -7,7 +7,7 @@ interface LazyWrapperProps {
   render?: () => React.ReactNode;
   minHeight?: string;
   rootMargin?: string;
-  /** Custom skeleton fallback shown while the lazy component loads. Falls back to <Loader /> if not provided. */
+  /** Skeleton shown until the lazy component is near the screen and loaded. Falls back to <Loader /> if not provided. */
   fallback?: React.ReactNode;
 }
 
@@ -32,7 +32,9 @@ export default function LazyWrapper({
     <div ref={ref} style={{ minHeight }}>
       {isVisible ? (
         <Suspense fallback={fallback || <Loader />}>{render ? render() : children}</Suspense>
-      ) : null}
+      ) : (
+        fallback
+      )}
     </div>
   );
 }
