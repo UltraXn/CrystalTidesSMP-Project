@@ -52,6 +52,7 @@ Todas las migraciones PostgreSQL / Supabase del backend y de la plataforma web v
    - `20261223_notifications.sql`
    - `20261223_official_mods_delta_columns.sql`
    - `20261223_suggestions_moderation.sql`
+   - `20261224_close_direct_access.sql`
 
 ## Auditoría estática recomendada
 

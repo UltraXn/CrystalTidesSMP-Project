@@ -44,6 +44,7 @@ import authRoutes from './routes/authRoutes.js';
 import cookieParser from 'cookie-parser';
 import { getEnv } from './config/env.js';
 import { corsOptionsFor, rejectCrossSiteWrites } from './middleware/csrfGuard.js';
+import { requireKnownClient } from './middleware/knownClientGuard.js';
 import { httpMetrics } from './middleware/httpMetrics.js';
 import { requestId } from './middleware/requestId.js';
 
@@ -98,6 +99,10 @@ import hpp from 'hpp';
 // Middleware
 app.use(cors<express.Request>((req, callback) => callback(null, corsOptionsFor(req))));
 app.use(rejectCrossSiteWrites());
+// Only in production: tests and local tools call the API without a browser
+if (process.env.NODE_ENV === 'production') {
+  app.use('/api', requireKnownClient());
+}
 app.use(cookieParser(getEnv().COOKIE_SECRET));
 app.use(checkCanaryToken);
 // JSON only: form-encoded bodies (what a cross-site <form> can send) are parsed

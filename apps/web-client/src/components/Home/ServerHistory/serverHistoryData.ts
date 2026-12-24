@@ -237,7 +237,7 @@ export function getServerHistoryStages(t: TFunction): Stage[] {
           color: '#7c3aed',
           desc: t(
             'history_section.members.nero.desc',
-            'Co-fundador. Arquitectura de código, MySQL/Redis y parches.',
+            'Co-fundador. Arquitectura de código, plugins y parches.',
           ),
         },
         {
@@ -331,12 +331,12 @@ export function getServerHistoryStages(t: TFunction): Stage[] {
       imageSrc: '/images/items/Impulse_Command_Block_JE1.png',
       narrativeSummary: t(
         'history_section.stage4.summary',
-        'Migración a infraestructura profesional en servidores dedicados Ubuntu Server (MySQL, Redis, nodos distribuidos), dominio oficial y Launcher Beta.',
+        'Migración a infraestructura profesional en servidores dedicados propios, dominio oficial y Launcher Beta.',
       ),
       features: [
         {
           imageSrc: '/images/items/server_rack_icon.png',
-          title: t('history_section.stage4.f1_title', 'Dedicated Ubuntu Node'),
+          title: t('history_section.stage4.f1_title', 'Servidor dedicado'),
           desc: t('history_section.stage4.f1_desc', 'Servidor propio y nodos distribuidos'),
           badgeText: 'INFRA',
           brandColor: '#e95420',
