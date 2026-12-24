@@ -1,85 +1,10 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { m as motion } from 'framer-motion';
 import MinecraftAvatar from '../../UI/MinecraftAvatar';
 import type { StaffMember } from './staffData';
 import { getBadge, getStatusColor } from './staffData';
 import { StaffSocials } from './StaffSocials';
 import type { StaffStatus } from '../../../services/staffPresence';
-
-const BUBBLE_SVG =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2 0h4v1H2zM1 1h1v1H1zM6 1h1v1H6zM0 2h1v4H0zM7 2h1v4H7zM1 6h1v1H1zM6 6h1v1H6zM2 7h4v1H2z'/%3E%3C/svg%3E";
-const HIGHLIGHT_SVG =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2 2h2v1H2zM2 3h1v1H2z'/%3E%3C/svg%3E";
-
-const CardBubbles = ({ color }: Readonly<{ color: string }>) => {
-  const [bubbles] = useState(() =>
-    Array.from({ length: 5 }).map((_, i) => ({
-      id: i,
-      size: ((i * 37) % 10) + 10,
-      left: ((i * 53) % 80) + 10,
-      delay: (i * 1.3) % 5,
-      duration: ((i * 2.7) % 5) + 8,
-    })),
-  );
-
-  return (
-    <div
-      style={{
-        position: 'absolute',
-        inset: 0,
-        overflow: 'hidden',
-        borderRadius: '20px',
-        pointerEvents: 'none',
-        zIndex: 0,
-      }}
-    >
-      {bubbles.map((b) => (
-        <div
-          key={b.id}
-          style={{
-            position: 'absolute',
-            left: `${b.left}%`,
-            bottom: '-20%',
-            width: `${b.size}px`,
-            height: `${b.size}px`,
-            animation: `card-float ${b.duration}s linear infinite`,
-            animationDelay: `${b.delay}s`,
-            opacity: 0,
-          }}
-        >
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundColor: color,
-              maskImage: `url("${BUBBLE_SVG}")`,
-              maskSize: 'contain',
-              maskRepeat: 'no-repeat',
-              WebkitMaskImage: `url("${BUBBLE_SVG}")`,
-              WebkitMaskSize: 'contain',
-              WebkitMaskRepeat: 'no-repeat',
-              opacity: 0.2,
-            }}
-          />
-          <div
-            style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundColor: 'white',
-              maskImage: `url("${HIGHLIGHT_SVG}")`,
-              maskSize: 'contain',
-              maskRepeat: 'no-repeat',
-              WebkitMaskImage: `url("${HIGHLIGHT_SVG}")`,
-              WebkitMaskSize: 'contain',
-              WebkitMaskRepeat: 'no-repeat',
-              opacity: 0.4,
-            }}
-          />
-        </div>
-      ))}
-    </div>
-  );
-};
 
 interface StaffCardProps {
   member: StaffMember;
@@ -108,23 +33,12 @@ export const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, ease: 'easeOut' }}
-      className="group relative flex min-w-0 flex-col items-center rounded-2xl border bg-white/5 p-6 text-center shadow-[inset_0_1px_0_0_rgba(255,255,255,0.08)] transition-colors hover:-translate-y-2 hover:bg-white/10 hover:shadow-2xl hover:shadow-black/50 sm:p-8"
-      style={{
-        borderColor: `${member.color}4D`,
-      }}
+      className="flex min-w-0 flex-col items-start border-l border-white/10 pl-6 text-left"
     >
-      <CardBubbles color={member.color} />
-
-      <div className="relative z-10 mb-6">
-        <div
-          className="size-24 overflow-hidden rounded-full border-4 shadow-2xl transition-transform group-hover:scale-110"
-          style={{
-            borderColor: member.color,
-            boxShadow: `0 0 20px ${member.color}40`,
-          }}
-        >
+      <div className="relative mb-4">
+        <div className="size-24 overflow-hidden rounded-full">
           <MinecraftAvatar
-            src={member.image ?? member.mc_nickname ?? member.name}
+            src={member.image || member.mc_nickname || member.name}
             alt={member.name}
             size={120}
             className="size-full object-cover"
@@ -169,7 +83,7 @@ export const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
         </div>
       </div>
 
-      <h3 className="group-hover:text-(--accent) mb-2 text-xl font-black text-white transition-colors">
+      <h3 className="wrap-anywhere mb-2 text-[22px]/tight font-extrabold tracking-tight text-white">
         {member.name}
       </h3>
 
@@ -177,7 +91,7 @@ export const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
         <img
           src={badgeUrl}
           alt={member.role}
-          className="mb-4 size-auto max-h-8 max-w-36 object-contain"
+          className="mb-4 size-auto max-h-8 max-w-36 object-contain object-left"
         />
       ) : (
         <span
@@ -192,7 +106,7 @@ export const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
         </span>
       )}
 
-      <p className="z-10 mb-6 grow text-xs/relaxed font-medium text-gray-300">
+      <p className="mb-5 grow text-pretty text-[15px]/relaxed text-gray-200">
         {lang === 'en' && member.description_en ? member.description_en : member.description}
       </p>
 

@@ -26,14 +26,14 @@ export const StaffSocials: React.FC<Readonly<StaffSocialsProps>> = ({
   const [copiedDiscord, setCopiedDiscord] = useState(false);
 
   return (
-    <div className="z-10 mt-auto flex flex-wrap items-center justify-center gap-2.5">
+    <div className="-ml-2.5 mt-auto flex flex-wrap items-center gap-1">
       {member.socials?.twitter && (
         <a
           href={resolveUrl(member.socials.twitter, 'twitter')}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Twitter / X de ${member.name}`}
-          className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-colors hover:border-white/25 hover:bg-white/15 hover:text-white active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+          className="focus-visible:outline-(--accent) flex size-10 items-center justify-center rounded-xl text-gray-300 transition-colors hover:bg-white/15 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
         >
           <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16" aria-hidden="true">
             <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -46,7 +46,7 @@ export const StaffSocials: React.FC<Readonly<StaffSocialsProps>> = ({
           <button
             type="button"
             aria-label={`Discord de ${member.name}`}
-            className="relative flex size-10 cursor-pointer items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-colors hover:border-[#8ea1e1]/50 hover:bg-[#5865F2]/20 hover:text-[#99a5ff] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+            className="focus-visible:outline-(--accent) relative flex size-10 cursor-pointer items-center justify-center rounded-xl text-gray-300 transition-colors hover:bg-[#5865F2]/20 hover:text-[#99a5ff] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             onMouseEnter={() => setHoveredDiscord(String(member.id))}
             onMouseLeave={() => setHoveredDiscord(null)}
             onFocus={() => setHoveredDiscord(String(member.id))}
@@ -96,7 +96,7 @@ export const StaffSocials: React.FC<Readonly<StaffSocialsProps>> = ({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`Twitch de ${member.name}`}
-          className="relative flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-colors hover:border-[#9146FF]/50 hover:bg-[#9146FF]/20 hover:text-[#c49aff] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+          className="focus-visible:outline-(--accent) relative flex size-10 items-center justify-center rounded-xl text-gray-300 transition-colors hover:bg-[#9146FF]/20 hover:text-[#c49aff] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
         >
           <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
             <path d="M11.571 4.714h1.715v5.143H11.57zm4.715 0H18v5.143h-1.714zM6 0L1.714 4.286v15.428h5.143V24l4.286-4.286h3.428L22.286 12V0zm14.571 11.143l-3.428 3.428h-3.429l-3 3v-3H6.857V1.714h13.714Z" />
@@ -117,7 +117,7 @@ export const StaffSocials: React.FC<Readonly<StaffSocialsProps>> = ({
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`YouTube de ${member.name}`}
-          className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-slate-300 transition-colors hover:border-red-400/50 hover:bg-red-500/20 hover:text-red-300 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+          className="focus-visible:outline-(--accent) flex size-10 items-center justify-center rounded-xl text-gray-300 transition-colors hover:bg-red-500/20 hover:text-red-300 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
         >
           <svg viewBox="0 0 24 24" fill="currentColor" width="18" height="18" aria-hidden="true">
             <path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" />

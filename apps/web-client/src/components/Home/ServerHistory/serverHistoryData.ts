@@ -301,7 +301,7 @@ export function getServerHistoryStages(t: TFunction): Stage[] {
           brandColor: '#10b981',
         },
         {
-          imageSrc: '/images/items/Wither_Skeleton_Skull_(S)_JE2.png',
+          imageSrc: '/images/items/Wither_Skeleton_Skull_icon.png',
           title: t('history_section.stage3.f3_title', 'Forgotten Terror Boss'),
           desc: t('history_section.stage3.f3_desc', 'Mazmorra semanal y combates en el Nether'),
           badgeText: 'DUNGEON',

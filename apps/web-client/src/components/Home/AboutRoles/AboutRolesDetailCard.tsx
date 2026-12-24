@@ -1,6 +1,7 @@
+import { RadarSkeleton } from '../../Skeletons/SkeletonBlocks';
 import React, { Suspense, lazy } from 'react';
-import { m as motion, AnimatePresence } from 'framer-motion';
-import { Crown, Trophy, ArrowUpRight } from 'lucide-react';
+import { m as motion } from 'framer-motion';
+import { ArrowRight, Lightbulb, Star } from 'lucide-react';
 import { Link } from 'react-router';
 import type { TFunction } from 'i18next';
 import type { Role } from '../aboutRolesData';
@@ -16,6 +17,82 @@ interface AboutRolesDetailCardProps {
   t: TFunction;
 }
 
+const TABS = [
+  { id: 'titles', labelKey: 'about.roles.titles_tab', label: 'Títulos (1-5)' },
+  { id: 'prestige', labelKey: 'about.roles.prestige_tab', label: 'Prestigios' },
+] as const;
+
+function RankRows({ currentRole, t }: Readonly<{ currentRole: Role; t: TFunction }>) {
+  return (
+    <ul className="divide-y divide-white/10">
+      {currentRole.ranks.map((rank) => {
+        const isTop = rank.levelNum === 5;
+        const rankKey = `about.roles.branch.${currentRole.id}.rank.${rank.levelNum}`;
+        return (
+          <li key={rank.levelNum} className="min-h-13 flex items-center gap-3 py-2">
+            <span
+              className={`w-18 flex shrink-0 items-center gap-1.5 text-xs font-medium uppercase tabular-nums ${isTop ? 'text-(--accent)' : 'text-gray-300'}`}
+            >
+              {isTop && <Star className="size-3.5" aria-hidden="true" />}
+              {isTop
+                ? t('about.roles.top', 'TOP')
+                : t('about.roles.level', 'NIVEL {{level}}', { level: rank.levelNum })}
+            </span>
+            {rank.item && (
+              <img
+                src={rank.item}
+                alt=""
+                aria-hidden="true"
+                width={24}
+                height={24}
+                className="size-6 shrink-0 object-contain"
+              />
+            )}
+            <span
+              className={`min-w-0 flex-1 text-base/snug font-semibold ${isTop ? 'text-(--accent)' : 'text-white'}`}
+            >
+              {t(`${rankKey}.name`, rank.rankName)}
+            </span>
+            <span className="text-right text-[13px]/snug tabular-nums text-gray-300">
+              {t(`${rankKey}.req`, rank.reqText)}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function PrestigeRows({ t }: Readonly<{ t: TFunction }>) {
+  return (
+    <>
+      <p className="text-pretty py-4 text-sm/relaxed text-gray-300">
+        {t(
+          'about.roles.prestige_desc',
+          'Los Niveles de Prestigio recompensan la constancia de los jugadores que maxean sus estadísticas de maestría en CrystalTides.',
+        )}
+      </p>
+      <ul className="divide-y divide-white/10 border-t border-white/10">
+        {PRESTIGE_TIERS.map((tier) => (
+          <li key={tier.level} className="min-h-13 flex items-center gap-3 py-2">
+            <span
+              aria-hidden="true"
+              className="size-2.5 shrink-0 rounded-full"
+              style={{ backgroundColor: tier.color }}
+            />
+            <span className="min-w-0 flex-1 text-base/snug font-semibold text-white">
+              {t(`about.roles.prestige.tier${tier.level}.name`, tier.name)}
+            </span>
+            <span className="max-w-[45%] text-right text-[13px]/snug text-gray-300">
+              {t(`about.roles.prestige.tier${tier.level}.req`, tier.req)}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>> = ({
   currentRole,
   radarData,
@@ -29,249 +106,109 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
       id={`role-panel-${currentRole.id}`}
       role="tabpanel"
       aria-labelledby={`role-tab-${currentRole.id}`}
-      initial={{ opacity: 0, x: 20 }}
-      animate={{ opacity: 1, x: 0 }}
-      exit={{ opacity: 0, x: -20 }}
-      transition={{ duration: 0.3 }}
-      className="relative flex h-full flex-col justify-between overflow-hidden rounded-3xl border border-white/5 bg-white/5 p-6 shadow-[0_4px_20px_rgba(0,0,0,0.2)] backdrop-blur-2xl md:p-7"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -12 }}
+      transition={{ duration: 0.25 }}
+      className="@container min-w-0"
     >
-      <div
-        className="pointer-events-none absolute right-0 top-0 size-96 rounded-full opacity-10 blur-3xl"
-        style={{ background: currentRole.colorHex }}
-      />
-
-      <div className="relative z-10 space-y-6">
-        {/* Header de la Rama Seleccionada */}
-        <div className="flex flex-col gap-4 border-b border-white/10 pb-6">
-          <div className="flex items-center gap-3">
-            <div
-              className="flex shrink-0 items-center justify-center rounded-2xl border p-2.5"
-              style={{
-                borderColor: `${currentRole.colorHex}50`,
-                backgroundColor: `${currentRole.colorHex}15`,
-              }}
-            >
-              <img
-                src={currentRole.iconUrl}
-                alt={currentRole.title}
-                className="size-8 object-contain"
-              />
-            </div>
-            <div>
-              <h3 className="text-xl font-black text-white text-balance">
-                {t(`about.roles.branch.${currentRole.id}.title`, currentRole.title)}
-              </h3>
-            </div>
-          </div>
-
-          <p className="text-xs/relaxed text-slate-200 text-pretty">
-            {t(`about.roles.branch.${currentRole.id}.desc`, currentRole.description)}
+      <div className="flex items-center gap-5">
+        <img
+          src={currentRole.iconUrl}
+          alt=""
+          aria-hidden="true"
+          className="size-12 shrink-0 object-contain sm:size-14"
+        />
+        <div className="min-w-0">
+          <p className="text-(--accent) mb-1 text-xs font-semibold uppercase tracking-wider">
+            {t('about.roles.custom_branch', 'Rama de Progresión Personalizada')}
           </p>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs">
-              <span className="font-medium text-slate-300">
-                {t('about.roles.metric_label', 'Métrica:')}
-              </span>
-              <span className="font-extrabold text-white">
-                {t(`about.roles.branch.${currentRole.id}.metric`, currentRole.benchmarkMetric)}
-              </span>
-            </div>
-
-            <div className="flex items-start gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs leading-relaxed text-slate-200 text-pretty">
-              <span>
-                {t(`about.roles.branch.${currentRole.id}.formula`, currentRole.formulaDesc)}
-              </span>
-            </div>
-          </div>
+          <h3 className="text-balance text-3xl/tight font-extrabold tracking-tight text-white sm:text-4xl/tight">
+            {t(`about.roles.branch.${currentRole.id}.title`, currentRole.title)}
+          </h3>
         </div>
+      </div>
 
-        {/* Dedicated Radar Container */}
-        <div className="relative flex h-48 flex-col items-center justify-center rounded-2xl border border-white/10 bg-white/5 p-3 shadow-[0_2px_12px_rgba(0,0,0,0.15)]">
-          <span className="absolute left-3 top-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-300">
-            {t('about.roles.radar_view', 'Vista de Radar')}
+      <p className="mt-5 max-w-3xl text-pretty text-base/relaxed text-gray-200 sm:text-lg/relaxed">
+        {t(`about.roles.branch.${currentRole.id}.desc`, currentRole.description)}
+      </p>
+
+      <div className="@2xl:flex @2xl:gap-8 @2xl:divide-y-0 mt-5 divide-y divide-white/10 border-y border-white/10">
+        <p className="flex shrink-0 flex-wrap items-baseline gap-x-3 gap-y-1 py-3.5">
+          <span className="text-sm text-gray-300">{t('about.roles.metric_label', 'Métrica:')}</span>
+          <span className="text-base font-semibold text-white">
+            {t(`about.roles.branch.${currentRole.id}.metric`, currentRole.benchmarkMetric)}
           </span>
-          <div className="h-40 w-full min-w-0">
-            <Suspense
-              fallback={
-                <div className="flex size-full items-center justify-center text-xs font-bold uppercase tracking-wider text-slate-300">
-                  {t('about.roles.loading_radar', 'Cargando radar...')}
-                </div>
-              }
-            >
-              <AboutRolesRadar data={radarData} colorHex={currentRole.colorHex} />
+        </p>
+        <p className="flex items-start gap-3 py-3.5 text-sm/relaxed text-gray-300">
+          <Lightbulb className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+          <span className="max-w-xl text-pretty">
+            {t(`about.roles.branch.${currentRole.id}.formula`, currentRole.formulaDesc)}
+          </span>
+        </p>
+      </div>
+
+      <div className="@2xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] mt-6 grid grid-cols-1 gap-10">
+        <div className="min-w-0">
+          <h4 className="text-(--accent) text-xs font-semibold uppercase tracking-wider">
+            {t('about.roles.radar_view', 'Vista de Radar')}
+          </h4>
+          <div className="h-68 mt-2 w-full min-w-0">
+            <Suspense fallback={<RadarSkeleton />}>
+              <AboutRolesRadar data={radarData} colorHex="var(--accent)" />
             </Suspense>
           </div>
         </div>
 
-        {/* PESTAÑAS: Títulos y Prestigio */}
-        <div className="space-y-4 border-t border-white/10 pt-4">
-          {/* Selector de Pestañas */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
-            <div
-              role="group"
-              aria-label={t('about.roles.tabs_label', 'Detalles de progresión')}
-              className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 p-1"
-            >
+        <div className="min-w-0">
+          <div
+            role="group"
+            aria-label={t('about.roles.tabs_label', 'Detalles de progresión')}
+            className="flex gap-2 border-b border-white/10"
+          >
+            {TABS.map((tab) => (
               <button
+                key={tab.id}
                 type="button"
-                aria-pressed={activeDetailTab === 'titles'}
-                onClick={() => setActiveDetailTab('titles')}
-                className={`flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
-                  activeDetailTab === 'titles'
-                    ? 'bg-white/15 text-white shadow-sm'
-                    : 'text-slate-300 hover:text-white'
+                aria-pressed={activeDetailTab === tab.id}
+                onClick={() => setActiveDetailTab(tab.id)}
+                className={`focus-visible:outline-(--accent) -mb-px min-h-12 cursor-pointer rounded-t-lg border-b-2 px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+                  activeDetailTab === tab.id
+                    ? 'border-(--accent) text-(--accent)'
+                    : 'border-transparent text-gray-300 hover:bg-white/5 hover:text-white'
                 }`}
               >
-                <Crown className="size-3.5 text-amber-400" aria-hidden="true" />{' '}
-                {t('about.roles.titles_tab', 'Títulos (1-5)')}
+                {t(tab.labelKey, tab.label)}
               </button>
-              <button
-                type="button"
-                aria-pressed={activeDetailTab === 'prestige'}
-                onClick={() => setActiveDetailTab('prestige')}
-                className={`flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-black transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${
-                  activeDetailTab === 'prestige'
-                    ? 'border border-purple-500/40 bg-purple-500/30 text-purple-200'
-                    : 'text-slate-300 hover:text-white'
-                }`}
-              >
-                <Trophy className="size-3.5 text-purple-400" aria-hidden="true" />{' '}
-                {t('about.roles.prestige_tab', 'Prestigios')}
-              </button>
-            </div>
+            ))}
           </div>
 
-          {/* Contenido Dinámico de las Pestañas */}
-          <AnimatePresence mode="wait">
-            {activeDetailTab === 'titles' && (
-              <motion.div
-                key="tab-titles"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="grid grid-cols-1 gap-2 sm:grid-cols-5"
-              >
-                {currentRole.ranks.map((rank) => {
-                  const isTop = rank.levelNum === 5;
-                  return (
-                    <div
-                      key={rank.levelNum}
-                      className={`flex flex-col items-center justify-between gap-2 rounded-2xl border p-3 text-center transition-colors ${
-                        isTop
-                          ? 'border-amber-500/30 bg-amber-500/10 shadow-[0_0_15px_rgba(245,158,11,0.15)]'
-                          : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
-                      }`}
-                    >
-                      <div>
-                        <span
-                          className={`mb-0.5 block text-[11px] font-black uppercase tracking-wider tabular-nums ${
-                            isTop ? 'text-amber-300' : 'text-slate-300'
-                          }`}
-                        >
-                          {isTop
-                            ? t('about.roles.top', 'TOP')
-                            : t('about.roles.level', 'NIVEL {{level}}', { level: rank.levelNum })}
-                        </span>
-                        <span className="block text-xs/snug font-extrabold text-white">
-                          {t(
-                            `about.roles.branch.${currentRole.id}.rank.${rank.levelNum}.name`,
-                            rank.rankName,
-                          )}
-                        </span>
-                      </div>
-                      {rank.item && (
-                        <img
-                          src={rank.item}
-                          alt={rank.rankName}
-                          width={28}
-                          height={28}
-                          className="my-0.5 size-7 object-contain drop-shadow-md"
-                        />
-                      )}
-                      <span
-                        className={`rounded-md px-2 py-0.5 text-[11px] font-bold tabular-nums ${
-                          isTop
-                            ? 'border border-amber-500/30 bg-amber-500/20 text-amber-200'
-                            : 'border border-white/10 bg-black/50 text-slate-300'
-                        }`}
-                      >
-                        {t(
-                          `about.roles.branch.${currentRole.id}.rank.${rank.levelNum}.req`,
-                          rank.reqText,
-                        )}
-                      </span>
-                    </div>
-                  );
-                })}
-              </motion.div>
-            )}
-
-            {activeDetailTab === 'prestige' && (
-              <motion.div
-                key="tab-prestige"
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="space-y-3"
-              >
-                <p className="text-xs/relaxed text-gray-400">
-                  {t(
-                    'about.roles.prestige_desc',
-                    'Los Niveles de Prestigio recompensan la constancia de los jugadores que maxean sus estadísticas de maestría en CrystalTides.',
-                  )}
-                </p>
-
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
-                  {PRESTIGE_TIERS.map((tier) => (
-                    <div
-                      key={tier.level}
-                      className="bg-white/3 flex flex-col justify-between gap-1.5 rounded-2xl border border-white/5 p-3 text-left transition-colors hover:border-white/15 hover:bg-white/5"
-                    >
-                      <span className="block text-xs font-black" style={{ color: tier.color }}>
-                        {t(`about.roles.prestige.tier${tier.level}.badge`, tier.badge)}
-                      </span>
-                      <span className="block text-xs font-extrabold text-white">
-                        {t(`about.roles.prestige.tier${tier.level}.name`, tier.name)}
-                      </span>
-                      <span className="block text-[11px] font-medium text-slate-300">
-                        {t(`about.roles.prestige.tier${tier.level}.req`, tier.req)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          {activeDetailTab === 'titles' ? (
+            <RankRows currentRole={currentRole} t={t} />
+          ) : (
+            <PrestigeRows t={t} />
+          )}
         </div>
       </div>
 
-      {/* Barra Inferior Integrada con Acceso a Account */}
-      <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-5 sm:flex-row">
-        <div className="flex items-center gap-3 text-left">
-          <div aria-hidden="true" className="rounded-xl bg-amber-500/20 p-2.5 text-amber-400">
-            <Trophy className="size-5" />
-          </div>
-          <div>
-            <h5 className="text-xs font-black uppercase tracking-wider text-white">
-              {t('about.roles.track_progress', 'Mide tu Progresión en Tiempo Real')}
-            </h5>
-            <p className="text-xs text-slate-300 text-pretty">
-              {t(
-                'about.roles.track_desc',
-                'Vincula tu cuenta de Minecraft para actualizar tus insignias.',
-              )}
-            </p>
-          </div>
+      <div className="mt-6 flex flex-col items-start justify-between gap-5 border-t border-white/10 pt-6 sm:flex-row sm:items-center">
+        <div>
+          <h4 className="text-balance text-xl/tight font-extrabold tracking-tight text-white">
+            {t('about.roles.track_progress', 'Mide tu Progresión en Tiempo Real')}
+          </h4>
+          <p className="mt-1.5 text-pretty text-sm text-gray-300">
+            {t(
+              'about.roles.track_desc',
+              'Vincula tu cuenta de Minecraft para actualizar tus insignias.',
+            )}
+          </p>
         </div>
         <Link
           to="/account?tab=overview"
-          className="inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-5 py-2.5 text-xs font-black uppercase tracking-wider text-black shadow-md transition-colors hover:brightness-110 active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
-          style={{ backgroundColor: currentRole.colorHex }}
+          className="bg-(--accent) focus-visible:outline-(--accent) min-h-13 focus-visible:outline-offset-3 inline-flex shrink-0 items-center gap-2.5 rounded-xl px-7 text-[15px] font-semibold text-black transition-[transform,filter] duration-200 hover:brightness-110 focus-visible:outline-2 active:scale-[0.97]"
         >
-          {t('about.roles.view_status', 'Ver Mi Estado')} <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          {t('about.roles.view_status', 'Ver Mi Estado')}
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
     </motion.div>

@@ -43,11 +43,13 @@ vi.mock('three', () => {
     },
     Group: class {
       add = vi.fn();
-      position = { set: vi.fn(), x: 0, y: 0, z: 0 };
+      position = { set: vi.fn(), copy: vi.fn(), x: 0, y: 0, z: 0 };
       rotation = { set: vi.fn(), y: 0 };
       scale = { set: vi.fn() };
     },
+    SRGBColorSpace: 'srgb',
     BoxGeometry: class {
+      attributes = { uv: { setXY: vi.fn() } };
       translate = vi.fn();
       dispose = vi.fn();
     },
@@ -102,7 +104,7 @@ vi.mock('three', () => {
       dispose = vi.fn();
     },
     Mesh: class {
-      position = { set: vi.fn(), x: 0, y: 0, z: 0 };
+      position = { set: vi.fn(), copy: vi.fn(), x: 0, y: 0, z: 0 };
       rotation = { set: vi.fn(), y: 0, z: 0 };
       scale = { set: vi.fn(), setScalar: vi.fn() };
       geometry = {
