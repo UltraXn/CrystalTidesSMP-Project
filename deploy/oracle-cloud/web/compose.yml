@@ -64,6 +64,7 @@ services:
         max-file: '3'
     networks:
       - edge
+      - vault
 
   # SPA (apps/web-client) servida por nginx-unprivileged, uid 101, puerto 8080.
   web:
@@ -101,3 +102,6 @@ networks:
   edge:
     external: true
     name: pelican-network
+  vault:
+    external: true
+    name: ct-vault-net
