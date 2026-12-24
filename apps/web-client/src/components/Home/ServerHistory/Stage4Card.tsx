@@ -37,7 +37,7 @@ export function Stage4Card({
                 {t('history_section.stage4.new_hosting', 'NUEVO HOSTING')}
               </span>
               <h6 className="text-xs font-black text-white">
-                {t('history_section.stage4.ubuntu_tps', 'Servidor dedicado con Ubuntu')}
+                {t('history_section.stage4.ubuntu_tps', 'Servidor dedicado propio')}
               </h6>
             </div>
           </motion.div>

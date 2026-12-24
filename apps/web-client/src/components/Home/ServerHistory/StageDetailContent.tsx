@@ -35,7 +35,8 @@ function FeatureArt({ feature }: Readonly<{ feature: FeatureItem }>) {
   if (feature.title.includes('Forgotten')) {
     return <Minecraft3DSkullCanvas size={48} className="size-full" />;
   }
-  if (feature.title.includes('Ubuntu')) return <Minecraft3DServerRackMiniCanvas />;
+  if (feature.imageSrc?.endsWith('server_rack_icon.png'))
+    return <Minecraft3DServerRackMiniCanvas />;
   if (feature.imageSrc) {
     return <img src={feature.imageSrc} alt="" className="size-9 object-contain" />;
   }

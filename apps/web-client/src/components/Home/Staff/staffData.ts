@@ -47,7 +47,7 @@ export const FALLBACK_STAFF: StaffMember[] = [
     image: 'https://minotar.net/skin/344af588-8a7e-4053-9f03-92d68d96b86c',
     mc_nickname: 'Neroferno',
     description:
-      'Co-fundador y desarrollador Lead. Inyectado de café y euforia, programa plugins custom, máquinas dedicadas, MySQL/Redis y mata los bugs en producción.',
+      'Co-fundador y desarrollador Lead. Inyectado de café y euforia, programa plugins custom, máquinas dedicadas y mata los bugs en producción.',
     socials: { twitter: 'Neroferno', discord: 'neroferno' },
   },
   {

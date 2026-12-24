@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Vote as VoteIcon, ExternalLink, Copy, Check, Trophy } from 'lucide-react';
 import Section from '../components/Layout/Section';
+import { FEATURES } from '../config/features';
 import { SERVER_ADDRESS, VOTE_PORTALS } from '../config/server';
 import { useSEO } from '../hooks/useSEO';
 
@@ -81,28 +82,30 @@ export default function Vote() {
         </div>
 
         {/* Link to Rankings */}
-        <div className="bg-white/3 mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 p-6">
-          <div className="flex items-center gap-3">
-            <Trophy className="text-amber-400" size={24} />
-            <div>
-              <h3 className="text-sm font-black uppercase tracking-wider text-white">
-                {t('vote.rankings_cta_title', '¿Quieres ver a los jugadores más activos?')}
-              </h3>
-              <p className="text-xs text-gray-400">
-                {t(
-                  'vote.rankings_cta_desc',
-                  'Explora el ranking global por tiempo jugado, economía y combate.',
-                )}
-              </p>
+        {FEATURES.rankings && (
+          <div className="bg-white/3 mt-12 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 p-6">
+            <div className="flex items-center gap-3">
+              <Trophy className="text-amber-400" size={24} />
+              <div>
+                <h3 className="text-sm font-black uppercase tracking-wider text-white">
+                  {t('vote.rankings_cta_title', '¿Quieres ver a los jugadores más activos?')}
+                </h3>
+                <p className="text-xs text-gray-400">
+                  {t(
+                    'vote.rankings_cta_desc',
+                    'Explora el ranking global por tiempo jugado, economía y combate.',
+                  )}
+                </p>
+              </div>
             </div>
+            <Link
+              to="/rankings"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#89d9d1] px-5 py-2.5 text-xs font-black uppercase tracking-widest text-black no-underline transition-colors hover:bg-[#72cac2]"
+            >
+              {t('vote.view_rankings', 'Ver Rankings')}
+            </Link>
           </div>
-          <Link
-            to="/rankings"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#89d9d1] px-5 py-2.5 text-xs font-black uppercase tracking-widest text-black no-underline transition-colors hover:bg-[#72cac2]"
-          >
-            {t('vote.view_rankings', 'Ver Rankings')}
-          </Link>
-        </div>
+        )}
       </Section>
     </div>
   );
