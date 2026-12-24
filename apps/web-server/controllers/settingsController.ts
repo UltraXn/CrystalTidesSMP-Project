@@ -293,14 +293,16 @@ export const updateSetting = async (req: Request, res: Response) => {
       throw error;
     }
 
-    // Log de auditoría
-    await logService.createLog({
-      user_id: actor?.id,
-      username: actor?.username,
-      action: AUDIT_ACTION_UPDATE,
-      details: `Changed config '${key}' to '${value}'`,
-      source: AUDIT_SOURCE_WEB,
-    });
+    // Log de auditoría (solo clave, nunca valores potencialmente privados)
+    logService
+      .createLog({
+        user_id: actor?.id,
+        username: actor?.username,
+        action: AUDIT_ACTION_UPDATE,
+        details: `Changed config '${key}'`,
+        source: AUDIT_SOURCE_WEB,
+      })
+      .catch(console.error);
 
     const updatedRecord = Array.isArray(data) && data.length > 0 ? data[0] : null;
     return res.json(updatedRecord);

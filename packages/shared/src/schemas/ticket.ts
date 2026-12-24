@@ -32,12 +32,13 @@ export const updateTicketStatusPayloadSchema = z.object({
 export const banUserPayloadSchema = z.object({
   username: z.string().regex(/^[A-Za-z0-9_]{3,16}$/, 'Invalid Minecraft username'),
   // No command separators or control chars allowed (defense in depth with controller sanitize)
+  // Max 426 chars so `ban <16-char-nick> <reason>` fits inside the 447-char signed queue limit
   reason: z
     .string()
     .min(5, 'Reason too short')
-    .max(500)
+    .max(426)
     // eslint-disable-next-line no-control-regex -- intentionally rejecting control chars
-    .regex(/^[^;&|`\\\r\n\x00-\x1F]*$/, 'Reason contains forbidden characters'),
+    .regex(/^[^;&|`\\\r\n\x00-\x1F\x7F-\x9F]*$/, 'Reason contains forbidden characters'),
 });
 
 // Express route wrapper schemas
