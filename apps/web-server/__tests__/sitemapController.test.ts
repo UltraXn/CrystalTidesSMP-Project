@@ -16,7 +16,7 @@ describe('sitemapController.getSitemapXml', () => {
     vi.clearAllMocks();
   });
 
-  it('generates valid XML with /wiki/:slug, /news/:slug, /rankings, /vote and no /map or hash fragments', async () => {
+  it('generates valid XML with /wiki/:slug, /news/:slug, /vote and no /rankings, /map or hash fragments', async () => {
     mockFrom.mockImplementation((table: string) => {
       if (table === 'news') {
         return {
@@ -84,7 +84,6 @@ describe('sitemapController.getSitemapXml', () => {
     expect(statusCode).toBe(200);
     expect(headers['Content-Type']).toContain('application/xml');
     expect(sentBody).toContain('<loc>https://crystaltidessmp.net/launcher</loc>');
-    expect(sentBody).toContain('<loc>https://crystaltidessmp.net/rankings</loc>');
     expect(sentBody).toContain('<loc>https://crystaltidessmp.net/vote</loc>');
     expect(sentBody).toContain('<loc>https://crystaltidessmp.net/wiki/bestiario-kraken</loc>');
     expect(sentBody).toContain('<loc>https://crystaltidessmp.net/news/temporada-2-java</loc>');
@@ -92,6 +91,7 @@ describe('sitemapController.getSitemapXml', () => {
     expect(sentBody).toContain('<loc>https://crystaltidessmp.net/forum/thread/guia-inicial</loc>');
     expect(sentBody).not.toContain('/news#article-');
     expect(sentBody).not.toContain('/wiki?article=');
+    expect(sentBody).not.toContain('<loc>https://crystaltidessmp.net/rankings</loc>');
     expect(sentBody).not.toContain('<loc>https://crystaltidessmp.net/map</loc>');
   });
 });
