@@ -15,13 +15,15 @@ const PLAYER = {
   registered: new Date('2026-01-01'),
 };
 
+let linkedAccountParams: unknown[][] = [];
+
 /** Plan knows the player; `linkedAccounts` answers for the table of CrystalCore. */
 const withLinkedAccounts = (linkedAccounts: () => unknown[]) =>
   mockQuery.mockImplementation(async (sql: string, params?: unknown[]) => {
     if (sql.includes('FROM plan_users WHERE name =')) return [[PLAYER]];
     if (sql.includes('FROM plan_kills WHERE killer_uuid')) return [[{ count: 3 }]];
     if (sql.includes('FROM linked_accounts')) {
-      expect(params).toEqual([PLAYER.uuid]);
+      linkedAccountParams.push(params ?? []);
       return [linkedAccounts()];
     }
     return [[]];
@@ -37,6 +39,7 @@ const NOT_MEASURED = {
 describe('mined and placed blocks of a player', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    linkedAccountParams = [];
     clearBenchmarkCache();
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -81,5 +84,6 @@ describe('mined and placed blocks of a player', () => {
       username: 'Steve',
       kills: 3,
     });
+    expect(linkedAccountParams).toEqual([[PLAYER.uuid]]);
   });
 });

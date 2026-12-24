@@ -20,14 +20,15 @@ describe('Content-Security-Policy of the site', () => {
   it('runs no inline code and no script of another host but the one of Cloudflare', () => {
     const scripts = directives.get('script-src') ?? [];
 
-    expect(scripts).toContain("'self'");
-    expect(scripts).not.toContain("'unsafe-inline'");
-    expect(scripts).not.toContain("'unsafe-eval'");
-    // Hosts with JSONP or old libraries, like www.google.com, let an injected tag run anything.
-    // This one only serves the Web Analytics that Cloudflare adds to our HTML.
-    expect(scripts.filter((source) => source.includes('//'))).toEqual([
-      'https://static.cloudflareinsights.com',
-    ]);
+    // Exact allowlist: prevents wildcard/scheme bypasses like `https:`, `*`, `data:`, `'unsafe-inline'`, `'unsafe-eval'`.
+    expect(new Set(scripts)).toEqual(
+      new Set([
+        "'self'",
+        "'inline-speculation-rules'",
+        'blob:',
+        'https://static.cloudflareinsights.com',
+      ]),
+    );
   });
 
   it('blocks nothing the static pages need, such as the one Microsoft sends players back to', () => {
@@ -75,7 +76,8 @@ describe('Content-Security-Policy of the site', () => {
   });
 
   it('is repeated wherever a location sets its own headers, which drops the inherited ones', () => {
-    const locations = NGINX.split(/^ {4}location /m).slice(1);
+    const uncommented = NGINX.replace(/^\s*#.*$/gm, '');
+    const locations = uncommented.split(/^ {4}location /m).slice(1);
     const withOwnHeaders = locations.filter((block) =>
       block.split(/^ {4}\}/m)[0].includes('add_header'),
     );
