@@ -79,7 +79,7 @@ export function useForumThread() {
   const { t, i18n } = useTranslation();
 
   const [overrideThread, setOverrideThread] = useState<Thread | null>(null);
-  const [overrideComments, setOverrideComments] = useState<Comment[]>([]);
+  const [overrideComments, setOverrideComments] = useState<Comment[] | null>(null);
   const [isEditingThread, setIsEditingThread] = useState(false);
   const [editThreadData, setEditThreadData] = useState({
     title: '',
@@ -98,7 +98,7 @@ export function useForumThread() {
   const [pendingImageRepl, setPendingImageRepl] = useState<PendingImageRepl | null>(null);
   const deletingRef = useRef(false);
 
-  const API_URL = import.meta.env.VITE_API_URL;
+  const API_URL = import.meta.env.VITE_API_URL || '/api';
   const isTopic = type === 'topic';
 
   const {
@@ -112,9 +112,8 @@ export function useForumThread() {
     staleTime: 30_000,
   });
 
-  const thread = threadQueryData?.thread ?? overrideThread;
-  const comments =
-    overrideComments.length > 0 ? overrideComments : (threadQueryData?.comments ?? []);
+  const thread = overrideThread ?? threadQueryData?.thread ?? null;
+  const comments = overrideComments ?? threadQueryData?.comments ?? [];
   const error = threadError ? threadError.message : null;
 
   const canModerate = useStaffPermission('moderation.manage');
@@ -160,15 +159,16 @@ export function useForumThread() {
       });
 
       if (res.ok) {
-        setOverrideThread((prev) =>
-          prev
+        setOverrideThread((prev) => {
+          const base = prev ?? thread;
+          return base
             ? {
-                ...prev,
+                ...base,
                 title: editThreadData.title,
                 content: editThreadData.content,
               }
-            : null,
-        );
+            : null;
+        });
         setIsEditingThread(false);
       } else {
         alert('Error al actualizar');

@@ -4,6 +4,7 @@ import {
   adminOperation,
   authenticateHumanSession,
   authenticateToken,
+  optionalAuthenticateToken,
 } from '../middleware/authMiddleware.js';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 
@@ -56,7 +57,7 @@ import {
   updateCommentSchema,
 } from '@crystaltides/shared';
 
-router.get('/', newsController.getAllNews);
+router.get('/', optionalAuthenticateToken, newsController.getAllNews);
 router.get('/feed', newsController.getLauncherNewsFeed);
 router.get('/launcher-feed', newsController.getLauncherNewsFeed);
 router.post(
@@ -69,7 +70,7 @@ router.post(
 router.get('/likes/mine', authenticateToken, newsController.getMyLikedNews);
 router.post('/:id/like', authenticateToken, sensitiveActionLimiter, newsController.likeNewsArticle);
 
-router.get('/:id', newsController.getNewsById);
+router.get('/:id', optionalAuthenticateToken, newsController.getNewsById);
 router.get('/:id/comments', newsController.getCommentsByNewsId);
 router.post(
   '/:id/comments',

@@ -65,7 +65,7 @@ function renderRadarContent(loading: boolean, stats: PlayerStats | null, t: TFun
 
   if (stats) {
     return (
-      <div className="h-[220px] w-full">
+      <div className="min-h-[220px] w-full">
         <Suspense
           fallback={
             <div className="flex h-full items-center justify-center">

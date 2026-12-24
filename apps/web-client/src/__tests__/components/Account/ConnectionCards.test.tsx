@@ -28,7 +28,9 @@ const defaultProps: ConnectionCardsProps = {
 };
 
 const microsoftButton = () =>
-  screen.queryByRole('button', { name: /vincular premium \(microsoft\)/i });
+  screen.queryByRole('button', {
+    name: /vincular premium \(microsoft\)|account\.connections\.ms_link_premium/i,
+  });
 
 beforeEach(() => {
   Object.assign(features, { minecraftLink: true, microsoftLink: true });

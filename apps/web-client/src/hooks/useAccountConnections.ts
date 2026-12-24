@@ -36,15 +36,26 @@ export function useAccountConnections(user: User | null) {
     setToast({ visible: true, message, type });
   };
 
-  const handleLinkMicrosoft = () => {
-    supabase.auth.refreshSession();
+  const refreshAndShowSuccess = async () => {
+    try {
+      await supabase.auth.refreshSession();
+    } catch (err) {
+      console.warn('Session refresh failed after link:', err);
+    }
     setShowSuccessModal(true);
+  };
+
+  const handleLinkMicrosoft = () => {
+    void refreshAndShowSuccess();
   };
 
   // Sync session on link success
   useEffect(() => {
     if (linkStatus?.linked) {
-      supabase.auth.refreshSession().then(() => setShowSuccessModal(true));
+      supabase.auth
+        .refreshSession()
+        .catch((err) => console.warn('Session refresh failed:', err))
+        .finally(() => setShowSuccessModal(true));
     }
   }, [linkStatus?.linked]);
 
@@ -62,8 +73,7 @@ export function useAccountConnections(user: User | null) {
       { userId: user.id, code: manualCode.trim().toUpperCase() },
       {
         onSuccess: () => {
-          supabase.auth.refreshSession();
-          setShowSuccessModal(true);
+          void refreshAndShowSuccess();
         },
         onError: (err: Error) => showToast(err.message, 'error'),
       },
@@ -76,8 +86,7 @@ export function useAccountConnections(user: User | null) {
       { userId: user.id, code: discordManualCode.trim().toUpperCase() },
       {
         onSuccess: () => {
-          supabase.auth.refreshSession();
-          setShowSuccessModal(true);
+          void refreshAndShowSuccess();
         },
         onError: (err: Error) => showToast(err.message, 'error'),
       },

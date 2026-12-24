@@ -8,7 +8,7 @@ import { useAdminDialog } from '../useAdminDialog';
 import { supabase } from '../../../services/supabaseClient';
 import { getAuthHeaders } from '../../../services/adminAuth';
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from '../../../utils/apiConfig';
 const COLORS = [
   'rgba(139, 92, 246, 0.15)', // Purple
   'rgba(59, 130, 246, 0.15)', // Blue

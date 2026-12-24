@@ -55,6 +55,10 @@ router.post(
       const bucket = String(req.body.bucket || '');
       const folder = req.body.folder ? String(req.body.folder) : undefined;
 
+      if (!Object.hasOwn(BUCKET_RULES, bucket)) {
+        return sendError(res, 'Bucket not allowed', 'INVALID_UPLOAD', 400);
+      }
+
       const permissions = BUCKET_RULES[bucket]?.permissions;
       if (permissions) {
         const access = await authorizeAny(req, permissions);

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { BarChart3, CheckCircle2, ExternalLink } from 'lucide-react';
 import { sanitizeUrl } from '../../utils/urlUtils';
 
-const API_URL = import.meta.env.VITE_API_URL;
+import { API_URL } from '../../utils/apiConfig';
 
 interface PollOption {
   id: string;

@@ -50,13 +50,25 @@ export const detectImageType = (b: Buffer): DetectedImage | null => {
   ) {
     return { extension: 'avif', contentType: 'image/avif' };
   }
-  // GLB (Binary glTF): 67 54 46 32 ("gTF2")
-  if (startsWith(b, [0x67, 0x54, 0x46, 0x32])) {
+  // GLB (Binary glTF 2.0): "glTF" (67 6C 54 46) + version 2 LE (02 00 00 00)
+  if (startsWith(b, [0x67, 0x6c, 0x54, 0x46, 0x02, 0x00, 0x00, 0x00])) {
     return { extension: 'glb', contentType: 'model/gltf-binary' };
   }
-  // GLTF / JSON: starts with '{' (0x7B)
+  // GLTF (JSON glTF): valid JSON object with string asset.version
   if (b.length > 0 && b[0] === 0x7b) {
-    return { extension: 'gltf', contentType: 'model/gltf+json' };
+    try {
+      const parsed: unknown = JSON.parse(b.toString('utf8'));
+      if (
+        typeof parsed === 'object' &&
+        parsed !== null &&
+        !Array.isArray(parsed) &&
+        typeof (parsed as { asset?: { version?: unknown } }).asset?.version === 'string'
+      ) {
+        return { extension: 'gltf', contentType: 'model/gltf+json' };
+      }
+    } catch {
+      return null;
+    }
   }
   return null;
 };
@@ -105,7 +117,7 @@ export const uploadImage = async ({
   folder,
 }: UploadImageParams): Promise<{ url: string; key: string }> => {
   // 1. Bucket whitelist (the route checks its permission)
-  const rule = BUCKET_RULES[bucket];
+  const rule = Object.hasOwn(BUCKET_RULES, bucket) ? BUCKET_RULES[bucket] : undefined;
   if (!rule) {
     throw new UploadValidationError('Bucket not allowed');
   }
