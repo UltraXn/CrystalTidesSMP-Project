@@ -1,15 +1,12 @@
 import { formatDate } from '../../utils/date';
 import { DEFAULT_AVATAR } from './constants';
-import type { SuggestionItem, VoteDirection } from './types';
-import SuggestionVoteControls from './SuggestionVoteControls';
+import type { SuggestionItem } from './types';
 
 interface SuggestionCardProps {
   item: SuggestionItem;
-  userVote?: VoteDirection;
-  onVote: (id: string | number, direction: VoteDirection) => void;
 }
 
-export default function SuggestionCard({ item, userVote, onVote }: Readonly<SuggestionCardProps>) {
+export default function SuggestionCard({ item }: Readonly<SuggestionCardProps>) {
   return (
     <div className="group flex min-w-0 flex-col gap-4 rounded-3xl border border-white/10 bg-black/40 p-6 transition-colors duration-300 hover:border-white/20 hover:bg-white/5">
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -28,7 +25,7 @@ export default function SuggestionCard({ item, userVote, onVote }: Readonly<Sugg
           />
           <div className="flex min-w-0 flex-col">
             <span className="truncate text-xs font-black text-white">{item.nickname}</span>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 tabular-nums">
+            <span className="text-[11px] font-bold uppercase tabular-nums tracking-wider text-slate-300">
               {formatDate(item.created_at)}
             </span>
           </div>
@@ -38,15 +35,7 @@ export default function SuggestionCard({ item, userVote, onVote }: Readonly<Sugg
         </span>
       </div>
 
-      <p className="text-sm/relaxed font-medium text-slate-200 text-pretty">"{item.message}"</p>
-
-      <SuggestionVoteControls
-        id={item.id}
-        upvotes={item.upvotes}
-        downvotes={item.downvotes}
-        userVote={userVote}
-        onVote={onVote}
-      />
+      <p className="text-pretty text-sm/relaxed font-medium text-slate-200">"{item.message}"</p>
     </div>
   );
 }

@@ -1,5 +1,6 @@
-import { Loader2, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { LoadingRegion, PollBones } from '../Skeletons/SkeletonBlocks';
 import type { Poll, PollOption } from './types';
 
 interface PollWidgetProps {
@@ -14,12 +15,9 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
 
   if (isLoading) {
     return (
-      <output className="flex flex-col items-center justify-center gap-4 rounded-[2.5rem] border border-white/15 bg-white/5 p-8 sm:p-12">
-        <Loader2 className="animate-spin text-(--accent)" size={32} aria-hidden="true" />
-        <p className="text-xs font-bold uppercase tracking-widest text-slate-300">
-          {t('suggestions.loading_poll')}
-        </p>
-      </output>
+      <LoadingRegion label={t('suggestions.loading_poll')}>
+        <PollBones />
+      </LoadingRegion>
     );
   }
 
@@ -27,7 +25,7 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
     return (
       <div className="flex flex-col items-center justify-center gap-6 rounded-[2.5rem] border border-white/15 bg-white/5 p-8 text-center sm:p-12">
         <AlertTriangle size={48} aria-hidden="true" className="text-amber-300/75" />
-        <p className="max-w-50 text-sm/relaxed font-bold uppercase tracking-widest text-slate-300 text-pretty">
+        <p className="max-w-50 text-pretty text-sm/relaxed font-bold uppercase tracking-widest text-slate-300">
           {t('suggestions.no_active_poll')}
         </p>
       </div>
@@ -41,7 +39,7 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
           <span aria-hidden="true" className="bg-(--accent) size-1.5 animate-pulse rounded-full" />
           {poll.title}
         </div>
-        <h4 className="text-2xl/tight font-black uppercase tracking-tight text-white text-balance">
+        <h4 className="text-balance text-2xl/tight font-black uppercase tracking-tight text-white">
           {poll.question}
         </h4>
       </div>
@@ -59,7 +57,7 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
               key={option.id}
               type="button"
               disabled={voted}
-              className={`group relative min-h-14 w-full overflow-hidden rounded-2xl border bg-white/5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) ${optionBtnClass}`}
+              className={`focus-visible:outline-(--accent) group relative min-h-14 w-full overflow-hidden rounded-2xl border bg-white/5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${optionBtnClass}`}
               onClick={() => onVote(option.id)}
             >
               <div
@@ -70,7 +68,7 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
 
               <div className="pointer-events-none relative z-10 flex min-h-14 items-center justify-between gap-3 px-5 py-3 sm:px-6">
                 <span
-                  className={`text-sm font-black uppercase tracking-wider transition-colors text-pretty ${labelClass}`}
+                  className={`text-pretty text-sm font-black uppercase tracking-wider transition-colors ${labelClass}`}
                 >
                   {option.label}
                 </span>
@@ -86,7 +84,7 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
       </div>
 
       <div className="flex flex-col gap-4 border-t border-white/10 pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-bold uppercase tracking-wider text-slate-300 tabular-nums">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-bold uppercase tabular-nums tracking-wider text-slate-300">
           <span>
             {t('suggestions.total_votes', {
               count: poll.totalVotes,

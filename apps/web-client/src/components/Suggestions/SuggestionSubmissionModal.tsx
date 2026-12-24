@@ -2,12 +2,11 @@ import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import SuggestionForm from './SuggestionForm';
-import type { SuggestionItem } from './types';
 
 interface SuggestionSubmissionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuggestionCreated: (newSuggestion: SuggestionItem) => void;
+  onSuggestionCreated: () => void;
 }
 
 export default function SuggestionSubmissionModal({
@@ -48,8 +47,8 @@ export default function SuggestionSubmissionModal({
         </button>
 
         <SuggestionForm
-          onSuggestionCreated={(suggestion) => {
-            onSuggestionCreated(suggestion);
+          onSuggestionCreated={() => {
+            onSuggestionCreated();
             onClose();
           }}
         />
