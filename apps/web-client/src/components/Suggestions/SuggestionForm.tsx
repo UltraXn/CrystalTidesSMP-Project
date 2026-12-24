@@ -39,11 +39,7 @@ function SuggestionSuccessCard({
 }>) {
   return (
     <div className="py-10 text-center">
-      <CheckCircle
-        size={60}
-        aria-hidden="true"
-        className="mx-auto mb-6 animate-bounce text-emerald-400"
-      />
+      <CheckCircle size={60} aria-hidden="true" className="mx-auto mb-6 text-emerald-400" />
       <h4 className="mb-3 text-balance text-3xl font-extrabold tracking-tight text-white">
         {receivedText}
       </h4>
@@ -134,10 +130,7 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
                   <NicknameAvatar nickname={watchNickname} />
                 </div>
                 <div className="flex min-w-0 grow flex-col">
-                  <label
-                    htmlFor="suggestion-nickname"
-                    className="text-xs font-bold uppercase tracking-wider text-slate-300"
-                  >
+                  <label htmlFor="suggestion-nickname" className="text-xs font-bold text-slate-300">
                     {t('suggestions.form.nick')}
                   </label>
                   <input
@@ -156,7 +149,7 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="suggestion-type"
-                  className="mb-1 ml-4 text-xs font-bold uppercase tracking-wider text-slate-300"
+                  className="mb-1 ml-4 text-xs font-bold text-slate-300"
                 >
                   {t('suggestions.form.type')}
                 </label>
@@ -195,10 +188,7 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
             )}
 
             <div className="flex flex-col gap-2">
-              <label
-                htmlFor="suggestion-message"
-                className="ml-4 text-xs font-bold uppercase tracking-wider text-slate-300"
-              >
+              <label htmlFor="suggestion-message" className="ml-4 text-xs font-bold text-slate-300">
                 {t('suggestions.form.msg')}
               </label>
               <textarea
@@ -246,7 +236,7 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
             {formStatus === 'error' && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-red-300"
+                className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-300"
               >
                 {validationError ?? t('suggestions.form.error_msg')}
               </p>

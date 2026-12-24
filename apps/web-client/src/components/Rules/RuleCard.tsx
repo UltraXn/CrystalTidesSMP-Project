@@ -99,16 +99,16 @@ export const RuleCard: React.FC<Readonly<RuleCardProps>> = ({
 
   return (
     <article className="rule-row group">
-      <div className="relative flex flex-wrap items-start gap-x-6 gap-y-4 py-7 sm:flex-nowrap">
+      <div className="relative flex flex-wrap items-start gap-x-6 gap-y-3 py-5 sm:flex-nowrap sm:items-center">
         <span
           aria-hidden="true"
-          className={`w-16 shrink-0 text-4xl/none font-extrabold tabular-nums tracking-tighter transition-colors sm:text-5xl/none ${isExpanded ? 'text-(--accent)' : 'text-white/35 group-hover:text-white/60'}`}
+          className={`w-16 shrink-0 text-3xl/none font-extrabold tabular-nums tracking-tighter transition-colors ${isExpanded ? 'text-(--accent)' : 'text-white/35 group-hover:text-white/60'}`}
         >
           {String(rule.globalIndex).padStart(2, '0')}
         </span>
 
         <div className="min-w-0 flex-1 max-sm:basis-full">
-          <h3 className="text-balance text-xl/tight font-bold tracking-tight text-white sm:text-2xl/tight">
+          <h3 className="text-balance text-lg/tight font-bold tracking-tight text-white sm:text-xl/tight">
             <button
               type="button"
               aria-expanded={isExpanded}
@@ -119,10 +119,7 @@ export const RuleCard: React.FC<Readonly<RuleCardProps>> = ({
               {displayTitle}
             </button>
           </h3>
-          <p className="mt-2.5 max-w-[68ch] text-pretty text-base/relaxed text-gray-300">
-            {displayContent}
-          </p>
-          <p className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-medium text-gray-300">
+          <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-medium text-gray-300">
             <span className="flex items-center gap-2">
               <CategoryIcon category={categoryName} size={16} />
               {t(`rules.categories.${categoryName.toLowerCase()}`, categoryName)}
@@ -138,7 +135,7 @@ export const RuleCard: React.FC<Readonly<RuleCardProps>> = ({
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 max-sm:absolute max-sm:right-0 max-sm:top-5">
+        <div className="flex shrink-0 items-center gap-1 max-sm:absolute max-sm:right-0 max-sm:top-3">
           {isStaff && (
             <div className="relative z-10 flex">
               <button
@@ -180,6 +177,9 @@ export const RuleCard: React.FC<Readonly<RuleCardProps>> = ({
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
               className="overflow-hidden"
             >
+              <p className="sm:pl-22 max-w-[90ch] text-pretty pb-6 text-base/relaxed text-gray-200">
+                {displayContent}
+              </p>
               <RuleExpandedContent
                 examples={getRuleExamples(categoryName, rule.title, language)}
                 commands={getRuleCommands(categoryName)}

@@ -31,7 +31,7 @@ function RankRows({ currentRole, t }: Readonly<{ currentRole: Role; t: TFunction
         return (
           <li key={rank.levelNum} className="min-h-13 flex items-center gap-3 py-2">
             <span
-              className={`w-18 flex shrink-0 items-center gap-1.5 text-xs font-medium uppercase tabular-nums ${isTop ? 'text-(--accent)' : 'text-gray-300'}`}
+              className={`w-18 flex shrink-0 items-center gap-1.5 text-xs font-medium tabular-nums ${isTop ? 'text-(--accent)' : 'text-gray-300'}`}
             >
               {isTop && <Star className="size-3.5" aria-hidden="true" />}
               {isTop
@@ -120,7 +120,7 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
           className="size-12 shrink-0 object-contain sm:size-14"
         />
         <div className="min-w-0">
-          <p className="text-(--accent) mb-1 text-xs font-semibold uppercase tracking-wider">
+          <p className="text-(--accent) mb-1 text-sm font-semibold">
             {t('about.roles.custom_branch', 'Rama de Progresión Personalizada')}
           </p>
           <h3 className="text-balance text-3xl/tight font-extrabold tracking-tight text-white sm:text-4xl/tight">
@@ -150,7 +150,7 @@ export const AboutRolesDetailCard: React.FC<Readonly<AboutRolesDetailCardProps>>
 
       <div className="@2xl:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] mt-6 grid grid-cols-1 gap-10">
         <div className="min-w-0">
-          <h4 className="text-(--accent) text-xs font-semibold uppercase tracking-wider">
+          <h4 className="text-(--accent) text-sm font-semibold">
             {t('about.roles.radar_view', 'Vista de Radar')}
           </h4>
           <div className="h-68 mt-2 w-full min-w-0">

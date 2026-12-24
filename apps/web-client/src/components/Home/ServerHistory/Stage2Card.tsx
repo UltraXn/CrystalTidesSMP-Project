@@ -22,7 +22,7 @@ const memberConfig: MemberConfigItem[] = [
     role: 'Dev Lead & Infra',
   },
   {
-    name: 'Xurlito',
+    name: 'Churly',
     xEnd: '62.5%',
     color: '#00aeef',
     role: 'Diseño & Arte Lead',

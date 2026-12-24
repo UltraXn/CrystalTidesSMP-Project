@@ -258,8 +258,8 @@ describe('Contests', () => {
   );
 
   it.each([
-    ['active', 'end_date', 'Finaliza en:'],
-    ['soon', 'start_date', 'Comienza en:'],
+    ['active', 'end_date', 'Finaliza en'],
+    ['soon', 'start_date', 'Comienza en'],
   ])('counts down an %s contest only to its real date', async (status, dateField, label) => {
     const dateless = { ...finishedContest(), id: 1, title: 'Sin fecha', status };
     const dated = { ...dateless, id: 2, title: 'Con fecha', [dateField]: '2099-01-01T00:00:00Z' };

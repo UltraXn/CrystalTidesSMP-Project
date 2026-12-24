@@ -75,7 +75,7 @@ describe('HeroBackgroundCarousel', () => {
         expect.any(Array),
       );
       const img = container.querySelector('img');
-      expect(img).toHaveClass('motion-reduce:animate-none');
+      expect(img?.className).not.toMatch(/animate-/);
     } finally {
       Object.defineProperty(window, 'matchMedia', {
         writable: true,

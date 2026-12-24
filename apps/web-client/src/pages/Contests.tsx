@@ -102,9 +102,7 @@ const getEventDates = (event: ContestEvent, t: TFunction) => {
   const date = parseDate(isActive ? event.end_date : event.start_date);
   if (!date) return null;
   return {
-    label: isActive
-      ? t('contests.ends_in', 'Finaliza en:')
-      : t('contests.starts_in', 'Comienza en:'),
+    label: isActive ? t('contests.ends_in', 'Finaliza en') : t('contests.starts_in', 'Comienza en'),
     date,
   };
 };
@@ -138,37 +136,37 @@ const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
   return (
     <div className="flex w-full items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-4 py-2.5 font-mono text-sm tabular-nums text-white">
       <div className="flex flex-col items-center">
-        <span className="text-sm font-black leading-none">
+        <span className="text-sm font-bold leading-none">
           {String(timeLeft.days).padStart(2, '0')}
         </span>
-        <span className="mt-0.5 text-[10px] font-black uppercase text-slate-300">d</span>
+        <span className="mt-0.5 text-xs font-bold text-slate-300">d</span>
       </div>
-      <span className="animate-pulse font-black text-slate-400" aria-hidden="true">
+      <span className="font-bold text-slate-400" aria-hidden="true">
         :
       </span>
       <div className="flex flex-col items-center">
-        <span className="text-sm font-black leading-none">
+        <span className="text-sm font-bold leading-none">
           {String(timeLeft.hours).padStart(2, '0')}
         </span>
-        <span className="mt-0.5 text-[10px] font-black uppercase text-slate-300">h</span>
+        <span className="mt-0.5 text-xs font-bold text-slate-300">h</span>
       </div>
-      <span className="animate-pulse font-black text-slate-400" aria-hidden="true">
+      <span className="font-bold text-slate-400" aria-hidden="true">
         :
       </span>
       <div className="flex flex-col items-center">
-        <span className="text-sm font-black leading-none">
+        <span className="text-sm font-bold leading-none">
           {String(timeLeft.minutes).padStart(2, '0')}
         </span>
-        <span className="mt-0.5 text-[10px] font-black uppercase text-slate-300">m</span>
+        <span className="mt-0.5 text-xs font-bold text-slate-300">m</span>
       </div>
-      <span className="animate-pulse font-black text-slate-400" aria-hidden="true">
+      <span className="font-bold text-slate-400" aria-hidden="true">
         :
       </span>
       <div className="text-(--accent) flex flex-col items-center">
-        <span className="text-sm font-black leading-none">
+        <span className="text-sm font-bold leading-none">
           {String(timeLeft.seconds).padStart(2, '0')}
         </span>
-        <span className="text-(--accent) mt-0.5 text-[10px] font-black uppercase">s</span>
+        <span className="text-(--accent) mt-0.5 text-xs font-bold">s</span>
       </div>
     </div>
   );
@@ -177,11 +175,9 @@ const CountdownTimer = ({ targetDate }: { targetDate: Date }) => {
 const getStatusBadge = (status: ContestEvent['status'], label: string) => {
   return (
     <div
-      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-[11px] font-black uppercase tracking-widest ${STATUS_COLORS[status]}`}
+      className={`flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-bold ${STATUS_COLORS[status]}`}
     >
-      {status === 'active' && (
-        <CheckCircle size={14} aria-hidden="true" className="animate-pulse" />
-      )}
+      {status === 'active' && <CheckCircle size={14} aria-hidden="true" />}
       {status === 'soon' && (
         <Hourglass size={14} aria-hidden="true" className="animate-spin-slow" />
       )}
@@ -235,32 +231,23 @@ const ContestCard = ({
   const isActionDisabled = registering || isRegistered;
 
   return (
-    <article className="contest-card hover:shadow-(--accent)/20 hover:border-(--accent)/40 group relative flex min-w-0 flex-col gap-6 overflow-hidden rounded-3xl border border-white/15 bg-black/45 p-6 backdrop-blur-xl transition-colors duration-500 hover:-translate-y-2 hover:bg-white/5 hover:shadow-2xl sm:p-8">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-8 -right-8 rotate-12 text-[180px] text-white/5 transition-colors group-hover:scale-110 group-hover:text-white/10"
-      >
-        {cardIcon}
-      </div>
-
+    <article className="contest-card hover:border-(--accent)/40 group relative flex min-w-0 flex-col gap-6 overflow-hidden rounded-3xl border border-white/15 bg-black/45 p-6 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5 sm:p-8">
       <div className="flex items-start justify-between">{getStatusBadge(status, statusLabel)}</div>
 
       <div className="relative z-10 flex flex-col gap-4">
-        <div className="text-(--accent) flex size-14 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-3xl transition-transform group-hover:rotate-12 group-hover:scale-110">
+        <div className="text-(--accent) flex size-14 items-center justify-center rounded-2xl border border-white/15 bg-white/5 text-3xl">
           {cardIcon}
         </div>
-        <h3 className="group-hover:text-(--accent) text-balance text-2xl font-black text-white transition-colors">
+        <h3 className="group-hover:text-(--accent) text-balance text-2xl font-bold text-white transition-colors">
           {displayTitle}
         </h3>
-        <p className="line-clamp-3 text-pretty text-sm/relaxed font-medium italic text-slate-300">
-          "{displayDescription}"
+        <p className="line-clamp-3 text-pretty text-sm/relaxed font-medium text-slate-300">
+          {displayDescription}
         </p>
 
         {dates && (
           <div className="mt-2 flex flex-col gap-1.5">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-300">
-              {dates.label}
-            </span>
+            <span className="text-xs font-bold text-slate-300">{dates.label}</span>
             <CountdownTimer targetDate={dates.date} />
           </div>
         )}
@@ -271,18 +258,18 @@ const ContestCard = ({
           <button
             type="button"
             onClick={() => onOpenPodium(event)}
-            className="bg-linear-to-r focus-visible:outline-(--accent) flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-amber-500/35 from-amber-500/15 to-orange-500/15 py-3.5 text-sm font-black uppercase tracking-widest text-amber-200 transition-colors hover:scale-[1.02] hover:border-amber-400/60 hover:from-amber-500/25 hover:to-orange-500/25 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+            className="focus-visible:outline-(--accent) hover:border-(--accent) flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-white/25 py-3.5 text-sm font-bold text-white transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
           >
             <Trophy size={16} aria-hidden="true" />
-            <span>{t('contests.view_podium_clean', 'Ver Podio')}</span>
+            <span>{t('contests.view_podium_clean', 'Ver podio')}</span>
           </button>
         ) : (
           <button
             type="button"
-            className={`focus-visible:outline-(--accent) flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-black uppercase tracking-widest transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
+            className={`focus-visible:outline-(--accent) flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
               isActionDisabled
                 ? 'cursor-not-allowed border border-white/15 bg-white/10 text-slate-200 opacity-75'
-                : 'hover:bg-(--accent) cursor-pointer bg-white text-black shadow-xl shadow-black/50 hover:scale-105 active:scale-[0.96]'
+                : 'hover:bg-(--accent) cursor-pointer bg-white text-black active:scale-[0.96]'
             }`}
             onClick={() => !isRegistered && onRegister(id)}
             disabled={isActionDisabled}
@@ -307,7 +294,7 @@ const PodiumPlayer = ({ winner, size, imageClass, nameClass }: Readonly<PodiumPl
 
   if (!winner) {
     return (
-      <span className="w-full text-center text-xs font-semibold italic text-slate-300">
+      <span className="w-full text-center text-xs font-semibold text-slate-300">
         {t('contests.place_pending')}
       </span>
     );
@@ -321,9 +308,7 @@ const PodiumPlayer = ({ winner, size, imageClass, nameClass }: Readonly<PodiumPl
         decoding="async"
         className={`mb-2 object-contain filter ${imageClass}`}
       />
-      <span className={`w-full truncate text-center text-xs font-black ${nameClass}`}>
-        {winner}
-      </span>
+      <span className={`w-full truncate text-center text-xs font-bold ${nameClass}`}>{winner}</span>
     </>
   );
 };
@@ -337,9 +322,7 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string | null
         transition={{ delay: 0.1, type: 'spring', stiffness: 100 }}
         className="z-10 flex min-w-0 max-w-32 flex-1 flex-col items-center"
       >
-        {winner && (
-          <Crown size={24} aria-hidden="true" className="mb-1 animate-bounce text-amber-400" />
-        )}
+        {winner && <Crown size={24} aria-hidden="true" className="mb-1 text-amber-400" />}
         <PodiumPlayer
           winner={winner}
           size={150}
@@ -347,7 +330,7 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string | null
           nameClass="text-amber-300 sm:text-sm"
         />
         <div className="bg-linear-to-b mt-2 flex h-20 w-full items-center justify-center rounded-t-xl border border-b-0 border-amber-500/45 from-amber-500/20 to-amber-500/5 shadow-lg shadow-amber-500/5 sm:h-24">
-          <span className="text-2xl font-black tabular-nums text-amber-400 sm:text-3xl">1</span>
+          <span className="text-2xl font-bold tabular-nums text-amber-400 sm:text-3xl">1</span>
         </div>
       </motion.div>
     );
@@ -368,7 +351,7 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string | null
           nameClass="text-slate-200"
         />
         <div className="bg-linear-to-b mt-2 flex h-14 w-full items-center justify-center rounded-t-xl border border-b-0 border-slate-400/45 from-slate-400/20 to-slate-400/5 shadow-lg sm:h-16">
-          <span className="text-xl font-black tabular-nums text-slate-300 sm:text-2xl">2</span>
+          <span className="text-xl font-bold tabular-nums text-slate-300 sm:text-2xl">2</span>
         </div>
       </motion.div>
     );
@@ -388,7 +371,7 @@ const PodiumStep = ({ place, winner }: { place: 1 | 2 | 3; winner: string | null
         nameClass="text-orange-300"
       />
       <div className="bg-linear-to-b mt-2 flex h-12 w-full items-center justify-center rounded-t-xl border border-b-0 border-orange-500/45 from-orange-600/20 to-orange-600/5 shadow-lg">
-        <span className="text-lg font-black tabular-nums text-orange-400 sm:text-xl">3</span>
+        <span className="text-lg font-bold tabular-nums text-orange-400 sm:text-xl">3</span>
       </div>
     </motion.div>
   );
@@ -434,7 +417,7 @@ const PodiumModal = ({ event, onClose }: Readonly<PodiumModalProps>) => {
           aria-label={t('common.close', 'Cerrar')}
           type="button"
           onClick={onClose}
-          className="focus-visible:outline-(--accent) absolute right-4 top-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-xl text-white transition-colors hover:rotate-90 hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] sm:right-6 sm:top-6"
+          className="focus-visible:outline-(--accent) absolute right-4 top-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-xl text-white transition-colors hover:bg-white hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] sm:right-6 sm:top-6"
         >
           <X aria-hidden="true" />
         </button>
@@ -442,11 +425,11 @@ const PodiumModal = ({ event, onClose }: Readonly<PodiumModalProps>) => {
         <div className="px-6 text-center">
           <h2
             id="podium-modal-title"
-            className="text-balance text-2xl font-black uppercase tracking-tighter text-white sm:text-3xl"
+            className="text-balance text-2xl font-bold text-white sm:text-3xl"
           >
             {displayTitle}
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-pretty text-xs italic text-slate-300 sm:text-sm">
+          <p className="mx-auto mt-2 max-w-md text-pretty text-xs text-slate-300 sm:text-sm">
             {winners.some(Boolean) ? t('contests.podium_congrats') : t('contests.results_pending')}
           </p>
         </div>
@@ -498,7 +481,7 @@ const ContestGrid = ({
         <span className="mb-4 text-xl font-extrabold tracking-tight text-gray-100">
           {t('contests.no_events')}
         </span>
-        <Hourglass aria-hidden="true" className="animate-pulse text-4xl text-slate-400" />
+        <Hourglass aria-hidden="true" className="text-4xl text-slate-400" />
       </div>
     );
   }
@@ -698,7 +681,7 @@ export default function Contests({ embedded = false }: Readonly<{ embedded?: boo
           </div>
         )}
 
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-6">
           <ContestGrid
             isLoading={isLoading}
             isError={isLoadingError}

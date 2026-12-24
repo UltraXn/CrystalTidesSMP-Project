@@ -109,7 +109,7 @@ export default function StaffShowcase({
               href={recruitment.link || '#'}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-8 py-3 font-bold text-emerald-400 no-underline transition-colors hover:scale-105 hover:bg-emerald-500/20"
+              className="inline-flex items-center gap-3 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-8 py-3 font-bold text-emerald-400 no-underline transition-colors hover:bg-emerald-500/20"
             >
               <Briefcase size={18} /> {t('staff.hiring_title', '¿Quieres unirte?')} -{' '}
               {t('staff.hiring_action', '¡Estamos buscando staff!')}
@@ -122,7 +122,7 @@ export default function StaffShowcase({
       <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {staff.map((member) => {
           const status = statusOf(onlineStaff, member.mc_nickname ?? member.name);
-          const isMcOnlineForMember = statusOf(onlineStaff, member.name)?.mc === 'online';
+          const isMcOnlineForMember = status?.mc === 'online';
 
           return (
             <StaffCard

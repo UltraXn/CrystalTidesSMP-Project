@@ -15,7 +15,7 @@ import {
 const STAFF_MEMBERS = {
   KILLUBY: 'KillubysmaliVT',
   NEROFERNO: 'Neroferno ultranix',
-  XURLITO: 'Xurlito',
+  XURLITO: 'Churly',
   JAPA: 'JAPA325',
 } as const;
 

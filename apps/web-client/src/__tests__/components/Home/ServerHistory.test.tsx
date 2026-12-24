@@ -102,7 +102,7 @@ describe('ServerHistory', () => {
     fireEvent.click(within(panel).getByRole('button'));
 
     const dialog = await screen.findByRole('dialog', { name: /Creación del staff/ });
-    const member = within(dialog).getByRole('button', { name: /Xurlito/ });
+    const member = within(dialog).getByRole('button', { name: /Churly/ });
     fireEvent.click(member);
     expect(member).toHaveAttribute('aria-pressed', 'true');
 

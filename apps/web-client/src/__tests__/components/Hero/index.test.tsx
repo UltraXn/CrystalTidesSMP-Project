@@ -29,7 +29,7 @@ describe('Hero (index)', () => {
   it('renders brand title, server ip, launcher link and online players status', () => {
     renderWithProviders(<Hero mockIsOnline={true} mockPlayerCount={42} mockSlides={[]} />);
 
-    expect(screen.getByText('BIENVENIDO A')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /CrystalTides\s*SMP/ })).toBeInTheDocument();
     expect(screen.getByText('mc.crystaltidessmp.net')).toBeInTheDocument();
     expect(screen.getByText(/42 Jugadores Online/i)).toBeInTheDocument();
 
@@ -57,7 +57,13 @@ describe('Hero (index)', () => {
   it('renders offline status correctly when mockIsOnline is false', () => {
     renderWithProviders(<Hero mockIsOnline={false} mockPlayerCount={0} mockSlides={[]} />);
 
-    expect(screen.getByText(/offline/i)).toBeInTheDocument();
+    expect(screen.getByText(/desconectado/i)).toBeInTheDocument();
+  });
+
+  it('opens the instructions from the main button', async () => {
+    renderWithProviders(<Hero mockIsOnline mockPlayerCount={5} mockSlides={[]} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Cómo jugar' }));
+    expect(await screen.findByText('Cómo unirte a CrystalTides SMP')).toBeInTheDocument();
   });
 
   it('renders external and internal navigation links', () => {
@@ -66,7 +72,9 @@ describe('Hero (index)', () => {
     const kofiLink = screen.getByRole('link', { name: /ko-fi/i });
     expect(kofiLink).toHaveAttribute('href', 'https://ko-fi.com/ultraxn');
 
-    const donorsLink = screen.getByRole('link', { name: /donadores/i });
-    expect(donorsLink).toHaveAttribute('href', '/donors');
+    expect(screen.getByRole('link', { name: 'Discord' })).toHaveAttribute(
+      'href',
+      'https://discord.com/invite/TDmwYNnvyT',
+    );
   });
 });

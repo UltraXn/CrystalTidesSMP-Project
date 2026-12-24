@@ -18,7 +18,6 @@ import { m as motion, AnimatePresence } from 'framer-motion';
 
 import { useTranslation } from 'react-i18next';
 import { useActivePath } from '../../hooks/useActivePath';
-import '../../styles/layout/navbar.css';
 
 export default function Navbar() {
   const { t, i18n } = useTranslation();
@@ -95,25 +94,14 @@ export default function Navbar() {
               aria-label={t('navbar.aria_home', 'CrystalTides SMP Inicio')}
               className="group flex min-h-10 items-center gap-2 md:gap-3"
             >
-              <div className="logo-animate-idle relative">
-                <img
-                  src="/images/ui/logo.webp"
-                  alt="CrystalTides Logo"
-                  className="relative z-10 size-8 object-contain transition-transform duration-200 group-hover:rotate-6 group-hover:scale-110 group-active:scale-95 md:size-9"
-                />
-                {/* Glow */}
-                <div
-                  aria-hidden="true"
-                  className="bg-(--accent)/30 absolute inset-0 z-0 animate-pulse rounded-full blur-xl"
-                />
-              </div>
-              <span className="min-[69rem]:max-[80rem]:flex-col min-[69rem]:max-[80rem]:items-start min-[69rem]:max-[80rem]:leading-none min-[69rem]:max-[76rem]:text-xs min-[76rem]:max-[80rem]:text-sm min-[80rem]:max-[90rem]:text-base max-[25rem]:text-xs relative flex items-center text-sm font-black uppercase tracking-tight sm:text-lg md:text-xl">
-                <span
-                  className={`brand-text-shimmer inline-block ${user ? 'max-[23rem]:hidden' : ''}`}
-                >
-                  CrystalTides
-                </span>
-                <span className="min-[69rem]:max-[80rem]:ml-0 min-[69rem]:max-[80rem]:text-[10px] ml-1.5 text-xs text-gray-300 max-md:hidden">
+              <img
+                src="/images/ui/logo.webp"
+                alt="CrystalTides Logo"
+                className="size-8 object-contain md:size-9"
+              />
+              <span className="min-[69rem]:max-[80rem]:flex-col min-[69rem]:max-[80rem]:items-start min-[69rem]:max-[80rem]:leading-none min-[69rem]:max-[76rem]:text-xs min-[76rem]:max-[80rem]:text-sm min-[80rem]:max-[90rem]:text-base max-[25rem]:text-xs relative flex items-center text-sm font-extrabold tracking-tight sm:text-lg md:text-xl">
+                <span className={user ? 'max-[23rem]:hidden' : undefined}>CrystalTides</span>
+                <span className="min-[69rem]:max-[80rem]:ml-0 min-[69rem]:max-[80rem]:text-[10px] ml-1.5 text-xs font-bold text-gray-300 max-md:hidden">
                   SMP
                 </span>
               </span>
@@ -129,47 +117,47 @@ export default function Navbar() {
               {[
                 {
                   to: '/launcher',
-                  label: t('navbar.launcher', 'LAUNCHER'),
+                  label: t('navbar.launcher', 'Launcher'),
                   prefetch: () => import('../../pages/LauncherPage'),
                 },
                 {
                   to: '/rules',
-                  label: t('navbar.rules', 'REGLAS'),
+                  label: t('navbar.rules', 'Reglas'),
                   prefetch: () => import('../../pages/Rules'),
                 },
                 {
                   to: '/donors',
-                  label: t('navbar.donors', 'DONADORES'),
+                  label: t('navbar.donors', 'Donadores'),
                   prefetch: () => import('../../pages/Donors'),
                 },
                 {
                   to: '/news',
-                  label: t('navbar.news', 'NOTICIAS'),
+                  label: t('navbar.news', 'Noticias'),
                   prefetch: () => import('../../pages/Blog'),
                 },
                 {
                   to: '/suggestions',
-                  label: t('navbar.suggestions', 'SUGERENCIAS'),
+                  label: t('navbar.suggestions', 'Sugerencias'),
                   prefetch: () => import('../../pages/Suggestions'),
                 },
                 {
                   to: '/forum',
-                  label: t('navbar.forum', 'FORO'),
+                  label: t('navbar.forum', 'Foro'),
                   prefetch: () => import('../../pages/Forum'),
                 },
                 {
                   to: '/wiki',
-                  label: t('navbar.wiki', 'GUÍA'),
+                  label: t('navbar.wiki', 'Guía'),
                   prefetch: () => import('../../pages/Wiki'),
                 },
                 {
                   to: '/support',
-                  label: t('navbar.support', 'SOPORTE'),
+                  label: t('navbar.support', 'Soporte'),
                   prefetch: () => import('../../pages/Support'),
                 },
                 {
                   to: '/map',
-                  label: t('navbar.map', 'MAPA'),
+                  label: t('navbar.map', 'Mapa'),
                   prefetch: () => import('../../pages/Map'),
                 },
               ].map((link) => {
@@ -180,7 +168,7 @@ export default function Navbar() {
                     to={link.to}
                     onMouseEnter={link.prefetch}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`min-[76rem]:px-1.5 min-[76rem]:text-[11px] min-[90rem]:px-2 inline-flex min-h-10 items-center whitespace-nowrap px-1 py-2 text-[10px] font-bold uppercase tracking-[0.04em] transition-colors ${isActive ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
+                    className={`min-[76rem]:px-2 min-[90rem]:px-2.5 min-[90rem]:text-sm inline-flex min-h-10 items-center whitespace-nowrap px-1.5 py-2 text-[13px] font-semibold transition-colors ${isActive ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
                   >
                     {link.label}
                   </Link>
@@ -198,7 +186,7 @@ export default function Navbar() {
                 onClick={() => changeLanguage('es')}
                 aria-label={t('common.change_language_es', 'Cambiar idioma a Español')}
                 aria-pressed={i18n.resolvedLanguage === 'es'}
-                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'es' ? 'bg-(--accent) shadow-(--accent)/20 text-black shadow-lg' : 'text-gray-300 hover:text-white'}`}
+                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'es' ? 'bg-(--accent) text-black' : 'text-gray-300 hover:text-white'}`}
               >
                 <img
                   src="/images/flags/es.svg"
@@ -212,7 +200,7 @@ export default function Navbar() {
                 onClick={() => changeLanguage('en')}
                 aria-label={t('common.change_language_en', 'Change language to English')}
                 aria-pressed={i18n.resolvedLanguage === 'en'}
-                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'en' ? 'bg-(--accent) shadow-(--accent)/20 text-black shadow-lg' : 'text-gray-300 hover:text-white'}`}
+                className={`flex min-h-10 min-w-10 items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-black transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'en' ? 'bg-(--accent) text-black' : 'text-gray-300 hover:text-white'}`}
               >
                 <img
                   src="/images/flags/us.svg"
@@ -232,7 +220,7 @@ export default function Navbar() {
                       to="/admin"
                       title={t('account.admin_panel', 'Panel Admin')}
                       aria-label={t('account.admin_panel', 'Panel Admin')}
-                      className="group relative flex size-9 items-center justify-center rounded-xl border border-teal-500/30 bg-teal-500/10 text-teal-400 shadow-lg shadow-teal-500/10 transition-colors hover:border-teal-400 hover:bg-teal-500/20 hover:text-white active:scale-95"
+                      className="group relative flex size-9 items-center justify-center rounded-xl border border-teal-500/30 bg-teal-500/10 text-teal-400 transition-colors hover:border-teal-400 hover:bg-teal-500/20 hover:text-white active:scale-95"
                     >
                       <Shield size={18} />
                       <span className="sr-only">{t('account.admin_panel', 'Panel Admin')}</span>
@@ -253,13 +241,13 @@ export default function Navbar() {
                 <div className="hidden items-center gap-2 sm:flex">
                   <Link
                     to="/login"
-                    className="min-[69rem]:max-[90rem]:px-2.5 min-[90rem]:px-6 inline-flex min-h-10 items-center px-4 py-2 text-xs font-black uppercase tracking-widest text-gray-200 transition-colors hover:text-white"
+                    className="min-[69rem]:max-[90rem]:px-2.5 min-[90rem]:px-6 inline-flex min-h-10 items-center px-4 py-2 text-sm font-semibold text-gray-200 transition-colors hover:text-white"
                   >
                     {t('navbar.login')}
                   </Link>
                   <Link
                     to="/register"
-                    className="hover:bg-(--accent) min-[69rem]:max-[90rem]:px-4 min-[90rem]:px-6 inline-flex min-h-10 items-center rounded-xl bg-white px-5 py-2 text-xs font-black uppercase tracking-widest text-black shadow-xl transition-[background-color,color,transform] duration-200 hover:scale-[1.03] active:scale-[0.96]"
+                    className="hover:bg-(--accent) min-[69rem]:max-[90rem]:px-4 min-[90rem]:px-6 inline-flex min-h-10 items-center rounded-xl bg-white px-5 py-2 text-sm font-bold text-black transition-[background-color,transform] duration-200 active:scale-[0.96]"
                   >
                     {t('navbar.register')}
                   </Link>
@@ -321,13 +309,13 @@ function UserDropdownMenu({
         aria-label={t('navbar.user_menu_aria', 'Menú de perfil de usuario')}
         aria-expanded={dropdownOpen}
         aria-haspopup="menu"
-        className="bg-(--accent) shadow-(--accent)/20 group flex min-h-10 cursor-pointer items-center gap-3 rounded-xl px-4 py-2 shadow-lg transition-[filter,transform] hover:brightness-110 active:scale-[0.96] max-sm:px-2"
+        className="bg-(--accent) group flex min-h-10 cursor-pointer items-center gap-3 rounded-xl px-4 py-2 transition-[filter,transform] hover:brightness-110 active:scale-[0.96] max-sm:px-2"
         onClick={() => setDropdownOpen((prev) => !prev)}
       >
         <div className="size-6 overflow-hidden rounded-lg border border-black/15">
           <img src={avatarUrl} alt="Avatar" className="size-full object-cover" />
         </div>
-        <span className="max-w-30 min-[69rem]:max-[90rem]:hidden truncate text-[11px] font-black uppercase tracking-widest text-black max-md:hidden">
+        <span className="max-w-30 min-[69rem]:max-[90rem]:hidden truncate text-sm font-bold text-black max-md:hidden">
           {user.user_metadata?.minecraft_nick || user.user_metadata?.username || 'User'}
         </span>
       </button>
@@ -344,7 +332,7 @@ function UserDropdownMenu({
             transition={{ type: 'spring', duration: 0.3, bounce: 0 }}
           >
             <div className="mb-2 border-b border-white/10 p-4">
-              <p className="mb-1 text-[11px] font-black uppercase leading-none tracking-widest text-gray-300">
+              <p className="mb-1 text-xs font-medium leading-none text-gray-300">
                 {t('navbar.logged_in_as', 'Conectado como')}
               </p>
               <p className="truncate text-sm font-black text-white">{user.email}</p>

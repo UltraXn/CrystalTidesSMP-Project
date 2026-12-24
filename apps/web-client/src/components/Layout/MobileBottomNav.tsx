@@ -92,7 +92,7 @@ export default function MobileBottomNav() {
               <Link
                 to="/status"
                 aria-label={t('navbar.aria_server_status', 'Ver estado del servidor')}
-                className="bg-(--accent) animate-pulse-slow flex size-14 items-center justify-center rounded-full border-4 border-[#0a0a0a] text-black shadow-[0_0_20px_var(--accent-color)] transition-transform active:scale-[0.96]"
+                className="bg-(--accent) flex size-14 items-center justify-center rounded-full border-4 border-[#0a0a0a] text-black transition-transform active:scale-[0.96]"
               >
                 <Gamepad2 size={24} aria-hidden="true" />
               </Link>
@@ -102,7 +102,7 @@ export default function MobileBottomNav() {
               <button
                 type="button"
                 onClick={toggleSidebar}
-                className="text-(--accent) absolute top-12 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/85 px-3 py-2 text-[10px] font-black uppercase tracking-widest backdrop-blur-md active:scale-[0.96]"
+                className="text-(--accent) absolute top-12 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-white/25 bg-black/85 px-3 py-2 text-[11px] font-semibold backdrop-blur-md active:scale-[0.96]"
               >
                 {t('navbar.account_menu', 'Cuenta')}
               </button>
@@ -135,9 +135,7 @@ export default function MobileBottomNav() {
             className={`flex min-h-11 w-16 flex-col items-center justify-center gap-1 rounded-xl py-2 transition-[color,transform] active:scale-[0.96] ${isMenuOpen ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
           >
             <Menu size={20} aria-hidden="true" />
-            <span className="mt-1 text-[10px] font-black uppercase tracking-widest">
-              {t('navbar.menu_short', 'Menú')}
-            </span>
+            <span className="mt-1 text-[11px] font-semibold">{t('navbar.menu_short', 'Menú')}</span>
           </button>
         </div>
       </nav>
@@ -168,7 +166,7 @@ function NavLink({
       className={`flex min-h-11 w-16 flex-col items-center justify-center gap-1 rounded-xl py-2 transition-[color,transform] active:scale-[0.96] ${active ? 'text-(--accent)' : 'text-gray-300 hover:text-white'}`}
     >
       {icon}
-      <span className="mt-1 text-[10px] font-black uppercase tracking-widest">{label}</span>
+      <span className="mt-1 text-[11px] font-semibold">{label}</span>
     </Link>
   );
 }
@@ -244,7 +242,7 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
         <div className="flex h-20 items-center justify-between border-b border-white/10 px-6 sm:px-8">
           <div className="flex items-center gap-3">
             <img src="/images/ui/logo.webp" alt="Logo" className="size-8 object-contain" />
-            <span className="text-xl font-black uppercase tracking-tighter text-white">
+            <span className="text-xl font-extrabold tracking-tight text-white">
               Crystal<span className="text-(--accent)">Tides</span>
             </span>
           </div>
@@ -283,7 +281,7 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
                 ref={addToRefs}
               >
                 <span
-                  className={`text-lg font-black uppercase tracking-widest sm:text-xl ${link.highlight ? 'text-(--accent)' : 'text-white'}`}
+                  className={`text-lg font-bold sm:text-xl ${link.highlight ? 'text-(--accent)' : 'text-white'}`}
                 >
                   {link.label}
                 </span>
@@ -299,7 +297,7 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
                 aria-pressed={i18n.resolvedLanguage === 'es'}
                 type="button"
                 onClick={() => i18n.changeLanguage('es')}
-                className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl py-2.5 text-xs font-black tracking-widest transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'es' ? 'bg-white text-black shadow-xl ring-2 ring-white/20' : 'text-gray-200 hover:text-white'}`}
+                className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl py-2.5 text-sm font-bold transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'es' ? 'bg-white text-black shadow-xl ring-2 ring-white/20' : 'text-gray-200 hover:text-white'}`}
               >
                 <img
                   src="/images/flags/es.svg"
@@ -307,14 +305,14 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
                   aria-hidden="true"
                   className="h-auto w-5 rounded-sm"
                 />
-                <span>ESPAÑOL</span>
+                <span>Español</span>
               </button>
               <button
                 aria-label={t('common.change_language_en', 'Change language to English')}
                 aria-pressed={i18n.resolvedLanguage === 'en'}
                 type="button"
                 onClick={() => i18n.changeLanguage('en')}
-                className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl py-2.5 text-xs font-black tracking-widest transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'en' ? 'bg-white text-black shadow-xl ring-2 ring-white/20' : 'text-gray-200 hover:text-white'}`}
+                className={`flex min-h-11 flex-1 items-center justify-center gap-2.5 rounded-xl py-2.5 text-sm font-bold transition-[background-color,color,transform] active:scale-[0.96] ${i18n.resolvedLanguage === 'en' ? 'bg-white text-black shadow-xl ring-2 ring-white/20' : 'text-gray-200 hover:text-white'}`}
               >
                 <img
                   src="/images/flags/us.svg"
@@ -322,7 +320,7 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
                   aria-hidden="true"
                   className="h-auto w-5 rounded-sm"
                 />
-                <span>ENGLISH</span>
+                <span>English</span>
               </button>
             </div>
 
@@ -330,14 +328,14 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
               <div className="grid grid-cols-2 gap-3">
                 <Link
                   to="/login"
-                  className="flex min-h-11 items-center justify-center rounded-2xl border border-white/25 bg-white/5 py-3 text-center text-xs font-black uppercase tracking-widest text-white transition-[background-color,transform] active:scale-[0.96]"
+                  className="flex min-h-11 items-center justify-center rounded-2xl border border-white/25 bg-white/5 py-3 text-center text-sm font-bold text-white transition-[background-color,transform] active:scale-[0.96]"
                   onClick={onClose}
                 >
                   {t('navbar.login')}
                 </Link>
                 <Link
                   to="/register"
-                  className="flex min-h-11 items-center justify-center rounded-2xl bg-white py-3 text-center text-xs font-black uppercase tracking-widest text-black shadow-[0_10px_30px_rgba(255,255,255,0.1)] transition-[background-color,transform] active:scale-[0.96]"
+                  className="flex min-h-11 items-center justify-center rounded-2xl bg-white py-3 text-center text-sm font-bold text-black transition-[background-color,transform] active:scale-[0.96]"
                   onClick={onClose}
                 >
                   {t('navbar.register')}
@@ -346,8 +344,8 @@ function MenuOverlay({ isOpen, onClose }: Readonly<{ isOpen: boolean; onClose: (
             )}
 
             <div className="pb-4 pt-2 text-center">
-              <p className="text-[11px] font-black uppercase italic tracking-[0.22em] text-gray-300">
-                {t('navbar.tagline', 'CRYSTALTIDES SMP — EXPLORA EL ABISMO')}
+              <p className="text-sm text-gray-300">
+                {t('navbar.tagline', 'CrystalTides SMP, explora el abismo')}
               </p>
             </div>
           </div>

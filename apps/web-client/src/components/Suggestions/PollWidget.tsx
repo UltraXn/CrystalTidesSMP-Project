@@ -25,7 +25,7 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
     return (
       <div className="flex flex-col items-center justify-center gap-6 rounded-[2.5rem] border border-white/15 bg-white/5 p-8 text-center sm:p-12">
         <AlertTriangle size={48} aria-hidden="true" className="text-amber-300/75" />
-        <p className="max-w-50 text-pretty text-sm/relaxed font-bold uppercase tracking-widest text-slate-300">
+        <p className="max-w-50 text-pretty text-sm/relaxed font-bold text-slate-300">
           {t('suggestions.no_active_poll')}
         </p>
       </div>
@@ -35,13 +35,10 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
   return (
     <div className="flex min-w-0 flex-col gap-8 rounded-[2.5rem] border border-white/15 bg-white/5 p-6 backdrop-blur-xl sm:p-8 md:p-10">
       <div>
-        <div className="text-(--accent) mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-[0.18em]">
-          <span aria-hidden="true" className="bg-(--accent) size-1.5 animate-pulse rounded-full" />
+        <div className="text-(--accent) mb-4 flex items-center gap-2 text-xs font-bold">
           {poll.title}
         </div>
-        <h4 className="text-balance text-2xl/tight font-black uppercase tracking-tight text-white">
-          {poll.question}
-        </h4>
+        <h4 className="text-balance text-2xl/tight font-bold text-white">{poll.question}</h4>
       </div>
 
       <div className="flex flex-col gap-4">
@@ -62,14 +59,12 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
             >
               <div
                 aria-hidden="true"
-                className="bg-linear-to-r absolute inset-y-0 left-0 from-cyan-500/35 via-blue-500/25 to-indigo-500/35 transition-[width] duration-700 ease-out"
+                className="bg-(--accent)/25 absolute inset-y-0 left-0 transition-[width] duration-700 ease-out"
                 style={{ width: widthStyle }}
               />
 
               <div className="pointer-events-none relative z-10 flex min-h-14 items-center justify-between gap-3 px-5 py-3 sm:px-6">
-                <span
-                  className={`text-pretty text-sm font-black uppercase tracking-wider transition-colors ${labelClass}`}
-                >
+                <span className={`text-pretty text-sm font-bold transition-colors ${labelClass}`}>
                   {option.label}
                 </span>
                 {voted && (
@@ -84,7 +79,7 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
       </div>
 
       <div className="flex flex-col gap-4 border-t border-white/10 pt-6">
-        <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-bold uppercase tabular-nums tracking-wider text-slate-300">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-2 text-xs font-bold tabular-nums text-slate-300">
           <span>
             {t('suggestions.total_votes', {
               count: poll.totalVotes,
@@ -99,7 +94,7 @@ export default function PollWidget({ poll, isLoading, voted, onVote }: Readonly<
           </span>
         </div>
         {voted && (
-          <output className="block text-center text-xs font-black uppercase tracking-widest text-emerald-400">
+          <output className="block text-center text-xs font-bold text-emerald-400">
             {t('suggestions.thanks_vote')}
           </output>
         )}

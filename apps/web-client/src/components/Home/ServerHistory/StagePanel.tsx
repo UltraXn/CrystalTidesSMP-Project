@@ -63,7 +63,7 @@ export function StagePanel({
       <div className="max-w-360 xl:px-30 min-[69rem]:pb-16 relative mx-auto flex h-svh flex-col justify-end px-4 pb-28 sm:px-8">
         <div
           aria-hidden="true"
-          className="min-[69rem]:right-28 min-[69rem]:top-[44%] min-[69rem]:size-[min(36rem,72svh)] min-[69rem]:-translate-y-1/2 pointer-events-none absolute max-sm:inset-x-0 max-sm:top-20 max-sm:mx-auto max-sm:size-72 sm:right-24 sm:top-20 sm:size-96 [@media(max-height:42rem)]:max-sm:size-40"
+          className="min-[69rem]:right-36 min-[69rem]:top-[44%] min-[69rem]:size-[min(36rem,72svh)] min-[69rem]:-translate-y-1/2 pointer-events-none absolute max-sm:inset-x-0 max-sm:top-20 max-sm:mx-auto max-sm:size-72 sm:right-24 sm:top-20 sm:size-96 xl:right-56 [@media(max-height:42rem)]:max-sm:size-40"
         >
           {showModel && <StageModel stageId={stage.id} />}
         </div>

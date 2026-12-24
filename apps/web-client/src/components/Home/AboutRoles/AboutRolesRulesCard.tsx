@@ -57,10 +57,10 @@ export const AboutRolesRulesCard: React.FC<Readonly<AboutRolesRulesCardProps>> =
 
       <div className="min-w-0">
         <div className="bg-(--surface-medium) rounded-3xl border border-white/15 p-5 sm:p-6">
-          <p className="text-(--accent) text-xs font-semibold uppercase tracking-wider">
+          <p className="text-(--accent) text-sm font-semibold">
             {t('about.roles.rules.top_honor', 'Top #1')}
           </p>
-          <h4 className="text-(--accent) mt-2 text-balance text-3xl/tight font-extrabold italic tracking-tight sm:text-4xl/tight">
+          <h4 className="text-(--accent) mt-2 text-balance text-3xl/tight font-extrabold tracking-tight sm:text-4xl/tight">
             {t(`about.roles.branch.${currentRole.id}.topTitle`, currentRole.rules.topTitle)}
           </h4>
           <p className="mt-3 flex items-start gap-2 text-pretty text-sm/relaxed text-gray-300">

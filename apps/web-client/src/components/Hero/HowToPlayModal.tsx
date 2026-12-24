@@ -60,20 +60,20 @@ export default function HowToPlayModal({
       </button>
 
       <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#89d9d1]/30 bg-[#89d9d1]/10 px-3 py-1 text-[11px] font-black uppercase tracking-widest text-[#89d9d1]">
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#89d9d1]/30 bg-[#89d9d1]/10 px-3 py-1 text-xs font-bold text-[#89d9d1]">
           <Sparkles size={12} />
           {t('how_to_play.badge', 'Minecraft Java Edition 1.21+')}
         </span>
         <h2
           id="how-to-play-title"
-          className="mt-3 text-2xl font-black tracking-tight text-white sm:text-3xl"
+          className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl"
         >
           {t('how_to_play.title', 'Cómo unirte a CrystalTides SMP')}
         </h2>
         <p className="mt-1 text-sm text-gray-400">
           {t(
             'how_to_play.subtitle',
-            'Exclusivo para Minecraft Java Edition 1.21+ en PC (Windows, macOS y Linux). Sigue estos 3 pasos:',
+            'Se juega con Minecraft Java 1.21+ en PC y los mods del servidor. Sigue estos 3 pasos:',
           )}
         </p>
       </div>
@@ -81,18 +81,18 @@ export default function HowToPlayModal({
       <ol className="space-y-4">
         <li className="bg-white/3 rounded-2xl border border-white/10 p-4">
           <div className="flex items-start gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#89d9d1]/15 font-black text-[#89d9d1]">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#89d9d1]/15 font-bold text-[#89d9d1]">
               1
             </div>
             <div className="flex-1">
-              <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-white">
                 <Download size={15} className="text-[#89d9d1]" />
-                {t('how_to_play.step1_title', 'Abre Minecraft Java 1.21+ o usa el Launcher')}
+                {t('how_to_play.step1_title', 'Instala los mods con el Launcher')}
               </h3>
               <p className="mt-1 text-xs/relaxed text-gray-400">
                 {t(
                   'how_to_play.step1_desc',
-                  'Puedes entrar con tu cliente Java 1.21+ oficial, o usar nuestro Launcher Oficial en 1-Click para tener Sodium, Iris, Simple Voice Chat y texturas 3D preconfigurados.',
+                  'El servidor usa mods y sin ellos no podrás entrar. Nuestro Launcher oficial instala Java, NeoForge y todos los mods al darle a Jugar.',
                 )}
               </p>
               <Link
@@ -101,7 +101,7 @@ export default function HowToPlayModal({
                 className="mt-3 inline-flex items-center gap-2 rounded-xl border border-[#89d9d1]/40 bg-[#89d9d1]/15 px-3.5 py-2 text-xs font-bold text-[#89d9d1] no-underline transition-colors hover:bg-[#89d9d1]/25"
               >
                 <Download size={14} />
-                {t('how_to_play.download_launcher', 'Ir al Launcher Oficial 1-Click')}
+                {t('how_to_play.download_launcher', 'Ir al Launcher oficial')}
               </Link>
             </div>
           </div>
@@ -109,30 +109,30 @@ export default function HowToPlayModal({
 
         <li className="bg-white/3 rounded-2xl border border-white/10 p-4">
           <div className="flex items-start gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#89d9d1]/15 font-black text-[#89d9d1]">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#89d9d1]/15 font-bold text-[#89d9d1]">
               2
             </div>
             <div className="flex-1">
-              <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-white">
                 <Server size={15} className="text-[#89d9d1]" />
-                {t('how_to_play.step2_title', 'Agrega la IP del servidor en Multijugador')}
+                {t('how_to_play.step2_title', 'Entra al servidor')}
               </h3>
               <p className="mt-1 text-xs/relaxed text-gray-400">
                 {t(
                   'how_to_play.step2_desc',
-                  'Ve a Multijugador → Añadir Servidor y pega la dirección oficial:',
+                  'El Launcher deja CrystalTides en tu lista de Multijugador. Si no lo ves, añádelo con esta dirección:',
                 )}
               </p>
-              <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-[#89d9d1]/30 bg-black/50 px-3.5 py-2.5">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#89d9d1]/30 bg-black/50 px-3.5 py-2.5">
                 <code className="font-mono text-sm font-bold text-white">{serverIp}</code>
                 <button
                   type="button"
                   aria-live="polite"
                   onClick={() => void copy(serverIp)}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#89d9d1] px-3 py-1.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-[#72cac2]"
+                  className="inline-flex min-h-10 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#89d9d1] px-3 py-1.5 text-xs font-bold text-black transition-colors hover:bg-[#72cac2]"
                 >
                   {copied ? <Check size={14} /> : <Copy size={14} />}
-                  {copied ? t('hero.copied', '¡COPIADO!') : t('hero.copy_ip', 'COPIAR IP')}
+                  {copied ? t('hero.copied', 'Copiada') : t('hero.copy_ip', 'Copiar IP')}
                 </button>
                 {failed && (
                   <span role="alert" className="text-sm text-rose-200">
@@ -146,11 +146,11 @@ export default function HowToPlayModal({
 
         <li className="bg-white/3 rounded-2xl border border-white/10 p-4">
           <div className="flex items-start gap-3">
-            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#5865F2]/20 font-black text-[#8ea1e1]">
+            <div className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#5865F2]/20 font-bold text-[#8ea1e1]">
               3
             </div>
             <div className="flex-1">
-              <h3 className="flex items-center gap-2 text-sm font-black uppercase tracking-wider text-white">
+              <h3 className="flex items-center gap-2 text-sm font-bold text-white">
                 <MessageSquare size={15} className="text-[#8ea1e1]" />
                 {t('how_to_play.step3_title', 'Únete a nuestra comunidad de Discord')}
               </h3>
@@ -164,7 +164,7 @@ export default function HowToPlayModal({
                 href={DISCORD_INVITE}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#5865F2] px-4 py-2 text-xs font-black uppercase tracking-wider text-white no-underline transition-colors hover:bg-[#4752c4]"
+                className="mt-3 inline-flex items-center gap-2 rounded-xl bg-[#5865F2] px-4 py-2 text-xs font-bold text-white no-underline transition-colors hover:bg-[#4752c4]"
               >
                 {t('how_to_play.join_discord', 'Unirse al Discord Oficial')}
               </a>

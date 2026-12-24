@@ -35,7 +35,7 @@ export default function Vote() {
               className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#89d9d1] px-3 py-1.5 text-xs font-black uppercase tracking-wider text-black transition-colors hover:bg-[#72cac2]"
             >
               {copied ? <Check size={14} /> : <Copy size={14} />}
-              {copied ? t('hero.copied', '¡COPIADO!') : t('hero.copy_ip', 'COPIAR IP')}
+              {copied ? t('hero.copied', 'Copiada') : t('hero.copy_ip', 'Copiar IP')}
             </button>
             {failed && (
               <span role="alert" className="text-sm text-rose-200">

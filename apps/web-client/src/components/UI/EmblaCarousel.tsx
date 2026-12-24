@@ -156,7 +156,7 @@ const EmblaCarousel = (props: Readonly<EmblaCarouselProps>) => {
                     {donor.name}
                   </h3>
                   <div className="flex flex-wrap justify-center gap-1.5">{donor.rank}</div>
-                  <p className="line-clamp-5 text-sm/relaxed font-medium italic text-gray-200">
+                  <p className="line-clamp-5 text-sm/relaxed font-medium text-gray-200">
                     "{donor.description}"
                   </p>
                 </div>

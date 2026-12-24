@@ -26,7 +26,7 @@ export const StaffDiscordBanner: React.FC<Readonly<StaffDiscordBannerProps>> = (
       className="mt-20 grid grid-cols-1 gap-12 border-t border-white/10 pt-16 text-left lg:grid-cols-2 lg:gap-6"
     >
       <div className="min-w-0 lg:pr-10">
-        <p className="text-(--accent) text-xs font-semibold uppercase tracking-wider">
+        <p className="text-(--accent) text-sm font-semibold">
           {t('staff.discord_eyebrow', 'Comunidad oficial de Discord')}
         </p>
         <h3 className="[&_em]:text-(--accent) mt-4 text-balance text-4xl/tight font-extrabold tracking-tight text-white sm:text-[50px]/[1.05]">
@@ -40,10 +40,6 @@ export const StaffDiscordBanner: React.FC<Readonly<StaffDiscordBannerProps>> = (
             'staff.discord_banner_desc',
             'Forma parte del servidor de Discord de CrystalTides SMP: conversa en vivo con el staff, revisa notas de parches, solicita soporte técnico y comparte tus creaciones artísticas.',
           )}
-        </p>
-        <p className="mt-5 flex items-center gap-2.5 text-[13px] font-semibold text-white">
-          <span aria-hidden="true" className="size-2 rounded-full bg-emerald-500" />
-          {t('staff.discord_active_badge', 'Comunidad Activa & Soporte 24/7')}
         </p>
         <a
           href="https://discord.com/invite/TDmwYNnvyT"
@@ -95,8 +91,8 @@ export const StaffDiscordBanner: React.FC<Readonly<StaffDiscordBannerProps>> = (
 
         <div className="bg-(--surface-medium) mt-5 rounded-3xl border border-white/15 p-5 sm:p-6">
           <p className="text-(--accent) text-[15px] font-semibold">#{activeChannel.name}</p>
-          <p className="mt-2 text-pretty text-xl/snug font-medium italic text-white sm:text-2xl/snug">
-            &quot;{t(`staff.discord_channel_desc.${activeChannelIdx}`, activeChannel.desc)}&quot;
+          <p className="mt-2 text-pretty text-xl/snug font-medium text-white sm:text-2xl/snug">
+            {t(`staff.discord_channel_desc.${activeChannelIdx}`, activeChannel.desc)}
           </p>
         </div>
       </div>

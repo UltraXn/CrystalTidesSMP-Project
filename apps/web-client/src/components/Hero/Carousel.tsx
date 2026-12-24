@@ -67,7 +67,7 @@ const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarou
                 src={slide.image}
                 alt=""
                 aria-hidden="true"
-                className="animate-slow-zoom absolute inset-0 size-full object-cover motion-reduce:animate-none"
+                className="absolute inset-0 size-full object-cover"
                 fetchPriority={index === 0 ? 'high' : 'low'}
                 loading={index === 0 ? 'eager' : 'lazy'}
                 decoding="async"
@@ -93,7 +93,7 @@ const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarou
                   {slide.buttonText && (
                     <a
                       href={slide.link ?? '#'}
-                      className="bg-(--accent) inline-flex min-h-11 items-center justify-center rounded-xl px-8 py-4 font-bold text-black transition-[background-color,color,transform] duration-200 hover:scale-[1.03] active:scale-[0.96]"
+                      className="bg-(--accent) inline-flex min-h-11 items-center justify-center rounded-xl px-8 py-4 font-bold text-black transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.96]"
                     >
                       {slide.buttonText}
                     </a>

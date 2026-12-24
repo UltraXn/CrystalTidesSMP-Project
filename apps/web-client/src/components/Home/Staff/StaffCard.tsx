@@ -95,7 +95,7 @@ export const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
         />
       ) : (
         <span
-          className="mb-4 rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-widest"
+          className="mb-4 rounded-full border px-3 py-1 text-xs font-bold"
           style={{
             color: member.color,
             backgroundColor: `${member.color}10`,
