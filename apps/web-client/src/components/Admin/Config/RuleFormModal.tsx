@@ -1,4 +1,4 @@
-import { Plus, Edit2, X, Save } from 'lucide-react';
+import { X, Save } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Rule } from '../../../hooks/useAdminData';
 import { useAdminDialog } from '../useAdminDialog';
@@ -42,7 +42,7 @@ export function RuleFormModal({
       tabIndex={-1}
       aria-modal="true"
       aria-labelledby="rules-editor-dialog-title"
-      className="z-1000 fixed inset-0 flex size-full items-center justify-center border-none bg-transparent p-4"
+      className="z-10000 fixed inset-0 flex size-full items-center justify-center border-none bg-transparent p-4"
       style={{ overscrollBehavior: 'contain' }}
       onCancel={(e) => {
         e.preventDefault();
@@ -70,10 +70,9 @@ export function RuleFormModal({
         style={{
           position: 'relative',
           zIndex: 1,
-          background: 'rgba(20, 20, 25, 0.96)',
-          backdropFilter: 'blur(20px)',
+          background: '#101215',
           border: '1px solid rgba(255, 255, 255, 0.14)',
-          borderRadius: '24px',
+          borderRadius: '22px',
           padding: '2rem',
           width: '100%',
           maxWidth: '800px',
@@ -95,7 +94,7 @@ export function RuleFormModal({
             style={{
               margin: 0,
               fontSize: '1.2rem',
-              fontWeight: 800,
+              fontWeight: 700,
               color: '#fff',
               display: 'flex',
               alignItems: 'center',
@@ -103,31 +102,16 @@ export function RuleFormModal({
             }}
           >
             {editingRule ? (
-              <>
-                <Edit2 size={18} aria-hidden="true" /> {t('admin.settings.rules.edit_title')}
-              </>
+              <>{t('admin.settings.rules.edit_title')}</>
             ) : (
-              <>
-                <Plus size={18} aria-hidden="true" /> {t('admin.settings.rules.new_title')}
-              </>
+              <>{t('admin.settings.rules.new_title')}</>
             )}
           </h4>
           <button
             aria-label={t('common.close', 'Cerrar ventana')}
             type="button"
             onClick={onCancel}
-            style={{
-              background: 'rgba(255,255,255,0.06)',
-              border: '1px solid rgba(255,255,255,0.12)',
-              borderRadius: '10px',
-              minWidth: '40px',
-              minHeight: '40px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'rgba(255,255,255,0.78)',
-              cursor: 'pointer',
-            }}
+            className="btn-close-mini"
           >
             <X size={20} aria-hidden="true" />
           </button>

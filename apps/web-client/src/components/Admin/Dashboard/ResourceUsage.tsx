@@ -15,18 +15,15 @@ interface ResourceMeterProps<T> {
   label: string;
   reading: Reading<T>;
   show: (value: T) => { percent: number; text: ReactNode };
-  fill: string;
-  glow: string;
 }
 
-function ResourceMeter<T>({
-  icon,
-  label,
-  reading,
-  show,
-  fill,
-  glow,
-}: Readonly<ResourceMeterProps<T>>) {
+const getLoadColor = (percent: number) => {
+  if (percent >= 90) return '#f87171';
+  if (percent >= 75) return '#fbbf24';
+  return 'var(--accent)';
+};
+
+function ResourceMeter<T>({ icon, label, reading, show }: Readonly<ResourceMeterProps<T>>) {
   const { t } = useTranslation();
   const measured = reading.state === 'ready' ? show(reading.value) : null;
 
@@ -57,7 +54,7 @@ function ResourceMeter<T>({
         {measured ? (
           <span
             style={{
-              fontWeight: '800',
+              fontWeight: '700',
               color: '#fff',
               fontSize: '1.1rem',
               wordBreak: 'break-all',
@@ -89,7 +86,7 @@ function ResourceMeter<T>({
           aria-valuemax={100}
           style={{
             width: '100%',
-            height: '12px',
+            height: '8px',
             background: 'rgba(255,255,255,0.05)',
             borderRadius: '12px',
             overflow: 'hidden',
@@ -100,10 +97,9 @@ function ResourceMeter<T>({
             style={{
               width: `${Math.min(measured.percent, 100)}%`,
               height: '100%',
-              background: fill,
-              transition: 'width 1s ease-out',
+              background: getLoadColor(measured.percent),
+              transition: 'width 0.25s ease-out',
               borderRadius: '12px',
-              boxShadow: `0 0 10px ${glow}`,
             }}
           ></div>
         </div>
@@ -119,9 +115,8 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
     <div
       style={{
         background: 'rgba(10, 10, 15, 0.6)',
-        backdropFilter: 'blur(20px)',
         border: '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: '24px',
+        borderRadius: '18px',
         padding: '1.5rem',
         height: '100%',
         display: 'flex',
@@ -144,7 +139,7 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
             alignItems: 'center',
             gap: '12px',
             fontSize: '1.1rem',
-            fontWeight: '800',
+            fontWeight: '700',
             color: '#fff',
           }}
         >
@@ -168,8 +163,6 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
               color: 'rgba(255,255,255,0.72)',
               fontSize: '0.75rem',
               fontWeight: '600',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
             }}
           >
             {t('admin.dashboard.resources.updated_now')}
@@ -191,8 +184,6 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
           label={t('admin.dashboard.resources.cpu')}
           reading={cpu}
           show={(percent) => ({ percent, text: `${percent}%` })}
-          fill="linear-gradient(90deg, #f87171, #ef4444)"
-          glow="rgba(239, 68, 68, 0.3)"
         />
         <ResourceMeter
           icon={<MemoryStick aria-hidden="true" />}
@@ -207,8 +198,6 @@ export default function ResourceUsage({ cpu, memory }: Readonly<ResourceUsagePro
               </>
             ),
           })}
-          fill="linear-gradient(90deg, #60a5fa, #3b82f6)"
-          glow="rgba(59, 130, 246, 0.3)"
         />
       </div>
     </div>

@@ -1,6 +1,6 @@
 import { Trash2, Square, History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../../UI/Loader';
+import { LoadingRegion, TableBones } from '../../Skeletons/SkeletonBlocks';
 import { formatDate } from '../../../utils/date';
 import { Poll } from './types';
 
@@ -33,12 +33,9 @@ export default function PollHistoryTable({
       </div>
 
       {loading ? (
-        <div style={{ padding: '4rem 0' }}>
-          <Loader
-            text={t('admin.polls.loading_history')}
-            style={{ height: 'auto', minHeight: '150px' }}
-          />
-        </div>
+        <LoadingRegion label={t('admin.polls.loading_history')}>
+          <TableBones />
+        </LoadingRegion>
       ) : (
         <div
           className="admin-table-container"
@@ -62,7 +59,7 @@ export default function PollHistoryTable({
               {Array.isArray(polls) &&
                 polls.map((poll) => (
                   <tr key={poll.id}>
-                    <td style={{ fontWeight: '800', color: '#fff', fontSize: '1.05rem' }}>
+                    <td style={{ fontWeight: '700', color: '#fff', fontSize: '1.05rem' }}>
                       {poll.title}
                     </td>
                     <td
@@ -75,7 +72,7 @@ export default function PollHistoryTable({
                       {poll.created_at ? formatDate(poll.created_at) : '-'}
                     </td>
                     <td style={{ fontVariantNumeric: 'tabular-nums' }}>
-                      <span style={{ fontWeight: '900', color: 'var(--accent)' }}>
+                      <span style={{ fontWeight: '700', color: 'var(--accent)' }}>
                         {poll.totalVotes}
                       </span>
                       <span
@@ -83,7 +80,6 @@ export default function PollHistoryTable({
                           fontSize: '0.8rem',
                           color: 'rgba(255,255,255,0.74)',
                           marginLeft: '6px',
-                          textTransform: 'uppercase',
                         }}
                       >
                         {t('admin.polls.votes')}
@@ -178,7 +174,7 @@ export default function PollHistoryTable({
                   display: 'flex',
                   alignItems: 'center',
                   color: 'rgba(255,255,255,0.4)',
-                  fontWeight: '800',
+                  fontWeight: '700',
                   fontVariantNumeric: 'tabular-nums',
                 }}
               >

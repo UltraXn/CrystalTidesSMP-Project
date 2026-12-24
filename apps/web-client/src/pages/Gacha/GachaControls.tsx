@@ -1,56 +1,82 @@
-import React from 'react';
-import { GachaTier, TIER_CLASS_MAP } from './types';
-import { GachaBalanceBadge } from './GachaBalanceBadge';
-import { GachaSpinButton } from './GachaSpinButton';
+import type { ReactNode, Ref } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ACTION_OUTLINE, ACTION_PRIMARY } from '../../components/Layout/pageStyles';
+import { calculateRollCost, formatCost } from './gachaGameUtils';
 
 interface GachaControlsProps {
+  cost: number;
+  balance: number;
   isOpening: boolean;
-  selectedTier: GachaTier;
-  killuBalance: number;
-  rollGacha: (qty: number) => void;
-  formatCost: (num: number) => string;
-  hasFreeRoll?: boolean;
+  canSkip: boolean;
+  /** True when no spin is possible whatever the balance (locked machine, unlinked account). */
+  isBlocked: boolean;
+  hasFreeRoll: boolean;
+  onSpin: (qty: number) => void;
+  onSkip: () => void;
+  spinButtonRef?: Ref<HTMLButtonElement>;
+  /** Why the player cannot spin, or what went wrong. */
+  notice?: ReactNode;
 }
 
-export const GachaControls: React.FC<Readonly<GachaControlsProps>> = ({
-  isOpening,
-  selectedTier,
-  killuBalance,
-  rollGacha,
-  formatCost,
-  hasFreeRoll = false,
-}) => {
-  const cost1 = hasFreeRoll ? 0 : selectedTier.cost;
-  const cost10 = hasFreeRoll ? selectedTier.cost * 9 : selectedTier.cost * 10;
+const BUTTON = 'min-h-16! flex-1 flex-col gap-0.5! py-2!';
 
-  const canAfford1 = killuBalance >= cost1 || selectedTier.id === 'ultra';
-  const canAfford10 = killuBalance >= cost10 || selectedTier.id === 'ultra';
+export function GachaControls({
+  cost,
+  balance,
+  isOpening,
+  canSkip,
+  isBlocked,
+  hasFreeRoll,
+  onSpin,
+  onSkip,
+  spinButtonRef,
+  notice,
+}: Readonly<GachaControlsProps>) {
+  const { t } = useTranslation();
+  const costOf = (qty: number) => calculateRollCost(cost, qty, { hasFreeRoll });
+  const isDisabled = (qty: number) => isOpening || isBlocked || balance < costOf(qty);
+  const priceLabel = (qty: number) =>
+    costOf(qty) === 0 ? t('gacha.free') : `${formatCost(costOf(qty))} KC`;
 
   return (
-    <div className={`slot-controls ${TIER_CLASS_MAP[selectedTier.id] ?? ''}`} id="gacha_controls">
-      <GachaBalanceBadge killuBalance={killuBalance} />
-
-      <div className="flex w-full gap-3">
-        <GachaSpinButton
-          id="gacha_spin1"
-          isOpening={isOpening}
-          canAfford={canAfford1}
-          multiplier={1}
-          cost={cost1}
-          formatCost={formatCost}
-          onClick={() => rollGacha(1)}
-        />
-        <GachaSpinButton
-          id="gacha_spin10"
-          isOpening={isOpening}
-          canAfford={canAfford10}
-          multiplier={10}
-          cost={cost10}
-          formatCost={formatCost}
-          onClick={() => rollGacha(10)}
-          className="spin-btn-10"
-        />
+    <div>
+      <div className="flex gap-3">
+        <button
+          ref={spinButtonRef}
+          type="button"
+          aria-busy={isOpening}
+          disabled={isDisabled(1)}
+          onClick={() => onSpin(1)}
+          className={`${ACTION_PRIMARY} ${BUTTON}`}
+        >
+          {isOpening ? (
+            t('gacha.spinning')
+          ) : (
+            <>
+              {t('gacha.spin')}
+              {!isBlocked && <span className="text-xs tabular-nums">{priceLabel(1)}</span>}
+            </>
+          )}
+        </button>
+        {canSkip ? (
+          <button type="button" onClick={onSkip} className={`${ACTION_OUTLINE} ${BUTTON}`}>
+            {t('gacha.skip')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={isDisabled(10)}
+            onClick={() => onSpin(10)}
+            className={`${ACTION_OUTLINE} ${BUTTON}`}
+          >
+            {t('gacha.spin_ten')}
+            {!isBlocked && <span className="text-xs tabular-nums">{priceLabel(10)}</span>}
+          </button>
+        )}
+      </div>
+      <div role="status" className="mt-3 min-h-6 text-sm text-gray-200">
+        {notice}
       </div>
     </div>
   );
-};
+}

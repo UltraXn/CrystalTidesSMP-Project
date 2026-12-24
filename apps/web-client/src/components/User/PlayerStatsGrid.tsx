@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { Trophy } from 'lucide-react';
-import Loader from '../UI/Loader';
+import { RadarSkeleton } from '../Skeletons/SkeletonBlocks';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
@@ -56,23 +56,13 @@ const parseMoney = (moneyStr: string): number => {
 
 function renderRadarContent(loading: boolean, stats: PlayerStats | null, t: TFunction) {
   if (loading) {
-    return (
-      <div className="py-12">
-        <Loader text={t('profile.loading_stats')} />
-      </div>
-    );
+    return <RadarSkeleton />;
   }
 
   if (stats) {
     return (
       <div className="min-h-[220px] w-full">
-        <Suspense
-          fallback={
-            <div className="flex h-full items-center justify-center">
-              <Loader />
-            </div>
-          }
-        >
+        <Suspense fallback={<RadarSkeleton />}>
           <PlaystyleRadar
             stats={{
               blocksPlaced: stats.blocks_placed,
@@ -124,7 +114,9 @@ export default function PlayerStatsGrid({
         <div className="flex flex-col items-center">{renderRadarContent(loading, stats, t)}</div>
       ) : (
         <div className="rounded-2xl border border-dashed border-white/15 bg-black/25 px-6 py-12 text-center">
-          <div className="mb-2 text-2xl opacity-60" aria-hidden="true">🔒</div>
+          <div className="mb-2 text-2xl opacity-60" aria-hidden="true">
+            🔒
+          </div>
           <p className="text-xs font-bold text-gray-300">
             {t('profile.private_stats', 'Este usuario mantiene su estilo de juego en privado.')}
           </p>

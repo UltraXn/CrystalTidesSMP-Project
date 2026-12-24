@@ -15,7 +15,7 @@ import {
 const STAFF_MEMBERS = {
   KILLUBY: 'KillubysmaliVT',
   NEROFERNO: 'Neroferno ultranix',
-  XURLITO: 'Xurlito',
+  XURLITO: 'Churly',
   JAPA: 'JAPA325',
 } as const;
 
@@ -123,12 +123,42 @@ const STAFF_RAY_STYLES: Record<string, StaffRayStyle> = {
   },
 };
 
-const STATIC_STAFF_CARD_ANCHORS: Record<string, THREE.Vector3> = {
-  [STAFF_MEMBERS.KILLUBY]: new THREE.Vector3(-2.1, -1.05, 0.1),
-  [STAFF_MEMBERS.NEROFERNO]: new THREE.Vector3(-0.7, -1.05, 0.1),
-  [STAFF_MEMBERS.XURLITO]: new THREE.Vector3(0.7, -1.05, 0.1),
-  [STAFF_MEMBERS.JAPA]: new THREE.Vector3(2.1, -1.05, 0.1),
+// The heads float around the beacon in the same order as the member cards (2 x 2).
+const STAFF_HEADS: Record<string, { skin: string; position: THREE.Vector3 }> = {
+  [STAFF_MEMBERS.KILLUBY]: {
+    skin: '/skins/killu.png',
+    position: new THREE.Vector3(-1.35, 0.85, 0.1),
+  },
+  [STAFF_MEMBERS.NEROFERNO]: {
+    skin: 'https://minotar.net/skin/344af588-8a7e-4053-9f03-92d68d96b86c',
+    position: new THREE.Vector3(1.35, 0.85, 0.1),
+  },
+  [STAFF_MEMBERS.XURLITO]: {
+    skin: '/skins/churly.png',
+    position: new THREE.Vector3(-1.35, -0.95, 0.1),
+  },
+  [STAFF_MEMBERS.JAPA]: {
+    skin: 'https://minotar.net/skin/JAPA325',
+    position: new THREE.Vector3(1.35, -0.95, 0.1),
+  },
 };
+
+const HEAD_SIZE = 0.56;
+const STAR_POSITION = new THREE.Vector3(0, -0.05, 0.1);
+/** Seconds that each lit member keeps their colour on the beam. */
+const BEAM_COLOR_TURN = 1.6;
+
+/** Top-left pixel of each head face on a 64 x 64 skin, in the face order of BoxGeometry. */
+const HEAD_FACES = [
+  [16, 8],
+  [0, 8],
+  [8, 0],
+  [16, 0],
+  [8, 8],
+  [24, 8],
+] as const;
+/** The hat layer is the same layout, 32 pixels to the right. */
+const HAT_OFFSET = 32;
 
 const TEXTURE_PATHS = {
   NETHERITE: '/images/items/Block_of_Netherite_JE1_BE1.webp',
@@ -146,7 +176,9 @@ const TEXTURE_PATHS = {
 const SPARK_PALETTE_HEX = ['#00637c', '#7c3aed', '#00aeef', '#10b981', '#ffffff'] as const;
 const EXP_SPARK_COUNT = 120;
 const LIGHTNING_SEGMENTS = 64;
-const SPARKS_PER_CONTACT = 32;
+const SPARKS_PER_CONTACT = 12;
+/** Canvas height, in pixels, the particle sizes were drawn for. */
+const PARTICLE_REFERENCE_HEIGHT = 520;
 const EMPTY_MEMBERS: string[] = [];
 const SHAKE_DURATION = 0.9;
 
@@ -155,6 +187,7 @@ interface Minecraft3DAltarCanvasProps {
   accentColor?: string;
   activeStaffColor?: string | null;
   linkedMembersList?: string[];
+  hoveredMember?: string | null;
   dragActiveMember?: string | null;
   cursorPos?: { x: number; y: number } | null;
 }
@@ -205,6 +238,14 @@ interface BeaconStageElements {
   expPoints: THREE.Points;
   expVelArr: THREE.Vector3[];
   staff3DRaysDict: Record<string, RayEntry>;
+  staffHeads: StaffHead[];
+}
+
+interface StaffHead {
+  name: string;
+  group: THREE.Group;
+  material: THREE.MeshBasicMaterial;
+  baseY: number;
 }
 
 interface RenderContext {
@@ -215,6 +256,7 @@ interface RenderContext {
   accentColor: string;
   activeStaffColorRef: React.RefObject<string | null>;
   linkedMembersRef: React.RefObject<string[]>;
+  hoveredMemberRef: React.RefObject<string | null>;
   dragActiveMemberRef: React.RefObject<string | null>;
   cursorPosRef: React.RefObject<{ x: number; y: number } | null>;
   flareTimerRef: React.RefObject<number>;
@@ -638,7 +680,7 @@ function createArcMaterial(
     blendSrc: THREE.SrcAlphaFactor,
     blendDst: THREE.OneFactor,
     blendEquation: THREE.AddEquation,
-    blendSrcAlpha: THREE.ZeroFactor,
+    blendSrcAlpha: THREE.OneFactor,
     blendDstAlpha: THREE.OneFactor,
     blendEquationAlpha: THREE.AddEquation,
   });
@@ -674,7 +716,7 @@ function createContactParticles(
       blendSrc: THREE.SrcAlphaFactor,
       blendDst: THREE.OneFactor,
       blendEquation: THREE.AddEquation,
-      blendSrcAlpha: THREE.ZeroFactor,
+      blendSrcAlpha: THREE.OneFactor,
       blendDstAlpha: THREE.OneFactor,
       blendEquationAlpha: THREE.AddEquation,
     }),
@@ -697,7 +739,7 @@ function createContactFlare(glowTexture: THREE.Texture, color: THREE.Color): THR
       blendSrc: THREE.SrcAlphaFactor,
       blendDst: THREE.OneFactor,
       blendEquation: THREE.AddEquation,
-      blendSrcAlpha: THREE.ZeroFactor,
+      blendSrcAlpha: THREE.OneFactor,
       blendDstAlpha: THREE.OneFactor,
       blendEquationAlpha: THREE.AddEquation,
     }),
@@ -763,6 +805,75 @@ function createLightningRayEntry(
     wasActive: false,
     wasDragging: false,
   };
+}
+
+function createHeadGeometry(size: number, xOffset: number): THREE.BoxGeometry {
+  const geometry = new THREE.BoxGeometry(size, size, size);
+  const uv = geometry.attributes.uv;
+  HEAD_FACES.forEach(([x, y], face) => {
+    const left = (x + xOffset) / 64;
+    const right = left + 8 / 64;
+    const top = 1 - y / 64;
+    const bottom = top - 8 / 64;
+    uv.setXY(face * 4, left, top);
+    uv.setXY(face * 4 + 1, right, top);
+    uv.setXY(face * 4 + 2, left, bottom);
+    uv.setXY(face * 4 + 3, right, bottom);
+  });
+  return geometry;
+}
+
+function createStaffHeads(mainGroup: THREE.Group, textureLoader: THREE.TextureLoader): StaffHead[] {
+  const faceGeometry = createHeadGeometry(HEAD_SIZE, 0);
+  const hatGeometry = createHeadGeometry(HEAD_SIZE * 1.1, HAT_OFFSET);
+
+  return STAFF_RAY_NAMES.map((name) => {
+    const { skin, position } = STAFF_HEADS[name];
+    const texture = textureLoader.load(skin);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.magFilter = THREE.NearestFilter;
+    texture.minFilter = THREE.NearestFilter;
+
+    const material = new THREE.MeshBasicMaterial({ map: texture, alphaTest: 0.5 });
+    const group = new THREE.Group();
+    group.add(new THREE.Mesh(faceGeometry, material), new THREE.Mesh(hatGeometry, material));
+    group.position.copy(position);
+    mainGroup.add(group);
+    return { name, group, material, baseY: position.y };
+  });
+}
+
+function getHeadBrightness(isLinked: boolean, isHovered: boolean): number {
+  if (isLinked) return 1;
+  return isHovered ? 0.75 : 0.3;
+}
+
+/** Dim until their member is linked; they always look towards the beacon. */
+function updateStaffHeads(heads: StaffHead[], ctx: RenderContext, elapsedTime: number): void {
+  heads.forEach(({ name, group, material, baseY }, index) => {
+    const isLinked = ctx.linkedMembersRef.current.includes(name);
+    const isHovered = ctx.hoveredMemberRef.current === name;
+    const brightness = THREE.MathUtils.lerp(
+      material.color.r,
+      getHeadBrightness(isLinked, isHovered),
+      0.12,
+    );
+    material.color.setScalar(brightness);
+
+    const scale = isLinked || isHovered ? 1.14 : 1;
+    group.scale.setScalar(THREE.MathUtils.lerp(group.scale.x, scale, 0.12));
+    group.position.y = baseY + Math.sin(elapsedTime * 1.3 + index * 1.7) * 0.05;
+    group.rotation.y =
+      -Math.sign(group.position.x) * 0.5 + Math.sin(elapsedTime * 0.7 + index) * 0.12;
+    group.rotation.x = Math.sign(baseY) * 0.18;
+  });
+}
+
+/** The beam takes turns with the colours of the linked members. */
+function getLinkedBeamColor(linkedMembers: string[], elapsedTime: number): string | null {
+  if (linkedMembers.length === 0) return null;
+  const turn = Math.floor(elapsedTime / BEAM_COLOR_TURN) % linkedMembers.length;
+  return STAFF_COLOR_PALETTES[linkedMembers[turn]]?.secondary ?? null;
 }
 
 function setupBeaconStage(
@@ -833,6 +944,7 @@ function setupBeaconStage(
     expPoints,
     expVelArr,
     staff3DRaysDict,
+    staffHeads: createStaffHeads(mainGroup, textureLoader),
   };
 }
 
@@ -1135,7 +1247,7 @@ function updateContactFlares(rayEntry: RayEntry, elapsedTime: number): void {
 
 function advanceRayProgress(rayEntry: RayEntry, delta: number): void {
   const prevReach = rayEntry.reach;
-  // Progressive ray shoot animation: travels from card to star in ~0.75 seconds
+  // Progressive ray shoot animation: travels from head to star in ~0.75 seconds
   rayEntry.reach = Math.min(1.0, rayEntry.reach + delta * 1.35);
   if (prevReach < 0.98 && rayEntry.reach >= 0.98) {
     rayEntry.impactTimer = 0.6;
@@ -1148,7 +1260,7 @@ function updateRayReach(
   isDragging: boolean,
   delta: number,
 ): void {
-  // Fresh button activation: reset reach to 0 so it shoots from card to star
+  // Fresh button activation: reset reach to 0 so it shoots from head to star
   if (isActive && !rayEntry.wasActive) {
     rayEntry.reach = isDragging ? 1.0 : 0.0;
     rayEntry.impactTimer = 0.0;
@@ -1186,10 +1298,7 @@ function updateSingleLightningRay(
   isFullyLinked: boolean,
   delta: number,
   elapsedTime: number,
-  reusables: {
-    rayVec: THREE.Vector3;
-    defaultAnchor: THREE.Vector3;
-  },
+  reusables: { rayVec: THREE.Vector3 },
 ): void {
   const isLinked = ctx.linkedMembersRef.current.includes(name);
   const isDragging = ctx.dragActiveMemberRef.current === name;
@@ -1207,7 +1316,8 @@ function updateSingleLightningRay(
   // While fading out, keep the last endpoints so the arc dies where it was.
   if (isActive) {
     resolveTargetPos(ctx, uniforms.uStart.value, isDragging, reusables.rayVec);
-    uniforms.uEnd.value.copy(STATIC_STAFF_CARD_ANCHORS[name] || reusables.defaultAnchor);
+    // The ray leaves from the side of the head that faces the star.
+    uniforms.uEnd.value.copy(STAFF_HEADS[name].position).lerp(STAR_POSITION, 0.2);
   }
   if (!rayEntry.group.visible) return;
 
@@ -1219,7 +1329,7 @@ function updateSingleLightningRay(
 function updateBeaconBeamAnimation(
   beacon: BeaconStageElements,
   delta: number,
-  isFullyLinked: boolean,
+  linkedCount: number,
   isFlaring: boolean,
   dragActiveMember: string | null,
 ): void {
@@ -1230,12 +1340,13 @@ function updateBeaconBeamAnimation(
   let targetCoreOpacity = 0;
   let targetAuraOpacity = 0;
 
-  if (isFullyLinked) {
-    targetCoreOpacity = 0.95;
-    targetAuraOpacity = 0.6;
-  } else if (isFlaring || dragActiveMember) {
+  if (isFlaring || dragActiveMember) {
     targetCoreOpacity = 0.85;
     targetAuraOpacity = 0.5;
+  } else if (linkedCount > 0) {
+    // Each member adds strength to the beam
+    targetCoreOpacity = 0.15 + linkedCount * 0.2;
+    targetAuraOpacity = 0.2 + linkedCount * 0.1;
   }
 
   const coreMat = beacon.activeBeamCoreMesh.material as THREE.MeshBasicMaterial;
@@ -1249,11 +1360,12 @@ function resolveBeaconTargetColorHex(
   flaringColor: string | null,
   dragActiveMember: string | null,
   activeStaffColor: string | null,
+  linkedColor: string | null,
   accentColor: string,
 ): string {
   if (isFlaring && flaringColor) return flaringColor;
   if (dragActiveMember && activeStaffColor) return activeStaffColor;
-  return accentColor;
+  return linkedColor ?? accentColor;
 }
 
 export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasProps>> = ({
@@ -1261,12 +1373,14 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
   accentColor = '#89d9d1',
   activeStaffColor = null,
   linkedMembersList = EMPTY_MEMBERS,
+  hoveredMember = null,
   dragActiveMember = null,
   cursorPos = null,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const activeStaffColorRef = useRef<string | null>(activeStaffColor);
   const linkedMembersRef = useRef<string[]>(linkedMembersList);
+  const hoveredMemberRef = useRef<string | null>(hoveredMember);
   const dragActiveMemberRef = useRef<string | null>(dragActiveMember);
   const cursorPosRef = useRef<{ x: number; y: number } | null>(cursorPos);
   const prevLinkedMembersRef = useRef<string[]>([]);
@@ -1278,7 +1392,8 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
 
   useEffect(() => {
     activeStaffColorRef.current = activeStaffColor;
-  }, [activeStaffColor]);
+    hoveredMemberRef.current = hoveredMember;
+  }, [activeStaffColor, hoveredMember]);
 
   useEffect(() => {
     const prevList = prevLinkedMembersRef.current;
@@ -1286,7 +1401,7 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
       const prevSet = new Set(prevList);
       const newlyLinked = linkedMembersList.find((m) => !prevSet.has(m));
       if (newlyLinked && STAFF_COLOR_PALETTES[newlyLinked]) {
-        flaringColorRef.current = STAFF_COLOR_PALETTES[newlyLinked].primary;
+        flaringColorRef.current = STAFF_COLOR_PALETTES[newlyLinked].secondary;
         flareTimerRef.current = 2.5;
       }
     }
@@ -1343,7 +1458,15 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
       );
       renderer.compile?.(scene, camera);
     } else if (stageId === 2) {
-      beaconElements = setupBeaconStage(mainGroup, textureLoader, stageColor, pixelRatio, renderer);
+      const particleScale =
+        pixelRatio * Math.min(1, container.clientHeight / PARTICLE_REFERENCE_HEIGHT);
+      beaconElements = setupBeaconStage(
+        mainGroup,
+        textureLoader,
+        stageColor,
+        particleScale,
+        renderer,
+      );
       prewarmBeaconShaders(renderer, scene, camera, beaconElements);
     } else {
       setupBlockStage(stageId, mainGroup, textureLoader, stageColor);
@@ -1354,7 +1477,6 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
 
     const reusables = {
       rayVec: new THREE.Vector3(),
-      defaultAnchor: new THREE.Vector3(0, -1.05, 0.1),
       targetColor: new THREE.Color(),
     };
 
@@ -1366,6 +1488,7 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
       accentColor,
       activeStaffColorRef,
       linkedMembersRef,
+      hoveredMemberRef,
       dragActiveMemberRef,
       cursorPosRef,
       flareTimerRef,
@@ -1404,6 +1527,8 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
         }
       });
 
+      updateStaffHeads(beaconElements.staffHeads, renderCtx, elapsedTime);
+
       updateStarOverchargeAndExplosion(
         beaconElements,
         delta,
@@ -1415,7 +1540,7 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
       updateBeaconBeamAnimation(
         beaconElements,
         delta,
-        isFullyLinked,
+        currentLinkedCount,
         isFlaring,
         dragActiveMemberRef.current,
       );
@@ -1428,6 +1553,7 @@ export const Minecraft3DAltarCanvas: React.FC<Readonly<Minecraft3DAltarCanvasPro
         flaringColorRef.current,
         dragActiveMemberRef.current,
         activeStaffColorRef.current,
+        getLinkedBeamColor(linkedMembersRef.current, elapsedTime),
         accentColor,
       );
       reusables.targetColor.set(targetHex);

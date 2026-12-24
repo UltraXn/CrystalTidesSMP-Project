@@ -40,7 +40,7 @@ describe("Admin/AuditLog", () => {
   it("renders audit log table with headers and log entries", () => {
     renderWithProviders(<AuditLog />);
 
-    expect(screen.getByText("admin.audit.title")).toBeInTheDocument();
+    expect(screen.queryByText("admin.audit.title")).not.toBeInTheDocument();
     expect(screen.getByText("admin.audit.subtitle")).toBeInTheDocument();
 
     expect(screen.getByText("Steve")).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe("Admin/AuditLog", () => {
 
     const { container } = renderWithProviders(<AuditLog />);
     expect(
-      container.querySelector(".premium-loader-container"),
+      container.querySelector('[role="status"] .animate-pulse'),
     ).toBeInTheDocument();
   });
 

@@ -71,7 +71,7 @@ export const DeleteNewsModal: React.FC<DeleteNewsModalProps> = ({
           style={{
             margin: '0 0 1rem 0',
             fontSize: '1.75rem',
-            fontWeight: '900',
+            fontWeight: '700',
             color: '#fff',
           }}
         >
@@ -107,7 +107,6 @@ export const DeleteNewsModal: React.FC<DeleteNewsModalProps> = ({
               background: '#b91c1c',
               color: '#fff',
               height: '54px',
-              boxShadow: '0 10px 30px rgba(185, 28, 28, 0.3)',
             }}
           >
             {isPending ? t('common.deleting') : t('admin.news.delete_modal.confirm')}

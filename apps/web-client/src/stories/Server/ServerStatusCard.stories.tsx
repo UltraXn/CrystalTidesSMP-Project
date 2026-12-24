@@ -8,7 +8,9 @@ const meta: Meta<typeof ServerStatusCard> = {
   decorators: [
     (StoryComponent) => (
       <LazyMotion features={domAnimation}>
-        <div style={{ maxWidth: '800px', margin: '0 auto', padding: '2rem', background: '#0b0c10' }}>
+        <div
+          style={{ maxWidth: '800px', margin: '0 auto', padding: '2rem', background: '#0b0c10' }}
+        >
           <StoryComponent />
         </div>
       </LazyMotion>
@@ -25,7 +27,7 @@ type Story = StoryObj<typeof ServerStatusCard>;
 
 export const ServerOnlineHighActivity: Story = {
   args: {
-    serverIp: 'play.crystaltidessmp.net',
+    serverIp: 'mc.crystaltidessmp.net',
     status: {
       online: true,
       motd: '⚡ CrystalTides SMP 1.21.1 - ¡Temporada de Reinos Activa! ⚔️',
@@ -42,7 +44,7 @@ export const ServerOnlineHighActivity: Story = {
 
 export const ServerOfflineMaintenance: Story = {
   args: {
-    serverIp: 'play.crystaltidessmp.net',
+    serverIp: 'mc.crystaltidessmp.net',
     status: {
       online: false,
       motd: '🛠️ Mantenimiento programado de actualización a v2.4.0',

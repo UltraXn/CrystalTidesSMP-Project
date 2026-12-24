@@ -13,17 +13,12 @@ import {
 import { CylinderStageCard } from './CylinderStageCard';
 import { CylinderControls } from './CylinderControls';
 import { StageDetailModal } from './StageDetailModal';
-import { STAGE_FLOATING_ITEMS } from './serverHistoryData';
 import type { Stage } from './types';
 
 interface RollingCylinderGalleryProps {
   stages: Stage[];
   activeStageId: number;
   onSelectStage: (id: number) => void;
-  showWitherVideo: boolean;
-  setShowWitherVideo: (show: boolean) => void;
-  selectedPhotoModal: string | null;
-  setSelectedPhotoModal: (modal: string | null) => void;
 }
 
 interface PointerPress {
@@ -59,10 +54,6 @@ export function RollingCylinderGallery({
   stages,
   activeStageId,
   onSelectStage,
-  showWitherVideo,
-  setShowWitherVideo,
-  selectedPhotoModal,
-  setSelectedPhotoModal,
 }: Readonly<RollingCylinderGalleryProps>) {
   const [isMobile, setIsMobile] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
@@ -158,11 +149,15 @@ export function RollingCylinderGallery({
       const rect = root.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
 
-      // Ensure cards and cylinder fit comfortably without side or vertical clipping
-      const fitX = Math.min(1, (rect.width * 0.95) / (cardW * 2.05));
-      const fitY = Math.min(1, (rect.height * 0.94) / (cardH * 1.05));
-      const fit = Math.max(0.68, Math.min(fitX, fitY, 1));
+      // Scale so the front card and both neighbours fit whole across the viewport
+      const sin = Math.sin(step * TO_RAD);
+      const cos = Math.cos(step * TO_RAD);
+      const outerX = radius * sin + (cardW / 2) * cos;
+      const outerDepth = radius * (1 - cos) + (cardW / 2) * sin;
+      const visibleSpan = (2 * outerX * PERSPECTIVE) / (PERSPECTIVE + outerDepth);
+      const fit = clamp((rect.width * 0.9) / visibleSpan, 0.68, 1);
       state.fit = fit;
+      root.style.height = `${Math.round(cardH * fit * 1.22)}px`;
       state.shift = -DEFAULT_TILT * 4;
 
       stage.style.perspective = `${PERSPECTIVE}px`;
@@ -417,7 +412,7 @@ export function RollingCylinderGallery({
       {/* 3D Circular Ring Viewport (Carrusel en forma de círculo) */}
       <div
         ref={rootRef}
-        className="relative flex h-[720px] w-full cursor-grab items-center justify-center overflow-x-clip active:cursor-grabbing sm:h-[780px] lg:h-[840px]"
+        className="relative flex h-[720px] w-dvw cursor-grab items-center justify-center overflow-x-clip active:cursor-grabbing sm:h-[780px] lg:h-[840px]"
         role="region"
         aria-roledescription="carousel"
         aria-label="Carrusel circular 3D de etapas de CrystalTides SMP"
@@ -484,15 +479,7 @@ export function RollingCylinderGallery({
       />
 
       {/* Full Interactive Stage Experience Modal */}
-      <StageDetailModal
-        stage={modalStage}
-        onClose={() => setModalStage(null)}
-        floatingItems={modalStage ? STAGE_FLOATING_ITEMS[modalStage.id] || [] : []}
-        showWitherVideo={showWitherVideo}
-        setShowWitherVideo={setShowWitherVideo}
-        selectedPhotoModal={selectedPhotoModal}
-        setSelectedPhotoModal={setSelectedPhotoModal}
-      />
+      <StageDetailModal stage={modalStage} onClose={() => setModalStage(null)} />
     </div>
   );
 }

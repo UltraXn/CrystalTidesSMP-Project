@@ -104,7 +104,7 @@ export default function PollFormModal({
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        zIndex: 1000,
+        zIndex: 10000,
         backdropFilter: 'blur(8px)',
         border: 'none',
         margin: 0,
@@ -126,7 +126,7 @@ export default function PollFormModal({
               gap: '12px',
               color: '#fff',
               fontSize: '1.5rem',
-              fontWeight: '900',
+              fontWeight: '700',
             }}
           >
             <BarChart3 style={{ color: 'var(--accent)' }} aria-hidden="true" />
@@ -184,7 +184,7 @@ export default function PollFormModal({
                   width: '100%',
                   height: '50px',
                   borderRadius: '16px',
-                  fontWeight: '800',
+                  fontWeight: '700',
                 }}
               >
                 <Plus style={{ marginRight: '10px' }} aria-hidden="true" />{' '}

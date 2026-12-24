@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource-variable/archivo/wght-italic.css';
 @import './base/base.css';
 @import './base/themes.css';
 @import './base/animations.css';
@@ -13,6 +15,13 @@
 /* gray-500 only colors text here; Tailwind's #6b7280 is 4.04:1 on --bg, below WCAG AA */
 @theme {
   --color-gray-500: #767e8b;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  /* The design tops out at ExtraBold */
+  --font-weight-black: 800;
+  /* Button 14, panel 18, card 22. Fields (12) come from --radius in base.css */
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 22px;
 }
 /* stylelint-enable at-rule-no-unknown */
 /* @import './home.css'; Consolidated into layout.css/components.css */

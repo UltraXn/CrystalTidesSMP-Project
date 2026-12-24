@@ -45,27 +45,22 @@ export function PollBasicFields({
           />
         </div>
         <div className="form-group">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="admin-label-row">
             <label htmlFor="poll-title-en" className="admin-label-premium">
               {t('admin.polls.form_extras.title_en')}
             </label>
             <button
               type="button"
               onClick={() => onTranslate(title, 'title')}
-              className="btn-secondary"
-              style={{
-                fontSize: '0.75rem',
-                padding: '0.4rem 0.85rem',
-                minHeight: '40px',
-                marginBottom: '0.5rem',
-              }}
+              className="admin-translate-btn"
               disabled={translatingField === 'title'}
             >
               {translatingField === 'title' ? (
                 <Loader2 className="spin" aria-hidden="true" />
               ) : (
                 <>
-                  <Languages aria-hidden="true" /> {t('admin.polls.form_extras.translate')}
+                  <Languages size={16} aria-hidden="true" />{' '}
+                  {t('admin.polls.form_extras.translate')}
                 </>
               )}
             </button>
@@ -96,27 +91,22 @@ export function PollBasicFields({
           ></textarea>
         </div>
         <div className="form-group">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className="admin-label-row">
             <label htmlFor="poll-question-en" className="admin-label-premium">
               {t('admin.polls.form_extras.question_en')}
             </label>
             <button
               type="button"
               onClick={() => onTranslate(question, 'question')}
-              className="btn-secondary"
-              style={{
-                fontSize: '0.75rem',
-                padding: '0.4rem 0.85rem',
-                minHeight: '40px',
-                marginBottom: '0.5rem',
-              }}
+              className="admin-translate-btn"
               disabled={translatingField === 'question'}
             >
               {translatingField === 'question' ? (
                 <Loader2 className="spin" aria-hidden="true" />
               ) : (
                 <>
-                  <Languages aria-hidden="true" /> {t('admin.polls.form_extras.translate')}
+                  <Languages size={16} aria-hidden="true" />{' '}
+                  {t('admin.polls.form_extras.translate')}
                 </>
               )}
             </button>

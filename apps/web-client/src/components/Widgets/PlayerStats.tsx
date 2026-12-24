@@ -11,7 +11,7 @@ import {
   AlertTriangle,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../UI/Loader';
+import { LoadingRegion, StatBones } from '../Skeletons/SkeletonBlocks';
 
 const MotionDiv = Motion.div;
 
@@ -94,9 +94,9 @@ export default function PlayerStats({ statsData, loading, error }: Readonly<Play
 
   if (loading || !statsData) {
     return (
-      <div className="min-h-100 flex items-center justify-center">
-        <Loader text={t('account.stats.loading')} />
-      </div>
+      <LoadingRegion label={t('account.stats.loading')}>
+        <StatBones count={9} className="md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" />
+      </LoadingRegion>
     );
   }
 

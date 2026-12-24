@@ -64,8 +64,8 @@ describe("Admin/StaffCard", () => {
     expect(avatar).toHaveAttribute("data-src", "https://example.com/alex.png");
     expect(avatar).toHaveAttribute("data-alt", "Alex");
 
-    const card = container.querySelector(".staff-card-premium");
-    expect(card).toHaveStyle({ borderTopColor: "#ff0055" });
+    const badge = container.querySelector(".staff-role-badge");
+    expect(badge).toHaveStyle({ color: "#ff0055" });
   });
 
   it("renders status indicators for MC and Discord correctly", () => {

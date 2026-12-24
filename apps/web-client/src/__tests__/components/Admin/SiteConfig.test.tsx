@@ -82,7 +82,7 @@ describe('SiteConfig', () => {
         renderWithProviders(<SiteConfig />);
 
         // Assert
-        expect(screen.getByAltText('Crystal Tides')).toBeInTheDocument();
+        expect(document.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
     });
 
     it('renders initial settings for general configuration', () => {

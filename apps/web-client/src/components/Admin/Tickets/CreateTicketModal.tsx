@@ -99,7 +99,7 @@ export default function CreateTicketModal({
         background: 'rgba(0,0,0,0.7)',
         position: 'fixed',
         inset: 0,
-        zIndex: 1000,
+        zIndex: 10000,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -119,8 +119,8 @@ export default function CreateTicketModal({
           maxWidth: '90%',
           border: '1px solid rgba(255,255,255,0.14)',
           boxShadow: '0 20px 50px rgba(0,0,0,0.5)',
-          background: '#111',
-          borderRadius: '24px',
+          background: '#101215',
+          borderRadius: '22px',
           padding: '0',
         }}
       >
@@ -132,7 +132,6 @@ export default function CreateTicketModal({
             borderBottom: '1px solid rgba(255,255,255,0.08)',
             padding: '1.5rem',
             alignItems: 'center',
-            background: 'rgba(255,255,255,0.02)',
           }}
         >
           <h3
@@ -146,44 +145,22 @@ export default function CreateTicketModal({
               color: '#fff',
             }}
           >
-            <TicketIcon style={{ color: 'var(--accent)' }} aria-hidden="true" />{' '}
+            <TicketIcon size={20} style={{ color: 'var(--accent)' }} aria-hidden="true" />{' '}
             {t('admin.tickets.create_modal.title', 'Nuevo Ticket')}
           </h3>
           <button
             aria-label={t('common.close', 'Cerrar modal')}
             type="button"
             onClick={onClose}
-            className="hover-rotate"
-            style={{
-              background: 'none',
-              border: 'none',
-              borderRadius: '8px',
-              minWidth: '40px',
-              minHeight: '40px',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: 'rgba(255,255,255,0.75)',
-              cursor: 'pointer',
-              fontSize: '1.2rem',
-            }}
+            className="btn-close-mini"
           >
             <X aria-hidden="true" />
           </button>
         </div>
 
-        <form noValidate onSubmit={handleCreateTicket} style={{ padding: '2rem' }}>
+        <form noValidate onSubmit={handleCreateTicket} style={{ padding: '1.5rem' }}>
           <div style={{ marginBottom: '1.5rem' }}>
-            <label
-              htmlFor="ticket-subject"
-              style={{
-                display: 'block',
-                marginBottom: '0.8rem',
-                color: 'rgba(255,255,255,0.85)',
-                fontSize: '0.9rem',
-                fontWeight: '700',
-              }}
-            >
+            <label htmlFor="ticket-subject" className="admin-label-premium">
               {t('admin.tickets.create_modal.subject', 'Asunto')}
             </label>
             <input
@@ -193,26 +170,17 @@ export default function CreateTicketModal({
               value={newTicket.subject}
               onChange={(e) => setNewTicket({ ...newTicket, subject: e.target.value })}
               placeholder={t('admin.tickets.subject_ph', 'Ej: Problema con rango')}
-              style={{ width: '100%', padding: '1rem', fontSize: '1rem', borderRadius: '12px' }}
+
             />
           </div>
 
           <div style={{ marginBottom: '1.5rem' }}>
-            <label
-              htmlFor="ticket-description"
-              style={{
-                display: 'block',
-                marginBottom: '0.8rem',
-                color: 'rgba(255,255,255,0.7)',
-                fontSize: '0.9rem',
-                fontWeight: '700',
-              }}
-            >
+            <label htmlFor="ticket-description" className="admin-label-premium">
               {t('admin.tickets.create_modal.description', 'Descripción')}
             </label>
             <textarea
               id="ticket-description"
-              className="admin-input-premium"
+              className="admin-textarea-premium"
               rows={5}
               value={newTicket.description}
               onChange={(e) => setNewTicket({ ...newTicket, description: e.target.value })}
@@ -220,41 +188,17 @@ export default function CreateTicketModal({
                 'admin.tickets.create_modal.desc_placeholder',
                 'Detalla el problema...',
               )}
-              style={{
-                width: '100%',
-                padding: '1rem',
-                fontSize: '0.95rem',
-                borderRadius: '12px',
-                resize: 'vertical',
-              }}
+
             />
           </div>
 
           <div style={{ marginBottom: '2rem' }}>
-            <label
-              htmlFor="ticket-priority"
-              style={{
-                display: 'block',
-                marginBottom: '0.8rem',
-                color: 'rgba(255,255,255,0.7)',
-                fontSize: '0.9rem',
-                fontWeight: '700',
-              }}
-            >
+            <label htmlFor="ticket-priority" className="admin-label-premium">
               {t('admin.tickets.table.priority', 'Prioridad')}
             </label>
-            <div style={{ position: 'relative' }}>
-              <select
+            <select
                 id="ticket-priority"
-                className="admin-input-premium"
-                style={{
-                  width: '100%',
-                  padding: '1rem',
-                  fontSize: '1rem',
-                  borderRadius: '12px',
-                  cursor: 'pointer',
-                  appearance: 'none',
-                }}
+                className="admin-select-premium"
                 value={newTicket.priority}
                 onChange={(e) =>
                   setNewTicket({
@@ -263,12 +207,11 @@ export default function CreateTicketModal({
                   })
                 }
               >
-                <option value="low">🟢 {t('admin.tickets.priority.low', 'Baja')}</option>
-                <option value="medium">🟡 {t('admin.tickets.priority.medium', 'Media')}</option>
-                <option value="high">🟠 {t('admin.tickets.priority.high', 'Alta')}</option>
-                <option value="urgent">🔴 {t('admin.tickets.priority.urgent', 'Urgente')}</option>
+                <option value="low">{t('admin.tickets.priority.low', 'Baja')}</option>
+                <option value="medium">{t('admin.tickets.priority.medium', 'Media')}</option>
+                <option value="high">{t('admin.tickets.priority.high', 'Alta')}</option>
+                <option value="urgent">{t('admin.tickets.priority.urgent', 'Urgente')}</option>
               </select>
-            </div>
           </div>
 
           <div
@@ -277,31 +220,20 @@ export default function CreateTicketModal({
             <button
               type="button"
               onClick={onClose}
-              className="hover-lift"
-              style={{
-                minHeight: '44px',
-                padding: '1rem 2rem',
-                background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.2)',
-                color: '#e2e8f0',
-                borderRadius: '12px',
-                cursor: 'pointer',
-                fontWeight: '600',
-              }}
+              className="modal-btn-secondary"
             >
               {t('admin.tickets.create_modal.cancel', 'Cancelar')}
             </button>
             <button
               type="submit"
-              className="modal-btn-primary hover-lift"
+              className="modal-btn-primary"
               disabled={isSubmitting}
-              style={{ padding: '1rem 3rem', borderRadius: '12px' }}
             >
               {isSubmitting ? (
                 <Loader minimal size={20} />
               ) : (
                 <>
-                  <Send aria-hidden="true" /> {t('admin.tickets.create_modal.submit', 'Crear Ticket')}
+                  <Send size={18} aria-hidden="true" /> {t('admin.tickets.create_modal.submit', 'Crear Ticket')}
                 </>
               )}
             </button>

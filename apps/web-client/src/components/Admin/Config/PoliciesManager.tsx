@@ -2,24 +2,13 @@ import { useState, useEffect, useRef, useMemo, useReducer, useCallback } from 'r
 import { Save, AlertTriangle, Shield, FileText, RefreshCw, Check, Globe } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import '../../../styles/admin/policies_manager.css';
-import Loader from '../../UI/Loader';
+import { FormBones, LoadingRegion, RowBones } from '../../Skeletons/SkeletonBlocks';
 import {
   usePolicies,
   useUpdatePolicy,
   useTranslateText,
   Policy,
 } from '../../../hooks/useAdminData';
-
-const STYLES = {
-  transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
-  glassBg: 'rgba(10, 10, 15, 0.45)',
-  borderSubtle: '1px solid rgba(255,255,255,0.1)',
-  accentColor: 'var(--accent)',
-  accentBgSubtle: 'color-mix(in oklab, var(--accent) 12%, transparent)',
-  textMuted: 'rgba(255,255,255,0.82)',
-  textDim: 'rgba(255,255,255,0.74)',
-  textLabel: 'rgba(255,255,255,0.78)',
-} as const;
 
 interface FormState {
   title: string;
@@ -56,115 +45,35 @@ function PolicySidebar({ policies, selectedSlug, onSelectPolicy }: Readonly<Poli
   const { t } = useTranslation();
 
   return (
-    <div
-      style={{
-        background: STYLES.glassBg,
-        backdropFilter: 'blur(10px)',
-        borderRadius: '20px',
-        padding: '1.5rem',
-        border: STYLES.borderSubtle,
-        height: 'fit-content',
-        textAlign: 'center',
-      }}
-    >
-      <h4
-        style={{
-          color: STYLES.textDim,
-          fontSize: '0.8rem',
-          textTransform: 'uppercase',
-          marginBottom: '1.5rem',
-          letterSpacing: '1px',
-          fontWeight: '800',
-        }}
-      >
-        {t('admin.settings.policies.select_title', 'Documentos Legales')}
+    <div className="policies-sidebar">
+      <h4 className="admin-form-heading">
+        {t('admin.settings.policies.select_title', 'Documentos legales')}
       </h4>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.8rem' }}>
-        {policies.map((p: Policy) => {
-          const isSelected = selectedSlug === p.slug;
-          return (
-            <button
-              type="button"
-              key={p.slug}
-              onClick={() => onSelectPolicy(p.slug)}
-              className="hover-lift"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                gap: '12px',
-                padding: '1rem',
-                border: isSelected ? '1px solid var(--accent)' : STYLES.borderSubtle,
-                borderRadius: '16px',
-                background: isSelected ? STYLES.accentBgSubtle : 'rgba(255,255,255,0.02)',
-                color: isSelected ? '#fff' : STYLES.textMuted,
-                cursor: 'pointer',
-                textAlign: 'center',
-                fontWeight: isSelected ? '800' : '500',
-                transition: STYLES.transition,
-                position: 'relative',
-                overflow: 'hidden',
-                width: '100%',
-              }}
-            >
-              <div style={{ color: isSelected ? STYLES.accentColor : 'inherit', display: 'flex' }}>
-                {p.slug === 'privacy' ? (
-                  <Shield size={18} aria-hidden="true" />
-                ) : (
-                  <FileText size={18} aria-hidden="true" />
-                )}
-              </div>
-              <span style={{ letterSpacing: '0.5px' }}>{p.slug.toUpperCase()}</span>
-              {isSelected && (
-                <div
-                  style={{
-                    position: 'absolute',
-                    right: '1rem',
-                    width: '6px',
-                    height: '6px',
-                    background: STYLES.accentColor,
-                    borderRadius: '50%',
-                    boxShadow: '0 0 10px var(--accent)',
-                  }}
-                />
-              )}
-            </button>
-          );
-        })}
-      </div>
-
-      <div
-        style={{
-          marginTop: '2rem',
-          padding: '1.2rem',
-          background: 'rgba(245, 158, 11, 0.08)',
-          borderRadius: '16px',
-          border: '1px solid rgba(245, 158, 11, 0.15)',
-          textAlign: 'center',
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            gap: '10px',
-            color: '#fbbf24',
-            marginBottom: '0.8rem',
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
+      {policies.map((p: Policy) => (
+        <button
+          type="button"
+          key={p.slug}
+          className="admin-chip"
+          aria-pressed={selectedSlug === p.slug}
+          onClick={() => onSelectPolicy(p.slug)}
         >
-          <AlertTriangle aria-hidden="true" />
-          <strong style={{ fontSize: '0.9rem', letterSpacing: '0.5px' }}>
-            {t('admin.settings.policies.live_editing', 'LIVE EDITING')}
-          </strong>
-        </div>
-        <p style={{ fontSize: '0.85rem', color: STYLES.textMuted, margin: 0, lineHeight: '1.5' }}>
+          {p.slug === 'privacy' ? (
+            <Shield size={18} aria-hidden="true" />
+          ) : (
+            <FileText size={18} aria-hidden="true" />
+          )}
+          {t(`admin.settings.policies.names.${p.slug}`, p.title)}
+        </button>
+      ))}
+      <p className="policies-note">
+        <AlertTriangle size={18} aria-hidden="true" />
+        <span>
           {t(
             'admin.settings.policies.warning',
             'Los cambios se reflejan inmediatamente en la web pública.',
           )}
-        </p>
-      </div>
+        </span>
+      </p>
     </div>
   );
 }
@@ -186,66 +95,33 @@ function PolicyLanguageTabs({
 }: Readonly<PolicyLanguageTabsProps>) {
   const { t } = useTranslation();
 
-  const getTabStyle = (lang: 'es' | 'en') => ({
-    background: 'none',
-    border: 'none',
-    color: editLang === lang ? '#fff' : STYLES.textDim,
-    fontWeight: editLang === lang ? '800' : '500',
-    cursor: 'pointer',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '8px',
-    minHeight: '42px',
-    borderBottom: editLang === lang ? '2px solid var(--accent)' : '2px solid transparent',
-    padding: '0.5rem 0.25rem',
-    transition: STYLES.transition,
-    whiteSpace: 'nowrap' as const,
-  });
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        gap: '1rem',
-        marginBottom: '2rem',
-        borderBottom: '1px solid rgba(255,255,255,0.1)',
-        paddingBottom: '1rem',
-        alignItems: 'center',
-        flexWrap: 'wrap',
-      }}
-    >
-      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
-        <button type="button" onClick={() => onSelectLang('es')} style={getTabStyle('es')}>
-          <span style={{ fontSize: '1.2rem' }} aria-hidden="true">🇪🇸</span> {t('admin.settings.policies.lang_es', 'Español (Principal)')}
+    <div className="admin-toolbar">
+      <div className="admin-choice-row">
+        <button
+          type="button"
+          className="admin-chip"
+          aria-pressed={editLang === 'es'}
+          onClick={() => onSelectLang('es')}
+        >
+          {t('admin.settings.policies.lang_es', 'Español (principal)')}
         </button>
-        <button type="button" onClick={() => onSelectLang('en')} style={getTabStyle('en')}>
-          <span style={{ fontSize: '1.2rem' }} aria-hidden="true">🇺🇸</span> {t('admin.settings.policies.lang_en', 'English (Translation)')}
+        <button
+          type="button"
+          className="admin-chip"
+          aria-pressed={editLang === 'en'}
+          onClick={() => onSelectLang('en')}
+        >
+          {t('admin.settings.policies.lang_en', 'Inglés (traducción)')}
         </button>
       </div>
 
       {editLang === 'en' && (
         <button
           type="button"
+          className="admin-translate-btn"
           onClick={onAutoTranslate}
           disabled={translating || !canTranslate}
-          style={{
-            marginLeft: 'auto',
-            background: STYLES.accentBgSubtle,
-            border: '1px solid color-mix(in srgb, var(--accent) 30%, transparent)',
-            color: STYLES.accentColor,
-            padding: '0.5rem 1rem',
-            minHeight: '42px',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-            fontWeight: '600',
-            fontSize: '0.85rem',
-            transition: STYLES.transition,
-            flexShrink: 0,
-          }}
-          className="hover-lift"
         >
           {translating ? (
             <RefreshCw size={16} className="infinite-rotate" aria-hidden="true" />
@@ -279,19 +155,8 @@ function PolicyEditorForm({
 
   return (
     <>
-      <div style={{ marginBottom: '2rem', textAlign: 'center' }}>
-        <label
-          htmlFor="policy-doc-title"
-          style={{
-            display: 'block',
-            marginBottom: '0.8rem',
-            color: STYLES.textLabel,
-            fontSize: '0.85rem',
-            fontWeight: '700',
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
-          }}
-        >
+      <div>
+        <label htmlFor="policy-doc-title" className="admin-label-premium">
           {t('admin.settings.policies.field_title', 'Título del Documento')} (
           {editLang.toUpperCase()})
         </label>
@@ -301,77 +166,25 @@ function PolicyEditorForm({
           value={titleValue}
           onChange={(e) => onTitleChange(e.target.value)}
           placeholder={isEn ? 'Privacy Policy' : 'Política de Privacidad'}
-          style={{
-            width: '100%',
-            fontSize: '1.3rem',
-            fontWeight: '800',
-            padding: '1rem',
-            textAlign: 'center',
-          }}
         />
       </div>
 
       <div>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: '0.8rem',
-          }}
-        >
-          <label
-            htmlFor="policy-doc-content"
-            style={{
-              color: STYLES.textLabel,
-              fontSize: '0.85rem',
-              fontWeight: '700',
-              textTransform: 'uppercase',
-              letterSpacing: '0.5px',
-            }}
-          >
-            {t('admin.settings.policies.field_content', 'Contenido (Markdown)')} (
-            {editLang.toUpperCase()})
-          </label>
-          <span
-            style={{
-              fontSize: '0.75rem',
-              color: STYLES.accentColor,
-              background: STYLES.accentBgSubtle,
-              padding: '4px 8px',
-              borderRadius: '4px',
-              fontWeight: 'bold',
-            }}
-          >
-            {t('admin.settings.policies.markdown_supported', 'Markdown Soportado')}
-          </span>
-        </div>
-        <div
-          className="custom-scrollbar"
-          style={{ borderRadius: '16px', border: STYLES.borderSubtle, overflow: 'hidden' }}
-        >
-          <textarea
-            id="policy-doc-content"
-            className="admin-textarea"
-            value={contentValue}
-            onChange={(e) => onContentChange(e.target.value)}
-            rows={20}
-            placeholder={
-              isEn ? 'Write the policy content in English here...' : 'Escribe el contenido aquí...'
-            }
-            style={{
-              width: '100%',
-              fontFamily: '"JetBrains Mono", monospace',
-              fontSize: '0.95rem',
-              lineHeight: '1.6',
-              background: 'rgba(0,0,0,0.3)',
-              border: 'none',
-              padding: '1.5rem',
-              color: '#e0e0e0',
-              resize: 'vertical',
-            }}
-          />
-        </div>
+        <label htmlFor="policy-doc-content" className="admin-label-premium">
+          {t('admin.settings.policies.field_content', 'Contenido (Markdown)')} (
+          {editLang.toUpperCase()})
+        </label>
+        <textarea
+          id="policy-doc-content"
+          className="admin-textarea-premium"
+          value={contentValue}
+          onChange={(e) => onContentChange(e.target.value)}
+          rows={20}
+          placeholder={
+            isEn ? 'Write the policy content in English here...' : 'Escribe el contenido aquí...'
+          }
+          style={{ lineHeight: 1.6 }}
+        />
       </div>
     </>
   );
@@ -430,51 +243,35 @@ function PolicyFooterActions({
           </output>
         )}
       </div>
-      <div style={{ display: 'flex', gap: '1rem', width: '100%', order: 1, flexWrap: 'wrap' }}>
+      <div
+        style={{
+          display: 'flex',
+          gap: '0.75rem',
+          width: '100%',
+          order: 1,
+          flexWrap: 'wrap',
+          justifyContent: 'flex-end',
+        }}
+      >
         <button
           type="button"
-          className="hover-lift"
           onClick={onReset}
           disabled={loading || saving}
-          style={{
-            flex: '1 1 180px',
-            minHeight: '44px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            background: 'rgba(255,255,255,0.06)',
-            border: '1px solid rgba(255,255,255,0.14)',
-            color: 'rgba(255,255,255,0.9)',
-            padding: '0.85rem 1rem',
-            borderRadius: '12px',
-            cursor: 'pointer',
-            fontWeight: '600',
-          }}
+          className="modal-btn-secondary"
         >
           <RefreshCw className={loading ? 'infinite-rotate' : ''} size={18} aria-hidden="true" />{' '}
           {t('admin.common.reset', 'Restablecer')}
         </button>
         <button
           type="button"
-          className="modal-btn-primary hover-lift"
+          className="modal-btn-primary"
           onClick={onSave}
           disabled={saving || loading || !canSave}
-          style={{
-            flex: '2 1 220px',
-            minHeight: '44px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            gap: '8px',
-            padding: '0.85rem 1rem',
-            borderRadius: '12px',
-          }}
         >
           {saving ? (
             <>
               <span
-                className="spinner-border spinner-border-sm"
+                className="spin-icon"
                 aria-hidden="true"
                 style={{
                   width: '14px',
@@ -626,9 +423,9 @@ export default function PoliciesManager() {
 
   if (loading && policies.length === 0) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center' }}>
-        <Loader />
-      </div>
+      <LoadingRegion>
+        <RowBones avatar={false} />
+      </LoadingRegion>
     );
   }
 
@@ -643,13 +440,7 @@ export default function PoliciesManager() {
 
   return (
     <div className="policies-manager">
-      <div
-        style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
-          gap: '2rem',
-        }}
-      >
+      <div className="policies-layout">
         <PolicySidebar
           policies={policies}
           selectedSlug={selectedSlug}
@@ -659,17 +450,7 @@ export default function PoliciesManager() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           {currentPolicy ? (
             <>
-              <div
-                className="admin-card"
-                style={{
-                  margin: 0,
-                  padding: '2rem',
-                  background: STYLES.glassBg,
-                  backdropFilter: 'blur(20px)',
-                  border: STYLES.borderSubtle,
-                  borderRadius: '24px',
-                }}
-              >
+              <div className="admin-form-stack">
                 <PolicyLanguageTabs
                   editLang={editLang}
                   onSelectLang={setEditLang}
@@ -697,19 +478,9 @@ export default function PoliciesManager() {
               />
             </>
           ) : (
-            <div
-              style={{
-                height: '400px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                background: STYLES.glassBg,
-                borderRadius: '24px',
-                border: STYLES.borderSubtle,
-              }}
-            >
-              <Loader />
-            </div>
+            <LoadingRegion>
+              <FormBones />
+            </LoadingRegion>
           )}
         </div>
       </div>

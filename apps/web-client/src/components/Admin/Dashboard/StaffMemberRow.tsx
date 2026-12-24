@@ -48,13 +48,20 @@ const getStatusColor = (status: string) => {
   }
 };
 
+const STATUS_KEYS: Record<string, string> = {
+  online: 'admin.dashboard.staff.online_status',
+  idle: 'admin.dashboard.staff.idle_status',
+  dnd: 'admin.dashboard.staff.dnd_status',
+  offline: 'admin.dashboard.staff.offline_status',
+};
+
 export const StaffMemberRow: React.FC<Readonly<StaffMemberRowProps>> = ({ staff, now }) => {
   const { t } = useTranslation();
   const discordColor = getStatusColor(staff.discord_status);
+  const discordLabel = t(STATUS_KEYS[staff.discord_status] ?? STATUS_KEYS.offline);
 
   return (
     <div
-      className="hover-lift"
       style={{
         display: 'grid',
         gridTemplateColumns: 'auto 1fr auto',
@@ -119,7 +126,7 @@ export const StaffMemberRow: React.FC<Readonly<StaffMemberRowProps>> = ({ staff,
           )}
 
           <div
-            title={`Discord: ${staff.discord_status}`}
+            title={`Discord: ${discordLabel}`}
             style={{
               width: '16px',
               height: '16px',
@@ -139,10 +146,9 @@ export const StaffMemberRow: React.FC<Readonly<StaffMemberRowProps>> = ({ staff,
       <div style={{ minWidth: 0 }}>
         <div
           style={{
-            fontWeight: '800',
+            fontWeight: '700',
             fontSize: '0.9rem',
             color: '#fff',
-            letterSpacing: '0.3px',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -172,13 +178,11 @@ export const StaffMemberRow: React.FC<Readonly<StaffMemberRowProps>> = ({ staff,
           ) : (
             <span
               style={{
-                fontSize: '0.65rem',
+                fontSize: '0.75rem',
                 background: 'rgba(255,255,255,0.08)',
                 padding: '2px 6px',
                 borderRadius: '4px',
                 color: 'rgba(255,255,255,0.7)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.5px',
                 fontWeight: '700',
               }}
             >
@@ -193,26 +197,21 @@ export const StaffMemberRow: React.FC<Readonly<StaffMemberRowProps>> = ({ staff,
             fontSize: '0.75rem',
             color: discordColor,
             textAlign: 'right',
-            fontWeight: 800,
-            textShadow: `0 0 10px ${discordColor}40`,
+            fontWeight: 700,
           }}
         >
           {staff.mc_status !== 'online' ? (
-            <small>
-              {staff.discord_status === 'dnd'
-                ? t('admin.dashboard.staff.dnd_status', 'NO MOLESTAR')
-                : staff.discord_status.toUpperCase()}
-            </small>
+            discordLabel
           ) : (
-            <small style={{ color: '#4ade80' }}>
-              {t('admin.dashboard.staff.playing_badge', 'JUGANDO')}
-            </small>
+            <span style={{ color: '#4ade80' }}>
+              {t('admin.dashboard.staff.playing_badge', 'Jugando')}
+            </span>
           )}
         </div>
         {staff.login_time && staff.mc_status === 'online' && (
           <div
             style={{
-              fontSize: '0.7rem',
+              fontSize: '0.75rem',
               color: 'rgba(255,255,255,0.72)',
               display: 'flex',
               alignItems: 'center',

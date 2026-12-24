@@ -1,21 +1,9 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, type ReactNode } from 'react';
 import { useSEO } from '../hooks/useSEO';
 import { useTranslation } from 'react-i18next';
-import { ComingSoonBadge } from '../components/UI/ComingSoon';
-import {
-  Download,
-  Zap,
-  RefreshCw,
-  Feather,
-  ShieldCheck,
-  KeyRound,
-  Monitor,
-  Laptop,
-  Terminal,
-  Plus,
-  Minus,
-  type LucideIcon,
-} from 'lucide-react';
+import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
+import AccentTitle from '../components/UI/AccentTitle';
+import { ACTION_PRIMARY, EYEBROW, PAGE_WIDTH, TEXT_LINK } from '../components/Layout/pageStyles';
 
 const LAUNCHER_VERSION = '0.1.2';
 const RELEASES_URL = 'https://github.com/UltraXn/crystaltides-launcher-lite/releases/latest';
@@ -29,21 +17,12 @@ const CONSTANTS = {
     'CrystalTides Launcher, Launcher Lite, Minecraft Launcher, Modded SMP 1.21.1, CrystalTides SMP',
 } as const;
 
-// lg:px-20 keeps content clear of the fixed SocialSidebar on the left edge.
-const SECTION_CLASS = 'mx-auto w-full max-w-340 px-4 sm:px-6 lg:px-20';
-const CARD_CLASS = 'rounded-2xl border border-white/10 bg-white/3';
-const PRIMARY_BUTTON_CLASS =
-  'inline-flex items-center justify-center gap-2.5 rounded-xl bg-(--accent) px-6 py-3.5 text-base font-bold text-black transition-colors hover:brightness-110';
-const SECONDARY_BUTTON_CLASS =
-  'inline-flex items-center justify-center rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-base font-semibold text-white transition-colors hover:bg-white/10';
+const BAND_CLASS = 'border-t border-white/8';
+const ALT_BAND_CLASS = 'border-t border-white/8 bg-[#0a0c11]';
+const BAND_INNER_CLASS = `${PAGE_WIDTH} py-20 md:py-36`;
+const RULED_COLUMN_CLASS = 'border-l border-white/8 pl-6';
 
 type PlatformId = 'windows' | 'macos' | 'linux';
-
-const PLATFORM_ICONS: Record<PlatformId, LucideIcon> = {
-  windows: Monitor,
-  macos: Laptop,
-  linux: Terminal,
-};
 
 const PLATFORM_NAMES: Record<PlatformId, string> = {
   windows: 'Windows',
@@ -70,20 +49,19 @@ const REQUIREMENT_ROWS: Record<PlatformId, readonly (readonly [string, string])[
 };
 
 const PLATFORMS: readonly PlatformId[] = ['windows', 'macos', 'linux'];
-const FAQ_IDS = ['security', 'java', 'mods', 'updates', 'memory'] as const;
+const FAQ_IDS = ['security', 'java', 'mods', 'updates', 'size'] as const;
 
 function SectionHeader({
-  eyebrow,
   title,
+  accent,
   subtitle,
-}: Readonly<{ eyebrow: string; title: string; subtitle?: string }>) {
+}: Readonly<{ title: string; accent: string; subtitle?: string }>) {
   return (
-    <div className="max-w-2xl space-y-3">
-      <p className="text-(--accent) text-xs font-bold uppercase tracking-[0.08em]">{eyebrow}</p>
-      <h2 className="text-balance text-3xl font-bold tracking-tight text-white sm:text-[40px]/[1.15]">
-        {title}
+    <div className="max-w-4xl">
+      <h2 className="section-title">
+        <AccentTitle title={title} accent={accent} />
       </h2>
-      {subtitle && <p className="text-base/relaxed text-gray-400 sm:text-lg/relaxed">{subtitle}</p>}
+      {subtitle && <p className="section-intro mt-5">{subtitle}</p>}
     </div>
   );
 }
@@ -94,17 +72,24 @@ function ProductShot({
   eager = false,
 }: Readonly<{ src: string; alt: string; eager?: boolean }>) {
   return (
-    <div className="overflow-hidden rounded-2xl border border-white/15 shadow-2xl shadow-black/60">
-      <img
-        src={src}
-        alt={alt}
-        width={1600}
-        height={1000}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        className="block h-auto w-full"
-      />
-    </div>
+    <img
+      src={src}
+      alt={alt}
+      width={1600}
+      height={1000}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      className="block h-auto w-full rounded-2xl"
+    />
+  );
+}
+
+function DownloadLink({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <a href={CONSTANTS.WINDOWS_DOWNLOAD_URL} className={ACTION_PRIMARY}>
+      {children}
+      <ArrowRight className="size-4" aria-hidden="true" />
+    </a>
   );
 }
 
@@ -112,27 +97,30 @@ function HeroSection() {
   const { t } = useTranslation();
   return (
     <header
-      className={`${SECTION_CLASS} grid items-center gap-12 pb-20 pt-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,600px)] lg:gap-16`}
+      className={`${PAGE_WIDTH} grid items-center gap-14 pb-20 pt-32 md:pb-28 md:pt-48 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-20`}
     >
-      <div className="space-y-6">
-        <span className="bg-(--accent)/15 text-(--accent) inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold">
-          <span className="bg-(--accent) size-1.5 rounded-full" />
+      <div className="min-w-0">
+        <p className={`${EYEBROW} text-(--accent) flex items-center gap-2.5`}>
+          <span aria-hidden="true" className="size-2 rounded-full bg-emerald-400" />
           {t('launcher_page.hero.eyebrow', { version: LAUNCHER_VERSION })}
-        </span>
-        <h1 className="text-balance text-4xl/tight font-bold tracking-tight text-white sm:text-5xl/tight lg:text-6xl/[1.08]">
-          {t('launcher_page.hero.title')}
+        </p>
+        <h1 className="[&_em]:text-(--accent) wrap-anywhere mt-7 text-[clamp(2.5rem,1.6rem+4vw,4.5rem)]/none font-extrabold tracking-[-0.03em] text-white lg:text-[clamp(2.75rem,5vw,4.5rem)]/none">
+          <AccentTitle
+            title={t('launcher_page.hero.title')}
+            accent={t('launcher_page.hero.title_accent')}
+          />
         </h1>
-        <p className="max-w-xl text-lg/relaxed text-gray-400">{t('launcher_page.hero.subtitle')}</p>
-        <div className="flex flex-wrap gap-3">
-          <a href={CONSTANTS.WINDOWS_DOWNLOAD_URL} className={PRIMARY_BUTTON_CLASS}>
-            <Download className="size-4.5" aria-hidden="true" />
-            {t('launcher_page.hero.cta_primary')}
-          </a>
-          <a href="#downloads" className={SECONDARY_BUTTON_CLASS}>
+        <p className="section-intro mt-8">{t('launcher_page.hero.subtitle')}</p>
+        <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
+          <DownloadLink>{t('launcher_page.hero.cta_primary')}</DownloadLink>
+          <a href="#downloads" className={TEXT_LINK}>
             {t('launcher_page.hero.cta_secondary')}
+            <ArrowRight className="size-4" aria-hidden="true" />
           </a>
         </div>
-        <p className="text-sm text-gray-400">{t('launcher_page.hero.meta')}</p>
+        <p className="border-white/8 mt-8 border-t pt-5 text-[13px] text-gray-400">
+          {t('launcher_page.hero.meta')}
+        </p>
       </div>
       <ProductShot
         src="/images/launcher/launcher-lite-main.webp"
@@ -145,17 +133,20 @@ function HeroSection() {
 
 function TrustStrip() {
   const { t } = useTranslation();
-  const items: readonly [LucideIcon, string][] = [
-    [ShieldCheck, t('launcher_page.trust.checksums')],
-    [KeyRound, t('launcher_page.trust.microsoft')],
-    [RefreshCw, t('launcher_page.trust.updates')],
+  const items = [
+    t('launcher_page.trust.checksums'),
+    t('launcher_page.trust.microsoft'),
+    t('launcher_page.trust.updates'),
   ];
   return (
-    <div className={SECTION_CLASS}>
-      <ul className="border-white/8 flex flex-wrap items-center justify-center gap-x-10 gap-y-3 border-y py-5">
-        {items.map(([Icon, label]) => (
-          <li key={label} className="flex items-center gap-2.5 text-sm font-medium text-gray-400">
-            <Icon className="size-4.5" aria-hidden="true" />
+    <div className={ALT_BAND_CLASS}>
+      <ul className={`${PAGE_WIDTH} grid gap-4 py-6 md:grid-cols-3 md:gap-0`}>
+        {items.map((label) => (
+          <li
+            key={label}
+            className="md:not-first:border-l md:not-first:pl-6 border-white/8 flex items-center gap-3 text-[15px] font-medium text-white"
+          >
+            <Check className="text-(--accent) size-4 shrink-0" aria-hidden="true" />
             {label}
           </li>
         ))}
@@ -166,31 +157,36 @@ function TrustStrip() {
 
 function BenefitsSection() {
   const { t } = useTranslation();
-  const benefits: readonly [LucideIcon, string][] = [
-    [Zap, 'fast'],
-    [RefreshCw, 'sync'],
-    [Feather, 'light'],
+  const benefits = [
+    ['i.', 'size'],
+    ['ii.', 'sync'],
+    ['iii.', 'java'],
   ];
   return (
-    <section className={`${SECTION_CLASS} space-y-12 py-24`}>
-      <SectionHeader
-        eyebrow={t('launcher_page.benefits.eyebrow')}
-        title={t('launcher_page.benefits.title')}
-      />
-      <div className="grid gap-6 md:grid-cols-3">
-        {benefits.map(([Icon, key]) => (
-          <article key={key} className={`${CARD_CLASS} space-y-3.5 p-7`}>
-            <span className="bg-(--accent)/15 text-(--accent) inline-flex rounded-lg p-2.5">
-              <Icon className="size-5" aria-hidden="true" />
-            </span>
-            <h3 className="text-xl font-semibold text-white">
-              {t(`launcher_page.benefits.${key}_title`)}
-            </h3>
-            <p className="text-[15px]/relaxed text-gray-400">
-              {t(`launcher_page.benefits.${key}_body`)}
-            </p>
-          </article>
-        ))}
+    <section className={BAND_CLASS}>
+      <div className={`${BAND_INNER_CLASS} space-y-14`}>
+        <SectionHeader
+          title={t('launcher_page.benefits.title')}
+          accent={t('launcher_page.benefits.title_accent')}
+        />
+        <div className="grid gap-10 md:grid-cols-3 md:gap-6">
+          {benefits.map(([numeral, key]) => (
+            <article key={key} className={RULED_COLUMN_CLASS}>
+              <p
+                aria-hidden="true"
+                className="text-(--accent) text-[3.25rem]/none font-extrabold italic tracking-[-0.03em]"
+              >
+                {numeral}
+              </p>
+              <h3 className="mt-5 text-[1.75rem]/tight font-extrabold tracking-[-0.02em] text-white">
+                {t(`launcher_page.benefits.${key}_title`)}
+              </h3>
+              <p className="mt-4 text-pretty text-base/relaxed text-gray-200">
+                {t(`launcher_page.benefits.${key}_body`)}
+              </p>
+            </article>
+          ))}
+        </div>
       </div>
     </section>
   );
@@ -198,56 +194,57 @@ function BenefitsSection() {
 
 function GallerySection() {
   const { t } = useTranslation();
-  const shots = ['instances', 'settings'] as const;
+  const shots = ['instances', 'settings'];
   return (
-    <section className={`${SECTION_CLASS} space-y-12 pb-24`}>
-      <SectionHeader
-        eyebrow={t('launcher_page.gallery.eyebrow')}
-        title={t('launcher_page.gallery.title')}
-      />
-      <div className="grid gap-6 md:grid-cols-2">
-        {shots.map((key) => (
-          <figure key={key} className="space-y-4">
-            <ProductShot
-              src={`/images/launcher/launcher-lite-${key}.webp`}
-              alt={t(`launcher_page.gallery.${key}_alt`)}
-            />
-            <figcaption className="space-y-1.5">
-              <h3 className="text-lg font-semibold text-white">
-                {t(`launcher_page.gallery.${key}_title`)}
-              </h3>
-              <p className="text-[15px]/relaxed text-gray-400">
-                {t(`launcher_page.gallery.${key}_desc`)}
-              </p>
-            </figcaption>
-          </figure>
-        ))}
+    <section className={ALT_BAND_CLASS}>
+      <div className={`${BAND_INNER_CLASS} space-y-14`}>
+        <SectionHeader
+          title={t('launcher_page.gallery.title')}
+          accent={t('launcher_page.gallery.title_accent')}
+        />
+        <div className="grid gap-12 md:grid-cols-2 md:gap-6">
+          {shots.map((key) => (
+            <figure key={key}>
+              <ProductShot
+                src={`/images/launcher/launcher-lite-${key}.webp`}
+                alt={t(`launcher_page.gallery.${key}_alt`)}
+              />
+              <figcaption className="border-white/8 mt-6 border-t pt-5">
+                <h3 className="text-lg font-semibold text-white">
+                  {t(`launcher_page.gallery.${key}_title`)}
+                </h3>
+                <p className="mt-2 text-pretty text-[15px]/relaxed text-gray-300">
+                  {t(`launcher_page.gallery.${key}_desc`)}
+                </p>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
       </div>
     </section>
   );
 }
 
-function RequirementsCard({ platform }: Readonly<{ platform: PlatformId }>) {
+function PlatformRequirements({ platform }: Readonly<{ platform: PlatformId }>) {
   const { t } = useTranslation();
-  const Icon = PLATFORM_ICONS[platform];
   return (
-    <div className={`${CARD_CLASS} px-6 pb-2 pt-5`}>
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5">
-        <h4 className="flex items-center gap-2.5 text-[17px] font-semibold text-white">
-          <Icon className="size-4.5" aria-hidden="true" />
-          {PLATFORM_NAMES[platform]}
-        </h4>
+    <div className={RULED_COLUMN_CLASS}>
+      <h4 className={`${EYEBROW} text-(--accent) flex flex-wrap justify-between gap-2`}>
+        {PLATFORM_NAMES[platform]}
         {platform !== 'windows' && (
-          <ComingSoonBadge>{t('launcher_page.requirements.coming_soon')}</ComingSoonBadge>
+          <span className="text-gray-400">{t('launcher_page.requirements.coming_soon')}</span>
         )}
-      </div>
+      </h4>
       <dl>
         {REQUIREMENT_ROWS[platform].map(([labelKey, valueKey]) => (
-          <div key={labelKey} className="border-white/8 space-y-1 border-t py-3">
-            <dt className="text-xs font-medium uppercase tracking-[0.04em] text-gray-400">
+          <div
+            key={labelKey}
+            className="border-white/8 flex items-baseline justify-between gap-6 border-b py-4"
+          >
+            <dt className="shrink-0 text-[13px] text-gray-400">
               {t(`launcher_page.requirements.${labelKey}`)}
             </dt>
-            <dd className="text-[15px]/snug text-white">
+            <dd className="text-right text-[15px]/snug font-medium text-white">
               {t(`launcher_page.requirements.${valueKey}`)}
             </dd>
           </div>
@@ -259,93 +256,85 @@ function RequirementsCard({ platform }: Readonly<{ platform: PlatformId }>) {
 
 function PerformanceSection() {
   const { t } = useTranslation();
-  const stats = ['startup', 'ram', 'data'] as const;
+  // Installer of LAUNCHER_VERSION and the official mods as of 2026-12-23: check on each release.
+  const stats = ['installer', 'mods', 'modpack'];
   return (
-    <section className="bg-white/2">
-      <div className={`${SECTION_CLASS} space-y-12 py-24`}>
+    <section className={BAND_CLASS}>
+      <div className={BAND_INNER_CLASS}>
         <SectionHeader
-          eyebrow={t('launcher_page.performance.eyebrow')}
           title={t('launcher_page.performance.title')}
-          subtitle={t('launcher_page.performance.subtitle')}
+          accent={t('launcher_page.performance.title_accent')}
+          subtitle={t('launcher_page.performance.subtitle', { version: LAUNCHER_VERSION })}
         />
-        <dl className="grid gap-6 md:grid-cols-3">
+        <dl className="border-white/8 max-md:divide-white/8 mt-16 grid border-y max-md:divide-y md:grid-cols-3">
           {stats.map((key) => (
-            <div key={key} className="rounded-2xl border border-white/10 px-7 py-6">
-              <dd className="text-(--accent) text-4xl font-bold tracking-tight sm:text-[44px]">
-                {t(`launcher_page.performance.${key}_value`)}
-              </dd>
-              <dt className="pt-1.5 text-[15px] text-gray-400">
+            <div
+              key={key}
+              className="md:not-first:border-l md:not-first:pl-8 border-white/8 first:text-(--accent) not-first:text-white md:py-13 flex flex-col-reverse justify-end py-10"
+            >
+              <dt className={`${EYEBROW} mt-4 text-gray-400`}>
                 {t(`launcher_page.performance.${key}_label`)}
               </dt>
+              <dd className="whitespace-nowrap text-[clamp(3rem,2rem+3.6vw,5.5rem)]/none font-extrabold tracking-[-0.03em] md:text-[clamp(2.5rem,6vw,5.5rem)]/none">
+                {t(`launcher_page.performance.${key}_value`)}
+              </dd>
             </div>
           ))}
         </dl>
-        <div className="space-y-6">
-          <h3 className="text-[22px] font-semibold text-white">
-            {t('launcher_page.requirements.title')}
-          </h3>
-          <div className="grid gap-6 xl:grid-cols-3">
-            {PLATFORMS.map((platform) => (
-              <RequirementsCard key={platform} platform={platform} />
-            ))}
-          </div>
+        <h3 className="mb-9 mt-20 text-[1.75rem]/tight font-extrabold tracking-[-0.02em] text-white">
+          {t('launcher_page.requirements.title')}
+        </h3>
+        <div className="grid gap-12 lg:grid-cols-3 lg:gap-6">
+          {PLATFORMS.map((platform) => (
+            <PlatformRequirements key={platform} platform={platform} />
+          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function DownloadCard({ platform }: Readonly<{ platform: PlatformId }>) {
+function DownloadColumn({ platform }: Readonly<{ platform: PlatformId }>) {
   const { t } = useTranslation();
-  const Icon = PLATFORM_ICONS[platform];
   const available = platform === 'windows';
-  const cardBorder = available ? 'border-(--accent) border-[1.5px]' : 'border-white/10';
   return (
-    <div className={`bg-white/3 flex flex-col gap-4 rounded-2xl border p-6 ${cardBorder}`}>
-      <div className="flex flex-wrap items-center gap-3">
+    <div className={`border-t-2 pt-7 ${available ? 'border-(--accent)' : 'border-white/15'}`}>
+      <div className="flex flex-wrap items-baseline justify-between gap-3">
+        <h3 className="text-[1.75rem]/tight font-extrabold tracking-[-0.02em] text-white">
+          {PLATFORM_NAMES[platform]}
+        </h3>
         <span
-          className={`inline-flex shrink-0 rounded-lg p-2.5 ${available ? 'bg-(--accent)/15 text-(--accent)' : 'bg-white/6 text-white'}`}
+          className={`text-[13px] font-medium ${available ? 'text-(--accent)' : 'text-gray-400'}`}
         >
-          <Icon className="size-5" aria-hidden="true" />
+          {t(`launcher_page.download.${available ? 'recommended' : 'coming_soon'}`)}
         </span>
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[19px] font-semibold text-white">{PLATFORM_NAMES[platform]}</h3>
-          <p className="text-sm text-gray-400">{t(`launcher_page.download.${platform}_format`)}</p>
-        </div>
-        {available ? (
-          <span className="bg-(--accent)/15 text-(--accent) shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold">
-            {t('launcher_page.download.recommended')}
-          </span>
-        ) : (
-          <ComingSoonBadge>{t('launcher_page.download.coming_soon')}</ComingSoonBadge>
-        )}
       </div>
-      <p className="flex-1 text-[15px]/relaxed text-gray-400">
+      <p className="mt-4 text-[13px] text-gray-400">
+        {t(`launcher_page.download.${platform}_format`)}
+      </p>
+      <p className="mb-6 mt-5 text-pretty text-base/relaxed text-gray-200">
         {t(`launcher_page.download.${platform}_desc`)}
       </p>
       {available ? (
-        <a href={CONSTANTS.WINDOWS_DOWNLOAD_URL} className={`${PRIMARY_BUTTON_CLASS} w-full`}>
-          <Download className="size-4" aria-hidden="true" />
-          {t(`launcher_page.download.${platform}_cta`)}
-        </a>
+        <>
+          <DownloadLink>{t(`launcher_page.download.${platform}_cta`)}</DownloadLink>
+          <a
+            href={CONSTANTS.CHECKSUMS_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="focus-visible:outline-(--accent) mt-3 flex min-h-11 w-fit items-center rounded-sm text-[13px] text-gray-300 underline-offset-4 hover:text-white hover:underline focus-visible:outline-2"
+          >
+            {t('launcher_page.download.verify')}
+          </a>
+        </>
       ) : (
         <button
           type="button"
           disabled
-          className="bg-white/3 inline-flex w-full cursor-not-allowed items-center justify-center rounded-xl border border-white/10 py-3 text-[15px] font-semibold text-gray-400"
+          className="inline-flex min-h-12 cursor-not-allowed items-center text-[15px] font-semibold text-gray-400"
         >
           {t(`launcher_page.download.${platform}_cta`)}
         </button>
-      )}
-      {available && (
-        <a
-          href={CONSTANTS.CHECKSUMS_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-gray-400 underline-offset-4 hover:text-white hover:underline"
-        >
-          {t('launcher_page.download.verify')}
-        </a>
       )}
     </div>
   );
@@ -354,29 +343,64 @@ function DownloadCard({ platform }: Readonly<{ platform: PlatformId }>) {
 function DownloadSection() {
   const { t } = useTranslation();
   return (
-    <section id="downloads" className={`${SECTION_CLASS} scroll-mt-28 space-y-12 py-24`}>
-      <SectionHeader
-        eyebrow={t('launcher_page.download.eyebrow')}
-        title={t('launcher_page.download.title')}
-        subtitle={t('launcher_page.download.subtitle')}
-      />
-      <div className="grid gap-6 xl:grid-cols-3">
-        {PLATFORMS.map((platform) => (
-          <DownloadCard key={platform} platform={platform} />
-        ))}
+    <section id="downloads" className={ALT_BAND_CLASS}>
+      <div className={BAND_INNER_CLASS}>
+        <SectionHeader
+          title={t('launcher_page.download.title')}
+          accent={t('launcher_page.download.title_accent')}
+          subtitle={t('launcher_page.download.subtitle')}
+        />
+        <div className="mt-16 grid gap-14 lg:grid-cols-3 lg:gap-6">
+          {PLATFORMS.map((platform) => (
+            <DownloadColumn key={platform} platform={platform} />
+          ))}
+        </div>
+        <p className="mt-14 flex flex-wrap items-center gap-2 text-[13px] text-gray-400">
+          {t('launcher_page.download.version_note', { version: LAUNCHER_VERSION })}
+          <a
+            href={RELEASES_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${TEXT_LINK} text-[13px]! text-(--accent)!`}
+          >
+            {t('launcher_page.download.release_notes')}
+          </a>
+        </p>
       </div>
-      <p className="flex flex-wrap gap-2 text-sm text-gray-400">
-        {t('launcher_page.download.version_note', { version: LAUNCHER_VERSION })}
-        <a
-          href={RELEASES_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-(--accent) font-medium hover:underline"
-        >
-          {t('launcher_page.download.release_notes')}
-        </a>
-      </p>
     </section>
+  );
+}
+
+function FaqItem({
+  id,
+  isOpen,
+  onToggle,
+}: Readonly<{ id: string; isOpen: boolean; onToggle: (id: string) => void }>) {
+  const { t } = useTranslation();
+  const Icon = isOpen ? Minus : Plus;
+  return (
+    <div className="border-white/8 border-b">
+      <button
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={`launcher-faq-${id}`}
+        onClick={() => onToggle(id)}
+        className="focus-visible:outline-(--accent) min-h-18 flex w-full cursor-pointer items-center justify-between gap-6 rounded-lg py-5 text-left text-lg font-semibold focus-visible:outline-2"
+      >
+        <span className={isOpen ? 'text-(--accent)' : 'text-white'}>
+          {t(`launcher_page.faq.${id}_q`)}
+        </span>
+        <Icon className="text-(--accent) size-5 shrink-0" aria-hidden="true" />
+      </button>
+      {isOpen && (
+        <p
+          id={`launcher-faq-${id}`}
+          className="max-w-[65ch] text-pretty pb-7 text-base/relaxed text-gray-200"
+        >
+          {t(`launcher_page.faq.${id}_a`)}
+        </p>
+      )}
+    </div>
   );
 }
 
@@ -388,50 +412,19 @@ function FaqSection() {
   }, []);
 
   return (
-    <section className="bg-white/2">
+    <section className={BAND_CLASS}>
       <div
-        className={`${SECTION_CLASS} grid gap-12 py-24 lg:grid-cols-[minmax(0,340px)_1fr] lg:gap-20`}
+        className={`${BAND_INNER_CLASS} grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-20`}
       >
         <SectionHeader
-          eyebrow={t('launcher_page.faq.eyebrow')}
           title={t('launcher_page.faq.title')}
+          accent={t('launcher_page.faq.title_accent')}
           subtitle={t('launcher_page.faq.subtitle')}
         />
-        <div className="space-y-3">
-          {FAQ_IDS.map((id) => {
-            const isOpen = openId === id;
-            const Icon = isOpen ? Minus : Plus;
-            return (
-              <div
-                key={id}
-                className={`bg-white/3 rounded-2xl border ${isOpen ? 'border-white/15' : 'border-white/8'}`}
-              >
-                <button
-                  type="button"
-                  aria-expanded={isOpen}
-                  aria-controls={`launcher-faq-${id}`}
-                  onClick={() => toggle(id)}
-                  className="flex w-full cursor-pointer items-center justify-between gap-4 px-6 py-5 text-left"
-                >
-                  <span className="text-[17px] font-semibold text-white">
-                    {t(`launcher_page.faq.${id}_q`)}
-                  </span>
-                  <Icon
-                    className={`size-4.5 shrink-0 ${isOpen ? 'text-(--accent)' : 'text-gray-400'}`}
-                    aria-hidden="true"
-                  />
-                </button>
-                {isOpen && (
-                  <p
-                    id={`launcher-faq-${id}`}
-                    className="px-6 pb-5 text-[15px]/relaxed text-gray-400"
-                  >
-                    {t(`launcher_page.faq.${id}_a`)}
-                  </p>
-                )}
-              </div>
-            );
-          })}
+        <div className="border-white/8 border-t">
+          {FAQ_IDS.map((id) => (
+            <FaqItem key={id} id={id} isOpen={openId === id} onToggle={toggle} />
+          ))}
         </div>
       </div>
     </section>
@@ -441,25 +434,30 @@ function FaqSection() {
 function FinalCta() {
   const { t } = useTranslation();
   return (
-    <section className={`${SECTION_CLASS} py-24`}>
-      <div className="border-(--accent)/35 bg-(--accent)/15 flex flex-col items-center gap-5 rounded-3xl border px-6 py-16 text-center sm:px-12">
-        <h2 className="text-4xl font-bold tracking-tight text-white sm:text-[44px]">
-          {t('launcher_page.cta.title')}
+    <section className={ALT_BAND_CLASS}>
+      <div
+        className={`${BAND_INNER_CLASS} grid items-center gap-10 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16`}
+      >
+        <h2 className="[&_em]:text-(--accent) text-[clamp(3rem,1.6rem+5.4vw,6rem)]/[0.98] font-extrabold tracking-[-0.03em] text-white">
+          <AccentTitle
+            title={t('launcher_page.cta.title')}
+            accent={t('launcher_page.cta.title_accent')}
+          />
         </h2>
-        <p className="max-w-xl text-lg/relaxed text-gray-300">{t('launcher_page.cta.subtitle')}</p>
-        <div className="flex flex-wrap justify-center gap-3 pt-1">
-          <a href={CONSTANTS.WINDOWS_DOWNLOAD_URL} className={PRIMARY_BUTTON_CLASS}>
-            <Download className="size-4.5" aria-hidden="true" />
-            {t('launcher_page.cta.primary')}
-          </a>
-          <a
-            href={CONSTANTS.DISCORD_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={SECONDARY_BUTTON_CLASS}
-          >
-            {t('launcher_page.cta.discord')}
-          </a>
+        <div>
+          <p className="section-intro">{t('launcher_page.cta.subtitle')}</p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3">
+            <DownloadLink>{t('launcher_page.cta.primary')}</DownloadLink>
+            <a
+              href={CONSTANTS.DISCORD_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={TEXT_LINK}
+            >
+              {t('launcher_page.cta.discord')}
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </a>
+          </div>
         </div>
       </div>
     </section>

@@ -126,7 +126,7 @@ function renderCardDateBadge(
     return (
       <div className="card-date-badge tabular-nums">
         <Clock size={10} color="var(--accent)" aria-hidden="true" />
-        <span style={{ fontWeight: '800' }}>
+        <span style={{ fontWeight: '700' }}>
           {hasTime
             ? formatTime(dueDate, {
                 hour: '2-digit',

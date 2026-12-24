@@ -139,83 +139,33 @@ export default function UsersManager() {
   const canManageRewards = useAdminPermission('rewards.manage');
 
   return (
-    <div
-      className="admin-card"
-      style={{
-        background: 'rgba(10, 10, 15, 0.6)',
-        backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: '24px',
-        padding: '1.5rem',
-      }}
-    >
-      <div style={{ marginBottom: '2rem' }}>
-        <h3
-          style={{
-            margin: 0,
-            fontSize: 'clamp(1.25rem, 4vw, 1.5rem)',
-            fontWeight: '900',
-            color: '#fff',
-            letterSpacing: '-0.5px',
-            wordBreak: 'break-word',
-          }}
-        >
-          {t('admin.users.title')}
-        </h3>
-        <p
-          style={{
-            margin: '0.5rem 0 0',
-            color: 'rgba(255,255,255,0.74)',
-            fontSize: 'clamp(0.8rem, 2vw, 0.9rem)',
-          }}
-        >
+    <div style={{ display: 'grid', gap: '1.25rem' }}>
+      <div className="admin-toolbar">
+        <p className="admin-section-intro">
           {t('admin.users.subtitle', 'Gestiona los permisos y medallas de la comunidad')}
         </p>
+        <form onSubmit={handleSearch} className="admin-search-form">
+          <div className="poll-search-wrapper">
+            <Search className="search-icon" size={18} aria-hidden="true" />
+            <input
+              aria-label={t('admin.users.search_placeholder', 'Buscar usuarios')}
+              type="search"
+              placeholder={t('admin.users.search_placeholder')}
+              className="poll-search-input"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={isLoadingUsers}
+            aria-busy={isLoadingUsers}
+            className="btn-primary"
+          >
+            {isLoadingUsers ? t('common.searching', 'Buscando...') : t('admin.users.search_btn')}
+          </button>
+        </form>
       </div>
-
-      {/* Search Bar */}
-      <form
-        onSubmit={handleSearch}
-        style={{ display: 'flex', gap: '1rem', marginBottom: '2rem', flexWrap: 'wrap' }}
-      >
-        <div style={{ flex: '1 1 100%', minWidth: '200px', position: 'relative' }}>
-          <input
-            aria-label={t('admin.users.search_placeholder', 'Buscar usuarios')}
-            type="search"
-            placeholder={t('admin.users.search_placeholder')}
-            className="admin-input-premium"
-            style={{ paddingLeft: '3rem', width: '100%' }}
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-          />
-          <Search
-            style={{
-              position: 'absolute',
-              left: '1.2rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'rgba(255,255,255,0.65)',
-              pointerEvents: 'none',
-            }}
-            aria-hidden="true"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={isLoadingUsers}
-          aria-busy={isLoadingUsers}
-          className="modal-btn-primary"
-          style={{
-            flex: '1 1 auto',
-            minWidth: '140px',
-            minHeight: '52px',
-            borderRadius: '16px',
-            padding: '0 2rem',
-          }}
-        >
-          {isLoadingUsers ? t('common.searching', 'Buscando...') : t('admin.users.search_btn')}
-        </button>
-      </form>
 
       <UsersTable
         users={fetchedUsers || []}

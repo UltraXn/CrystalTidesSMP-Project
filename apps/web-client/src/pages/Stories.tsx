@@ -5,8 +5,9 @@ import Section from '../components/Layout/Section';
 import { useTranslation } from 'react-i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { getLocations, type WorldLocation } from '../services/locationService';
-import Loader from '../components/UI/Loader';
+import { CardBones, LoadingRegion } from '../components/Skeletons/SkeletonBlocks';
 import { useSEO } from '../hooks/useSEO';
+import AccentTitle from '../components/UI/AccentTitle';
 
 const DEFAULT_TP_Y_COORDINATE = '70';
 const TOAST_DURATION_MS = 2500;
@@ -44,9 +45,9 @@ interface StoryDropcapTextProps {
 function StoryDropcapText({ text }: Readonly<StoryDropcapTextProps>) {
   const { first, rest } = splitStoryText(text);
   return (
-    <p className="whitespace-pre-line text-pretty text-start font-serif text-lg/relaxed italic text-amber-100/85">
+    <p className="whitespace-pre-line text-pretty text-start text-lg/relaxed text-amber-100/85">
       {first && (
-        <span className="float-left mr-3 mt-1.5 border-b-2 border-amber-400/50 pb-1 font-serif text-5xl font-black leading-none text-amber-400 md:text-6xl">
+        <span className="float-left mr-3 mt-1.5 border-b-2 border-amber-400/50 pb-1 text-5xl font-bold leading-none text-amber-400 md:text-6xl">
           {first}
         </span>
       )}
@@ -91,7 +92,7 @@ function StoryAuthorsList({ authors }: Readonly<StoryAuthorsListProps>) {
             className="sepia-15 size-8 rounded-lg shadow-lg filter"
           />
           <div className="flex flex-col">
-            <span className="text-[10px] font-black uppercase tracking-widest text-amber-300">
+            <span className="text-xs font-bold text-amber-300">
               {t(`stories.roles.${auth.role}`)}
             </span>
             <span className="text-xs font-bold text-amber-100 transition-colors group-hover/author:text-amber-300">
@@ -118,7 +119,7 @@ function StoryCard({ place, onSelect, onCopyCoords }: Readonly<StoryCardProps>) 
   };
 
   return (
-    <article className="hover:shadow-(--accent)/10 hover:border-(--accent)/40 group relative w-full min-w-0 overflow-hidden rounded-3xl border border-white/15 bg-[#0a0a0a] text-left transition-colors duration-500 hover:-translate-y-2 hover:bg-white/5 hover:shadow-2xl">
+    <article className="hover:border-(--accent)/40 group relative w-full min-w-0 overflow-hidden rounded-3xl border border-white/15 bg-[#0a0a0a] text-left transition-colors duration-500 hover:bg-white/5 md:only:col-span-full md:only:grid md:only:grid-cols-2 md:only:items-center">
       <button
         type="button"
         aria-label={t('stories.view_story', 'Ver historia: {{title}}', { title: place.title })}
@@ -129,11 +130,8 @@ function StoryCard({ place, onSelect, onCopyCoords }: Readonly<StoryCardProps>) 
         {place.is_coming_soon ? (
           <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/85 backdrop-blur-sm">
             <div className="bg-linear-to-b absolute inset-0 from-transparent to-black/60" />
-            <HelpCircle
-              aria-hidden="true"
-              className="relative z-10 size-14 animate-pulse text-slate-400"
-            />
-            <span className="relative z-10 mt-3 text-xs font-black uppercase tracking-[0.25em] text-slate-300">
+            <HelpCircle aria-hidden="true" className="relative z-10 size-14 text-slate-400" />
+            <span className="relative z-10 mt-3 text-xs font-bold text-slate-300">
               {t('stories.classified', 'Clasificado')}
             </span>
           </div>
@@ -145,25 +143,24 @@ function StoryCard({ place, onSelect, onCopyCoords }: Readonly<StoryCardProps>) 
               aria-label={t('stories.copy_coords_aria', 'Copiar coordenadas /tp {{coords}}', {
                 coords: place.coords ?? '',
               })}
-              className="hover:bg-(--accent) text-(--accent) group/coords focus-visible:outline-(--accent) absolute left-4 top-4 z-20 flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-black/85 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest backdrop-blur-md transition-colors hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+              className="hover:bg-(--accent) text-(--accent) group/coords focus-visible:outline-(--accent) absolute left-4 top-4 z-20 flex min-h-9 cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-black/85 px-3 py-1.5 text-xs font-bold backdrop-blur-md transition-colors hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             >
-              <Compass
-                aria-hidden="true"
-                className="size-3.5 transition-transform duration-500 group-hover/coords:rotate-180"
-              />
+              <Compass aria-hidden="true" className="size-3.5" />
               <span className="tabular-nums">{place.coords}</span>
               <Copy
                 aria-hidden="true"
                 className="ml-1 size-3 opacity-75 group-hover/coords:opacity-100"
               />
             </button>
-            <img
-              src={place.image_url ?? ''}
-              alt={place.title}
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
-            />
+            {place.image_url && (
+              <img
+                src={place.image_url}
+                alt={place.title}
+                loading="lazy"
+                decoding="async"
+                className="size-full object-cover"
+              />
+            )}
             <div className="bg-linear-to-t absolute inset-0 from-[#0a0a0a] via-transparent to-transparent opacity-60 transition-opacity group-hover:opacity-40" />
           </>
         )}
@@ -176,8 +173,8 @@ function StoryCard({ place, onSelect, onCopyCoords }: Readonly<StoryCardProps>) 
         >
           {place.title}
         </h3>
-        <p className="line-clamp-2 text-pretty text-sm/relaxed font-medium italic text-slate-300">
-          "{place.description}"
+        <p className="line-clamp-2 text-pretty text-sm/relaxed font-medium text-slate-300">
+          {place.description}
         </p>
       </div>
     </article>
@@ -225,7 +222,7 @@ function StoryModal({ place, onClose, onCopyCoords }: Readonly<StoryModalProps>)
           aria-label={t('common.close', 'Cerrar')}
           type="button"
           onClick={onClose}
-          className="focus-visible:outline-(--accent) absolute right-4 top-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-amber-500/30 bg-black/60 text-xl text-amber-300 transition-colors hover:rotate-90 hover:bg-amber-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] sm:right-6 sm:top-6"
+          className="focus-visible:outline-(--accent) absolute right-4 top-4 z-50 flex size-11 cursor-pointer items-center justify-center rounded-full border border-amber-500/30 bg-black/60 text-xl text-amber-300 transition-colors hover:bg-amber-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] sm:right-6 sm:top-6"
         >
           <X aria-hidden="true" />
         </button>
@@ -234,14 +231,16 @@ function StoryModal({ place, onClose, onCopyCoords }: Readonly<StoryModalProps>)
         <div className="relative h-52 w-full shrink-0 overflow-hidden bg-white/5 sm:h-72 md:h-auto md:w-1/2">
           {place.is_coming_soon ? (
             <div className="absolute inset-0 flex items-center justify-center">
-              <HelpCircle aria-hidden="true" className="size-24 animate-pulse text-slate-400" />
+              <HelpCircle aria-hidden="true" className="size-24 text-slate-400" />
             </div>
           ) : (
-            <img
-              src={place.image_url ?? ''}
-              alt={place.title}
-              className="sepia-20 brightness-85 size-full object-cover filter transition-transform duration-700 hover:scale-105"
-            />
+            place.image_url && (
+              <img
+                src={place.image_url}
+                alt={place.title}
+                className="sepia-20 brightness-85 size-full object-cover filter"
+              />
+            )
           )}
           <div className="bg-linear-to-t md:bg-linear-to-r absolute inset-0 from-[#120f0a] via-transparent to-transparent" />
         </div>
@@ -253,12 +252,9 @@ function StoryModal({ place, onClose, onCopyCoords }: Readonly<StoryModalProps>)
               aria-label={t('stories.copy_coords_aria', 'Copiar coordenadas /tp')}
               type="button"
               onClick={() => onCopyCoords(place.coords || '')}
-              className="group/modal-coords focus-visible:outline-(--accent) flex min-h-10 cursor-pointer items-center gap-2 self-start rounded-xl border border-amber-500/30 bg-amber-500/15 px-4 py-2 font-mono text-xs tabular-nums tracking-widest text-amber-300 transition-colors hover:bg-amber-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+              className="group/modal-coords focus-visible:outline-(--accent) flex min-h-10 cursor-pointer items-center gap-2 self-start rounded-xl border border-amber-500/30 bg-amber-500/15 px-4 py-2 font-mono text-xs tabular-nums text-amber-300 transition-colors hover:bg-amber-500 hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
             >
-              <Compass
-                aria-hidden="true"
-                className="size-4 transition-transform duration-500 group-hover/modal-coords:rotate-180"
-              />
+              <Compass aria-hidden="true" className="size-4" />
               <span>{place.coords}</span>
               <Copy
                 aria-hidden="true"
@@ -268,7 +264,7 @@ function StoryModal({ place, onClose, onCopyCoords }: Readonly<StoryModalProps>)
 
             <h2
               id="story-modal-title"
-              className="mb-2 text-balance font-serif text-3xl font-black uppercase leading-none tracking-tighter text-amber-100 sm:text-4xl md:text-5xl"
+              className="mb-2 text-balance text-3xl font-bold leading-none text-amber-100 sm:text-4xl md:text-5xl"
             >
               {place.title}
             </h2>
@@ -289,9 +285,9 @@ function EmptyStories() {
   const { t } = useTranslation();
 
   return (
-    <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border-2 border-dashed border-white/15 py-20 text-center">
+    <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-white/10 py-20 text-center">
       <HelpCircle size={40} aria-hidden="true" className="text-slate-400" />
-      <p className="text-pretty text-sm font-bold uppercase tracking-widest text-slate-300">
+      <p className="text-pretty text-xl font-extrabold tracking-tight text-gray-100">
         {t('stories.empty', 'Aún no hay historias registradas en el servidor.')}
       </p>
     </div>
@@ -310,9 +306,8 @@ function ToastNotification({ message }: Readonly<ToastNotificationProps>) {
           initial={{ opacity: 0, y: 50, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 20, scale: 0.9 }}
-          className="z-1000 fixed bottom-6 right-6 flex items-center gap-3 rounded-2xl border border-amber-500/35 bg-[#120f0a] px-6 py-4 text-xs font-black uppercase tracking-widest text-amber-100 shadow-2xl backdrop-blur-md sm:bottom-10 sm:right-10"
+          className="z-1000 fixed bottom-6 right-6 flex items-center gap-3 rounded-2xl border border-amber-500/35 bg-[#120f0a] px-6 py-4 text-xs font-bold text-amber-100 shadow-2xl backdrop-blur-md sm:bottom-10 sm:right-10"
         >
-          <span className="size-2.5 animate-ping rounded-full bg-amber-500" aria-hidden="true" />
           {message}
         </motion.output>
       )}
@@ -356,19 +351,15 @@ export default function Stories({ embedded = false }: Readonly<{ embedded?: bool
   const selectedPlace = locations.find((p) => p.id === selectedPlaceId);
 
   return (
-    <Section title={t('stories.title')}>
-      <div className="mx-auto mb-16 max-w-3xl rounded-2xl border border-white/15 bg-white/5 p-6 text-center shadow-xl backdrop-blur-xl sm:p-8">
-        <p className="text-pretty text-base/relaxed text-slate-200 sm:text-lg/relaxed">
-          {t('stories.intro')}
-        </p>
-      </div>
+    <Section title={<AccentTitle title={t('stories.title')} accent={t('stories.title_accent')} />}>
+      <p className="section-intro mb-14">{t('stories.intro')}</p>
 
       {loading ? (
-        <div className="flex justify-center p-20">
-          <Loader />
-        </div>
+        <LoadingRegion>
+          <CardBones media className="md:grid-cols-2 lg:grid-cols-3" />
+        </LoadingRegion>
       ) : (
-        <div className="grid grid-cols-1 gap-8 px-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
           {locations.map((place) => (
             <StoryCard
               key={place.id}

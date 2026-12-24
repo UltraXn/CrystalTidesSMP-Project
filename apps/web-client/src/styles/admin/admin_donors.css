@@ -1,23 +1,22 @@
 .donor-manager-container {
     display: flex;
     flex-direction: column;
-    gap: 2.5rem;
-    padding: 1rem;
+    gap: 1.5rem;
+    padding: 0;
     animation: fadeIn 0.4s ease-out;
 }
 
 .donors-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-    gap: 2rem;
-    margin-top: 1rem;
+    gap: 1rem;
 }
 
 .donor-card-premium {
     position: relative;
     background: rgba(255, 255, 255, 0.03);
     border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 28px;
+    border-radius: 18px;
     padding: 2rem;
     display: flex;
     flex-direction: column;
@@ -29,7 +28,6 @@
 .donor-card-premium:hover {
     background: rgba(255, 255, 255, 0.05);
     border-color: color-mix(in oklab, var(--accent) 35%, transparent);
-    transform: translateY(-4px);
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3),
                 0 0 0 1px color-mix(in oklab, var(--accent) 16%, transparent);
 }
@@ -78,7 +76,7 @@
 
 .donor-name {
     font-size: 1.25rem;
-    font-weight: 800;
+    font-weight: 700;
     color: #fff;
     margin-bottom: 0.4rem;
     letter-spacing: -0.02em;
@@ -91,14 +89,12 @@
 }
 
 .donor-rank-badge {
-    font-size: 0.7rem;
-    font-weight: 900;
-    text-transform: uppercase;
+    font-size: 0.75rem;
+    font-weight: 700;
     padding: 3px 8px;
     background: color-mix(in oklab, var(--accent) 14%, transparent);
     color: var(--accent);
     border-radius: 6px;
-    letter-spacing: 0.05em;
     border: 1px solid color-mix(in oklab, var(--accent) 25%, transparent);
 }
 

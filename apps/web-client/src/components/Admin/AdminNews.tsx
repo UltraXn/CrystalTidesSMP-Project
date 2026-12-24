@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Edit, Trash2, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../UI/Loader';
+import { LoadingRegion, RowBones } from '../Skeletons/SkeletonBlocks';
 import { formatDate } from '../../utils/date';
 import NewsForm from './NewsForm';
 import { DeleteNewsModal } from './News/DeleteNewsModal';
@@ -116,9 +116,9 @@ export default function AdminNews() {
   const renderNewsContent = () => {
     if (loading) {
       return (
-        <div style={{ padding: '8rem', display: 'flex', justifyContent: 'center' }}>
-          <Loader />
-        </div>
+        <LoadingRegion>
+          <RowBones count={5} />
+        </LoadingRegion>
       );
     }
 
@@ -132,7 +132,7 @@ export default function AdminNews() {
             <h3
               style={{
                 fontSize: '1.75rem',
-                fontWeight: '900',
+                fontWeight: '700',
                 color: '#fff',
                 marginBottom: '0.75rem',
               }}
@@ -186,11 +186,7 @@ export default function AdminNews() {
                 className="news-card-status"
                 style={{
                   color: post.status === 'Published' ? '#4ade80' : '#fbbf24',
-                  background:
-                    post.status === 'Published'
-                      ? 'rgba(74, 222, 128, 0.2)'
-                      : 'rgba(251, 191, 36, 0.2)',
-                  backdropFilter: 'blur(10px)',
+                  background: 'rgba(10, 11, 13, 0.86)',
                   border: `1px solid ${post.status === 'Published' ? 'rgba(74, 222, 128, 0.4)' : 'rgba(251, 191, 36, 0.4)'}`,
                 }}
               >

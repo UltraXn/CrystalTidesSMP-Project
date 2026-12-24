@@ -35,12 +35,6 @@ export function NewsSpanishFields({
   return (
     <div className="news-form-section">
       <h4>
-        <img
-          alt=""
-          src="/images/ui/logo.webp"
-          width="20"
-          style={{ verticalAlign: 'middle', marginRight: '8px' }}
-        />{' '}
         {t('admin.news.form_extras.config_es', 'Contenido en Español')}
       </h4>
 
@@ -80,7 +74,7 @@ export function NewsSpanishFields({
             {translating ? (
               <Loader2 className="spin" aria-hidden="true" />
             ) : (
-              <Languages aria-hidden="true" />
+              <Languages size={16} aria-hidden="true" />
             )}{' '}
             {t('admin.news.translate_to_en_title')}
           </button>
@@ -109,11 +103,10 @@ export function NewsSpanishFields({
               bottom: '1rem',
               right: '1rem',
               background: 'rgba(0,0,0,0.65)',
-              backdropFilter: 'blur(10px)',
             }}
             disabled={uploading}
           >
-            <ImageIcon aria-hidden="true" /> {t('admin.news.insert_image')}
+            <ImageIcon size={16} aria-hidden="true" /> {t('admin.news.insert_image')}
           </button>
           <input
             aria-label={t(
@@ -151,7 +144,7 @@ export function NewsSpanishFields({
             {translating ? (
               <Loader2 className="spin" aria-hidden="true" />
             ) : (
-              <Languages aria-hidden="true" />
+              <Languages size={16} aria-hidden="true" />
             )}{' '}
             {t('admin.news.translate_to_en_content')}
           </button>

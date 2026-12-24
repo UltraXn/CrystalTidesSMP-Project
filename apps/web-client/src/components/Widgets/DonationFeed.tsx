@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../services/supabaseClient';
-import { Heart, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Skeleton } from 'boneyard-js/react';
 import { formatDate } from '../../utils/date';
@@ -96,69 +95,37 @@ export default function DonationFeed({ mockDonations }: Readonly<DonationFeedPro
     };
   }, [mockDonations]);
 
-  const renderDonationCard = (donation: Donation, keyPrefix: string, isDuplicate = false) => {
-    const baseId =
-      donation.id ?? donation.message_id ?? `card-${donation.from_name}-${donation.created_at}`;
-    const id = `${keyPrefix}-${baseId}`;
-    const isNew = newDonationIds.has(baseId);
+  const renderDonation = (donation: Donation) => {
+    const id = donation.id ?? donation.message_id ?? `${donation.from_name}-${donation.created_at}`;
     const parsedAmount = Number(donation.amount);
     const amount = Number.isFinite(parsedAmount) ? parsedAmount : 0;
-    const isPremium = amount >= 20; // Brillo dorado para donaciones >= 20
+    const message =
+      i18n.language === 'en' && donation.message_en ? donation.message_en : donation.message;
 
     return (
-      <div
-        aria-hidden={isDuplicate || undefined}
-        className={`donation-card ${isNew ? 'new-donation' : ''} ${isPremium ? 'premium-glow' : ''}`}
-        key={id}
-      >
-        <div className="donation-header">
-          <div className="donation-user">
-            <div className="donation-avatar" aria-hidden="true">
-              <User size={20} aria-hidden="true" />
-            </div>
-            <div className="donation-info">
-              <h4>{donation.from_name}</h4>
-              <span className="donation-date">{formatDate(donation.created_at)}</span>
-            </div>
-          </div>
-          <div className="donation-amount-badge">
-            <Heart size={14} fill="currentColor" aria-hidden="true" />
-            {donation.currency} {amount.toFixed(2)}
-          </div>
+      <li className={`donation-row ${newDonationIds.has(id) ? 'new-donation' : ''}`} key={id}>
+        <div className="min-w-0">
+          <h4 className="donation-name">
+            {donation.from_name}
+            <span className="donation-date">{formatDate(donation.created_at)}</span>
+          </h4>
+          {message && <blockquote className="donation-message">"{message}"</blockquote>}
         </div>
-        {donation.message && (
-          <blockquote className="donation-message">
-            "
-            {i18n.language === 'en' && donation.message_en ? donation.message_en : donation.message}
-            "
-          </blockquote>
-        )}
-      </div>
+        <span className="donation-amount">
+          {donation.currency} {amount.toFixed(2)}
+        </span>
+      </li>
     );
   };
 
-  const DonationFeedSkeleton = (
-    <div className="donation-feed">
-      <div className="donation-scroll-track animate-pulse">
-        {[1, 2, 3, 4, 5, 6].map((i) => (
-          <div
-            className="donation-card min-h-22.5 flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-4"
-            key={`skel-${i}`}
-          >
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="size-9 rounded-full bg-white/10" />
-                <div className="flex flex-col gap-2">
-                  <div className="h-4 w-24 rounded-sm bg-white/10" />
-                  <div className="h-3 w-16 rounded-sm bg-white/5" />
-                </div>
-              </div>
-              <div className="h-6 w-16 rounded-full bg-white/10" />
-            </div>
-            <div className="h-3 w-3/4 rounded-sm bg-white/5" />
-          </div>
-        ))}
-      </div>
+  const donationFeedSkeleton = (
+    <div className="donation-feed donation-list animate-pulse">
+      {[1, 2, 3, 4, 5, 6].map((i) => (
+        <div className="donation-row" key={`skel-${i}`}>
+          <div className="h-4 w-32 rounded-sm bg-white/10" />
+          <div className="h-5 w-20 rounded-sm bg-white/10" />
+        </div>
+      ))}
     </div>
   );
 
@@ -166,31 +133,24 @@ export default function DonationFeed({ mockDonations }: Readonly<DonationFeedPro
     <Skeleton
       name="donation-feed"
       loading={loading}
-      fallback={DonationFeedSkeleton}
+      fallback={donationFeedSkeleton}
       animate="shimmer"
       color="#1a1a2e"
       darkColor="#0f0f1a"
     >
-      <div className="donation-feed">
-        {donations.length === 0 ? (
-          <div
-            style={{
-              textAlign: 'center',
-              color: 'var(--muted)',
-              padding: '2rem',
-              background: 'rgba(0,0,0,0.2)',
-              borderRadius: '12px',
-            }}
-          >
-            <p>{t('donors.no_donations')}</p>
+      {donations.length === 0 ? (
+        <p className="text-gray-300">{t('donors.no_donations')}</p>
+      ) : (
+        <div className="donation-feed">
+          <div className="donation-track">
+            <ul className="donation-list">{donations.map(renderDonation)}</ul>
+            {/* Second copy, so the loop has no visible seam */}
+            <ul className="donation-list" aria-hidden="true">
+              {donations.map(renderDonation)}
+            </ul>
           </div>
-        ) : (
-          <div className="donation-scroll-track">
-            {donations.map((d, i) => renderDonationCard(d, `A-${i}`, false))}
-            {donations.map((d, i) => renderDonationCard(d, `B-${i}`, true))}
-          </div>
-        )}
-      </div>
+        </div>
+      )}
     </Skeleton>
   );
 }

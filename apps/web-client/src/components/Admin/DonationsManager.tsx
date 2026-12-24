@@ -1,6 +1,6 @@
 import { secureRandom } from '../../utils/random';
 import { useState, useMemo } from 'react';
-import { Search, DollarSign, BarChart3, Filter, Plus, HandCoins } from 'lucide-react';
+import { Search, DollarSign, BarChart3, Filter, Plus } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Donation } from './Donations/types';
 import DonationsTable from './Donations/DonationsTable';
@@ -104,55 +104,11 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
 
   return (
     <div className="donations-manager-container">
-      <div className="donations-header" style={{ marginBottom: '1.5rem' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' }}>
-          <div
-            style={{
-              padding: '12px',
-              background: 'color-mix(in oklab, var(--accent) 14%, transparent)',
-              borderRadius: '16px',
-              color: 'var(--accent)',
-              fontSize: '1.2rem',
-              display: 'flex',
-              flexShrink: 0,
-            }}
-          >
-            <HandCoins aria-hidden="true" />
-          </div>
-          <div style={{ flex: '1', minWidth: '0' }}>
-            <p
-              className="donations-subtitle"
-              style={{
-                margin: 0,
-                fontSize: 'clamp(0.7rem, 2vw, 0.8rem)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.1em',
-                color: 'rgba(255,255,255,0.74)',
-              }}
-            >
-              {t('admin.donations.title')}
-            </p>
-            <span
-              style={{
-                color: '#fff',
-                fontWeight: 800,
-                fontSize: 'clamp(0.95rem, 3vw, 1.1rem)',
-                wordBreak: 'break-word',
-              }}
-            >
-              {t('admin.donations.manager_desc')}
-            </span>
-          </div>
-        </div>
+      <div className="donations-header">
+        <p className="admin-section-intro">{t('admin.donations.manager_desc')}</p>
 
-        <div
-          className="donations-actions"
-          style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', width: '100%' }}
-        >
-          <div
-            className="poll-search-wrapper"
-            style={{ flex: '1 1 100%', minWidth: '200px', maxWidth: '100%' }}
-          >
+        <div className="donations-actions">
+          <div className="poll-search-wrapper">
             <Search className="search-icon" aria-hidden="true" />
             <input
               aria-label={t('admin.donations.search_ph', 'Buscar donaciones')}
@@ -166,7 +122,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
               className="poll-search-input"
             />
           </div>
-          <div style={{ display: 'flex', gap: '0.8rem', flex: '1 1 auto' }}>
+          <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <button
               type="button"
               className="btn-secondary"
@@ -190,22 +146,10 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
                   });
                 }
               }}
-              style={{ height: '52px', borderRadius: '18px', padding: '0 1.5rem', fontWeight: 700 }}
             >
               {t('admin.donations.test_btn', 'Simular Donación')}
             </button>
-            <button
-              type="button"
-              className="btn-primary poll-new-btn"
-              onClick={handleNew}
-              style={{
-                flex: '1',
-                height: '52px',
-                padding: '0 2rem',
-                borderRadius: '18px',
-                boxShadow: '0 10px 20px color-mix(in oklab, var(--accent) 22%, transparent)',
-              }}
-            >
+            <button type="button" className="btn-primary poll-new-btn" onClick={handleNew}>
               <Plus aria-hidden="true" /> {t('admin.donations.new_btn')}
             </button>
           </div>
@@ -223,7 +167,7 @@ export default function DonationsManager({ mockDonations }: DonationsManagerProp
             background: simNotice.isError ? 'rgba(239, 68, 68, 0.14)' : 'rgba(16, 185, 129, 0.14)',
             border: `1px solid ${simNotice.isError ? 'rgba(248, 113, 113, 0.35)' : 'rgba(52, 211, 153, 0.35)'}`,
             color: simNotice.isError ? '#fca5a5' : '#6ee7b7',
-            fontWeight: 700,
+            fontWeight: 600,
             fontSize: '0.9rem',
           }}
         >

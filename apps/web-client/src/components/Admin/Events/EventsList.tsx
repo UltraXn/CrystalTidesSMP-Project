@@ -1,6 +1,6 @@
 import { Plus, Dices, Hammer, Users, Edit, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../../UI/Loader';
+import { CardBones, LoadingRegion } from '../../Skeletons/SkeletonBlocks';
 import { Event, getIconMap, getStatusMap } from './types';
 
 interface EventsListProps {
@@ -26,9 +26,9 @@ export default function EventsList({
 
   if (loading) {
     return (
-      <div style={{ padding: '6rem', display: 'flex', justifyContent: 'center' }}>
-        <Loader style={{ height: 'auto', minHeight: '100px' }} />
-      </div>
+      <LoadingRegion>
+        <CardBones count={6} />
+      </LoadingRegion>
     );
   }
 
@@ -42,7 +42,7 @@ export default function EventsList({
           <h3
             style={{
               fontSize: '1.75rem',
-              fontWeight: '900',
+              fontWeight: '700',
               color: '#fff',
               marginBottom: '0.75rem',
             }}
@@ -82,7 +82,9 @@ export default function EventsList({
       {events.map((event) => (
         <div key={event.id} className="event-card-premium">
           <div className="event-card-top">
-            <div className="event-type-badge">{iconMap[event.type] || <Hammer aria-hidden="true" />}</div>
+            <div className="event-type-badge">
+              {iconMap[event.type] || <Hammer aria-hidden="true" />}
+            </div>
             <span
               className="event-status-badge"
               style={{

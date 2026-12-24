@@ -1,12 +1,12 @@
 import { useState, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import Loader from "../UI/Loader"
+import { LoadingRegion, RowBones } from "../Skeletons/SkeletonBlocks"
 import "../../styles/admin/suggestions_manager.css"
 
-import { 
-    useAdminSuggestions, 
-    useUpdateSuggestionStatus, 
-    useDeleteSuggestion 
+import {
+    useAdminSuggestions,
+    useUpdateSuggestionStatus,
+    useDeleteSuggestion
 } from "../../hooks/useAdminData"
 
 import { Suggestion } from './Suggestions/types';
@@ -55,29 +55,29 @@ export default function SuggestionsManager() {
 
     return (
         <div className="admin-container suggestions-wrapper" style={{ maxWidth: '1600px', margin: '0 auto' }}>
-            
-            <SuggestionsFilters 
+
+            <SuggestionsFilters
                 filterType={filterType}
                 setFilterType={setFilterType}
                 filterStatus={filterStatus}
                 setFilterStatus={setFilterStatus}
             />
-            
-            <div style={{ flex: 1 }}>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
                 {loading ? (
-                    <div style={{ padding: '5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                        <Loader text="" style={{ height: 'auto', minHeight: '100px' }} />
-                    </div>
+                    <LoadingRegion>
+                        <RowBones />
+                    </LoadingRegion>
                 ) : (
                 <>
                     {filteredSuggestions.length > 0 ? (
-                        <div style={{ 
-                            display: 'flex', 
-                            flexDirection: 'column', 
+                        <div className="suggestions-list" style={{
+                            display: 'flex',
+                            flexDirection: 'column',
                             gap: '12px'
                         }}>
                             {filteredSuggestions.map((s: Suggestion) => (
-                                <SuggestionCard 
+                                <SuggestionCard
                                     key={s.id}
                                     suggestion={s}
                                     isExpanded={expandedCard === s.id}
@@ -88,7 +88,7 @@ export default function SuggestionsManager() {
                             ))}
                         </div>
                     ) : (
-                        <div style={{ 
+                        <div style={{
                             background: 'rgba(255,255,255,0.03)', borderRadius: '16px', padding: '4rem',
                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
                             border: '2px dashed rgba(255,255,255,0.1)'
@@ -99,7 +99,7 @@ export default function SuggestionsManager() {
                     )}
                 </>
             )}
-            <SuggestionDeleteModal 
+            <SuggestionDeleteModal
                 isOpen={showDeleteModal}
                 onClose={() => setShowDeleteModal(false)}
                 onConfirm={confirmDelete}

@@ -1,6 +1,7 @@
 import { Check } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UserDefinition } from './types';
+import { getRoleInfo } from './userRoles';
 import { useAdminDialog } from '../useAdminDialog';
 
 interface UserRoleModalProps {
@@ -34,34 +35,25 @@ export default function UserRoleModal({
       style={{ margin: 0, width: '100%', maxWidth: 'none', maxHeight: 'none', border: 'none' }}
     >
       <div className="premium-modal-content" style={{ maxWidth: '450px' }}>
-        <div
-          className="modal-accent-line"
-          style={{
-            background: 'linear-gradient(90deg, transparent, #ef4444, transparent)',
-            boxShadow: '0 0 20px #ef4444',
-          }}
-        />
-
-        <div style={{ padding: '3rem 2rem 2rem', textAlign: 'center' }}>
+        <div style={{ padding: '2rem', textAlign: 'center' }}>
           <div
             style={{
               margin: '0 auto 1.5rem',
-              width: '80px',
-              height: '80px',
-              background: 'rgba(239, 68, 68, 0.1)',
-              color: '#f87171',
+              width: '56px',
+              height: '56px',
+              background: 'rgba(255, 255, 255, 0.08)',
+              color: '#fff',
               borderRadius: '50%',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontSize: '2rem',
-              boxShadow: '0 0 30px rgba(239, 68, 68, 0.2)',
             }}
           >
             <Check aria-hidden="true" />
           </div>
 
-          <h3 id="user-role-modal-title" style={{ margin: '0 0 1rem 0', fontSize: '1.5rem', fontWeight: '900' }}>
+          <h3 id="user-role-modal-title" style={{ margin: '0 0 1rem 0', fontSize: '1.5rem', fontWeight: '700' }}>
             {t('admin.users.role_modal.title')}
           </h3>
 
@@ -80,12 +72,7 @@ export default function UserRoleModal({
             </strong>
             <br />
             {t('admin.users.role_modal.to')}{' '}
-            <span
-              className="status-chip"
-              style={{ background: '#fff', color: '#000', margin: '0 5px' }}
-            >
-              {newRole}
-            </span>
+            <strong style={{ color: '#fff' }}>{t(getRoleInfo(newRole).labelKey)}</strong>
           </p>
 
           <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}>
@@ -101,13 +88,7 @@ export default function UserRoleModal({
               type="button"
               className="modal-btn-primary"
               onClick={onConfirm}
-              style={{
-                flex: 1,
-                minHeight: '48px',
-                background: '#b91c1c',
-                boxShadow: '0 10px 20px rgba(185, 28, 28, 0.28)',
-                color: '#fff',
-              }}
+              style={{ flex: 1, minHeight: '48px' }}
             >
               {t('admin.users.role_modal.confirm')}
             </button>

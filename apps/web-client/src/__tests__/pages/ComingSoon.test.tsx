@@ -173,8 +173,8 @@ describe('the actions of a ticket', () => {
   it('do not offer a ban that cannot reach the game', () => {
     open();
 
-    expect(screen.queryByRole('button', { name: 'Banear User' })).not.toBeInTheDocument();
-    expect(screen.getByText('Banear User')).toHaveTextContent('Próximamente');
+    expect(screen.queryByRole('button', { name: 'Banear usuario' })).not.toBeInTheDocument();
+    expect(screen.getByText('Banear usuario')).toHaveTextContent('Próximamente');
     expect(screen.getByRole('button', { name: 'Marcar Resuelto' })).toBeEnabled();
   });
 
@@ -182,6 +182,6 @@ describe('the actions of a ticket', () => {
     features.gameBans = true;
     open();
 
-    expect(screen.getByRole('button', { name: 'Banear User' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Banear usuario' })).toBeEnabled();
   });
 });

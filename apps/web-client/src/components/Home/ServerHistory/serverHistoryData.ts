@@ -241,7 +241,7 @@ export function getServerHistoryStages(t: TFunction): Stage[] {
           ),
         },
         {
-          name: 'Xurlito',
+          name: 'Churly',
           role: t('history_section.members.churly.role', 'Diseño & Arte Lead'),
           image: '/skins/churly.png',
           mc_nickname: 'Xurlito',
@@ -301,7 +301,7 @@ export function getServerHistoryStages(t: TFunction): Stage[] {
           brandColor: '#10b981',
         },
         {
-          imageSrc: '/images/items/Wither_Skeleton_Skull_(S)_JE2.png',
+          imageSrc: '/images/items/Wither_Skeleton_Skull_icon.png',
           title: t('history_section.stage3.f3_title', 'Forgotten Terror Boss'),
           desc: t('history_section.stage3.f3_desc', 'Mazmorra semanal y combates en el Nether'),
           badgeText: 'DUNGEON',
@@ -337,7 +337,7 @@ export function getServerHistoryStages(t: TFunction): Stage[] {
         {
           imageSrc: '/images/items/server_rack_icon.png',
           title: t('history_section.stage4.f1_title', 'Dedicated Ubuntu Node'),
-          desc: t('history_section.stage4.f1_desc', '20 TPS constantes y nodos distribuidos'),
+          desc: t('history_section.stage4.f1_desc', 'Servidor propio y nodos distribuidos'),
           badgeText: 'INFRA',
           brandColor: '#e95420',
         },

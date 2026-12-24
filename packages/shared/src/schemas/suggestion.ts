@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { hasOffensiveLanguage } from '../language.js';
 
 export const suggestionTypes = [
   'General',
@@ -15,12 +16,17 @@ export const suggestionTypes = [
 export const suggestionTypeSchema = z.enum(suggestionTypes);
 
 export const createSuggestionPayloadSchema = z.object({
-  nickname: z.string().min(3, 'Nickname required (min 3 chars)').max(50),
+  nickname: z
+    .string()
+    .min(3, 'Nickname required (min 3 chars)')
+    .max(50)
+    .refine((text) => !hasOffensiveLanguage(text), 'Nickname has offensive language'),
   type: suggestionTypeSchema,
   message: z
     .string()
     .min(10, 'Message must be at least 10 characters')
-    .max(2000, 'Message too long (max 2000 chars)'),
+    .max(2000, 'Message too long (max 2000 chars)')
+    .refine((text) => !hasOffensiveLanguage(text), 'Message has offensive language'),
 });
 
 export const updateSuggestionStatusPayloadSchema = z.object({

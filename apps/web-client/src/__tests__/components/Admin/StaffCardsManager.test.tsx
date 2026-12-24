@@ -74,10 +74,11 @@ describe("Admin/StaffCardsManager", () => {
     expect(statuses).toEqual(["MC: online", "MC: offline"]);
   });
 
-  it("renders manager title from i18n key", () => {
+  it("renders the sync and add member actions", () => {
     renderWithProviders(<StaffCardsManager />);
 
-    expect(screen.getByText("admin.staff.manager_title")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "admin.staff.sync_btn" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "admin.staff.add_member" })).toBeInTheDocument();
   });
 
   it("shows loader when settings are loading", () => {
@@ -120,7 +121,7 @@ describe("Admin/StaffCardsManager", () => {
     renderWithProviders(<StaffCardsManager />);
 
     // StaffList should have delete buttons
-    const deleteButtons = screen.getAllByRole("button", { name: /delete|eliminar|admin\.staff/i });
+    const deleteButtons = screen.getAllByRole("button", { name: /delete|eliminar/i });
     if (deleteButtons.length > 0) {
       await user.click(deleteButtons[0]);
       expect(window.confirm).toHaveBeenCalled();

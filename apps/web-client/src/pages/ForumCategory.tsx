@@ -1,8 +1,16 @@
 import { useParams, Link } from 'react-router';
-import { User, MessageSquare, Clock, Pen, Pin, ArrowLeft } from 'lucide-react';
-import Loader from '../components/UI/Loader';
+import { ArrowLeft, ArrowRight, Clock, MessageSquare, Pen, Pin, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Section from '../components/Layout/Section';
+import PageHeader from '../components/Layout/PageHeader';
+import {
+  ACTION_PRIMARY,
+  ASIDE_GRID,
+  EYEBROW,
+  PAGE_WIDTH,
+  TEXT_LINK,
+} from '../components/Layout/pageStyles';
+import { LoadingRegion, RuledRowBones } from '../components/Skeletons/SkeletonBlocks';
+import LoadError from '../components/UI/LoadError';
 import { useQuery } from '@tanstack/react-query';
 import { formatDate } from '../utils/date';
 import { useSEO } from '../hooks/useSEO';
@@ -68,14 +76,9 @@ function resolveCategoryId(slug?: string): string | number | null {
   return CATEGORY_SLUGS[slug] ?? slug;
 }
 
-function resolveCategoryTitle(
-  slug: string | undefined,
-  t: ReturnType<typeof useTranslation>['t'],
-): string {
+function resolveCategoryKey(slug: string | undefined): string {
   const translationKey = slug ? CATEGORY_TRANSLATION_KEYS[slug] : undefined;
-  return translationKey
-    ? t(`forum_page.categories.${translationKey}.title`)
-    : t('forum_page.categories.general.title');
+  return `forum_page.categories.${translationKey ?? 'general'}`;
 }
 
 function mapNewsToThreadSummary(n: NewsResponse): ThreadSummary {
@@ -140,31 +143,25 @@ async function fetchCategoryThreads(
   return (data as ThreadResponse[]).map(mapThreadToSummary);
 }
 
-interface CategoryHeaderProps {
+interface CategoryActionsProps {
   readonly isNewsCategory: boolean;
 }
 
-function CategoryHeader({ isNewsCategory }: Readonly<CategoryHeaderProps>) {
+function CategoryActions({ isNewsCategory }: Readonly<CategoryActionsProps>) {
   const { t } = useTranslation();
 
   return (
-    <div className="border-white/12 mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-black/40 p-4 backdrop-blur-md">
-      <Link
-        to="/forum"
-        className="hover:text-(--accent) focus-visible:outline-(--accent) inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-bold uppercase tracking-widest text-gray-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-      >
-        <ArrowLeft aria-hidden="true" /> {t('forum_category.back_link')}
+    <>
+      <Link to="/forum" className={TEXT_LINK}>
+        <ArrowLeft className="size-4" aria-hidden="true" /> {t('forum_category.back_link')}
       </Link>
-
       {!isNewsCategory && (
-        <Link
-          to={FORUM_CREATE_PATH}
-          className="bg-(--accent) shadow-(--accent)/20 focus-visible:outline-(--accent) inline-flex min-h-11 items-center gap-2 rounded-xl px-6 py-2.5 text-xs font-black uppercase tracking-widest text-black shadow-lg transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
-        >
-          <Pen aria-hidden="true" /> {t('forum_category.new_thread')}
+        <Link to={FORUM_CREATE_PATH} className={ACTION_PRIMARY}>
+          <Pen className="size-4" aria-hidden="true" /> {t('forum_category.new_thread')}
+          <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       )}
-    </div>
+    </>
   );
 }
 
@@ -172,9 +169,9 @@ function CategoryLoadingState() {
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col items-center justify-center gap-4 py-20">
-      <Loader text={t('forum_category.loading')} />
-    </div>
+    <LoadingRegion label={t('forum_category.loading')}>
+      <RuledRowBones count={5} figures={2} />
+    </LoadingRegion>
   );
 }
 
@@ -186,19 +183,16 @@ function EmptyThreadsState({ isNewsCategory }: Readonly<EmptyThreadsStateProps>)
   const { t } = useTranslation();
 
   return (
-    <output
-      aria-live="polite"
-      className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-dashed border-white/15 py-20"
-    >
-      <MessageSquare className="text-6xl text-white/25" aria-hidden="true" />
-      <div className="text-center">
-        <p className="mb-4 font-medium text-gray-300">{t('forum_category.no_threads')}</p>
+    <output aria-live="polite" className={`${ASIDE_GRID} items-start`}>
+      <MessageSquare className="size-7 text-gray-400" aria-hidden="true" />
+      <div>
+        <p className="text-[clamp(1.5rem,1.1rem+1.8vw,2.5rem)]/tight font-extrabold italic tracking-[-0.03em] text-white">
+          {t('forum_category.no_threads')}
+        </p>
         {!isNewsCategory && (
-          <Link
-            to={FORUM_CREATE_PATH}
-            className="text-(--accent) focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-lg px-4 font-bold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
+          <Link to={FORUM_CREATE_PATH} className={`${TEXT_LINK} text-(--accent)! mt-4`}>
             {t('forum_category.be_first')}
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         )}
       </div>
@@ -218,65 +212,52 @@ function ThreadRow({ thread, isNewsCategory }: Readonly<ThreadRowProps>) {
     ? `/forum/thread/news/${threadTargetId}`
     : `/forum/thread/topic/${threadTargetId}`;
 
-  const iconStyle = thread.pinned
-    ? 'bg-(--accent)/10 text-(--accent)'
-    : 'bg-white/5 text-gray-300 group-hover:bg-white/10 group-hover:text-white';
+  const Icon = thread.pinned ? Pin : MessageSquare;
 
   return (
-    <Link
-      to={threadUrl}
-      className="focus-visible:outline-(--accent) group block rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2"
-    >
-      <div className="hover:border-(--accent)/35 hover:shadow-(--accent)/5 border-white/12 flex items-center gap-6 rounded-2xl border bg-black/40 p-6 backdrop-blur-xl transition-colors duration-300 hover:-translate-y-1 hover:bg-white/5 hover:shadow-xl">
-        <div
-          aria-hidden="true"
-          className={`flex size-12 shrink-0 items-center justify-center rounded-full text-xl ${iconStyle}`}
-        >
-          {thread.pinned ? <Pin className="rotate-45" /> : <MessageSquare />}
-        </div>
-
+    <li className="border-white/8 border-b">
+      <Link
+        to={threadUrl}
+        className="hover:bg-white/3 focus-visible:outline-(--accent) group flex items-center gap-8 rounded-xl py-7 no-underline transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6"
+      >
         <div className="min-w-0 grow">
-          <div className="mb-2 flex items-center gap-3">
-            {thread.tag && (
-              <span className="bg-(--accent) shrink-0 rounded-sm px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-black">
-                {thread.tag}
-              </span>
-            )}
-            <h2 className="group-hover:text-(--accent) min-w-0 truncate text-lg font-bold text-white transition-colors">
+          <div className="flex items-center gap-3.5">
+            <Icon
+              className={`size-5 shrink-0 ${thread.pinned ? 'text-(--accent)' : 'text-gray-400'}`}
+              aria-hidden="true"
+            />
+            <h2 className="group-hover:text-(--accent) min-w-0 truncate text-xl font-extrabold tracking-tight text-white transition-colors sm:text-2xl">
               {thread.title}
             </h2>
+            {thread.tag && (
+              <span className={`${EYEBROW} text-(--accent) shrink-0`}>{thread.tag}</span>
+            )}
           </div>
-
-          <div className="flex flex-wrap items-center gap-6 text-xs font-bold uppercase tracking-widest text-gray-300">
+          <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-gray-400">
             <span className="flex items-center gap-2">
-              <User className="text-(--accent)/80" aria-hidden="true" /> {thread.author}
+              <User className="size-4" aria-hidden="true" /> {thread.author}
             </span>
             <span className="flex items-center gap-2 tabular-nums">
-              <Clock className="text-(--accent)/80" aria-hidden="true" /> {thread.lastActivity}
+              <Clock className="size-4" aria-hidden="true" /> {thread.lastActivity}
             </span>
           </div>
         </div>
 
-        <div className="hidden shrink-0 gap-8 border-l border-white/10 pl-8 text-center sm:flex">
-          <div className="flex flex-col">
-            <span className="group-hover:text-(--accent) text-xl font-black tabular-nums text-white transition-colors">
-              {thread.replies}
-            </span>
-            <span className="text-[10px] uppercase tracking-widest text-gray-300">
-              {t('forum_category.replies')}
-            </span>
-          </div>
-          <div className="flex flex-col">
-            <span className="group-hover:text-(--accent) text-xl font-black tabular-nums text-white transition-colors">
-              {thread.views}
-            </span>
-            <span className="text-[10px] uppercase tracking-widest text-gray-300">
-              {t('forum_category.views')}
-            </span>
-          </div>
+        <div className="hidden shrink-0 gap-8 sm:flex">
+          {[
+            [thread.replies, t('forum_category.replies')],
+            [thread.views, t('forum_category.views')],
+          ].map(([value, label]) => (
+            <div key={label}>
+              <div className="text-3xl font-extrabold tabular-nums tracking-tight text-white">
+                {value}
+              </div>
+              <div className={`${EYEBROW} mt-1.5 text-gray-400`}>{label}</div>
+            </div>
+          ))}
         </div>
-      </div>
-    </Link>
+      </Link>
+    </li>
   );
 }
 
@@ -286,7 +267,8 @@ export default function ForumCategory() {
   const API_URL = import.meta.env.VITE_API_URL || '/api';
 
   const categoryId = resolveCategoryId(slug);
-  const categoryTitle = resolveCategoryTitle(slug, t);
+  const categoryKey = resolveCategoryKey(slug);
+  const categoryTitle = t(`${categoryKey}.title`);
   const isNewsCategory = String(categoryId) === NEWS_CATEGORY_ID;
 
   useSEO({
@@ -297,7 +279,12 @@ export default function ForumCategory() {
       : 'https://crystaltidessmp.net/forum',
   });
 
-  const { data: threads = [], isLoading: loading } = useQuery<ThreadSummary[]>({
+  const {
+    data: threads = [],
+    isLoading: loading,
+    isError,
+    refetch,
+  } = useQuery<ThreadSummary[]>({
     queryKey: ['forumCategoryThreads', categoryId, isNewsCategory, API_URL],
     queryFn: async () => {
       if (!categoryId) return [];
@@ -308,26 +295,30 @@ export default function ForumCategory() {
   });
 
   return (
-    <div className="min-h-screen pt-24">
-      <Section title={categoryTitle} headingLevel="h1">
-        <div className="mx-auto max-w-4xl">
-          <CategoryHeader isNewsCategory={isNewsCategory} />
+    <div>
+      <PageHeader title={categoryTitle} accent={t(`${categoryKey}.title_accent`)}>
+        <CategoryActions isNewsCategory={isNewsCategory} />
+      </PageHeader>
 
-          {loading && <CategoryLoadingState />}
+      <div className={`${PAGE_WIDTH} py-14 md:pb-32 md:pt-24`}>
+        {loading && <CategoryLoadingState />}
 
-          {!loading && threads.length === 0 && (
-            <EmptyThreadsState isNewsCategory={isNewsCategory} />
-          )}
+        {isError && (
+          <LoadError message={t('forum_category.load_error')} onRetry={() => void refetch()} />
+        )}
 
-          {!loading && threads.length > 0 && (
-            <div className="flex flex-col gap-4">
-              {threads.map((thread) => (
-                <ThreadRow key={thread.id} thread={thread} isNewsCategory={isNewsCategory} />
-              ))}
-            </div>
-          )}
-        </div>
-      </Section>
+        {!loading && !isError && threads.length === 0 && (
+          <EmptyThreadsState isNewsCategory={isNewsCategory} />
+        )}
+
+        {!loading && threads.length > 0 && (
+          <ul className="border-white/8 border-t">
+            {threads.map((thread) => (
+              <ThreadRow key={thread.id} thread={thread} isNewsCategory={isNewsCategory} />
+            ))}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

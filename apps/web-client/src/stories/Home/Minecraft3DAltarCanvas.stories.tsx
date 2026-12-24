@@ -39,7 +39,7 @@ export const ActiveStaffFlaringAltar: Story = {
     stageId: 2,
     accentColor: '#7c3aed',
     activeStaffColor: '#c084fc',
-    linkedMembersList: ['Neroferno ultranix', 'Xurlito', 'JAPA325'],
+    linkedMembersList: ['Neroferno ultranix', 'Churly', 'JAPA325'],
   },
   render: (args) => (
     <div

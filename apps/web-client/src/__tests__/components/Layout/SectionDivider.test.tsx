@@ -3,15 +3,14 @@ import { render } from '@testing-library/react';
 import SectionDivider from '@/components/Layout/SectionDivider';
 
 describe('SectionDivider', () => {
-    it('renders the decorative divider lines and pulse diamond', () => {
-        const { container } = render(<SectionDivider />);
-        
-        const outerWrapper = container.firstChild as HTMLElement;
-        expect(outerWrapper).toBeInTheDocument();
-        expect(outerWrapper).toHaveClass('select-none', 'pointer-events-none');
+  it('renders a decorative hairline hidden from assistive technology', () => {
+    const { container } = render(<SectionDivider />);
 
-        const pulseElement = container.querySelector('.animate-pulse');
-        expect(pulseElement).toBeInTheDocument();
-        expect(pulseElement).toHaveClass('rotate-45');
-    });
+    const outerWrapper = container.firstChild as HTMLElement;
+    expect(outerWrapper).toBeInTheDocument();
+    expect(outerWrapper).toHaveClass('select-none', 'pointer-events-none');
+
+    expect(outerWrapper).toHaveAttribute('aria-hidden', 'true');
+    expect(container.querySelector('.h-px')).toBeInTheDocument();
+  });
 });

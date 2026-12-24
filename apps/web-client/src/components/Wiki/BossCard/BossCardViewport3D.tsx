@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { RotateCcw, Maximize2, Flame } from 'lucide-react';
 import { BossPhaseData, BossAttack } from './defaultBossData';
 import { BossCardTheme } from './bossCardTheme';
@@ -26,7 +27,8 @@ function BossCard3DScene({
   selectedAttack,
   activeClipOverride,
 }: Readonly<BossCardViewport3DProps>) {
-  const { containerRef, isLoading, resetView, toggleFullscreen } = useBossCard3D({
+  const { t } = useTranslation();
+  const { containerRef, isLoading, hasModel, resetView, toggleFullscreen } = useBossCard3D({
     activeModel,
     themeStyles,
     cardWrapperRef,
@@ -40,12 +42,20 @@ function BossCard3DScene({
         <div className="backdrop-blur-xs absolute inset-0 z-20 flex flex-col items-center justify-center bg-black/80">
           <div className="mb-2 size-6 animate-spin rounded-full border-2 border-neutral-600 border-t-white" />
           <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-neutral-300">
-            Cargando 3D...
+            {t('wiki.viewer3d.loading_model', 'Cargando 3D...')}
           </span>
         </div>
       )}
 
-      <div ref={containerRef} className="absolute inset-0 z-10 size-full" />
+      <div
+        ref={containerRef}
+        className={`absolute inset-0 z-10 size-full ${hasModel ? '' : 'invisible'}`}
+      />
+      {!hasModel && (
+        <p className="z-15 absolute inset-x-6 top-1/2 -translate-y-1/2 text-balance text-center text-lg text-gray-300">
+          {t('wiki.boss.no_model')}
+        </p>
+      )}
 
       {activePhases.length > 1 && (
         <div className="absolute left-3 top-3 z-20 flex max-w-[72%] flex-wrap gap-2">
@@ -76,16 +86,18 @@ function BossCard3DScene({
         </div>
       )}
 
-      <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+      <div
+        className={`absolute right-3 top-3 z-20 flex items-center gap-1.5 ${hasModel ? '' : 'hidden'}`}
+      >
         <button
           type="button"
           onClick={(e) => {
             e.stopPropagation();
             resetView();
           }}
-          aria-label="Reiniciar cámara 360°"
-          className="focus-visible:outline-(--accent) flex size-11 cursor-pointer items-center justify-center rounded-lg border border-neutral-700 bg-neutral-900/85 text-neutral-200 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
-          title="Reiniciar Cámara 360°"
+          aria-label={t('wiki.boss.reset_camera', 'Reiniciar cámara 360°')}
+          className="focus-visible:outline-(--accent) flex size-11 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-black/60 text-gray-200 transition-colors hover:bg-black/85 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+          title={t('wiki.boss.reset_camera', 'Reiniciar cámara 360°')}
         >
           <RotateCcw aria-hidden="true" className="size-4" />
         </button>
@@ -95,28 +107,32 @@ function BossCard3DScene({
             e.stopPropagation();
             toggleFullscreen();
           }}
-          aria-label="Pantalla completa 3D"
-          className="focus-visible:outline-(--accent) flex size-11 cursor-pointer items-center justify-center rounded-lg border border-neutral-700 bg-neutral-900/85 text-neutral-200 transition-colors hover:bg-neutral-800 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
-          title="Pantalla Completa 3D"
+          aria-label={t('wiki.boss.fullscreen', 'Pantalla completa 3D')}
+          className="focus-visible:outline-(--accent) flex size-11 cursor-pointer items-center justify-center rounded-lg border border-white/15 bg-black/60 text-gray-200 transition-colors hover:bg-black/85 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
+          title={t('wiki.boss.fullscreen', 'Pantalla completa 3D')}
         >
           <Maximize2 aria-hidden="true" className="size-4" />
         </button>
       </div>
 
-      <div className="pointer-events-none absolute bottom-3 left-3 z-20">
-        <span className="rounded-sm border border-neutral-700 bg-neutral-900/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-neutral-300">
-          Arrastra para rotar 360°
-        </span>
-      </div>
+      {hasModel && (
+        <div className="pointer-events-none absolute bottom-3 left-3 z-20">
+          <span className="text-[13px] text-gray-300">
+            {t('wiki.boss.drag_hint', 'Arrastra para rotar 360°')}
+          </span>
+        </div>
+      )}
     </>
   );
 }
 
 export function BossCardViewport3D(props: Readonly<BossCardViewport3DProps>) {
+  const { t } = useTranslation();
+
   return (
     <section
-      aria-label="Visualizador 3D interactivo"
-      className={`min-h-115 relative flex size-full cursor-grab items-center justify-center overflow-hidden border-b border-white/10 active:cursor-grabbing lg:col-span-5 lg:border-b-0 lg:border-r ${props.themeStyles.viewportBg}`}
+      aria-label={t('wiki.boss.viewer', 'Visualizador 3D interactivo')}
+      className={`min-h-115 relative flex size-full cursor-grab items-center justify-center overflow-hidden rounded-2xl active:cursor-grabbing ${props.themeStyles.viewportBg}`}
     >
       <Lazy3DContainer className="absolute inset-0 size-full">
         <BossCard3DScene {...props} />

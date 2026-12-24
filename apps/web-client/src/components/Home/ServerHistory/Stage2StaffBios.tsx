@@ -121,7 +121,7 @@ export function Stage2StaffBios({ linkedMembers, dropZoneRef, t }: Readonly<Stag
       <div className="sm:w-68 z-10 hidden w-60 flex-col gap-4 md:flex">
         {/* 3. Xurlito Floating Bio Card */}
         <AnimatePresence>
-          {linkedMembers.has('Xurlito') && (
+          {linkedMembers.has('Churly') && (
             <motion.div
               initial={{ opacity: 0, x: 30, scale: 0.9 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
@@ -133,7 +133,7 @@ export function Stage2StaffBios({ linkedMembers, dropZoneRef, t }: Readonly<Stag
                 <div className="size-8 shrink-0 overflow-hidden rounded-full border border-[#00aeef] bg-slate-900">
                   <MinecraftAvatar
                     src="/skins/churly.png"
-                    alt="Xurlito"
+                    alt="Churly"
                     size={32}
                     className="size-full object-cover"
                   />
@@ -142,7 +142,7 @@ export function Stage2StaffBios({ linkedMembers, dropZoneRef, t }: Readonly<Stag
                   <span className="block truncate font-mono text-[9px] font-black uppercase tracking-wider text-[#38bdf8]">
                     ✦ {t('history_section.members.churly.role', 'Diseño & Arte Lead')}
                   </span>
-                  <h6 className="truncate text-xs font-black text-white">Xurlito</h6>
+                  <h6 className="truncate text-xs font-black text-white">Churly</h6>
                 </div>
               </div>
               <p className="text-[10.5px] font-medium leading-snug text-gray-200">

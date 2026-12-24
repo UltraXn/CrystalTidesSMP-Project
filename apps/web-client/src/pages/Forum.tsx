@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, type ReactNode } from 'react';
 import {
   MessageSquare,
   Megaphone,
@@ -7,12 +7,16 @@ import {
   User,
   Clock,
   Flame,
+  ArrowRight,
   BarChart3,
 } from 'lucide-react';
 import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import Section from '../components/Layout/Section';
+import { SkeletonBone } from '../components/Home/skeletons/SkeletonParts';
+import PageHeader from '../components/Layout/PageHeader';
+import { EYEBROW, PAGE_WIDTH, TEXT_LINK } from '../components/Layout/pageStyles';
+import { LoadingRegion } from '../components/Skeletons/SkeletonBlocks';
 import { useSEO } from '../hooks/useSEO';
 
 interface PollOption {
@@ -62,6 +66,8 @@ interface CategoryStat {
 }
 
 const LANG_EN = 'en';
+/** What the API sends as date for a category without posts. */
+const NO_DATE = '-';
 const DEFAULT_PLACEHOLDER_IMAGE = '/img/placeholder.webp';
 
 const SEO_CONFIG = {
@@ -80,7 +86,7 @@ const INITIAL_CATEGORIES: Category[] = [
     icon: <Megaphone />,
     topics: 0,
     posts: 0,
-    lastPost: { user: 'Staff', date: '-' },
+    lastPost: { user: '-', date: '-' },
   },
   {
     id: 2,
@@ -119,7 +125,8 @@ function getLocalizedText(language: string, defaultText: string, englishText?: s
 }
 
 function stripHtml(html: string): string {
-  return html.replace(/<[^>]*>?/g, '');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return doc.body.textContent ?? '';
 }
 
 async function fetchActivePoll(apiUrl: string): Promise<Poll | null> {
@@ -164,77 +171,115 @@ async function fetchLatestNews(apiUrl: string): Promise<NewsItem | null> {
   return published.length > 0 ? published[0] : null;
 }
 
-interface PollCardProps {
-  poll: Poll | null;
+interface PanelProps {
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
 }
 
-function PollCard({ poll }: Readonly<PollCardProps>) {
+function Panel({ icon, label, children }: Readonly<PanelProps>) {
+  return (
+    <section className="border-white/8 min-w-0 border-l pl-6">
+      <h2 className={`${EYEBROW} text-(--accent) [&_svg]:size-4.5 mb-6 flex items-center gap-2.5`}>
+        {icon}
+        {label}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+function PanelBones({ label }: Readonly<{ label?: string }>) {
+  return (
+    <LoadingRegion label={label}>
+      <SkeletonBone className="h-7 w-4/5 rounded-lg" />
+      <SkeletonBone className="mt-4 h-4 w-full rounded-lg" />
+      <SkeletonBone className="mt-3 h-4 w-3/5 rounded-lg" />
+    </LoadingRegion>
+  );
+}
+
+function EmptyPanel({ children }: Readonly<{ children: ReactNode }>) {
+  return (
+    <output aria-live="polite" className="block text-2xl/snug italic text-gray-300">
+      {children}
+    </output>
+  );
+}
+
+function PollOptions({ poll }: Readonly<{ poll: Poll }>) {
   const { t, i18n } = useTranslation();
 
-  if (!poll) {
-    return (
-      <div className="hover:border-(--accent)/35 flex h-full flex-col rounded-3xl border border-white/12 bg-black/40 p-8 backdrop-blur-xl transition-colors">
-        <div className="mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-white">
-            <BarChart3 className="text-(--accent) text-lg" aria-hidden="true" />
-            <span>{t('forum_page.official_poll_section')}</span>
-          </div>
-        </div>
-        <output
-          aria-live="polite"
-          className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center"
-        >
-          <BarChart3 className="text-4xl text-gray-400" aria-hidden="true" />
-          <p className="text-sm font-medium uppercase tracking-widest text-gray-300">
-            {t('forum_page.no_active_poll')}
-          </p>
-        </output>
-      </div>
-    );
-  }
+  return (
+    <>
+      <p className="mb-3 flex items-center gap-2 text-sm font-semibold text-red-400">
+        <Flame className="size-4" aria-hidden="true" /> {t('forum_page.hot')}
+      </p>
+      <h3 className="mb-6 text-2xl/snug font-extrabold tracking-tight text-white">
+        {getLocalizedText(i18n.language, poll.question, poll.question_en)}
+      </h3>
+      <ul className="space-y-5">
+        {poll.options.slice(0, 3).map((opt) => (
+          <li key={opt.id}>
+            <div className="mb-2 flex justify-between gap-4 text-base text-white">
+              <span className="min-w-0 truncate">
+                {getLocalizedText(i18n.language, opt.label, opt.label_en)}
+              </span>
+              <span className="font-bold tabular-nums">{opt.percent}%</span>
+            </div>
+            <div className="h-1 overflow-hidden rounded-full bg-white/10">
+              <div
+                className="bg-(--accent) h-full rounded-full"
+                style={{ width: `${opt.percent}%` }}
+              />
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
 
-  const questionText = getLocalizedText(i18n.language, poll.question, poll.question_en);
-  const visibleOptions = (poll.options || []).slice(0, 3);
+interface PollCardProps {
+  poll: Poll | null;
+  isLoading: boolean;
+}
+
+function PollCard({ poll, isLoading }: Readonly<PollCardProps>) {
+  const { t } = useTranslation();
 
   return (
-    <div className="hover:border-(--accent)/35 flex h-full flex-col rounded-3xl border border-white/12 bg-black/40 p-8 backdrop-blur-xl transition-colors">
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-sm font-black uppercase tracking-widest text-white">
-          <BarChart3 className="text-(--accent) text-lg" aria-hidden="true" />
-          <span>{t('forum_page.official_poll_section')}</span>
-        </div>
-        <div className="flex animate-pulse items-center gap-2 text-xs font-bold uppercase text-red-400">
-          <Flame aria-hidden="true" /> {t('forum_page.hot')}
-        </div>
-      </div>
+    <Panel icon={<BarChart3 aria-hidden="true" />} label={t('forum_page.official_poll_section')}>
+      {isLoading && <PanelBones />}
+      {!isLoading && poll && <PollOptions poll={poll} />}
+      {!isLoading && !poll && <EmptyPanel>{t('forum_page.no_active_poll')}</EmptyPanel>}
+    </Panel>
+  );
+}
 
-      <div className="flex flex-1 flex-col">
-        <h2 className="mb-6 text-xl/tight font-bold text-balance text-white md:text-2xl">
-          {questionText}
-        </h2>
-        <div className="flex-1 space-y-4">
-          {visibleOptions.map((opt) => {
-            const labelText = getLocalizedText(i18n.language, opt.label, opt.label_en);
-            return (
-              <div key={opt.id} className="group relative">
-                <div className="relative h-12 overflow-hidden rounded-xl bg-white/5">
-                  <div
-                    className="bg-(--accent) absolute inset-y-0 left-0 opacity-20 transition-colors duration-1000 ease-out group-hover:opacity-30"
-                    style={{ width: `${opt.percent}%` }}
-                  />
-                  <div className="absolute inset-0 flex items-center justify-between px-6">
-                    <span className="z-10 min-w-0 truncate text-sm font-bold text-white">
-                      {labelText}
-                    </span>
-                    <span className="text-(--accent) z-10 text-sm font-black tabular-nums">
-                      {opt.percent}%
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+function LatestNews({ news }: Readonly<{ news: NewsItem }>) {
+  const { t, i18n } = useTranslation();
+  const contentText = stripHtml(
+    getLocalizedText(i18n.language, news.content || '', news.content_en),
+  );
+
+  return (
+    <div className="grid gap-6 sm:grid-cols-[10rem_minmax(0,1fr)]">
+      <img
+        src={news.image || DEFAULT_PLACEHOLDER_IMAGE}
+        alt=""
+        loading="lazy"
+        className="aspect-video w-full rounded-2xl object-cover sm:aspect-square"
+      />
+      <div className="min-w-0">
+        <h3 className="wrap-anywhere text-2xl/snug font-extrabold tracking-tight text-white">
+          {getLocalizedText(i18n.language, news.title, news.title_en)}
+        </h3>
+        <p className="mt-3 line-clamp-3 text-pretty text-base text-gray-300">{contentText}</p>
+        <Link to={`/forum/thread/news/${news.slug ?? news.id}`} className={`${TEXT_LINK} mt-3`}>
+          {t('forum_page.view_full')}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );
@@ -247,134 +292,74 @@ interface NewsCardProps {
 }
 
 function NewsCard({ news, isLoading, isError }: Readonly<NewsCardProps>) {
-  const { t, i18n } = useTranslation();
-
-  if (isLoading) {
-    return (
-      <div className="h-full">
-        <output
-          aria-live="polite"
-          className="flex h-full flex-col items-center justify-center gap-4 rounded-3xl border border-white/12 bg-black/40 p-8 text-center backdrop-blur-xl"
-        >
-          <div className="mb-2 flex size-16 items-center justify-center rounded-full bg-white/5 text-gray-300">
-            <Megaphone className="animate-pulse text-2xl" aria-hidden="true" />
-          </div>
-          <p className="text-sm font-medium uppercase tracking-widest text-gray-300">
-            {t('forum_page.loading_news')}
-          </p>
-        </output>
-      </div>
-    );
-  }
-
-  if (!news) {
-    return (
-      <div className="h-full">
-        <output
-          aria-live="polite"
-          className="flex h-full flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-white/15 bg-black/40 p-8 text-center backdrop-blur-xl"
-        >
-          <div className="mb-2 flex size-16 items-center justify-center rounded-full bg-white/5 text-gray-300">
-            <Megaphone className="text-2xl" aria-hidden="true" />
-          </div>
-          <p className="text-sm font-medium uppercase tracking-widest text-gray-300">
-            {isError
-              ? t('forum_page.news_error', 'No se pudieron cargar las noticias.')
-              : t('forum_page.no_news', 'No hay noticias recientes disponibles.')}
-          </p>
-        </output>
-      </div>
-    );
-  }
-
-  const titleText = getLocalizedText(i18n.language, news.title, news.title_en);
-  const contentText = stripHtml(
-    getLocalizedText(i18n.language, news.content || '', news.content_en),
-  );
-  const targetUrl = `/forum/thread/news/${news.slug ?? news.id}`;
-  const backgroundImageUrl = news.image || DEFAULT_PLACEHOLDER_IMAGE;
+  const { t } = useTranslation();
+  const emptyText = isError
+    ? t('forum_page.news_error', 'No se pudieron cargar las noticias.')
+    : t('forum_page.no_news', 'No hay noticias recientes disponibles.');
 
   return (
-    <div className="h-full">
-      <Link
-        to={targetUrl}
-        className="hover:border-(--accent) focus-visible:outline-(--accent) group relative block h-full overflow-hidden rounded-3xl border border-white/12 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-      >
-        <div
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-110"
-          style={{ backgroundImage: `url(${backgroundImageUrl})` }}
-        />
-        <div className="bg-linear-to-t absolute inset-0 from-black via-black/80 to-transparent" />
+    <Panel icon={<Megaphone aria-hidden="true" />} label={t('forum_page.news_section')}>
+      {isLoading && <PanelBones label={t('forum_page.loading_news')} />}
+      {!isLoading && news && <LatestNews news={news} />}
+      {!isLoading && !news && <EmptyPanel>{emptyText}</EmptyPanel>}
+    </Panel>
+  );
+}
 
-        <div className="relative flex h-full flex-col justify-end p-8">
-          <div className="mb-4 flex items-center gap-2">
-            <div className="flex items-center gap-2 rounded-lg bg-amber-400 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-black">
-              <Megaphone aria-hidden="true" /> {t('forum_page.new_badge')}
-            </div>
-          </div>
-          <h2 className="group-hover:text-(--accent) mb-2 text-2xl/tight font-black text-balance text-white transition-colors">
-            {titleText}
-          </h2>
-          <p className="line-clamp-2 text-pretty text-sm text-gray-200">{contentText}</p>
-        </div>
-      </Link>
+function CategoryStatFigure({ value, label }: Readonly<{ value: number; label: string }>) {
+  return (
+    <div>
+      <div className="text-3xl font-extrabold tabular-nums tracking-tight text-white lg:text-[2.5rem]/none">
+        {value}
+      </div>
+      <div className={`${EYEBROW} mt-2 text-gray-400`}>{label}</div>
     </div>
   );
 }
 
-interface CategoryCardProps {
-  category: Category;
-}
-
-function CategoryCard({ category }: Readonly<CategoryCardProps>) {
+function CategoryRow({ category }: Readonly<{ category: Category }>) {
   const { t } = useTranslation();
+  const hasActivity = category.lastPost.date !== NO_DATE;
 
   return (
-    <Link
-      to={`/forum/${category.slug}`}
-      className="hover:border-(--accent)/40 hover:shadow-(--accent)/5 focus-visible:outline-(--accent) group flex flex-col items-center gap-6 rounded-2xl border border-white/12 bg-white/5 p-6 backdrop-blur-md transition-colors duration-300 hover:-translate-y-1 hover:bg-white/10 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 sm:flex-row sm:items-stretch"
-    >
-      <div
-        aria-hidden="true"
-        className="group-hover:text-(--accent) group-hover:bg-(--accent)/10 flex size-16 shrink-0 items-center justify-center rounded-xl bg-black/40 text-3xl text-gray-300 transition-colors sm:h-auto sm:w-20"
+    <li className="border-white/8 border-b">
+      <Link
+        to={`/forum/${category.slug}`}
+        className="hover:bg-white/3 focus-visible:outline-(--accent) group grid items-center gap-x-10 gap-y-6 rounded-xl py-8 no-underline transition-colors focus-visible:outline-2 focus-visible:-outline-offset-2 sm:px-6 lg:grid-cols-[minmax(0,1fr)_auto_10rem] lg:px-11"
       >
-        {category.icon}
-      </div>
-
-      <div className="min-w-0 flex-1 text-center sm:text-left">
-        <h3 className="group-hover:text-(--accent) mb-2 text-xl font-bold uppercase tracking-tight text-balance text-white transition-colors">
-          {t(`forum_page.categories.${category.translationKey}.title`)}
-        </h3>
-        <p className="mb-4 line-clamp-2 text-pretty text-sm text-gray-300">
-          {t(`forum_page.categories.${category.translationKey}.desc`)}
-        </p>
-
-        <div className="flex items-center justify-center gap-6 border-t border-white/10 pt-4 sm:justify-start">
-          <div className="flex flex-col">
-            <span className="text-lg font-black tabular-nums text-white">{category.topics}</span>
-            <span className="text-[10px] uppercase tracking-widest text-gray-300">
-              {t('forum_page.stats.topics')}
+        <div className="min-w-0">
+          <h3 className="group-hover:text-(--accent) flex items-center gap-3.5 text-2xl font-extrabold tracking-tight text-white transition-colors sm:text-[1.75rem]">
+            <span aria-hidden="true" className="text-(--accent) [&_svg]:size-5.5 shrink-0">
+              {category.icon}
             </span>
-          </div>
-          <div className="h-8 w-px bg-white/15" />
-          <div className="flex flex-col">
-            <span className="text-lg font-black tabular-nums text-white">{category.posts}</span>
-            <span className="text-[10px] uppercase tracking-widest text-gray-300">
-              {t('forum_page.stats.posts')}
-            </span>
-          </div>
+            {t(`forum_page.categories.${category.translationKey}.title`)}
+          </h3>
+          <p className="mt-2 text-pretty text-base text-gray-200">
+            {t(`forum_page.categories.${category.translationKey}.desc`)}
+          </p>
         </div>
-      </div>
-
-      <div className="min-w-30 ml-2 hidden flex-col items-end justify-center border-l border-white/10 pl-6 text-right text-xs text-gray-300 xl:flex">
-        <div className="mb-1 flex items-center gap-2 text-gray-200">
-          <User className="text-(--accent)/80 text-[10px]" aria-hidden="true" /> {category.lastPost.user}
+        <div className="flex gap-8">
+          <CategoryStatFigure value={category.topics} label={t('forum_page.stats.topics')} />
+          <CategoryStatFigure value={category.posts} label={t('forum_page.stats.posts')} />
         </div>
-        <div className="flex items-center gap-2 tabular-nums">
-          <Clock className="text-(--accent)/80 text-[10px]" aria-hidden="true" /> {category.lastPost.date}
+        <div className="space-y-2.5 text-[13px] text-gray-400 max-lg:hidden">
+          {hasActivity ? (
+            <>
+              <div className="flex items-center gap-2">
+                <User className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{category.lastPost.user}</span>
+              </div>
+              <div className="flex items-center gap-2 tabular-nums">
+                <Clock className="size-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{category.lastPost.date}</span>
+              </div>
+            </>
+          ) : (
+            t('forum_page.no_activity')
+          )}
         </div>
-      </div>
-    </Link>
+      </Link>
+    </li>
   );
 }
 
@@ -406,7 +391,7 @@ export default function Forum() {
 
   const API_URL = import.meta.env.VITE_API_URL || '/api';
 
-  const { data: activePoll = null } = useQuery<Poll | null>({
+  const { data: activePoll = null, isLoading: loadingPoll } = useQuery<Poll | null>({
     queryKey: ['forumActivePoll'],
     queryFn: () => (API_URL ? fetchActivePoll(API_URL) : Promise.resolve(null)),
     enabled: Boolean(API_URL),
@@ -436,23 +421,27 @@ export default function Forum() {
   });
 
   return (
-    <div className="min-h-screen pt-24">
-      <Section title={t('forum_page.title')} headingLevel="h1">
-        <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="text-lg/relaxed text-pretty text-gray-300">{t('forum_page.subtitle')}</p>
-        </div>
+    <div>
+      <PageHeader
+        title={t('forum_page.title')}
+        accent={t('forum_page.title_accent')}
+        subtitle={t('forum_page.subtitle')}
+      />
 
-        <div className="mx-auto mb-16 grid max-w-6xl grid-cols-1 gap-8 lg:grid-cols-2">
-          <PollCard poll={activePoll} />
+      <div className="border-white/8 border-b">
+        <div className={`${PAGE_WIDTH} grid gap-12 py-14 md:py-20 lg:grid-cols-2`}>
+          <PollCard poll={activePoll} isLoading={loadingPoll} />
           <NewsCard news={latestNews} isLoading={loadingNews} isError={newsError} />
         </div>
+      </div>
 
-        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 md:grid-cols-2">
+      <div className={`${PAGE_WIDTH} py-14 md:pb-32 md:pt-20`}>
+        <ul className="border-white/8 border-t">
           {categories.map((cat) => (
-            <CategoryCard key={cat.id} category={cat} />
+            <CategoryRow key={cat.id} category={cat} />
           ))}
-        </div>
-      </Section>
+        </ul>
+      </div>
     </div>
   );
 }

@@ -199,7 +199,7 @@ export function CylinderStageCard({
           ) : (
             <div className="flex w-full items-center justify-center py-2 text-center">
               <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-gray-400">
-                {t('history_section.active_view', 'EN FOCO')}
+                {t('history_section.view_stage', 'Ver etapa')}
               </span>
             </div>
           )}
@@ -212,7 +212,7 @@ export function CylinderStageCard({
         {!isActive && (
           <button
             type="button"
-            aria-label={`${stage.stageName}: ${stage.title} (${t('history_section.active_view', 'EN FOCO')})`}
+            aria-label={`${stage.stageName}: ${stage.title} (${t('history_section.view_stage', 'Ver etapa')})`}
             onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
@@ -221,7 +221,7 @@ export function CylinderStageCard({
             className="group/shield pointer-events-auto absolute inset-0 z-30 flex cursor-pointer items-center justify-center bg-[#070a13]/40 backdrop-blur-[1px] transition-all duration-300 hover:bg-transparent hover:backdrop-blur-none"
           >
             <span className="rounded-full border border-white/20 bg-black/80 px-4 py-2 font-mono text-[11px] font-black uppercase tracking-wider text-white opacity-0 shadow-2xl backdrop-blur-md transition-opacity duration-300 group-hover/shield:opacity-100">
-              {stage.stageName} • {t('history_section.active_view', 'EN FOCO')}
+              {stage.stageName} • {t('history_section.view_stage', 'Ver etapa')}
             </span>
           </button>
         )}

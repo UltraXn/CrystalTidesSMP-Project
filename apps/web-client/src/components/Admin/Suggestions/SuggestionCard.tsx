@@ -26,17 +26,13 @@ export default function SuggestionCard({
     <div
       className="admin-card-hover suggestion-card"
       style={{
-        background: 'linear-gradient(90deg, rgba(30, 30, 30, 0.92), rgba(20, 20, 20, 0.96))',
-        backdropFilter: 'blur(10px)',
-        border: `1px solid color-mix(in oklab, ${statusStyle.text} 28%, rgba(255,255,255,0.08))`,
-        borderRadius: '12px',
+        background: '#111316',
+        border: '1px solid rgba(255,255,255,0.08)',
+        borderRadius: '18px',
         padding: '1rem',
         display: 'flex',
         alignItems: 'center',
         gap: '20px',
-        transition:
-          'color 0.2s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-        boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
       }}
     >
       {/* 1. User Info Section */}
@@ -56,7 +52,7 @@ export default function SuggestionCard({
           }}
         />
         <div style={{ display: 'flex', flexDirection: 'column' }}>
-          <h4 style={{ margin: 0, color: '#fff', fontSize: '0.95rem', fontWeight: 'bold' }}>
+          <h4 style={{ margin: 0, color: '#fff', fontSize: '0.95rem', fontWeight: 600 }}>
             {s.nickname}
           </h4>
           <span
@@ -83,10 +79,8 @@ export default function SuggestionCard({
             background: typeStyle.bg,
             color: typeStyle.text,
             border: `1px solid ${typeStyle.border}`,
-            fontSize: '0.7rem',
-            fontWeight: '800',
-            textTransform: 'uppercase',
-            letterSpacing: '0.5px',
+            fontSize: '0.75rem',
+            fontWeight: 600,
             display: 'flex',
             alignItems: 'center',
             gap: '6px',
@@ -112,7 +106,6 @@ export default function SuggestionCard({
             color: '#e2e8f0',
             fontSize: '0.9rem',
             lineHeight: '1.5',
-            fontFamily: '"Inter", sans-serif',
             maxHeight: isExpanded ? 'none' : '42px', // Approx 2 lines
             overflow: 'hidden',
             textOverflow: 'ellipsis',
@@ -155,14 +148,13 @@ export default function SuggestionCard({
       >
         <span
           style={{
-            fontSize: '0.7rem',
+            fontSize: '0.75rem',
             padding: '4px 8px',
-            borderRadius: '4px',
+            borderRadius: '20px',
             background: statusStyle.bg,
             color: statusStyle.text,
             border: `1px solid ${statusStyle.border}`,
-            fontWeight: 'bold',
-            textTransform: 'uppercase',
+            fontWeight: 600,
           }}
         >
           {t(`admin.suggestions.status.${s.status ?? 'pending'}`)}
@@ -184,10 +176,9 @@ export default function SuggestionCard({
           <button
             aria-label={`${t('admin.actions.approve', 'Aprobar')} ${t('admin.suggestions.item_label', 'sugerencia de')} ${s.nickname || t('admin.suggestions.unknown_user', 'usuario')}`}
             type="button"
-            className="btn-action-icon btn-approve"
+            className="admin-icon-btn"
             title={t('admin.actions.approve', 'Aprobar')}
             onClick={() => onUpdateStatus(s.id, 'approved')}
-            style={{ width: '40px', height: '40px', padding: 0, borderRadius: '8px' }}
           >
             <Check size={16} aria-hidden="true" />
           </button>
@@ -196,10 +187,9 @@ export default function SuggestionCard({
           <button
             aria-label={`${t('admin.actions.reject', 'Rechazar')} ${t('admin.suggestions.item_label', 'sugerencia de')} ${s.nickname || t('admin.suggestions.unknown_user', 'usuario')}`}
             type="button"
-            className="btn-action-icon btn-reject"
+            className="admin-icon-btn"
             title={t('admin.actions.reject', 'Rechazar')}
             onClick={() => onUpdateStatus(s.id, 'rejected')}
-            style={{ width: '40px', height: '40px', padding: 0, borderRadius: '8px' }}
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -209,9 +199,8 @@ export default function SuggestionCard({
           type="button"
           aria-label={`${t('admin.actions.delete', 'Eliminar')} ${t('admin.suggestions.item_label', 'sugerencia de')} ${s.nickname || t('admin.suggestions.unknown_user', 'usuario')}`}
           onClick={() => onDelete(s.id)}
-          className="btn-ghost-delete"
+          className="admin-icon-btn delete"
           title={t('admin.actions.delete', 'Eliminar')}
-          style={{ width: '40px', height: '40px' }}
         >
           <Trash2 size={16} aria-hidden="true" />
         </button>

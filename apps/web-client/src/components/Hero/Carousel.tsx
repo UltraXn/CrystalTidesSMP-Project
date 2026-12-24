@@ -67,23 +67,21 @@ const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarou
                 src={slide.image}
                 alt=""
                 aria-hidden="true"
-                className="animate-slow-zoom absolute inset-0 size-full object-cover motion-reduce:animate-none"
+                className="absolute inset-0 size-full object-cover"
                 fetchPriority={index === 0 ? 'high' : 'low'}
                 loading={index === 0 ? 'eager' : 'lazy'}
                 decoding="async"
               />
             )}
-            {/* Gradient Overlays */}
-            <div className="absolute inset-0 bg-black/50"></div>
-            <div className="bg-linear-to-t absolute inset-0 from-black via-transparent to-black/60"></div>
-            <div className="bg-linear-to-r absolute inset-0 from-black/20 via-transparent to-black/20"></div>
+            {/* Veil: keeps the text readable and fades into the page background */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(var(--ct-void)/0.78),rgb(var(--ct-void)/0.5)_40%,rgb(var(--ct-void)/0.62)_70%,rgb(var(--ct-void)))]" />
 
             {/* Dynamic Content Overlay */}
             {hasDynamicSlides && (slide.title || slide.text) && (
               <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-6 text-center">
                 <div className="animate-fade-in-up max-w-4xl">
                   {slide.title && (
-                    <h2 className="mb-4 text-4xl font-black uppercase tracking-tighter text-white drop-shadow-2xl md:text-7xl">
+                    <h2 className="mb-4 text-4xl font-extrabold tracking-[-0.03em] text-white md:text-7xl">
                       {slide.title}
                     </h2>
                   )}
@@ -95,7 +93,7 @@ const HeroBackgroundCarousel = ({ slides = DEFAULT_SLIDES }: HeroBackgroundCarou
                   {slide.buttonText && (
                     <a
                       href={slide.link ?? '#'}
-                      className="bg-(--accent) inline-flex min-h-11 items-center justify-center rounded-2xl px-8 py-4 font-black uppercase tracking-widest text-black shadow-2xl transition-[background-color,color,transform] duration-200 hover:scale-[1.03] active:scale-[0.96]"
+                      className="bg-(--accent) inline-flex min-h-11 items-center justify-center rounded-xl px-8 py-4 font-bold text-black transition-[filter,transform] duration-200 hover:brightness-110 active:scale-[0.96]"
                     >
                       {slide.buttonText}
                     </a>

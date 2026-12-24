@@ -1,14 +1,18 @@
 import { useState, useEffect, useRef } from 'react';
-import { Lock, ArrowLeft, CheckCircle, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
+import AuthLayout from '../components/Auth/AuthLayout';
+import { AuthAlert, PasswordField } from '../components/Auth/AuthFields';
+import { ACTION_PRIMARY, NOTICE, TEXT_LINK } from '../components/Layout/pageStyles';
 import { supabase } from '../services/supabaseClient';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 
-const INPUT_CLASS =
-  'focus:border-(--accent) focus-visible:outline-(--accent) min-h-11 w-full rounded-2xl border border-white/25 bg-black/45 px-4 py-3 text-sm text-white placeholder:text-gray-400 transition-[border-color,background-color,box-shadow] focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-60 user-invalid:border-rose-400 user-valid:border-emerald-400/60';
-
-function validateResetPasswords(password: string, confirmPassword: string, t: TFunction): string | null {
+function validateResetPasswords(
+  password: string,
+  confirmPassword: string,
+  t: TFunction,
+): string | null {
   if (password.length < 8) {
     return t('reset_password.short_password', 'La contraseña debe tener al menos 8 caracteres.');
   }
@@ -19,30 +23,11 @@ function validateResetPasswords(password: string, confirmPassword: string, t: TF
   return null;
 }
 
-function ResetPasswordSuccess({ message, backLabel }: Readonly<{ message: string; backLabel: string }>) {
-  return (
-    <output
-      aria-live="polite"
-      className="block space-y-4 rounded-2xl border border-emerald-500/35 bg-emerald-500/15 p-5 text-center text-xs font-bold text-emerald-200"
-    >
-      <CheckCircle className="mx-auto size-8 text-emerald-300" aria-hidden="true" />
-      <p>{message}</p>
-      <Link
-        to="/login"
-        className="bg-(--accent) focus-visible:outline-(--accent) inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-black uppercase tracking-widest text-black transition-[transform,background-color] hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96]"
-      >
-        {backLabel}
-      </Link>
-    </output>
-  );
-}
-
 export default function ResetPassword() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [message, setMessage] = useState('');
   const redirectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -104,130 +89,64 @@ export default function ResetPassword() {
 
   const hasError = status === 'error';
   const isLoading = status === 'loading';
-  const inputType = showPassword ? 'text' : 'password';
   const describedByError = hasError ? 'reset-password-error' : undefined;
 
   return (
-    <div className="relative z-10 flex min-h-[calc(100dvh-80px)] w-full items-center justify-center px-4 pb-20 pt-32">
-      <div className="-translate-1/2 bg-(--accent)/10 pointer-events-none absolute left-1/2 top-1/2 size-96 rounded-full blur-3xl" />
-
-      <div className="relative w-full max-w-md overflow-hidden rounded-3xl border border-white/15 bg-white/5 p-8 text-left shadow-2xl backdrop-blur-2xl">
-        <div className="mb-8 text-center">
-          <h1 className="text-3xl font-black uppercase tracking-tight text-white">
-            {t('reset_password.title', 'Nueva Contraseña')}
-          </h1>
-          <p className="mt-1.5 text-sm font-medium text-gray-300">
-            {t('reset_password.subtitle', 'Introduce tu nueva clave de acceso')}
-          </p>
-        </div>
-
-        {status === 'success' ? (
-          <ResetPasswordSuccess
-            message={message}
-            backLabel={t('forgot_password.back_to_login', 'Volver al Login')}
+    <AuthLayout
+      title={t('reset_password.title', 'Nueva Contraseña')}
+      accent={t('reset_password.title_accent')}
+      subtitle={t('reset_password.subtitle', 'Introduce tu nueva clave de acceso')}
+    >
+      {status === 'success' ? (
+        <output
+          aria-live="polite"
+          className={`${NOTICE} flex items-center gap-3 border-emerald-400/60 text-base text-emerald-100`}
+        >
+          <CheckCircle2 className="size-6 shrink-0 text-emerald-400" aria-hidden="true" />
+          {message}
+        </output>
+      ) : (
+        <form className="space-y-7" onSubmit={handleSubmit}>
+          {hasError && <AuthAlert id="reset-password-error">{message}</AuthAlert>}
+          <PasswordField
+            id="reset-new-password"
+            label={t('reset_password.new_password_label', 'Nueva Contraseña')}
+            autoComplete="new-password"
+            minLength={8}
+            aria-invalid={hasError}
+            aria-describedby={describedByError}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            disabled={isLoading}
           />
-        ) : (
-          <form className="space-y-4" onSubmit={handleSubmit}>
-            {hasError && (
-              <div
-                id="reset-password-error"
-                role="alert"
-                className="flex items-center justify-center gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/15 p-3.5 text-center text-xs font-bold text-rose-200"
-              >
-                <AlertCircle className="size-4 shrink-0" aria-hidden="true" />
-                <span>{message}</span>
-              </div>
-            )}
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="reset-new-password"
-                className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-200"
-              >
-                <Lock className="text-(--accent) size-4" aria-hidden="true" />{' '}
-                {t('reset_password.new_password_label', 'Nueva Contraseña')}
-              </label>
-              <div className="relative">
-                <input
-                  id="reset-new-password"
-                  type={inputType}
-                  autoComplete="new-password"
-                  placeholder="••••••••"
-                  required
-                  minLength={8}
-                  aria-invalid={hasError}
-                  aria-describedby={describedByError}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                  className={`${INPUT_CLASS} pr-12`}
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="focus-visible:outline-(--accent) absolute right-1.5 top-1/2 flex size-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-gray-300 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-1"
-                  aria-label={
-                    showPassword
-                      ? t('auth.hide_key', 'Ocultar contraseña')
-                      : t('auth.show_key', 'Mostrar contraseña')
-                  }
-                  aria-pressed={showPassword}
-                >
-                  {showPassword ? (
-                    <EyeOff className="size-4" aria-hidden="true" />
-                  ) : (
-                    <Eye className="size-4" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="reset-confirm-password"
-                className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-200"
-              >
-                <Lock className="text-(--accent) size-4" aria-hidden="true" />{' '}
-                {t('register.confirm_password_label', 'Confirmar Contraseña')}
-              </label>
-              <input
-                id="reset-confirm-password"
-                type={inputType}
-                autoComplete="new-password"
-                placeholder="••••••••"
-                required
-                minLength={8}
-                aria-invalid={hasError}
-                aria-describedby={describedByError}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                disabled={isLoading}
-                className={INPUT_CLASS}
-              />
-            </div>
-
-            <button
-              type="submit"
-              disabled={isLoading}
-              className="bg-(--accent) focus-visible:outline-(--accent) mt-4 flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-2xl px-6 py-3.5 font-black uppercase tracking-widest text-black shadow-xl transition-[transform,background-color,opacity] hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {isLoading
-                ? t('reset_password.saving', 'Guardando...')
-                : t('reset_password.submit', 'Actualizar Contraseña')}
-            </button>
-          </form>
-        )}
-
-        <div className="mt-6 border-t border-white/15 pt-6 text-center">
-          <Link
-            to="/login"
-            className="focus-visible:outline-(--accent) inline-flex min-h-11 items-center gap-1.5 px-2 text-xs text-gray-300 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+          <PasswordField
+            id="reset-confirm-password"
+            label={t('register.confirm_password_label', 'Confirmar Contraseña')}
+            autoComplete="new-password"
+            minLength={8}
+            aria-invalid={hasError}
+            aria-describedby={describedByError}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            disabled={isLoading}
+          />
+          <button
+            type="submit"
+            disabled={isLoading}
+            className={`${ACTION_PRIMARY} justify-between! w-full`}
           >
-            <ArrowLeft className="size-3.5" aria-hidden="true" />{' '}
-            {t('forgot_password.back_sign_in', 'Volver al Iniciar Sesión')}
-          </Link>
-        </div>
-      </div>
-    </div>
+            {isLoading
+              ? t('reset_password.saving', 'Guardando...')
+              : t('reset_password.submit', 'Actualizar Contraseña')}
+            <ArrowRight className="size-4.5" aria-hidden="true" />
+          </button>
+        </form>
+      )}
+
+      <Link to="/login" className={`${TEXT_LINK} mt-6`}>
+        <ArrowLeft className="size-4" aria-hidden="true" />
+        {t('forgot_password.back_sign_in', 'Volver al Iniciar Sesión')}
+      </Link>
+    </AuthLayout>
   );
 }

@@ -98,8 +98,6 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
         className="admin-card modal-content"
         style={{
           width: '450px',
-          border: '1px solid #f87171',
-          boxShadow: '0 0 20px rgba(239, 68, 68, 0.2)',
         }}
       >
         <div
@@ -108,7 +106,7 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
             alignItems: 'center',
             gap: '0.5rem',
             marginBottom: '1.5rem',
-            borderBottom: '1px solid #333',
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
             paddingBottom: '1rem',
           }}
         >
@@ -144,29 +142,18 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
               <button
                 type="button"
                 aria-pressed={duration === 'temp'}
-                className={`admin-tab-btn ${duration === 'temp' ? 'active' : ''}`}
+                className="admin-chip"
                 onClick={() => setDuration('temp')}
-                style={{
-                  flex: 1,
-                  minHeight: '44px',
-                  textAlign: 'center',
-                  borderColor: duration === 'temp' ? 'var(--accent)' : '#4b5563',
-                }}
+                style={{ flex: 1, minHeight: '44px', justifyContent: 'center' }}
               >
                 {t('admin.tickets.ban_modal.temp', 'Temporal')}
               </button>
               <button
                 type="button"
                 aria-pressed={duration === 'perm'}
-                className={`admin-tab-btn ${duration === 'perm' ? 'active' : ''}`}
+                className="admin-chip"
                 onClick={() => setDuration('perm')}
-                style={{
-                  flex: 1,
-                  minHeight: '44px',
-                  textAlign: 'center',
-                  borderColor: duration === 'perm' ? '#f87171' : '#4b5563',
-                  color: duration === 'perm' ? '#f87171' : '#cbd5e1',
-                }}
+                style={{ flex: 1, minHeight: '44px', justifyContent: 'center' }}
               >
                 {t('admin.tickets.ban_modal.perm', 'Permanente')}
               </button>
@@ -230,7 +217,7 @@ export default function BanUserModal({ onClose, onSuccess }: Readonly<BanUserMod
               display: 'flex',
               justifyContent: 'flex-end',
               gap: '1rem',
-              borderTop: '1px solid #333',
+              borderTop: '1px solid rgba(255,255,255,0.08)',
               paddingTop: '1rem',
             }}
           >

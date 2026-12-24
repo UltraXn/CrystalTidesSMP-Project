@@ -3,6 +3,8 @@ import * as THREE from 'three';
 
 interface Minecraft3DServerRackCanvasProps {
   accentColor?: string;
+  /** Rocks around the front face instead of spinning all the way round. */
+  sway?: boolean;
 }
 
 import { loadRackModel, type ICubePrecise, type IFaceInfo } from '../../services/serverRackModel';
@@ -80,6 +82,7 @@ function buildRackGroup(
 
 export const Minecraft3DServerRackCanvas: React.FC<Readonly<Minecraft3DServerRackCanvasProps>> = ({
   accentColor = '#f59e0b',
+  sway = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -260,7 +263,9 @@ export const Minecraft3DServerRackCanvas: React.FC<Readonly<Minecraft3DServerRac
       lastTime = now;
       const elapsedTime = (now - startTime) / 1000;
 
-      if (!isDragging) {
+      if (sway) {
+        targetRotationY = Math.PI + Math.sin(elapsedTime * 0.6) * 0.6;
+      } else if (!isDragging) {
         targetRotationY += 0.24 * delta;
       }
 
@@ -315,7 +320,7 @@ export const Minecraft3DServerRackCanvas: React.FC<Readonly<Minecraft3DServerRac
       domElem.remove();
       renderer.dispose();
     };
-  }, [accentColor]);
+  }, [accentColor, sway]);
 
   return (
     <div

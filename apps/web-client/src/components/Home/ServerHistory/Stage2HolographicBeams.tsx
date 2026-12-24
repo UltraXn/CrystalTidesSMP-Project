@@ -51,7 +51,7 @@ export function Stage2HolographicBeams({
             <stop offset="0%" stopColor="#00637c" stopOpacity="1" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
           </linearGradient>
-          <linearGradient id="drag_grad_Xurlito" x1="0%" y1="100%" x2="0%" y2="0%">
+          <linearGradient id="drag_grad_Churly" x1="0%" y1="100%" x2="0%" y2="0%">
             <stop offset="0%" stopColor="#00aeef" stopOpacity="1" />
             <stop offset="100%" stopColor="#ffffff" stopOpacity="1" />
           </linearGradient>

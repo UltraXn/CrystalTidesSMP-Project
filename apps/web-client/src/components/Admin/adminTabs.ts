@@ -107,7 +107,6 @@ export const ADMIN_TABS: readonly AdminTab[] = [
   }),
   tab('roadmap', 'community', 'rewards.manage', {
     icon: Gift,
-    iconColor: '#2DD4BF',
     content: { component: RoadmapAdminManager },
   }),
   tab('suggestions', 'community', 'moderation.manage', {

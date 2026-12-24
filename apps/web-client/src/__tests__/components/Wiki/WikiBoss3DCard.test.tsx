@@ -1,9 +1,9 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { screen, fireEvent } from "@testing-library/react";
-import { renderWithProviders } from "@/utils/test-utils";
-import WikiBoss3DCard from "@/components/Wiki/WikiBoss3DCard";
+import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { screen, fireEvent } from '@testing-library/react';
+import { renderWithProviders } from '@/utils/test-utils';
+import WikiBoss3DCard from '@/components/Wiki/WikiBoss3DCard';
 
-vi.mock("three", () => ({
+vi.mock('three', () => ({
   Scene: class {
     add = vi.fn();
     remove = vi.fn();
@@ -18,7 +18,7 @@ vi.mock("three", () => ({
   WebGLRenderer: class {
     setAnimationLoop = vi.fn();
     get domElement() {
-      return document.createElement("canvas");
+      return document.createElement('canvas');
     }
     setSize = vi.fn();
     setPixelRatio = vi.fn();
@@ -27,7 +27,7 @@ vi.mock("three", () => ({
     shadowMap = { enabled: false, type: 0 };
     toneMapping = 0;
     toneMappingExposure = 1;
-    outputColorSpace = "srgb";
+    outputColorSpace = 'srgb';
   },
   AmbientLight: class {},
   DirectionalLight: class {
@@ -38,6 +38,11 @@ vi.mock("three", () => ({
   },
   RingGeometry: class {},
   MeshBasicMaterial: class {},
+  Group: class {
+    add = vi.fn();
+    traverse = vi.fn();
+    rotation = { set: vi.fn(), x: 0, y: 0 };
+  },
   Mesh: class {
     position = { set: vi.fn(), sub: vi.fn(), x: 0, y: 0, z: 0 };
     rotation = { set: vi.fn(), x: 0, y: 0 };
@@ -75,14 +80,14 @@ vi.mock("three", () => ({
   },
   DoubleSide: 2,
   NearestFilter: 1003,
-  LinearSRGBColorSpace: "srgb-linear",
-  SRGBColorSpace: "srgb",
+  LinearSRGBColorSpace: 'srgb-linear',
+  SRGBColorSpace: 'srgb',
   PCFSoftShadowMap: 2,
   ACESFilmicToneMapping: 1,
   LoopRepeat: 1000,
 }));
 
-vi.mock("three/examples/jsm/loaders/GLTFLoader.js", () => ({
+vi.mock('three/examples/jsm/loaders/GLTFLoader.js', () => ({
   GLTFLoader: class {
     load = vi.fn().mockImplementation((_url, onLoad) => {
       onLoad({
@@ -92,28 +97,27 @@ vi.mock("three/examples/jsm/loaders/GLTFLoader.js", () => ({
           rotation: { set: vi.fn(), x: 0, y: 0, z: 0 },
           scale: { setScalar: vi.fn(), set: vi.fn() },
         },
-        animations: [{ name: "idle" }],
+        animations: [{ name: 'idle' }],
       });
     });
   },
 }));
 
-vi.mock("react-markdown", () => ({
+vi.mock('react-markdown', () => ({
   default: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
-describe("WikiBoss3DCard Component", () => {
+describe('WikiBoss3DCard Component', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.spyOn(window, "requestAnimationFrame").mockReturnValue(1);
-    vi.spyOn(window, "cancelAnimationFrame").mockImplementation(() => {});
+    vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1);
+    vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {});
   });
 
-  it("renders 3D viewport and boss details", () => {
+  it('renders 3D viewport and boss details', () => {
     renderWithProviders(
       <WikiBoss3DCard
         bossName="Ignis, Flame Monarch"
-        subtitle="Señor del Nether"
         category="Jefes de Cataclysm"
         hp="800 HP"
         damage="45 HP"
@@ -126,45 +130,34 @@ describe("WikiBoss3DCard Component", () => {
     );
 
     expect(
-      screen.getByRole("region", { name: /Visualizador 3D interactivo/i }),
+      screen.getByRole('region', { name: /Visualizador 3D interactivo/i }),
     ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { level: 1, name: /Ignis, Flame Monarch/i }),
-    ).toBeInTheDocument();
-    expect(screen.getByText("Señor del Nether")).toBeInTheDocument();
+    expect(screen.getByText('800 HP')).toBeInTheDocument();
+    expect(screen.getByText('Fortaleza Subterránea')).toBeInTheDocument();
+    expect(screen.getByText('+150 KC')).toBeInTheDocument();
   });
 
-  it("renders phase switcher buttons when multiple phases are configured", () => {
+  it('renders phase switcher buttons when multiple phases are configured', () => {
     const phases = [
-      { phase_number: 1, phase_name: "Fase Normal", hp: "800 HP" },
-      { phase_number: 2, phase_name: "Fase Furia", hp: "400 HP" },
+      { phase_number: 1, phase_name: 'Fase Normal', hp: '800 HP' },
+      { phase_number: 2, phase_name: 'Fase Furia', hp: '400 HP' },
     ];
 
-    renderWithProviders(
-      <WikiBoss3DCard bossName="Harbinger" phases={phases} />,
-    );
+    renderWithProviders(<WikiBoss3DCard bossName="Harbinger" phases={phases} />);
 
-    expect(
-      screen.getByRole("button", { name: /Fase Normal/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Fase Furia/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Fase Normal/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Fase Furia/i })).toBeInTheDocument();
 
-    const phase2Btn = screen.getByRole("button", { name: /Fase Furia/i });
+    const phase2Btn = screen.getByRole('button', { name: /Fase Furia/i });
     fireEvent.click(phase2Btn);
 
-    expect(phase2Btn).toHaveAttribute("aria-pressed", "true");
+    expect(phase2Btn).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it("renders floating 3D control buttons for resetting camera and fullscreen", () => {
+  it('renders floating 3D control buttons for resetting camera and fullscreen', () => {
     renderWithProviders(<WikiBoss3DCard bossName="Leviathan" />);
 
-    expect(
-      screen.getByRole("button", { name: /Reiniciar cámara 360°/i }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: /Pantalla completa 3D/i }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Reiniciar cámara 360°/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Pantalla completa 3D/i })).toBeInTheDocument();
   });
 });

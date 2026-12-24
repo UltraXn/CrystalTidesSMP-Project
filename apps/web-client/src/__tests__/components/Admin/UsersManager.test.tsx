@@ -87,10 +87,10 @@ describe('Admin/UsersManager', () => {
     } as unknown as ReturnType<typeof adminDataHooks.useUpdateUserMetadata>);
   });
 
-  it('renders page title', () => {
+  it('does not repeat the title shown in the panel header', () => {
     renderWithProviders(<UsersManager />);
 
-    expect(screen.getByText('admin.users.title')).toBeInTheDocument();
+    expect(screen.queryByText('admin.users.title')).not.toBeInTheDocument();
   });
 
   it('renders search input and search button', () => {

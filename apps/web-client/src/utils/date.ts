@@ -26,3 +26,17 @@ export const formatTime = (
     ...options,
   });
 };
+
+const RELATIVE_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
+  ['day', 86_400],
+  ['hour', 3_600],
+  ['minute', 60],
+];
+
+/** "hace 5 minutos", "yesterday"... in the given language. */
+export const formatRelativeTime = (date: string, language: string): string => {
+  const seconds = (Date.now() - new Date(date).getTime()) / 1000;
+  const [unit, size] = RELATIVE_UNITS.find(([, s]) => seconds >= s) ?? ['second', 1];
+  const amount = unit === 'second' ? 0 : -Math.floor(seconds / size);
+  return new Intl.RelativeTimeFormat(language, { numeric: 'auto' }).format(amount, unit);
+};

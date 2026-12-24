@@ -213,7 +213,9 @@ void main() {
   float halo = exp(-d * d * 4.5) * (1.0 - smoothstep(0.65, 1.0, d));
 
   vec3 plasma = mix(uColorB, uColorA, vT);
-  vec3 color = plasma * halo * energy * 1.5 + vec3(core * (uCoreGain + tipGlow * 2.5));
+  // Tinted core: pure white would hide whose ray it is
+  vec3 coreColor = mix(uColorB, vec3(1.0), 0.3);
+  vec3 color = plasma * halo * energy + coreColor * core * (uCoreGain * 0.45 + tipGlow * 2.0);
 
   // Optical additive brightness (zero opacity writes on canvas)
   float light = clamp(core * uCoreGain + halo * energy + tipGlow, 0.0, 1.0);

@@ -148,6 +148,7 @@ export const usePlayerStats = (uuid?: string, enabled: boolean = false) => {
     },
     enabled: enabled && !!uuid,
     staleTime: 1000 * 60, // 1 minute
+    retry: false,
   });
 };
 

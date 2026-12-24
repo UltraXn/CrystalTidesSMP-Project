@@ -11,6 +11,7 @@ import {
   deleteProfileComment,
   ProfileComment,
 } from '../../services/profileCommentService';
+import { LoadingRegion, RowBones } from '../Skeletons/SkeletonBlocks';
 import Loader from '../UI/Loader';
 import { formatDate } from '../../utils/date';
 
@@ -106,9 +107,10 @@ function renderWallContent(
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="flex flex-col items-center justify-center py-12"
       >
-        <Loader text={t('common.loading')} />
+        <LoadingRegion>
+          <RowBones count={3} />
+        </LoadingRegion>
       </motion.div>
     );
   }

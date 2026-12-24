@@ -85,77 +85,35 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
   };
 
   return (
-    <div
-      className="admin-card"
-      style={{
-        background: 'rgba(10, 10, 15, 0.6)',
-        backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
-        boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)',
-        borderRadius: '24px',
-        padding: '2rem',
-      }}
-    >
-      {/* CARD HEADER */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          marginBottom: '2rem',
-          flexWrap: 'wrap',
-          gap: '1.5rem',
-          alignItems: 'center',
-        }}
-      >
-        <div style={{ position: 'relative', width: '100%', maxWidth: '400px', flex: '1 1 auto' }}>
-          <Search
-            style={{
-              position: 'absolute',
-              left: '1.2rem',
-              top: '50%',
-              transform: 'translateY(-50%)',
-              color: 'rgba(255,255,255,0.4)',
-            }}
-            aria-hidden="true"
-          />
+    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: '1.25rem' }}>
+      <div className="admin-toolbar">
+        <div className="poll-search-wrapper" style={{ flex: '1 1 240px', maxWidth: '400px' }}>
+          <Search className="search-icon" size={18} aria-hidden="true" />
           <input
             aria-label={t('admin.tickets.search_placeholder', 'Buscar tickets')}
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t('admin.tickets.search_placeholder', 'Buscar tickets...')}
-            style={{
-              width: '100%',
-              padding: '1rem 1rem 1rem 3rem',
-              background: 'rgba(255,255,255,0.03)',
-              border: '1px solid rgba(255,255,255,0.1)',
-              borderRadius: '12px',
-              color: '#fff',
-              fontSize: '0.95rem',
-              outline: 'none',
-              transition:
-                'color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease',
-            }}
-            className="admin-input-premium"
+            className="poll-search-input"
           />
         </div>
         <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
           {canModerate && selectedTicketIds.length > 0 && (
             <button
               type="button"
-              className="hover-lift"
               onClick={() => setConfirmBulkDelete(true)}
               style={{
-                fontSize: '0.9rem',
+                fontSize: '0.9375rem',
                 minHeight: '44px',
-                padding: '0.75rem 1.4rem',
+                padding: '0 1.25rem',
                 display: 'inline-flex',
                 gap: '0.5rem',
                 alignItems: 'center',
                 background: 'rgba(185, 28, 28, 0.24)',
                 color: '#fca5a5',
                 border: '1px solid rgba(248, 113, 113, 0.45)',
-                borderRadius: '12px',
+                borderRadius: '14px',
                 fontWeight: '600',
                 cursor: 'pointer',
               }}
@@ -164,35 +122,22 @@ export default function TicketsManager({ mockTickets, mockMessages }: TicketsMan
               {t('admin.tickets.delete_selected', 'Eliminar')} ({selectedTicketIds.length})
             </button>
           )}
-          <button
-            type="button"
-            className="modal-btn-primary hover-lift"
-            onClick={() => setShowCreateModal(true)}
-            style={{
-              fontSize: '0.95rem',
-              minHeight: '44px',
-              padding: '0.75rem 1.5rem',
-              display: 'inline-flex',
-              gap: '0.5rem',
-              alignItems: 'center',
-              borderRadius: '12px',
-            }}
-          >
-            <Plus size={14} aria-hidden="true" /> {t('admin.tickets.new_ticket', 'Nuevo Ticket')}
+          <button type="button" className="btn-primary" onClick={() => setShowCreateModal(true)}>
+            <Plus size={18} aria-hidden="true" /> {t('admin.tickets.new_ticket', 'Nuevo Ticket')}
           </button>
         </div>
       </div>
 
       {/* TICKETS TABLE */}
       <div
-        className="admin-table-container"
+        className="admin-table-container tickets-table"
         style={{
           overflowX: 'auto',
-          scrollbarGutter: 'stable',
+          scrollbarGutter: 'auto',
           overscrollBehaviorX: 'contain',
-          borderRadius: '16px',
+          borderRadius: '18px',
           border: '1px solid rgba(255,255,255,0.08)',
-          background: 'rgba(0,0,0,0.2)',
+          background: '#111316',
         }}
       >
         <TicketTable

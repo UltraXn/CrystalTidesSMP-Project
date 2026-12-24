@@ -52,7 +52,7 @@ export const FALLBACK_STAFF: StaffMember[] = [
   },
   {
     id: 'xurlito',
-    name: 'Xurlito',
+    name: 'Churly',
     role: 'Developer',
     color: '#00aeef',
     image: '/skins/churly.png',

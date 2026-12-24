@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { m as motion } from 'framer-motion';
 import { z } from 'zod';
 import Section from '../components/Layout/Section';
+import AccentTitle from '../components/UI/AccentTitle';
 import EmblaCarousel from '../components/UI/EmblaCarousel';
 import LoadError from '../components/UI/LoadError';
-import Loader from '../components/UI/Loader';
+import { DonorWheelBones, LoadingRegion } from '../components/Skeletons/SkeletonBlocks';
 import { KoFiButton } from '../components/Widgets/KoFi';
 import DonationFeed from '../components/Widgets/DonationFeed';
 import { useSiteSettings } from '../hooks/useAdminData';
@@ -92,80 +93,71 @@ function resolveDonorDescription(donor: SavedDonor, isEn: boolean): string {
   return donor.description ?? '';
 }
 
-function DonorsSectionTitle({ title }: Readonly<{ title: string }>) {
+function DonorsSectionTitle() {
+  const { t } = useTranslation();
+
   return (
-    <div className="flex items-center justify-center gap-3">
+    <span className="flex items-center gap-5">
       <img
         src="/skins/kiru.png"
         alt=""
         aria-hidden="true"
-        width={24}
-        height={24}
+        width={48}
+        height={48}
         loading="lazy"
         decoding="async"
-        className="h-[1.5em] w-auto animate-pulse"
+        className="size-10 shrink-0 object-contain md:size-12"
       />
-      <span className="text-balance uppercase tracking-widest">{title}</span>
-    </div>
+      <span>
+        <AccentTitle title={t('donors.title')} accent={t('donors.title_accent')} />
+      </span>
+    </span>
   );
 }
 
-interface RecentPerkLedgerProps {
-  title: string;
-}
+function RecentDonations() {
+  const { t } = useTranslation();
 
-function RecentPerkLedger({ title }: Readonly<RecentPerkLedgerProps>) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-100px' }}
       transition={{ duration: 0.6 }}
-      className="mb-24"
+      className="mb-20"
     >
-      <div className="mb-8 flex items-center justify-center gap-4">
-        <div className="bg-linear-to-r to-(--accent) h-px w-16 from-transparent" />
-        <h3 className="text-2xl font-black uppercase tracking-widest text-white">{title}</h3>
-        <div className="bg-linear-to-l to-(--accent) h-px w-16 from-transparent" />
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h3 className="text-2xl font-extrabold tracking-tight text-white md:text-4xl">
+          {t('donors.latest_title')}
+        </h3>
+        <KoFiButton text={t('hero.kofi_text')} />
       </div>
       <DonationFeed />
     </motion.div>
   );
 }
 
-interface DonorTierShowcaseProps {
+interface DonorListProps {
   /** `null` when the list could not be loaded. */
   donors: DonorProfile[] | null;
   isLoading: boolean;
   onRetry: () => void;
 }
 
-function DonorList({ donors, isLoading, onRetry }: Readonly<DonorTierShowcaseProps>) {
+function DonorList({ donors, isLoading, onRetry }: Readonly<DonorListProps>) {
   const { t } = useTranslation();
 
-  if (isLoading) return <Loader minimal text={t('donors.loading')} />;
+  if (isLoading)
+    return (
+      <LoadingRegion label={t('donors.loading')}>
+        <DonorWheelBones />
+      </LoadingRegion>
+    );
   if (!donors) return <LoadError message={t('donors.load_error')} onRetry={onRetry} />;
   if (donors.length === 0) {
     return <p className="text-pretty text-center text-slate-300">{t('donors.empty')}</p>;
   }
   return <EmblaCarousel slides={donors} options={CAROUSEL_OPTIONS} />;
-}
-
-function DonorTierShowcase(props: Readonly<DonorTierShowcaseProps>) {
-  const { t } = useTranslation();
-
-  return (
-    <div className="relative mb-24">
-      <div className="mb-12 flex w-full justify-center">
-        <div className="transform transition-transform hover:scale-105 active:scale-95">
-          <KoFiButton text={t('hero.kofi_text')} />
-        </div>
-      </div>
-      <div className="max-w-350 mx-auto w-full">
-        <DonorList {...props} />
-      </div>
-    </div>
-  );
 }
 
 export default function Donors({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
@@ -195,15 +187,15 @@ export default function Donors({ embedded = false }: Readonly<{ embedded?: boole
   }, [settings, i18n.language, t]);
 
   return (
-    <div className="min-h-dvh pt-24">
-      <Section title={<DonorsSectionTitle title={t('donors.title')} />}>
-        <div className="mx-auto mb-16 max-w-3xl text-center">
-          <p className="text-pretty text-lg/relaxed text-slate-300">{t('donors.intro')}</p>
+    <div className={embedded ? '' : 'min-h-dvh pt-24'}>
+      <Section title={<DonorsSectionTitle />}>
+        <p className="section-intro md:ml-17 mb-20">{t('donors.intro')}</p>
+
+        <RecentDonations />
+
+        <div className="border-t border-white/10 pt-10">
+          <DonorList donors={donors} isLoading={isPending} onRetry={() => void refetch()} />
         </div>
-
-        <RecentPerkLedger title={t('donors.latest_title')} />
-
-        <DonorTierShowcase donors={donors} isLoading={isPending} onRetry={() => void refetch()} />
       </Section>
     </div>
   );

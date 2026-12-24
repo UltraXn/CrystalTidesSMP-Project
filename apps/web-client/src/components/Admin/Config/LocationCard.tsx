@@ -1,4 +1,4 @@
-import { Edit2, Trash2, Ghost } from 'lucide-react';
+import { Edit2, Trash2, Ghost, ImageOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { WorldLocation } from '../../../services/locationService';
 
@@ -13,20 +13,17 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
 
   return (
     <div
-      className="admin-card hover-lift"
       style={{
-        margin: 0,
         overflow: 'hidden',
-        background: 'rgba(10, 10, 15, 0.4)',
-        backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: '24px',
+        background: '#111316',
+        border: '1px solid rgba(255, 255, 255, 0.08)',
+        borderRadius: '18px',
         display: 'flex',
         flexDirection: 'column',
       }}
     >
       <div style={{ height: '180px', position: 'relative', overflow: 'hidden' }}>
-        {location.is_coming_soon ? (
+        {location.is_coming_soon || !location.image_url ? (
           <div
             style={{
               height: '100%',
@@ -38,21 +35,26 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
               color: 'rgba(255,255,255,0.72)',
             }}
           >
-            <Ghost size={40} aria-hidden="true" />
+            {location.is_coming_soon ? (
+              <Ghost size={40} aria-hidden="true" />
+            ) : (
+              <ImageOff size={32} aria-hidden="true" />
+            )}
             <span
               style={{
-                fontSize: '0.75rem',
-                fontWeight: '900',
-                textTransform: 'uppercase',
+                fontSize: '0.8125rem',
+                fontWeight: 600,
                 marginTop: '10px',
               }}
             >
-              {t('admin.locations.protocol_mystery', 'Protocol Mystery')}
+              {location.is_coming_soon
+                ? t('admin.locations.protocol_mystery', 'Protocol Mystery')
+                : t('admin.locations.no_image', 'Sin imagen')}
             </span>
           </div>
         ) : (
           <img
-            src={location.image_url ?? ''}
+            src={location.image_url}
             alt={location.title}
             style={{ width: '100%', height: '100%', objectFit: 'cover', opacity: 0.88 }}
           />
@@ -68,20 +70,7 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             )}
             type="button"
             onClick={() => onEdit(location)}
-            style={{
-              minWidth: '40px',
-              minHeight: '40px',
-              padding: '8px',
-              background: 'rgba(15, 23, 42, 0.78)',
-              color: '#fff',
-              borderRadius: '10px',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(255,255,255,0.2)',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            className="admin-icon-btn on-media"
           >
             <Edit2 size={16} aria-hidden="true" />
           </button>
@@ -93,20 +82,7 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             )}
             type="button"
             onClick={() => onDelete(location.id)}
-            style={{
-              minWidth: '40px',
-              minHeight: '40px',
-              padding: '8px',
-              background: 'rgba(127, 29, 29, 0.82)',
-              color: '#fca5a5',
-              borderRadius: '10px',
-              backdropFilter: 'blur(10px)',
-              border: '1px solid rgba(248, 113, 113, 0.35)',
-              cursor: 'pointer',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
+            className="admin-icon-btn on-media delete"
           >
             <Trash2 size={16} aria-hidden="true" />
           </button>
@@ -121,16 +97,16 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             padding: '4px 10px',
             borderRadius: '8px',
             fontSize: '0.75rem',
-            fontWeight: 'bold',
-            color: 'var(--accent)',
+            fontWeight: 600,
+            color: '#fff',
             border: '1px solid rgba(255,255,255,0.16)',
           }}
         >
           {location.coords}
         </div>
       </div>
-      <div style={{ padding: '1.5rem', flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
-        <h5 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: '800', color: '#fff' }}>
+      <div style={{ padding: '1.25rem', flexGrow: 1, display: 'flex', flexDirection: 'column' }}>
+        <h5 style={{ margin: '0 0 10px 0', fontSize: '1.1rem', fontWeight: '700', color: '#fff' }}>
           {location.title}
         </h5>
         <p
@@ -139,7 +115,6 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             fontSize: '0.85rem',
             color: 'rgba(255,255,255,0.74)',
             lineHeight: '1.5',
-            fontStyle: 'italic',
             textWrap: 'pretty',
           }}
         >
@@ -148,9 +123,8 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
 
         <div
           style={{
-            marginTop: '2rem',
-            paddingTop: '1.5rem',
-            borderTop: '1px solid rgba(255,255,255,0.08)',
+            marginTop: 'auto',
+            paddingTop: '1.25rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
@@ -165,7 +139,9 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
                   style={{
                     width: '24px',
                     height: '24px',
-                    borderRadius: '4px',
+                    flexShrink: 0,
+                    objectFit: 'cover',
+                    borderRadius: '6px',
                     border: '2px solid #0a0a0f',
                     marginLeft: '-8px',
                   }}
@@ -176,7 +152,7 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             </div>
             <span
               className="tabular-nums"
-              style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.72)', fontWeight: '700' }}
+              style={{ fontSize: '0.75rem', color: 'rgba(255,255,255,0.72)', fontWeight: 500 }}
             >
               #{location.sort_order}
             </span>
@@ -185,8 +161,7 @@ export function LocationCard({ location, onEdit, onDelete }: Readonly<LocationCa
             style={{
               fontSize: '0.75rem',
               color: 'rgba(255,255,255,0.68)',
-              fontWeight: '900',
-              textTransform: 'uppercase',
+              fontWeight: 500,
             }}
           >
             {t('admin.locations.lore_entry', 'Entrada de Lore')}

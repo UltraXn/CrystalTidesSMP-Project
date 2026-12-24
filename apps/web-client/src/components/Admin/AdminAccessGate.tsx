@@ -8,7 +8,7 @@ import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { API_ERROR_CODES, ApiError, getApiErrorMessage } from '../../services/apiError';
 import { ADMIN_ACCESS_KEY } from '../../services/queryClient';
 import TwoFactorSetup from '../Profile/Security/TwoFactorSetup';
-import Loader from '../UI/Loader';
+import { AdminSkeleton } from '../Skeletons/PageSkeletons';
 import Admin2FAModal from './Admin2FAModal';
 import { AdminAccessContext } from './adminAccessContext';
 
@@ -30,11 +30,7 @@ const screenStyle: CSSProperties = {
 };
 
 function Waiting({ text }: Readonly<{ text: string }>) {
-  return (
-    <div style={screenStyle}>
-      <Loader text={text} style={{ height: 'auto', minHeight: 'auto' }} />
-    </div>
-  );
+  return <AdminSkeleton label={text} />;
 }
 
 interface StepProps {

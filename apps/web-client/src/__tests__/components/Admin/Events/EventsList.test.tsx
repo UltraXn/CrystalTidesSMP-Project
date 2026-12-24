@@ -48,7 +48,7 @@ describe('EventsList', () => {
         );
 
         // Assert
-        expect(screen.getByAltText('Crystal Tides')).toBeInTheDocument();
+        expect(document.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
     });
 
     it('renders empty state when events list is empty and calls onNew on button click', async () => {

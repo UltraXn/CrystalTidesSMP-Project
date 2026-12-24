@@ -7,6 +7,7 @@ import { AboutRolesSteps } from './AboutRoles/AboutRolesSteps';
 import { AboutRolesBranchList } from './AboutRoles/AboutRolesBranchList';
 import { AboutRolesDetailCard } from './AboutRoles/AboutRolesDetailCard';
 import { AboutRolesRulesCard } from './AboutRoles/AboutRolesRulesCard';
+import AccentTitle from '../UI/AccentTitle';
 
 function buildRadarData(t: TFunction, currentRoleId: string) {
   return [
@@ -42,13 +43,16 @@ export default function AboutRoles() {
   const radarData = buildRadarData(t, currentRole.id);
 
   return (
-    <div className="max-w-400 mx-auto w-full space-y-10 px-4 py-8 lg:px-8">
+    <div className="max-w-360 xl:px-30 mx-auto w-full space-y-14 px-4 py-16 sm:px-8 md:py-24">
       {/* Encabezado Principal y Filosofía del Servidor */}
-      <div className="mx-auto max-w-5xl space-y-4 text-center">
-        <h2 className="text-[clamp(1.85rem,1.25rem+2.5vw,3rem)] font-black uppercase tracking-tighter text-white text-balance">
-          {t('about.roles.title', 'Elige tu Camino en CrystalTides')}
+      <div className="space-y-5">
+        <h2 className="section-title">
+          <AccentTitle
+            title={t('about.roles.title', 'Elige tu Camino en CrystalTides')}
+            accent={t('about.roles.title_accent')}
+          />
         </h2>
-        <p className="mx-auto max-w-3xl text-sm/relaxed text-slate-300 text-pretty md:text-base">
+        <p className="section-intro">
           {t(
             'about.roles.subtitle',
             'El servidor tiene el objetivo principal de ser divertido y pasársela genial jugando, ya sea de manera relajada (chill) con amigos o tryhardeando para subir en los rankings. Tu progreso en el juego te permite desbloquear títulos cosméticos y ascender de prestigio.',
@@ -59,9 +63,8 @@ export default function AboutRoles() {
       {/* Banner Explicativo: 3 Pasos de la Experiencia */}
       <AboutRolesSteps />
 
-      {/* Grid de Selector de Ramas + Detalles */}
-      <div className="mx-auto grid w-full grid-cols-1 items-start gap-6 text-left lg:grid-cols-12">
-        {/* Selector de 5 Ramas (Columna Izquierda) */}
+      {/* Selector de ramas + detalle de la rama activa */}
+      <div className="grid w-full grid-cols-1 items-start gap-8 border-t border-white/10 pt-10 text-left lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-10">
         <AboutRolesBranchList
           roles={roles}
           activeRoleId={activeRoleId}
@@ -69,32 +72,21 @@ export default function AboutRoles() {
           t={t}
         />
 
-        {/* Panel de Detalle Dinámico de la Rama Seleccionada (Columna Derecha) */}
-        <div className="grid grid-cols-1 items-stretch gap-6 lg:col-span-9 xl:grid-cols-12">
-          <div className="flex flex-col xl:col-span-7">
-            <AnimatePresence mode="wait">
-              <AboutRolesDetailCard
-                key={currentRole.id}
-                currentRole={currentRole}
-                radarData={radarData}
-                activeDetailTab={activeDetailTab}
-                setActiveDetailTab={setActiveDetailTab}
-                t={t}
-              />
-            </AnimatePresence>
-          </div>
-
-          <div className="flex flex-col xl:col-span-5">
-            <AnimatePresence mode="wait">
-              <AboutRolesRulesCard
-                key={`${currentRole.id}-rules`}
-                currentRole={currentRole}
-                t={t}
-              />
-            </AnimatePresence>
-          </div>
-        </div>
+        <AnimatePresence mode="wait">
+          <AboutRolesDetailCard
+            key={currentRole.id}
+            currentRole={currentRole}
+            radarData={radarData}
+            activeDetailTab={activeDetailTab}
+            setActiveDetailTab={setActiveDetailTab}
+            t={t}
+          />
+        </AnimatePresence>
       </div>
+
+      <AnimatePresence mode="wait">
+        <AboutRolesRulesCard key={`${currentRole.id}-rules`} currentRole={currentRole} t={t} />
+      </AnimatePresence>
     </div>
   );
 }

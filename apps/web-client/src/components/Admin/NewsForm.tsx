@@ -1,4 +1,4 @@
-import { Loader2 } from 'lucide-react';
+import { Loader2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { User } from '@supabase/supabase-js';
 import type { NewsFormValues } from '@crystaltides/shared';
@@ -43,22 +43,12 @@ export default function NewsForm({ initialData, onSave, onCancel }: Readonly<New
 
   return (
     <div className="news-form-container">
-      <div
-        className="news-header"
-        style={{
-          marginBottom: '2rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '1rem',
-        }}
-      >
+      <div className="news-header with-title" style={{ marginBottom: '1.5rem' }}>
         <h3
           style={{
             margin: 0,
             fontSize: 'clamp(1.25rem, 4vw, 1.5rem)',
-            fontWeight: 900,
+            fontWeight: 700,
             color: '#fff',
           }}
         >
@@ -66,17 +56,17 @@ export default function NewsForm({ initialData, onSave, onCancel }: Readonly<New
         </h3>
         <button
           type="button"
-          className="btn-secondary"
+          className="btn-close-mini"
           onClick={onCancel}
-          style={{ borderRadius: '12px', minHeight: '44px', flex: '1 1 auto', minWidth: '120px' }}
+          aria-label={t('common.close', 'Cerrar')}
         >
-          {t('admin.news.cancel')}
+          <X size={20} aria-hidden="true" />
         </button>
       </div>
 
       <div
         className="poll-active-card"
-        style={{ padding: '3rem', maxWidth: '100%', borderRadius: '32px' }}
+        style={{ padding: 'clamp(1.25rem, 3vw, 2rem)', maxWidth: '100%', borderRadius: '18px' }}
       >
         <div className="modal-accent-line"></div>
         <form onSubmit={handleSubmit(onSave)} className="news-form-grid">
@@ -100,33 +90,11 @@ export default function NewsForm({ initialData, onSave, onCancel }: Readonly<New
             onImageUpload={handleImageUpload}
           />
 
-          <div
-            className="news-form-footer"
-            style={{
-              gridColumn: '1 / -1',
-              marginTop: '2rem',
-              display: 'flex',
-              justifyContent: 'flex-end',
-              gap: '1.5rem',
-              borderTop: '1px solid rgba(255,255,255,0.08)',
-              paddingTop: '2.5rem',
-              flexWrap: 'wrap',
-            }}
-          >
-            <button
-              type="button"
-              onClick={onCancel}
-              className="modal-btn-secondary"
-              style={{ flex: '1 1 auto', minWidth: '140px', height: '54px', padding: '0 2rem' }}
-            >
+          <div className="news-form-footer">
+            <button type="button" onClick={onCancel} className="modal-btn-secondary">
               {t('admin.news.cancel')}
             </button>
-            <button
-              type="submit"
-              className="modal-btn-primary"
-              style={{ flex: '1 1 auto', minWidth: '140px', height: '54px', padding: '0 2rem' }}
-              disabled={isSubmitting}
-            >
+            <button type="submit" className="modal-btn-primary" disabled={isSubmitting}>
               {isSubmitting ? <Loader2 className="spin" aria-hidden="true" /> : saveButtonLabel}
             </button>
           </div>

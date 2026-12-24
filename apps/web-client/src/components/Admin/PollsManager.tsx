@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { BarChart3, Plus, History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../UI/Loader';
+import { LoadingRegion, PollBones } from '../Skeletons/SkeletonBlocks';
 
 import {
   useAdminActivePoll,
@@ -155,9 +155,9 @@ export default function PollsManager({ mockActivePoll, mockHistoryPolls }: Polls
   const renderActiveTabContent = () => {
     if (loadingPoll) {
       return (
-        <div style={{ padding: '6rem', display: 'flex', justifyContent: 'center' }}>
-          <Loader style={{ height: 'auto', minHeight: '100px' }} />
-        </div>
+        <LoadingRegion>
+          <PollBones />
+        </LoadingRegion>
       );
     }
     return (

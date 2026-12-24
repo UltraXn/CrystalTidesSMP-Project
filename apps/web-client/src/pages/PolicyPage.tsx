@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import ReactMarkdown, { Components } from 'react-markdown';
 import { Shield, FileText, Clock, Headset, ArrowLeft } from 'lucide-react';
 import Section from '../components/Layout/Section';
-import Loader from '../components/UI/Loader';
+import { ArticleSkeleton } from '../components/Skeletons/PageSkeletons';
 import { formatDate } from '../utils/date';
 import { getPolicy, Policy } from '../services/policyService';
 import { useSEO } from '../hooks/useSEO';
@@ -65,16 +65,6 @@ const POLICY_MARKDOWN_COMPONENTS: Components = {
 // -----------------------------------------------------------------------------
 // SUB-COMPONENTS
 // -----------------------------------------------------------------------------
-
-function PolicyLoadingState(): ReactElement {
-  return (
-    <Section>
-      <div className="flex min-h-[60dvh] items-center justify-center">
-        <Loader />
-      </div>
-    </Section>
-  );
-}
 
 function PolicyNotFoundState(): ReactElement {
   const { t } = useTranslation();
@@ -273,7 +263,7 @@ export default function PolicyPage(): ReactElement {
   });
 
   if (loading) {
-    return <PolicyLoadingState />;
+    return <ArticleSkeleton />;
   }
 
   if (error || !policy) {

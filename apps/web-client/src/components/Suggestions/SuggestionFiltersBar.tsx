@@ -30,7 +30,7 @@ export default function SuggestionFiltersBar({
       {FILTER_OPTIONS.map((filter) => {
         const isActive = activeFilter === filter.id;
         const btnClass = isActive
-          ? 'border-white bg-white text-black font-black shadow-md'
+          ? 'border-white bg-white text-black font-bold shadow-md'
           : 'border-white/15 bg-white/5 text-slate-300 hover:text-white hover:bg-white/15';
 
         return (
@@ -39,7 +39,7 @@ export default function SuggestionFiltersBar({
             type="button"
             aria-pressed={isActive}
             onClick={() => onFilterChange(filter.id)}
-            className={`inline-flex min-h-11 cursor-pointer items-center rounded-xl border px-3.5 py-2 text-xs font-bold uppercase tracking-wider transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10 ${btnClass}`}
+            className={`inline-flex min-h-11 cursor-pointer items-center rounded-xl border px-3.5 py-2 text-xs font-bold transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent) sm:min-h-10 ${btnClass}`}
           >
             {t(`suggestions.filters.${filter.id.toLowerCase()}`, filter.label)}
           </button>

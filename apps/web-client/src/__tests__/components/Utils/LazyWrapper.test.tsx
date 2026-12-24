@@ -52,4 +52,20 @@ describe('LazyWrapper', () => {
         expect(renderProp).toHaveBeenCalledOnce();
         expect(screen.getByTestId('render-prop-content')).toBeInTheDocument();
     });
+
+    it('keeps the skeleton in place until the content is near the screen', () => {
+        vi.spyOn(observerHook, 'useIntersectionObserver').mockReturnValue([
+            { current: null },
+            false,
+        ]);
+
+        renderWithProviders(
+            <LazyWrapper fallback={<div data-testid="skeleton" />}>
+                <div data-testid="lazy-content">Contenido Oculto</div>
+            </LazyWrapper>
+        );
+
+        expect(screen.getByTestId('skeleton')).toBeInTheDocument();
+        expect(screen.queryByTestId('lazy-content')).not.toBeInTheDocument();
+    });
 });

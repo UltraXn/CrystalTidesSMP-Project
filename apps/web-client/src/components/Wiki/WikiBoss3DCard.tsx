@@ -2,7 +2,9 @@ import React, { useRef, useState, useMemo, useEffect } from 'react';
 import { BossAttack, BossPhaseData, getEntityDefaultAttacks } from './BossCard/defaultBossData';
 import { getBossCardTheme } from './BossCard/bossCardTheme';
 import { BossCardViewport3D } from './BossCard/BossCardViewport3D';
+import ReactMarkdown from 'react-markdown';
 import { BossCardStatsGrid } from './BossCard/BossCardStatsGrid';
+import { BossCardPhaseList } from './BossCard/BossCardPhaseList';
 import { BossCardAttacksSection } from './BossCard/BossCardAttacksSection';
 import { BossCardDropsSection } from './BossCard/BossCardDropsSection';
 
@@ -16,7 +18,6 @@ export interface WikiBoss3DCardProps {
   modelPathPhase2?: string;
   bossName?: string;
   category?: string;
-  subtitle?: string;
   hp?: string;
   hpPhase2?: string;
   damage?: string;
@@ -31,8 +32,6 @@ export interface WikiBoss3DCardProps {
   phases?: BossPhaseData[];
   phase1Attacks?: BossAttack[];
   phase2Attacks?: BossAttack[];
-  cardTheme?: 'red' | 'emerald' | 'amber' | 'purple' | 'cyan' | 'slate';
-  threatLabel?: string;
   hpLabel?: string;
   damageLabel?: string;
   speedLabel?: string;
@@ -128,7 +127,6 @@ export const WikiBoss3DCard: React.FC<Readonly<WikiBoss3DCardProps>> = ({
   modelPathPhase2,
   bossName = 'Entidad',
   category = '',
-  subtitle = 'Bestiario • Entidad Modificada',
   hp = '100 HP',
   hpPhase2,
   damage = 'Ataque Estándar',
@@ -143,7 +141,6 @@ export const WikiBoss3DCard: React.FC<Readonly<WikiBoss3DCardProps>> = ({
   phases = EMPTY_PHASES,
   phase1Attacks,
   phase2Attacks,
-  threatLabel,
   hpLabel,
   damageLabel,
   speedLabel,
@@ -215,7 +212,7 @@ export const WikiBoss3DCard: React.FC<Readonly<WikiBoss3DCardProps>> = ({
     <BossCardViewport3D
       activeModel={activeModel}
       themeStyles={themeStyles}
-      activePhases={activePhases}
+      activePhases={minimal3dOnly ? activePhases : EMPTY_PHASES}
       selectedPhase={selectedPhase}
       onSwitchPhase={handleSwitchPhase}
       cardWrapperRef={cardWrapperRef}
@@ -233,53 +230,50 @@ export const WikiBoss3DCard: React.FC<Readonly<WikiBoss3DCardProps>> = ({
   }
 
   return (
-    <div ref={cardWrapperRef} className="my-1 w-full">
-      <div
-        className={`relative overflow-hidden rounded-2xl border shadow-xl backdrop-blur-xl ${themeStyles.cardBg}`}
-      >
-        <div className="grid grid-cols-1 items-stretch gap-0 lg:grid-cols-12">
-          {viewportElement}
-
-          <div className="flex flex-col justify-between space-y-5 p-6 sm:p-7 lg:col-span-7">
-            <div className="space-y-4">
-              <BossCardStatsGrid
-                threatLabel={threatLabel}
-                subtitle={subtitle}
-                category={category}
-                bossName={bossName}
-                currentPhaseName={currentPhaseObj.phase_name}
-                description={description}
-                themeStyles={themeStyles}
-                hpLabel={hpLabel}
-                damageLabel={damageLabel}
-                speedLabel={speedLabel}
-                currentHp={currentPhaseObj.hp ?? hp}
-                currentDamage={currentPhaseObj.damage ?? damage}
-                armor={armor}
-                speed={speed}
-              />
-
-              <BossCardAttacksSection
-                attacks={activeAttacksList}
-                selectedAttack={selectedAttack}
-                onTriggerAttack={setSelectedAttack}
-                themeStyles={themeStyles}
-              />
-
-              <BossCardDropsSection
-                locationLabel={locationLabel}
-                location={location}
-                spawnMethod={spawnMethod}
-                drops={drops}
-                dropsLabel={dropsLabel}
-                kcReward={kcReward}
-                bountyLabel={bountyLabel}
-                themeStyles={themeStyles}
-              />
-            </div>
+    <div className="grid w-full grid-cols-1 gap-12 xl:grid-cols-[minmax(0,1fr)_21rem] xl:gap-6">
+      <div className="min-w-0 space-y-14 max-xl:order-last">
+        {description && (
+          <div className="space-y-3 text-pretty text-base/relaxed text-gray-200 [&_strong]:text-white">
+            <ReactMarkdown>{description}</ReactMarkdown>
           </div>
-        </div>
+        )}
+
+        <BossCardAttacksSection
+          attacks={activeAttacksList}
+          selectedAttack={selectedAttack}
+          onTriggerAttack={setSelectedAttack}
+        />
+
+        <BossCardDropsSection
+          locationLabel={locationLabel}
+          location={location}
+          spawnMethod={spawnMethod}
+          drops={drops}
+          dropsLabel={dropsLabel}
+          kcReward={kcReward}
+          bountyLabel={bountyLabel}
+        />
       </div>
+
+      <aside aria-label={bossName} className="min-w-0 space-y-8">
+        <BossCardPhaseList
+          phases={activePhases}
+          selectedPhase={selectedPhase}
+          onSwitchPhase={handleSwitchPhase}
+        />
+        <div ref={cardWrapperRef} className="h-115 w-full">
+          {viewportElement}
+        </div>
+        <BossCardStatsGrid
+          hpLabel={hpLabel}
+          damageLabel={damageLabel}
+          speedLabel={speedLabel}
+          currentHp={currentPhaseObj.hp ?? hp}
+          currentDamage={currentPhaseObj.damage ?? damage}
+          armor={armor}
+          speed={speed}
+        />
+      </aside>
     </div>
   );
 };

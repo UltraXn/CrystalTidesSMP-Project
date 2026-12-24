@@ -1,6 +1,7 @@
-import { X, Check } from 'lucide-react';
+import { X, Check, Medal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { UserDefinition, MedalDefinition } from './types';
+import { MEDAL_ICONS } from '../../../utils/MedalIcons';
 import { useAdminDialog } from '../useAdminDialog';
 
 interface UserMedalsModalProps {
@@ -45,7 +46,7 @@ export default function UserMedalsModal({
           <div>
             <h3
               id="user-medals-modal-title"
-              style={{ margin: 0, fontSize: '1.25rem', fontWeight: '800' }}
+              style={{ margin: 0, fontSize: '1.25rem', fontWeight: '700' }}
             >
               {t('admin.users.medals_of', 'Medallas de')}{' '}
               <span style={{ color: 'var(--accent)' }}>{displayName}</span>
@@ -77,6 +78,7 @@ export default function UserMedalsModal({
           >
             {availableMedals.map((medal) => {
               const active = activeSet.has(medal.id);
+              const MedalIcon = MEDAL_ICONS[medal.icon as keyof typeof MEDAL_ICONS] ?? Medal;
               const actionWord = active
                 ? t('common.remove', 'Remover')
                 : t('common.assign', 'Asignar');
@@ -124,7 +126,7 @@ export default function UserMedalsModal({
                       justifyContent: 'center',
                     }}
                   >
-                    {medal.icon || '🎖️'}
+                    <MedalIcon size={22} aria-hidden="true" />
                   </div>
                   <span
                     style={{

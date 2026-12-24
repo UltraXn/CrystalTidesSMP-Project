@@ -122,7 +122,8 @@ export function useWikiData(slug?: string) {
       try {
         const data = await getWikiArticle(slug);
         if (!ignore) {
-          setCurrentArticle(mergeArticleDetail(data, localMatch));
+          const detail = mergeArticleDetail(data, localMatch);
+          setCurrentArticle(detail && { ...detail, title: cleanArticleTitle(detail.title) });
         }
       } catch {
         if (!ignore) {

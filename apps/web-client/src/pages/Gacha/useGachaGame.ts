@@ -4,12 +4,7 @@ import type { User } from '@supabase/supabase-js';
 import { supabase } from '../../services/supabaseClient';
 import { useAuth } from '../../context/AuthContext';
 import { isAdmin } from '../../utils/roleUtils';
-import {
-  GACHA_SPIN_DURATIONS,
-  reelsToImageStrips,
-  type GachaSpinSync,
-  type GachaSpinEase,
-} from '../../components/Gacha/gachaSpinSync';
+import { GACHA_SPIN_DURATIONS, type GachaSpinSync } from '../../components/Gacha/gachaSpinSync';
 import type {
   GachaReward,
   RawGachaResult,
@@ -17,12 +12,7 @@ import type {
   GachaHistoryEntry,
   GachaTier,
 } from './types';
-import {
-  DISPLAY_GACHA_TIERS,
-  SHARED_TIERS,
-  computeRarityRates,
-  type GachaStatusResponse,
-} from './gachaDisplayUtils';
+import { DISPLAY_GACHA_TIERS, isLossReward, type GachaStatusResponse } from './gachaDisplayUtils';
 import {
   CONSTANTS,
   parseGachaResults,
@@ -34,40 +24,8 @@ import {
   canPerformRoll,
   playSpinSequence,
   postRollRequest,
-  triggerCelebration,
   runSpinTimeline,
 } from './gachaGameUtils';
-
-interface SpinAnimationParams {
-  spinIdRef: React.RefObject<number>;
-  setSpinSync: React.Dispatch<React.SetStateAction<GachaSpinSync | null>>;
-  reelRefs: React.RefObject<HTMLDivElement | null>[];
-  durations: readonly [number, number, number];
-  nextReels: GachaReward[][];
-  isBulk: boolean;
-  ease: GachaSpinEase;
-  setIsCelebrating: (v: boolean) => void;
-  resolve: () => void;
-}
-
-function executeSpinStep(params: SpinAnimationParams): void {
-  params.spinIdRef.current += 1;
-  params.setSpinSync({
-    id: params.spinIdRef.current,
-    durations: params.durations,
-    strips: reelsToImageStrips(params.nextReels),
-    ease: params.ease,
-  });
-
-  const handleDone = () => triggerCelebration(params.setIsCelebrating, params.resolve);
-  runSpinTimeline(
-    params.reelRefs,
-    params.durations as unknown as number[],
-    params.isBulk,
-    params.ease,
-    handleDone,
-  );
-}
 
 const rollErrorKeys: Record<string, string> = {
   ROLL_IN_PROGRESS: 'gacha.roll_busy',
@@ -87,7 +45,7 @@ export function useGachaGame() {
   const [killuBalance, setKilluBalance] = useState(0);
   const [rollError, setRollError] = useState<string | null>(null);
   const [isOpening, setIsOpening] = useState(false);
-  const [isCelebrating, setIsCelebrating] = useState(false);
+  const [canSkip, setCanSkip] = useState(false);
   const [isLinked, setIsLinked] = useState(true);
   const [tierStatus, setTierStatus] = useState<GachaStatusResponse['tiers']>({});
   const [unlockedTiers, setUnlockedTiers] = useState<string[]>([]);
@@ -119,10 +77,7 @@ export function useGachaGame() {
   const [bulkRewards, setBulkRewards] = useState<MappedGachaResult[] | null>(null);
   const [history, setHistory] = useState<GachaHistoryEntry[]>([]);
   const [historyLoading, setHistoryLoading] = useState(false);
-  const [showHistory, setShowHistory] = useState(false);
 
-  const containerRef = useRef<HTMLDivElement>(null);
-  const devBarRef = useRef<HTMLDivElement>(null);
   const reelRef0 = useRef<HTMLDivElement>(null);
   const reelRef1 = useRef<HTMLDivElement>(null);
   const reelRef2 = useRef<HTMLDivElement>(null);
@@ -200,18 +155,15 @@ export function useGachaGame() {
   const [spinSync, setSpinSync] = useState<GachaSpinSync | null>(null);
   const spinIdRef = useRef(0);
 
-  const rarityRates = useMemo(() => {
-    const tierRewards = SHARED_TIERS.find((tier) => tier.id === selectedTier.id)?.rewards ?? [];
-    return computeRarityRates(
-      tierRewards.map((r) => ({
-        id: r.id,
-        name: r.name,
-        rarity: r.rarity,
-        chance: r.chance,
-        value: r.value,
-      })),
-    );
-  }, [selectedTier.id]);
+  const skipRef = useRef(false);
+  const timelineRef = useRef<ReturnType<typeof runSpinTimeline> | null>(null);
+
+  useEffect(
+    () => () => {
+      timelineRef.current?.kill();
+    },
+    [],
+  );
 
   const fetchHistory = useCallback(async () => {
     if (!activeUser) return;
@@ -264,22 +216,35 @@ export function useGachaGame() {
         setReelItemsSet(nextReels);
 
         window.setTimeout(() => {
-          executeSpinStep({
-            spinIdRef,
-            setSpinSync,
-            reelRefs,
-            durations,
-            nextReels,
-            isBulk,
-            ease,
-            setIsCelebrating,
-            resolve,
+          spinIdRef.current += 1;
+          setSpinSync({
+            id: spinIdRef.current,
+            won: !isLossReward(item),
+            duration: durations[2],
           });
+          timelineRef.current = runSpinTimeline(reelRefs, durations, isBulk, ease, resolve);
+          if (skipRef.current) timelineRef.current.progress(1);
         }, 50);
       });
     },
     [reelItemsSet, reelRefs],
   );
+
+  const playResults = useCallback(
+    async (results: MappedGachaResult[]) => {
+      if (prefersReducedMotion()) return;
+      skipRef.current = false;
+      setCanSkip(true);
+      await playSpinSequence(results, animateSpin, () => skipRef.current);
+      setCanSkip(false);
+    },
+    [animateSpin],
+  );
+
+  const handleSkip = useCallback(() => {
+    skipRef.current = true;
+    timelineRef.current?.progress(1);
+  }, []);
 
   const handleMockRoll = useCallback(
     async (qty: number, totalCost: number) => {
@@ -288,7 +253,7 @@ export function useGachaGame() {
         setKilluBalance((prev) => prev - totalCost);
 
         const results = generateMockRollResults(selectedTier, qty);
-        if (!prefersReducedMotion()) await playSpinSequence(results, animateSpin);
+        await playResults(results);
 
         setBulkRewards(results);
         setShowBulkRewards(true);
@@ -309,7 +274,7 @@ export function useGachaGame() {
         setIsOpening(false);
       }
     },
-    [selectedTier, animateSpin],
+    [selectedTier, playResults],
   );
 
   const handleServerRoll = useCallback(
@@ -330,7 +295,7 @@ export function useGachaGame() {
         const results: RawGachaResult[] = parseGachaResults(rollRes.data);
 
         const mappedResults = mapRawGachaResults(results, selectedTier.rewards);
-        if (!prefersReducedMotion()) await playSpinSequence(mappedResults, animateSpin);
+        await playResults(mappedResults);
 
         setBulkRewards(mappedResults);
         setShowBulkRewards(true);
@@ -349,7 +314,7 @@ export function useGachaGame() {
       testForceResult,
       forceDeduction,
       userIsAdmin,
-      animateSpin,
+      playResults,
       fetchGachaStatus,
       fetchHistory,
     ],
@@ -402,18 +367,17 @@ export function useGachaGame() {
     authLoading,
     rollError,
     activeUser,
-    mockUser,
     setMockUser,
     userIsAdmin,
     selectedTier,
     setSelectedTier,
     killuBalance,
     isOpening,
-    isCelebrating,
+    canSkip,
+    handleSkip,
     isLinked,
     tierStatus,
     unlockedTiers,
-    devOptions,
     isDevMode,
     setIsDevMode,
     testForceResult,
@@ -425,17 +389,11 @@ export function useGachaGame() {
     bulkRewards,
     history,
     historyLoading,
-    showHistory,
-    setShowHistory,
-    containerRef,
-    devBarRef,
     reelRefs,
     reelItemsSet,
     spinSync,
-    rarityRates,
     hasFreeRollForTier,
     handleAddFunds,
     handleOpen,
-    fetchHistory,
   };
 }

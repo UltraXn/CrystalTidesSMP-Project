@@ -91,7 +91,7 @@ describe('GamificationManager', () => {
         renderWithProviders(<GamificationManager />);
 
         // Assert
-        expect(screen.getByAltText('Crystal Tides')).toBeInTheDocument();
+        expect(document.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
     });
 
     it('renders medals grid by default with medal titles and descriptions', () => {

@@ -1,52 +1,5 @@
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
 
-export const RARITY_CLASS_MAP: Record<string, string> = {
-  common: 'rarity-common',
-  uncommon: 'rarity-uncommon',
-  rare: 'rarity-rare',
-  epic: 'rarity-epic',
-  legendary: 'rarity-legendary',
-  mythic: 'rarity-mythic',
-};
-
-export const TIER_CLASS_MAP: Record<string | number, string> = {
-  bronze: 'tier-bronze',
-  silver: 'tier-silver',
-  gold: 'tier-gold',
-  emerald: 'tier-emerald',
-  diamond: 'tier-diamond',
-  ultra: 'tier-ultra',
-  1: 'tier-1',
-  2: 'tier-2',
-  3: 'tier-3',
-  4: 'tier-4',
-  5: 'tier-5',
-  'tier-1': 'tier-1',
-  'tier-2': 'tier-2',
-  'tier-3': 'tier-3',
-  'tier-4': 'tier-4',
-  'tier-5': 'tier-5',
-};
-
-export const TIER_BTN_CLASS_MAP: Record<string | number, string> = {
-  bronze: 'tier-btn-bronze',
-  silver: 'tier-btn-silver',
-  gold: 'tier-btn-gold',
-  emerald: 'tier-btn-emerald',
-  diamond: 'tier-btn-diamond',
-  ultra: 'tier-btn-ultra',
-  1: 'tier-btn-1',
-  2: 'tier-btn-2',
-  3: 'tier-btn-3',
-  4: 'tier-btn-4',
-  5: 'tier-btn-5',
-  'tier-1': 'tier-btn-1',
-  'tier-2': 'tier-btn-2',
-  'tier-3': 'tier-btn-3',
-  'tier-4': 'tier-btn-4',
-  'tier-5': 'tier-btn-5',
-};
-
 export interface GachaReward {
   id: string;
   name: string;

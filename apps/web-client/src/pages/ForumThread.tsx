@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { ArrowLeft, Reply } from 'lucide-react';
-import Loader from '../components/UI/Loader';
+import { ForumThreadSkeleton } from '../components/Skeletons/PageSkeletons';
 import { useForumThread } from '../hooks/useForumThread';
 import { getCategorySlug } from '../types/forum';
 import ForumThreadArticle from '../components/Forum/ForumThreadArticle';
@@ -73,18 +73,7 @@ export default function ForumThread() {
   });
 
   if (loading) {
-    return (
-      <div
-        style={{
-          minHeight: '80vh',
-          paddingTop: '100px',
-          display: 'flex',
-          justifyContent: 'center',
-        }}
-      >
-        <Loader text={t('forum_thread.loading')} />
-      </div>
-    );
+    return <ForumThreadSkeleton label={t('forum_thread.loading')} />;
   }
 
   if (error || !thread) {

@@ -80,15 +80,6 @@
 }
 
 /* Premium Hero Animations */
-@keyframes slow-zoom {
-  from {
-    transform: scale(1.05);
-  }
-  to {
-    transform: scale(1.2);
-  }
-}
-
 @keyframes fade-in-up {
   from {
     opacity: 0;
@@ -100,10 +91,6 @@
     transform: translateY(0);
     filter: blur(0px);
   }
-}
-
-.animate-slow-zoom {
-  animation: slow-zoom 20s linear infinite alternate;
 }
 
 .animate-fade-in-up {

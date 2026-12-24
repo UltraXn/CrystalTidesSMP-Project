@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Users, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import Loader from '../../UI/Loader';
+import { LoadingRegion, RowBones } from '../../Skeletons/SkeletonBlocks';
 import { formatDate } from '../../../utils/date';
 import { loadEventRegistrations } from '../../../services/eventService';
 import { useAdminDialog } from '../useAdminDialog';
@@ -45,7 +45,7 @@ function RegistrationAvatar({ avatarUrl }: Readonly<RegistrationAvatarProps>) {
       style={{
         color: STYLES.MUTED_WHITE,
         fontSize: '1rem',
-        fontWeight: '900',
+        fontWeight: '700',
       }}
     >
       CT
@@ -61,7 +61,6 @@ function RegistrationStatusIndicator() {
         height: 10,
         borderRadius: '50%',
         background: STYLES.ACCENT_COLOR,
-        boxShadow: `0 0 10px ${STYLES.ACCENT_COLOR}`,
       }}
     />
   );
@@ -92,38 +91,11 @@ function RegistrationRow({ registration, unknownUserLabel }: Readonly<Registrati
   );
 }
 
-function RegistrationsLoadingState({ label }: Readonly<{ label: string }>) {
-  return (
-    <div
-      style={{
-        padding: '4rem 0',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '1.5rem',
-      }}
-    >
-      <Loader style={{ height: 'auto', minHeight: '60px' }} />
-      <span
-        style={{
-          fontSize: '0.9rem',
-          color: STYLES.MUTED_WHITE,
-          fontWeight: '800',
-          textTransform: 'uppercase',
-          letterSpacing: '1px',
-        }}
-      >
-        {label}
-      </span>
-    </div>
-  );
-}
-
 function RegistrationsEmptyState({ label }: Readonly<{ label: string }>) {
   return (
     <div className="poll-empty-state" style={{ padding: '3rem 1rem', marginTop: 0 }}>
       <Users size={40} aria-hidden="true" style={{ color: 'rgba(255,255,255,0.35)' }} />
-      <p style={{ color: STYLES.MUTED_WHITE, fontWeight: '800', textWrap: 'pretty' }}>{label}</p>
+      <p style={{ color: STYLES.MUTED_WHITE, fontWeight: '700', textWrap: 'pretty' }}>{label}</p>
     </div>
   );
 }
@@ -137,7 +109,11 @@ function RegistrationsBody({ loading, registrations }: Readonly<RegistrationsBod
   const { t } = useTranslation();
 
   if (loading) {
-    return <RegistrationsLoadingState label={t('admin.events.registrations.loading')} />;
+    return (
+      <LoadingRegion label={t('admin.events.registrations.loading')}>
+        <RowBones />
+      </LoadingRegion>
+    );
   }
 
   if (registrations.length === 0) {
@@ -236,7 +212,7 @@ export default function RegistrationsModal({
               alignItems: 'center',
               gap: '12px',
               fontSize: '1.4rem',
-              fontWeight: '900',
+              fontWeight: '700',
               color: '#fff',
             }}
           >

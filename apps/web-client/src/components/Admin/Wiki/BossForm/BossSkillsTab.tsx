@@ -96,7 +96,6 @@ export function BossSkillsTab({ formData, setFormData }: Readonly<BossSkillsTabP
                     fontSize: '0.75rem',
                     fontWeight: 'bold',
                     color: '#86efac',
-                    textTransform: 'uppercase',
                   }}
                 >
                   ⚔️ Habilidades & Clips de Animación ({activeAttacks.length})
@@ -110,7 +109,7 @@ export function BossSkillsTab({ formData, setFormData }: Readonly<BossSkillsTabP
                     color: '#fca5a5',
                     padding: '0.25rem 0.5rem',
                     borderRadius: '4px',
-                    fontSize: '0.7rem',
+                    fontSize: '0.75rem',
                     cursor: 'pointer',
                     fontWeight: 'bold',
                   }}

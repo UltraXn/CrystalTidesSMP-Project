@@ -64,7 +64,7 @@ describe("Admin/DonorsManager", () => {
     } as unknown as ReturnType<typeof adminDataHooks.useAdminSettings>);
 
     const { container } = renderWithProviders(<DonorsManager />);
-    expect(container.querySelector(".premium-loader-container")).toBeInTheDocument();
+    expect(container.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
   });
 
   it("renders empty state and import button when donors list is empty", async () => {

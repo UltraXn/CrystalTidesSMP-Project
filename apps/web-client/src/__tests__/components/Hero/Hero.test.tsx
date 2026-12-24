@@ -30,7 +30,7 @@ describe("Hero", () => {
       <Hero mockIsOnline={true} mockPlayerCount={42} mockSlides={[]} />
     );
 
-    expect(screen.getByText("BIENVENIDO A")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /CrystalTides\s*SMP/ })).toBeInTheDocument();
     expect(screen.getByText("mc.crystaltidessmp.net")).toBeInTheDocument();
     expect(screen.getByText(/42 Jugadores Online/i)).toBeInTheDocument();
 
@@ -54,6 +54,6 @@ describe("Hero", () => {
       <Hero mockIsOnline={false} mockPlayerCount={0} mockSlides={[]} />
     );
 
-    expect(screen.getByText(/offline/i)).toBeInTheDocument();
+    expect(screen.getByText(/desconectado/i)).toBeInTheDocument();
   });
 });

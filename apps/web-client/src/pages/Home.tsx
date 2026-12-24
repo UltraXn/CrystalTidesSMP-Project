@@ -28,7 +28,6 @@ const Contests = lazy(() => import('./Contests'));
 const Blog = lazy(() => import('./Blog'));
 const Stories = lazy(() => import('./Stories'));
 const Suggestions = lazy(() => import('./Suggestions'));
-const FaqSection = lazy(() => import('../components/Home/FaqSection'));
 
 // Animation variant for reusing
 const fadeUpVariant: Variants = {
@@ -104,11 +103,6 @@ const SECTION_CONFIG = [
     titleKey: 'suggestions.meta_title',
     defaultTitle: 'Buzón de Sugerencias | CrystalTides SMP',
   },
-  {
-    id: 'faq',
-    titleKey: 'home.faq.section_title',
-    defaultTitle: 'Preguntas Frecuentes (FAQ) | CrystalTides SMP',
-  },
 ] as const;
 
 export default function Home() {
@@ -161,7 +155,7 @@ export default function Home() {
       },
       {
         rootMargin: '-15% 0px -50% 0px',
-        threshold: [0.1, 0.3, 0.6],
+        threshold: [0.05, 0.3, 0.6],
       },
     );
 
@@ -182,12 +176,10 @@ export default function Home() {
         <Hero />
       </div>
 
-      {/* 1. Sección de Historia de CrystalTides SMP */}
-      <SectionWithScroll id="history" className="max-w-440 mx-auto w-full">
+      {/* 1. Sección de Historia: se superpone a la portada para fundirse con ella */}
+      <div id="history" className="pointer-events-none relative z-10 -mt-[12svh] w-full">
         <LazyWrapper render={() => <ServerHistory />} fallback={<ServerHistorySkeleton />} />
-      </SectionWithScroll>
-
-      <SectionDivider />
+      </div>
 
       {/* 2. Sección de Mecánicas y Roles */}
       <SectionWithScroll id="mechanics" className="max-w-440 mx-auto w-full">
@@ -234,12 +226,6 @@ export default function Home() {
 
       <SectionWithScroll id="suggestions" className="max-w-360 mx-auto w-full">
         <LazyWrapper render={() => <Suggestions embedded />} fallback={<SuggestionsSkeleton />} />
-      </SectionWithScroll>
-
-      <SectionDivider />
-
-      <SectionWithScroll id="faq" className="max-w-360 mx-auto w-full">
-        <LazyWrapper render={() => <FaqSection />} fallback={<SuggestionsSkeleton />} />
       </SectionWithScroll>
     </div>
   );

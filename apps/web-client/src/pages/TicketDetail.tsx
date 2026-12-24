@@ -1,3 +1,4 @@
+import { TicketSkeleton } from '../components/Skeletons/PageSkeletons';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { useForm } from 'react-hook-form';
@@ -310,7 +311,6 @@ function TicketReplyBox({ isClosed, onSendMessage }: Readonly<TicketReplyBoxProp
 export default function TicketDetail() {
   const { id } = useParams();
   const { user } = useAuth();
-  const { t } = useTranslation();
   const navigate = useNavigate();
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
@@ -420,11 +420,7 @@ export default function TicketDetail() {
   };
 
   if (loading) {
-    return (
-      <div className="container" style={{ paddingTop: '6rem' }}>
-        {t('common.loading')}
-      </div>
-    );
+    return <TicketSkeleton />;
   }
 
   const isClosed = ticket?.status === CONSTANTS.STATUS_CLOSED;

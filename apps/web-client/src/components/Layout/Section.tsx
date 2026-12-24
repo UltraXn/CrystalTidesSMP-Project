@@ -90,12 +90,10 @@ export default function Section({
       <section
         ref={ref}
         id={id}
-        className={`max-w-360 mx-auto w-full px-4 py-16 text-center ${className}`.trim()}
+        className={`max-w-360 xl:px-30 mx-auto w-full px-4 py-16 sm:px-8 md:py-24 ${className}`.trim()}
         style={style}
       >
-        <HeadingTag className="text-(--accent) mb-8 text-3xl font-black uppercase tracking-widest drop-shadow-lg md:text-4xl">
-          {title}
-        </HeadingTag>
+        <HeadingTag className="section-title mb-5">{title}</HeadingTag>
         <div className="relative mb-8">{children}</div>
         {separator && <Separator />}
       </section>

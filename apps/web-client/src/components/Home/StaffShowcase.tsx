@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { m as motion, AnimatePresence } from 'framer-motion';
-import { Briefcase, Users } from 'lucide-react';
+import { Briefcase } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import Section from '../Layout/Section';
-import Loader from '../UI/Loader';
+import StaffShowcaseSkeleton from './skeletons/StaffShowcaseSkeleton';
 import type { StaffMember } from './Staff/staffData';
 import { FALLBACK_STAFF } from './Staff/staffData';
 import { StaffCard } from './Staff/StaffCard';
@@ -15,7 +15,7 @@ import {
   toStatusByNick,
   type StaffStatusByNick,
 } from '../../services/staffPresence';
-import '../../styles/widgets/staff_showcase.css';
+import AccentTitle from '../UI/AccentTitle';
 
 const API_URL = import.meta.env.VITE_API_URL || '/api';
 
@@ -80,25 +80,16 @@ export default function StaffShowcase({
   });
 
   if (loading) {
-    return (
-      <Section>
-        <div style={{ display: 'flex', justifyContent: 'center', padding: '2rem' }}>
-          <Loader />
-        </div>
-      </Section>
-    );
+    return <StaffShowcaseSkeleton />;
   }
 
   return (
     <Section
       title={
-        <div className="flex items-center justify-center gap-3">
-          <Users className="text-(--accent) text-3xl" />
-          <span className="uppercase tracking-widest">{t('staff.title', 'Nuestro Equipo')}</span>
-        </div>
+        <AccentTitle title={t('staff.title', 'Nuestro Equipo')} accent={t('staff.title_accent')} />
       }
     >
-      <p className="mx-auto mb-10 max-w-3xl text-center text-sm/relaxed font-medium text-gray-300 opacity-90 sm:text-base">
+      <p className="section-intro mb-14">
         {t(
           'staff.subtitle',
           'Un equipo de 4 personas unidas por la pasión, el código, el arte y el caos controlado: la voz y comunidad de Killu, la infraestructura eufórica de Nero, la estética limpia de Churly y el testing implacable de Japa.',
@@ -118,7 +109,7 @@ export default function StaffShowcase({
               href={recruitment.link || '#'}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-8 py-3 font-bold text-emerald-400 no-underline transition-colors hover:scale-105 hover:bg-emerald-500/20"
+              className="inline-flex items-center gap-3 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-8 py-3 font-bold text-emerald-400 no-underline transition-colors hover:bg-emerald-500/20"
             >
               <Briefcase size={18} /> {t('staff.hiring_title', '¿Quieres unirte?')} -{' '}
               {t('staff.hiring_action', '¡Estamos buscando staff!')}
@@ -128,10 +119,10 @@ export default function StaffShowcase({
       </AnimatePresence>
 
       {/* Staff Cards Grid */}
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
         {staff.map((member) => {
           const status = statusOf(onlineStaff, member.mc_nickname ?? member.name);
-          const isMcOnlineForMember = statusOf(onlineStaff, member.name)?.mc === 'online';
+          const isMcOnlineForMember = status?.mc === 'online';
 
           return (
             <StaffCard

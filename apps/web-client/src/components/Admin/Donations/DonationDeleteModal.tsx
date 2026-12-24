@@ -67,7 +67,7 @@ export default function DonationDeleteModal({
         </div>
         <h3
           id="donation-delete-modal-title"
-          style={{ marginBottom: '1rem', color: '#fff', fontSize: '1.75rem', fontWeight: '900' }}
+          style={{ marginBottom: '1rem', color: '#fff', fontSize: '1.75rem', fontWeight: '700' }}
         >
           {t('admin.donations.delete_confirm.title')}
         </h3>
@@ -100,7 +100,6 @@ export default function DonationDeleteModal({
               background: '#b91c1c',
               color: '#fff',
               flex: 1,
-              boxShadow: '0 10px 30px rgba(185, 28, 28, 0.3)',
             }}
           >
             {deleting ? t('common.deleting') : t('admin.donations.delete_confirm.btn')}

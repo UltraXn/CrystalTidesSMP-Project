@@ -70,7 +70,7 @@ describe("Admin/SuggestionsManager", () => {
     } as unknown as ReturnType<typeof adminDataHooks.useAdminSuggestions>);
 
     const { container } = renderWithProviders(<SuggestionsManager />);
-    expect(container.querySelector(".premium-loader-container")).toBeInTheDocument();
+    expect(container.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
   });
 
   it("renders empty state when there are no matching suggestions", () => {

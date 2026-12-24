@@ -32,10 +32,10 @@ describe('BroadcastManager', () => {
         );
 
         // Assert
-        expect(screen.getByText('admin.settings.broadcast.title')).toBeInTheDocument();
         await waitFor(() => {
+            expect(screen.getByText('admin.settings.broadcast.active')).toBeInTheDocument();
             expect(screen.getByDisplayValue('Mantenimiento del servidor a las 22:00 UTC')).toBeInTheDocument();
-            expect(screen.getByLabelText('admin.settings.broadcast.active')).toBeChecked();
+            expect(screen.getByLabelText('admin.settings.broadcast.title')).toBeChecked();
         });
     });
 
@@ -51,11 +51,11 @@ describe('BroadcastManager', () => {
         );
 
         await waitFor(() => {
-            expect(screen.getByLabelText('admin.settings.broadcast.active')).toBeChecked();
+            expect(screen.getByLabelText('admin.settings.broadcast.title')).toBeChecked();
         });
 
         // Act: toggle checkbox off
-        const toggle = screen.getByLabelText('admin.settings.broadcast.active');
+        const toggle = screen.getByLabelText('admin.settings.broadcast.title');
         await user.click(toggle);
 
         // Assert: preview shows disabled message

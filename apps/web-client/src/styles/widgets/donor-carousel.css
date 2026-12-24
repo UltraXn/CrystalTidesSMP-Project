@@ -1,0 +1,25 @@
+/* One card in colour at a time: the hovered one, or the centred one when nothing is hovered */
+.donor-card {
+  background-color: var(--bg);
+  border-color: rgb(255 255 255 / 0.15);
+  transition: border-color 0.3s ease;
+}
+
+.donor-card-backdrop {
+  opacity: 0.25;
+  filter: grayscale(1);
+  transition:
+    opacity 0.4s ease,
+    filter 0.4s ease;
+}
+
+.donor-carousel:not(:has(.donor-card:hover)) .donor-card.is-active,
+.donor-card:hover {
+  border-color: var(--accent);
+}
+
+.donor-carousel:not(:has(.donor-card:hover)) .donor-card.is-active .donor-card-backdrop,
+.donor-card:hover .donor-card-backdrop {
+  opacity: 1;
+  filter: none;
+}

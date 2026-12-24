@@ -45,10 +45,7 @@ export default function WikiManager({ mockArticles }: WikiManagerProps = {}) {
   return (
     <div className="wiki-manager">
       {/* Header & Main Actions */}
-      <div
-        className="manager-header wiki-header"
-        style={{ display: 'flex', flexDirection: 'column', gap: '1rem', marginBottom: '1.2rem' }}
-      >
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
         <div
           style={{
             display: 'flex',

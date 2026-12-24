@@ -23,7 +23,7 @@ export function VariantClipButton({
         color: isSelected ? '#e9d5ff' : '#94a3b8',
         borderRadius: '4px',
         padding: '0.15rem 0.35rem',
-        fontSize: '0.67rem',
+        fontSize: '0.75rem',
         cursor: 'pointer',
         fontWeight: isSelected ? 'bold' : 'normal',
         display: 'inline-flex',
@@ -229,7 +229,7 @@ export function BossAttackCard({
             padding: '0.35rem 0.5rem',
             borderRadius: '4px',
             cursor: 'pointer',
-            fontSize: '0.7rem',
+            fontSize: '0.75rem',
             fontWeight: 'bold',
             display: 'flex',
             alignItems: 'center',
@@ -292,7 +292,7 @@ export function BossAttackCard({
         >
           <span
             style={{
-              fontSize: '0.68rem',
+              fontSize: '0.75rem',
               color: '#94a3b8',
               fontWeight: 'bold',
               display: 'flex',

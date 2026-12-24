@@ -1,3 +1,4 @@
+import { LoadingRegion, RowBones } from '../../Skeletons/SkeletonBlocks';
 import { Plus, FileOutput, FileInput } from 'lucide-react';
 import ConfirmationModal from '../../UI/ConfirmationModal';
 import { useTranslation } from 'react-i18next';
@@ -34,9 +35,9 @@ export default function RulesEditor() {
 
   if (loading) {
     return (
-      <div style={{ padding: '2rem', textAlign: 'center', color: 'rgba(255,255,255,0.78)' }}>
-        {t('admin.settings.rules.loading', 'Cargando reglas del servidor...')}
-      </div>
+      <LoadingRegion label={t('admin.settings.rules.loading', 'Cargando reglas del servidor...')}>
+        <RowBones avatar={false} />
+      </LoadingRegion>
     );
   }
 
@@ -55,7 +56,7 @@ export default function RulesEditor() {
         }}
       >
         <div>
-          <h3 style={{ margin: 0, fontSize: '1.5rem', fontWeight: 900, color: '#fff' }}>
+          <h3 style={{ margin: 0, fontSize: '1.0625rem', fontWeight: 600, color: '#fff' }}>
             {t('admin.settings.rules.title_editor', 'Editor de Reglas del Servidor')}
           </h3>
           <p style={{ margin: '0.5rem 0 0', color: 'rgba(255,255,255,0.74)', fontSize: '0.9rem' }}>
@@ -70,32 +71,12 @@ export default function RulesEditor() {
             type="button"
             onClick={handleExport}
             className="modal-btn-secondary"
-            style={{
-              height: '48px',
-              padding: '0 1.5rem',
-              borderRadius: '14px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-            }}
             title={t('admin.settings.rules.export_title')}
           >
             <FileOutput size={18} aria-hidden="true" />{' '}
             {t('admin.settings.rules.export_btn', 'Exportar')}
           </button>
-          <label
-            className="modal-btn-secondary"
-            style={{
-              height: '48px',
-              padding: '0 1.5rem',
-              borderRadius: '14px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.5rem',
-              cursor: 'pointer',
-            }}
-            title={t('admin.settings.rules.import_title')}
-          >
+          <label className="modal-btn-secondary" title={t('admin.settings.rules.import_title')}>
             <FileInput size={18} aria-hidden="true" />{' '}
             {t('admin.settings.rules.import_btn', 'Importar')}
             <input
@@ -149,7 +130,7 @@ export default function RulesEditor() {
             style={{
               background: 'rgba(15, 15, 20, 0.4)',
               border: '1px dashed rgba(255, 255, 255, 0.1)',
-              borderRadius: '24px',
+              borderRadius: '18px',
               padding: '3rem',
               textAlign: 'center',
             }}

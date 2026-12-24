@@ -23,7 +23,7 @@ export function Stage2Showcase() {
 
           <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
             <a
-              href="https://discord.gg/crystaltides"
+              href="https://discord.com/invite/TDmwYNnvyT"
               target="_blank"
               rel="noopener noreferrer"
               className="bg-linear-to-r flex items-center justify-center gap-2 rounded-xl from-cyan-500 to-blue-600 px-5 py-3 text-xs font-bold uppercase tracking-wider text-black shadow-lg shadow-cyan-500/20 transition-transform duration-200 hover:scale-105 hover:from-cyan-400 hover:to-blue-500"

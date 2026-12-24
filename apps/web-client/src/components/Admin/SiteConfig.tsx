@@ -16,7 +16,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import ConfirmationModal from '../UI/ConfirmationModal';
 import { useTranslation } from 'react-i18next';
-import Loader from '../UI/Loader';
+import { LoadingRegion, RowBones } from '../Skeletons/SkeletonBlocks';
 
 import {
   useSiteSettings,
@@ -142,14 +142,7 @@ function ThemeSelectionCard({
   return (
     <div
       className="admin-card"
-      style={{
-        background: 'rgba(10, 10, 15, 0.4)',
-        backdropFilter: 'blur(20px)',
-        border: '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: '24px',
-        padding: '1.5rem',
-        margin: 0,
-      }}
+      style={{ background: 'none', border: 'none', padding: 0, margin: 0 }}
     >
       <div
         style={{
@@ -169,21 +162,10 @@ function ThemeSelectionCard({
               alignItems: 'center',
               gap: '0.75rem',
               fontSize: '1.1rem',
-              fontWeight: '800',
+              fontWeight: '700',
             }}
           >
-            <div
-              style={{
-                padding: '6px',
-                background: 'rgba(0, 188, 212, 0.1)',
-                borderRadius: '8px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <Waves style={{ color: '#00bcd4' }} />
-            </div>
+            <Waves size={20} aria-hidden="true" />
             {t('admin.settings.theme.title')}
           </h3>
           <p style={{ color: TEXT_MUTED_COLOR, margin: 0, fontSize: '0.85rem' }}>
@@ -241,13 +223,10 @@ function MaintenanceCard({
     <div
       className="admin-card"
       style={{
-        background: maintenanceMode ? 'rgba(239, 68, 68, 0.05)' : 'rgba(10, 10, 15, 0.4)',
-        backdropFilter: 'blur(20px)',
-        border: maintenanceMode
-          ? '1px solid rgba(239, 68, 68, 0.3)'
-          : '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: '24px',
-        padding: '1.5rem',
+        background: maintenanceMode ? 'rgba(239, 68, 68, 0.08)' : 'rgba(255, 255, 255, 0.04)',
+        border: maintenanceMode ? '1px solid rgba(239, 68, 68, 0.3)' : '1px solid transparent',
+        borderRadius: '14px',
+        padding: '1rem 1.25rem',
         margin: 0,
         display: 'flex',
         alignItems: 'center',
@@ -264,21 +243,9 @@ function MaintenanceCard({
             alignItems: 'center',
             gap: '0.75rem',
             fontSize: '1rem',
-            fontWeight: '800',
+            fontWeight: '700',
           }}
         >
-          <div
-            style={{
-              padding: '6px',
-              background: maintenanceMode ? 'rgba(239, 68, 68, 0.2)' : 'rgba(255,255,255,0.05)',
-              borderRadius: '8px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Settings style={{ color: maintenanceMode ? '#f87171' : '#fff' }} aria-hidden="true" />
-          </div>
           {t('admin.settings.maintenance_label')}
         </h3>
         <p
@@ -290,7 +257,10 @@ function MaintenanceCard({
           }}
         >
           {maintenanceMode
-            ? t('admin.settings.maintenance.desc_on', 'El sitio está inaccesible para usuarios normales.')
+            ? t(
+                'admin.settings.maintenance.desc_on',
+                'El sitio está inaccesible para usuarios normales.',
+              )
             : t('admin.settings.maintenance.desc_off', 'El sitio está activo y visible.')}
         </p>
       </div>
@@ -330,19 +300,9 @@ export default function SiteConfig() {
 
   if (loading)
     return (
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '5rem',
-          background: 'rgba(0,0,0,0.1)',
-          borderRadius: '12px',
-        }}
-      >
-        <Loader text="" style={{ height: 'auto', minHeight: '120px' }} />
-      </div>
+      <LoadingRegion>
+        <RowBones avatar={false} />
+      </LoadingRegion>
     );
 
   return (
@@ -384,15 +344,10 @@ export default function SiteConfig() {
           <div
             className="admin-card"
             style={{
-              background: 'rgba(10, 10, 15, 0.4)',
-              backdropFilter: 'blur(20px)',
-              border: '1px solid rgba(255, 255, 255, 0.05)',
-              borderRadius: '24px',
-              padding: '1.5rem',
+              background: 'none',
+              border: 'none',
+              padding: 0,
               margin: 0,
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'center',
             }}
           >
             <h3
@@ -402,21 +357,10 @@ export default function SiteConfig() {
                 alignItems: 'center',
                 gap: '0.75rem',
                 fontSize: '1.1rem',
-                fontWeight: '800',
+                fontWeight: '700',
               }}
             >
-              <div
-                style={{
-                  padding: '6px',
-                  background: 'rgba(76, 175, 80, 0.1)',
-                  borderRadius: '8px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                }}
-              >
-                <Users style={{ color: '#4CAF50' }} />
-              </div>
+              <Users size={20} aria-hidden="true" />
               {t('admin.settings.recruitment.title')}
             </h3>
 
@@ -426,25 +370,18 @@ export default function SiteConfig() {
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  background:
-                    settings.recruitment_status === 'true'
-                      ? 'rgba(76, 175, 80, 0.1)'
-                      : 'rgba(239, 68, 68, 0.05)',
-                  padding: '1.25rem',
-                  borderRadius: '16px',
-                  border:
-                    settings.recruitment_status === 'true'
-                      ? '1px solid rgba(76, 175, 80, 0.2)'
-                      : '1px solid rgba(239, 68, 68, 0.1)',
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  padding: '1rem 1.25rem',
+                  borderRadius: '14px',
                 }}
               >
                 <div>
                   <span
                     style={{
                       display: 'block',
-                      fontWeight: '800',
-                      fontSize: '1.1rem',
-                      color: settings.recruitment_status === 'true' ? '#4ade80' : '#f87171',
+                      fontWeight: 600,
+                      fontSize: '1rem',
+                      color: settings.recruitment_status === 'true' ? '#4ade80' : '#fff',
                       marginBottom: '4px',
                     }}
                   >
@@ -485,8 +422,6 @@ export default function SiteConfig() {
                     fontSize: '0.85rem',
                     color: TEXT_MUTED_COLOR,
                     fontWeight: '600',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.5px',
                   }}
                 >
                   {t('admin.settings.recruitment.link_label')}
@@ -508,7 +443,7 @@ export default function SiteConfig() {
                       'Guardar enlace de reclutamiento',
                     )}
                     type="button"
-                    className="modal-btn-primary hover-lift"
+                    className="modal-btn-primary"
                     disabled={
                       updateSettingMutation.isPending &&
                       updateSettingMutation.variables?.key === 'recruitment_link'
@@ -535,7 +470,10 @@ export default function SiteConfig() {
       </ConfigSection>
 
       {/* 2. BROADCAST (Alertas) */}
-      <ConfigSection title={t('admin.settings.sections.broadcast')} icon={<Megaphone aria-hidden="true" />}>
+      <ConfigSection
+        title={t('admin.settings.sections.broadcast')}
+        icon={<Megaphone aria-hidden="true" />}
+      >
         <BroadcastManager
           settings={settings}
           onUpdate={handleUpdate}
@@ -558,7 +496,10 @@ export default function SiteConfig() {
       </ConfigSection>
 
       {/* 5. DONADORES */}
-      <ConfigSection title={t('admin.settings.sections.donors')} icon={<Users aria-hidden="true" />}>
+      <ConfigSection
+        title={t('admin.settings.sections.donors')}
+        icon={<Users aria-hidden="true" />}
+      >
         <DonorsManager />
       </ConfigSection>
 
@@ -618,25 +559,23 @@ function ConfigSection({
     <div
       style={{
         background: 'rgba(10, 10, 15, 0.4)',
-        backdropFilter: 'blur(10px)',
         border: isOpen
           ? '1px solid rgba(255, 255, 255, 0.1)'
           : '1px solid rgba(255, 255, 255, 0.05)',
-        borderRadius: '24px',
+        borderRadius: '18px',
         overflow: 'hidden',
         transition:
           'color 0.3s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-        boxShadow: isOpen ? '0 10px 30px rgba(0,0,0,0.2)' : 'none',
       }}
     >
       <button
         type="button"
         aria-expanded={isOpen}
-        aria-label={`${isOpen ? 'Colapsar' : 'Expandir'} sección ${title}`}
+        aria-label={title}
         onClick={() => setIsOpen(!isOpen)}
         style={{
           width: '100%',
-          padding: '1.5rem 2rem',
+          padding: '1.125rem 1.5rem',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -644,8 +583,8 @@ function ConfigSection({
           border: 'none',
           color: isOpen ? '#fff' : 'rgba(255,255,255,0.8)',
           cursor: 'pointer',
-          fontSize: '1.1rem',
-          fontWeight: '800',
+          fontSize: '1rem',
+          fontWeight: 600,
           transition: 'color 0.2s, background-color 0.2s, border-color 0.2s, opacity 0.2s',
           borderBottom: isOpen ? '1px solid rgba(255,255,255,0.05)' : 'none',
         }}
@@ -661,12 +600,11 @@ function ConfigSection({
           >
             {icon}
           </div>
-          <span style={{ letterSpacing: '0.5px', textAlign: 'left' }}>{title}</span>
+          <span style={{ textAlign: 'left' }}>{title}</span>
         </div>
         <div
           style={{
-            background: isOpen ? 'var(--accent)' : 'rgba(255,255,255,0.05)',
-            color: isOpen ? '#000' : '#fff',
+            color: 'rgba(255,255,255,0.78)',
             width: '32px',
             height: '32px',
             minWidth: '32px',
@@ -684,7 +622,7 @@ function ConfigSection({
         </div>
       </button>
 
-      {isOpen && <div style={{ padding: '2rem', animation: 'fadeIn 0.3s' }}>{children}</div>}
+      {isOpen && <div style={{ padding: '1.5rem', animation: 'fadeIn 0.2s' }}>{children}</div>}
     </div>
   );
 }
@@ -706,12 +644,10 @@ function ThemeCard({ active, onClick, icon, title, color, loading }: Readonly<Th
       disabled={loading}
       aria-pressed={active}
       style={{
-        background: active
-          ? `linear-gradient(135deg, ${color}22, transparent)`
-          : 'rgba(255,255,255,0.03)',
-        border: active ? `2px solid ${color}` : '1px solid rgba(255,255,255,0.05)',
+        background: active ? `${color}1a` : 'rgba(255,255,255,0.03)',
+        border: `1px solid ${active ? color : 'rgba(255,255,255,0.1)'}`,
         borderRadius: '16px',
-        padding: '1.5rem 1rem',
+        padding: '1.25rem 1rem',
         textAlign: 'center',
         cursor: 'pointer',
         font: 'inherit',
@@ -727,7 +663,6 @@ function ThemeCard({ active, onClick, icon, title, color, loading }: Readonly<Th
         alignItems: 'center',
         gap: '1rem',
       }}
-      className="hover-lift"
     >
       {active && (
         <div
@@ -751,10 +686,8 @@ function ThemeCard({ active, onClick, icon, title, color, loading }: Readonly<Th
       )}
       <div
         style={{
-          transform: active ? 'scale(1.1)' : 'scale(1)',
-          transition: 'transform 0.3s',
-          filter: active ? `drop-shadow(0 0 10px ${color})` : 'grayscale(1)',
-          opacity: active ? 1 : 0.6,
+          filter: active ? 'none' : 'grayscale(1)',
+          opacity: active ? 1 : 0.75,
         }}
       >
         {icon}

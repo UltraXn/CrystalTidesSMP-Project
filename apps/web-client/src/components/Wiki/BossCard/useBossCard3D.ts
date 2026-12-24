@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { resolveCachedAssetUrl } from '../../../utils/r2AssetCache';
+import { mountWikiModel } from '../wikiModel';
 import { BossAttack } from './defaultBossData';
 import { BossCardTheme } from './bossCardTheme';
 
@@ -53,6 +54,8 @@ export function useBossCard3D({
 }: UseBossCard3DProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  /** `false` cuando el archivo es solo geometría provisional, sin ninguna textura. */
+  const [hasModel, setHasModel] = useState(true);
 
   const isDraggingRef = useRef<boolean>(false);
   const previousMousePositionRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -129,7 +132,7 @@ export function useBossCard3D({
     renderer.setSize(width, height);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.3;
+    renderer.toneMappingExposure = 1.7;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const handleContextLost = (e: Event) => {
@@ -176,6 +179,7 @@ export function useBossCard3D({
     });
 
     setIsLoading(true);
+    setHasModel(true);
     let isCancelled = false;
     const loader = new GLTFLoader();
 
@@ -186,36 +190,30 @@ export function useBossCard3D({
         resolvedUrl,
         (gltf) => {
           if (isCancelled) return;
-          const model = gltf.scene;
-          modelRef.current = model;
-
-          const box = new THREE.Box3().setFromObject(model);
-          const size = box.getSize(new THREE.Vector3());
-          const center = box.getCenter(new THREE.Vector3());
-
-          const maxDim = Math.max(size.x, size.y, size.z);
-          const scale = 2.0 / (maxDim || 1);
-          model.scale.setScalar(scale);
-
-          model.position.x = -center.x * scale;
-          model.position.y = -box.min.y * scale;
-          model.position.z = -center.z * scale;
-
-          model.traverse(configureMeshMaterials);
-
-          activeClipsRef.current = gltf.animations || [];
-
-          if (gltf.animations && gltf.animations.length > 0) {
-            const mixer = new THREE.AnimationMixer(model);
-            activeMixerRef.current = mixer;
-
-            const firstClip = gltf.animations[0];
-            const action = mixer.clipAction(firstClip);
-            action.play();
-            currentActionRef.current = action;
+          const {
+            pivot,
+            mixer,
+            action,
+            isTextured,
+            height: modelHeight,
+          } = mountWikiModel(gltf.scene, gltf.animations, {
+            height: 2.2,
+            width: Math.min(3.2, 2.2 * camera.aspect),
+          });
+          if (!isTextured) {
+            setHasModel(false);
+            setIsLoading(false);
+            return;
           }
+          pivot.traverse(configureMeshMaterials);
+          modelRef.current = pivot;
+          activeClipsRef.current = gltf.animations;
+          activeMixerRef.current = mixer;
+          currentActionRef.current = action;
 
-          scene.add(model);
+          camera.position.set(0, modelHeight / 2 + 0.6, 4.2);
+          camera.lookAt(0, modelHeight / 2, 0);
+          scene.add(pivot);
           setIsLoading(false);
         },
         undefined,
@@ -293,6 +291,7 @@ export function useBossCard3D({
   return {
     containerRef,
     isLoading,
+    hasModel,
     resetView,
     toggleFullscreen,
   };

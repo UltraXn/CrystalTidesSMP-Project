@@ -3,15 +3,28 @@ import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Send, CheckCircle, Loader2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { Link } from 'react-router';
 import { suggestionFormSchema, type CreateSuggestionFormValues } from '@crystaltides/shared';
 import NicknameAvatar from './NicknameAvatar';
-import { API_URL, JSON_HEADERS, SELECT_OPTION_CLASS } from './constants';
-import { nextTempSuggestionId } from './utils';
-import type { FormStatus, SuggestionApiResponse, SuggestionItem } from './types';
+import { useAuth } from '../../context/AuthContext';
+import { ApiError, getApiErrorMessage } from '../../services/apiError';
+import { requestJson } from '../../services/apiClient';
+import { ACTION_PRIMARY } from '../Layout/pageStyles';
+import { SELECT_OPTION_CLASS } from './constants';
+import type { FormStatus } from './types';
 
 interface SuggestionFormProps {
-  onSuggestionCreated: (newSuggestion: SuggestionItem) => void;
+  onSuggestionCreated: () => void;
 }
+
+/** The rules are shared with the API, in English: here only which one failed matters. */
+const FIELD_ERROR_KEYS: Readonly<Record<string, string>> = {
+  too_small: 'suggestions.form.errors.too_short',
+  too_big: 'suggestions.form.errors.too_long',
+  custom: 'suggestions.form.errors.offensive',
+};
+
+const fieldErrorKey = (type: string) => FIELD_ERROR_KEYS[type] ?? 'suggestions.form.errors.invalid';
 
 function SuggestionSuccessCard({
   onReset,
@@ -26,21 +39,17 @@ function SuggestionSuccessCard({
 }>) {
   return (
     <div className="py-10 text-center">
-      <CheckCircle
-        size={60}
-        aria-hidden="true"
-        className="mx-auto mb-6 animate-bounce text-emerald-400"
-      />
-      <h4 className="mb-3 text-3xl font-black uppercase tracking-tight text-white text-balance">
+      <CheckCircle size={60} aria-hidden="true" className="mx-auto mb-6 text-emerald-400" />
+      <h4 className="mb-3 text-balance text-3xl font-extrabold tracking-tight text-white">
         {receivedText}
       </h4>
-      <p className="mx-auto mb-8 max-w-md font-medium leading-relaxed text-slate-300 text-pretty">
+      <p className="mx-auto mb-8 max-w-md text-pretty font-medium leading-relaxed text-slate-300">
         {successMsgText}
       </p>
       <button
         type="button"
         onClick={onReset}
-        className="hover:bg-(--accent) inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full bg-white px-10 py-3.5 text-sm font-black uppercase tracking-widest text-black shadow-xl transition-colors active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
+        className="hover:bg-(--accent) focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 cursor-pointer items-center justify-center rounded-xl bg-white px-7 py-3.5 text-[15px] font-semibold text-black transition-colors focus-visible:outline-2 active:scale-[0.96]"
       >
         {sendAnotherText}
       </button>
@@ -50,9 +59,9 @@ function SuggestionSuccessCard({
 
 export default function SuggestionForm({ onSuggestionCreated }: Readonly<SuggestionFormProps>) {
   const { t } = useTranslation();
+  const { user } = useAuth();
   const [formStatus, setFormStatus] = useState<FormStatus>('idle');
   const [validationError, setValidationError] = useState<string | null>(null);
-  const [rewardSuccessMsg, setRewardSuccessMsg] = useState<string | null>(null);
 
   const {
     register,
@@ -74,73 +83,38 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
   const handleResetForm = () => {
     setFormStatus('idle');
     setValidationError(null);
-    setRewardSuccessMsg(null);
   };
 
   const onSubmit = async (data: CreateSuggestionFormValues) => {
     setFormStatus('sending');
     setValidationError(null);
-    setRewardSuccessMsg(null);
 
     try {
-      const res = await fetch(`${API_URL}/suggestions`, {
+      await requestJson('/suggestions', {
         method: 'POST',
-        headers: JSON_HEADERS,
+        auth: 'session',
         body: JSON.stringify(data),
       });
-
-      const json: SuggestionApiResponse = await res.json();
-
-      if (res.ok && !json.error) {
-        setFormStatus('success');
-        setRewardSuccessMsg(
-          json.kc_awarded
-            ? t('suggestions.form.kc_awarded', {
-                amount: json.kc_awarded,
-                defaultValue: `¡Propuesta validada por la IA! Recompensado con +${json.kc_awarded} KilluCoins`,
-              })
-            : t('suggestions.form.sent_success', '¡Sugerencia enviada con éxito!'),
-        );
-
-        const newSuggestion: SuggestionItem = {
-          id: json.id ?? nextTempSuggestionId(),
-          nickname: data.nickname || t('common.anonymous', 'Anónimo'),
-          type: data.type,
-          message: data.message,
-          created_at: new Date().toISOString(),
-          upvotes: 1,
-          downvotes: 0,
-        };
-
-        onSuggestionCreated(newSuggestion);
-        reset();
-      } else {
-        setFormStatus('error');
-        setValidationError(
-          json.error ?? t('suggestions.form.send_failed', 'No se pudo enviar la sugerencia.'),
-        );
-      }
-    } catch {
+      setFormStatus('success');
+      reset();
+      onSuggestionCreated();
+    } catch (error) {
       setFormStatus('error');
-      setValidationError(t('suggestions.form.connection_error', 'Error de conexión al servidor.'));
+      // A 400 carries the reason the moderation gave.
+      const refused = error instanceof ApiError && error.status === 400;
+      setValidationError(refused ? error.message : getApiErrorMessage(t, error));
     }
   };
 
   return (
     <div className="min-w-0">
       <div className="mb-6 flex items-center gap-3">
-        <div
-          aria-hidden="true"
-          className="bg-(--accent)/10 text-(--accent) border-(--accent)/25 flex size-12 shrink-0 items-center justify-center rounded-2xl border text-xl"
-        >
-          <Send />
-        </div>
-        <h3 className="text-2xl font-black uppercase tracking-tighter text-white text-balance sm:text-3xl">
+        <h3 className="text-balance text-2xl font-extrabold tracking-tight text-white sm:text-[34px]/tight">
           {t('suggestions.form_title')}
         </h3>
       </div>
 
-      <div className="rounded-[2.5rem] border border-white/15 bg-white/5 p-6 backdrop-blur-sm sm:p-8 md:p-10">
+      <div>
         {formStatus === 'success' ? (
           <SuggestionSuccessCard
             onReset={handleResetForm}
@@ -151,15 +125,12 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
         ) : (
           <form className="flex flex-col gap-6" onSubmit={handleSubmit(onSubmit)}>
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-              <div className="focus-within:border-(--accent) focus-within:ring-2 focus-within:ring-(--accent)/30 flex items-center gap-4 rounded-2xl border border-white/15 bg-black/30 px-4 py-3 transition-colors">
+              <div className="focus-within:border-(--accent) focus-within:ring-(--accent)/30 bg-(--surface-medium) flex items-center gap-4 rounded-xl border border-white/15 px-4 py-3 transition-colors focus-within:ring-2 hover:border-white/30">
                 <div className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-white/5">
                   <NicknameAvatar nickname={watchNickname} />
                 </div>
                 <div className="flex min-w-0 grow flex-col">
-                  <label
-                    htmlFor="suggestion-nickname"
-                    className="text-xs font-bold uppercase tracking-wider text-slate-300"
-                  >
+                  <label htmlFor="suggestion-nickname" className="text-xs font-bold text-slate-300">
                     {t('suggestions.form.nick')}
                   </label>
                   <input
@@ -178,13 +149,13 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="suggestion-type"
-                  className="mb-1 ml-4 text-xs font-bold uppercase tracking-wider text-slate-300"
+                  className="mb-1 ml-4 text-xs font-bold text-slate-300"
                 >
                   {t('suggestions.form.type')}
                 </label>
                 <select
                   id="suggestion-type"
-                  className="focus:border-(--accent) h-full min-h-12 cursor-pointer appearance-none rounded-2xl border border-white/15 bg-black/30 px-6 py-3 text-sm font-bold text-white transition-colors focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+                  className="focus:border-(--accent) bg-(--surface-medium) focus-visible:outline-(--accent) min-h-12 grow cursor-pointer appearance-none rounded-xl border border-white/15 px-4 py-3 text-sm font-bold text-white transition-colors hover:border-white/30 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
                   {...register('type')}
                 >
                   <option value="General" className={SELECT_OPTION_CLASS}>
@@ -212,22 +183,19 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
                 role="alert"
                 className="-mt-3 ml-4 text-xs font-bold text-red-400"
               >
-                {errors.nickname.message}
+                {t(fieldErrorKey(errors.nickname.type))}
               </p>
             )}
 
             <div className="flex flex-col gap-2">
-              <label
-                htmlFor="suggestion-message"
-                className="ml-4 text-xs font-bold uppercase tracking-wider text-slate-300"
-              >
+              <label htmlFor="suggestion-message" className="ml-4 text-xs font-bold text-slate-300">
                 {t('suggestions.form.msg')}
               </label>
               <textarea
                 id="suggestion-message"
                 aria-invalid={Boolean(errors.message)}
                 aria-describedby={errors.message ? 'suggestion-message-error' : undefined}
-                className="focus:border-(--accent) min-h-37.5 resize-y rounded-3xl border border-white/15 bg-black/30 px-6 py-4 text-sm/relaxed font-medium text-white transition-colors placeholder:text-slate-400 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent)"
+                className="focus:border-(--accent) min-h-37.5 bg-(--surface-medium) focus-visible:outline-(--accent) resize-y rounded-xl border border-white/15 px-4 py-3.5 text-sm/relaxed font-medium text-white transition-colors placeholder:text-slate-400 hover:border-white/30 focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2"
                 placeholder={t('suggestions.form.msg_placeholder')}
                 {...register('message')}
               />
@@ -237,38 +205,38 @@ export default function SuggestionForm({ onSuggestionCreated }: Readonly<Suggest
                   role="alert"
                   className="ml-4 text-xs font-bold text-red-400"
                 >
-                  {errors.message.message}
+                  {t(fieldErrorKey(errors.message.type))}
                 </p>
               )}
             </div>
 
-            <button
-              type="submit"
-              className="hover:bg-(--accent) mt-2 min-h-12 cursor-pointer rounded-2xl bg-white py-4 font-black uppercase tracking-widest text-black shadow-xl transition-colors active:scale-[0.96] disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-(--accent)"
-              disabled={isSubmitting || formStatus === 'sending'}
-            >
-              {isSubmitting || formStatus === 'sending' ? (
-                <span className="flex items-center justify-center gap-3">
-                  <Loader2 className="animate-spin" aria-hidden="true" />{' '}
-                  {t('suggestions.form.validating', 'Validando propuesta por IA...')}
-                </span>
-              ) : (
-                <span className="flex items-center justify-center gap-3">
-                  <Send size={16} aria-hidden="true" /> {t('suggestions.form.submit')}
-                </span>
-              )}
-            </button>
-
-            {rewardSuccessMsg && (
-              <output className="mt-4 block rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-center text-xs font-black uppercase tracking-wider text-emerald-300">
-                {rewardSuccessMsg}
-              </output>
+            {user ? (
+              <button
+                type="submit"
+                className="bg-(--accent) min-h-13 focus-visible:outline-offset-3 focus-visible:outline-(--accent) mt-2 cursor-pointer rounded-xl px-7 text-[15px] font-semibold text-black transition-[filter,transform] hover:brightness-110 focus-visible:outline-2 active:scale-[0.96] disabled:opacity-50 sm:self-start"
+                disabled={isSubmitting || formStatus === 'sending'}
+              >
+                {isSubmitting || formStatus === 'sending' ? (
+                  <span className="flex items-center justify-center gap-3">
+                    <Loader2 className="animate-spin" aria-hidden="true" />{' '}
+                    {t('suggestions.form.validating', 'Validando propuesta por IA...')}
+                  </span>
+                ) : (
+                  <span className="flex items-center justify-center gap-3">
+                    <Send size={16} aria-hidden="true" /> {t('suggestions.form.submit')}
+                  </span>
+                )}
+              </button>
+            ) : (
+              <Link to="/login" className={`${ACTION_PRIMARY} mt-2 sm:self-start`}>
+                {t('suggestions.form.login_required')}
+              </Link>
             )}
 
             {formStatus === 'error' && (
               <p
                 role="alert"
-                className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-red-300"
+                className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-center text-xs font-bold text-red-300"
               >
                 {validationError ?? t('suggestions.form.error_msg')}
               </p>

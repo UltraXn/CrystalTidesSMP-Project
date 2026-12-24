@@ -1,191 +1,159 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi, beforeAll, beforeEach } from 'vitest';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import i18n from '@/i18n';
+import { renderWithProviders } from '@/utils/test-utils';
 import NotificationCenter from '@/components/UI/NotificationCenter';
+import * as service from '@/services/notificationService';
+import type { AppNotification } from '@/services/notificationService';
 
-vi.mock('framer-motion', () => ({
-  motion: {
-    div: ({
-      children,
-      layout: _layout,
-      initial: _initial,
-      animate: _animate,
-      exit: _exit,
-      transition: _transition,
-      ...p
-    }: { children?: React.ReactNode; layout?: unknown } & Record<string, unknown>) => (
-      <div {...p}>{children}</div>
-    ),
-    button: ({
-      children,
-      layout: _layout,
-      initial: _initial,
-      animate: _animate,
-      exit: _exit,
-      transition: _transition,
-      ...p
-    }: { children?: React.ReactNode; layout?: unknown } & Record<string, unknown>) => (
-      <button {...p}>{children}</button>
-    ),
-  },
-  m: {
-    div: ({
-      children,
-      layout: _layout,
-      initial: _initial,
-      animate: _animate,
-      exit: _exit,
-      transition: _transition,
-      ...p
-    }: { children?: React.ReactNode; layout?: unknown } & Record<string, unknown>) => (
-      <div {...p}>{children}</div>
-    ),
-    button: ({
-      children,
-      layout: _layout,
-      initial: _initial,
-      animate: _animate,
-      exit: _exit,
-      transition: _transition,
-      ...p
-    }: { children?: React.ReactNode; layout?: unknown } & Record<string, unknown>) => (
-      <button {...p}>{children}</button>
-    ),
-  },
-  AnimatePresence: ({ children }: { children?: React.ReactNode }) => <>{children}</>,
+vi.mock('@/services/notificationService', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/services/notificationService')>()),
+  getNotifications: vi.fn(),
+  markNotificationsRead: vi.fn(),
+  discardNotification: vi.fn(),
+  subscribeToNotifications: vi.fn(),
 }));
 
-vi.mock('react-i18next', () => ({
-  useTranslation: () => ({
-    t: (key: string) => key,
-  }),
-}));
+const REPLY: AppNotification = {
+  id: 1,
+  type: 'ticket_reply',
+  data: { ticket_id: 7, title: 'No puedo entrar' },
+  read_at: null,
+  created_at: new Date(Date.now() - 5 * 60_000).toISOString(),
+};
+const NEWS: AppNotification = {
+  id: 2,
+  type: 'news',
+  data: { news_id: 3, slug: 'parche', title: 'Parche navideño' },
+  read_at: new Date().toISOString(),
+  created_at: new Date(Date.now() - 2 * 86_400_000).toISOString(),
+};
+
+/** Rows of the fake table: the changes of the component land here. */
+let rows: AppNotification[];
+
+const renderBell = () => renderWithProviders(<NotificationCenter userId="u1" initialOpen />);
 
 describe('NotificationCenter', () => {
-  let user: ReturnType<typeof userEvent.setup>;
+  beforeAll(async () => {
+    await i18n.changeLanguage('es');
+  });
 
   beforeEach(() => {
-    user = userEvent.setup();
-  });
-
-  afterEach(() => {
     vi.clearAllMocks();
-  });
-
-  it('should render the notification center button and toggle its state', async () => {
-    render(<NotificationCenter />);
-    const button = screen.getByRole('button', { name: /admin.notifications.label/i });
-    expect(button).toBeInTheDocument();
-    expect(button).not.toHaveClass('active');
-
-    await user.click(button);
-    expect(button).toHaveClass('active');
-
-    await user.click(button);
-    expect(button).not.toHaveClass('active');
-  });
-
-  it('should display unread count if there are unread notifications', () => {
-    render(<NotificationCenter />);
-    const unreadCount = screen.getByText('2');
-    expect(unreadCount).toBeInTheDocument();
-  });
-
-  it('should not display unread count if all notifications are read', () => {
-    const mockNotifications = [
-      {
-        id: 1,
-        type: 'success',
-        title: 'Rango Activado',
-        message: 'Tu membresía Donador ha sido sincronizada.',
-        time: 'Hace 5 min',
-        read: true,
-      },
-      {
-        id: 2,
-        type: 'warning',
-        title: 'Mantenimiento',
-        message: 'Reinicio programado a las 04:00 UTC.',
-        time: 'Hace 1 hora',
-        read: true,
-      },
-      {
-        id: 3,
-        type: 'info',
-        title: 'Nuevo Parche',
-        message: 'Se han añadido 12 nuevos items a la Wiki.',
-        time: 'Hace 3 horas',
-        read: true,
-      },
-    ];
-    render(<NotificationCenter mockNotifications={mockNotifications} />);
-    const unreadCount = screen.queryByText('2');
-    expect(unreadCount).not.toBeInTheDocument();
-  });
-
-  it('should mark all notifications as read', async () => {
-    render(<NotificationCenter initialOpen />);
-    const markAllReadButton = screen.getByRole('button', {
-      name: /admin.notifications.mark_all_read/i,
+    rows = [REPLY, NEWS];
+    vi.mocked(service.getNotifications).mockImplementation(async () => rows);
+    vi.mocked(service.markNotificationsRead).mockImplementation(async (ids) => {
+      rows = rows.map((n) => (ids.includes(n.id) ? { ...n, read_at: 'now' } : n));
     });
-    expect(markAllReadButton).toBeInTheDocument();
-
-    await user.click(markAllReadButton);
-
-    const unreadCount = screen.queryByText('2');
-    expect(unreadCount).not.toBeInTheDocument();
+    vi.mocked(service.discardNotification).mockImplementation(async (id) => {
+      rows = rows.filter((n) => n.id !== id);
+    });
+    vi.mocked(service.subscribeToNotifications).mockReturnValue(vi.fn());
   });
 
-  it('should delete a notification', async () => {
-    render(<NotificationCenter initialOpen />);
-    const deleteButton = screen.getAllByRole('button', { name: /admin.notifications.dismiss/i })[0];
-    expect(deleteButton).toBeInTheDocument();
+  it('shows the notices of the user, their link and how many are unread', async () => {
+    renderBell();
 
-    await user.click(deleteButton);
-
-    const notification = screen.queryByText('Rango Activado');
-    expect(notification).not.toBeInTheDocument();
-  });
-
-  it('should not delete a notification when clicking outside', async () => {
-    render(<NotificationCenter />);
-    const container = screen.getByRole('button', { name: /admin.notifications.label/i });
-    await user.click(container);
-
-    await user.click(document.body);
-
-    await user.click(container);
-    const notification = screen.getByText('Rango Activado');
-    expect(notification).toBeInTheDocument();
-  });
-
-  it('should render no notifications message when there are no notifications', () => {
-    render(<NotificationCenter initialOpen mockNotifications={[]} />);
-    const noNotificationsMessage = screen.getByText(/admin.notifications.empty/i);
-    expect(noNotificationsMessage).toBeInTheDocument();
-  });
-
-  it('should render notifications with correct icons', () => {
-    render(<NotificationCenter initialOpen />);
-    const successIcon = document.querySelector('svg.lucide-circle-check');
-    const warningIcon = document.querySelector('svg.lucide-triangle-alert');
-    const infoIcon = document.querySelector('svg.lucide-info');
-
-    expect(successIcon).toBeInTheDocument();
-    expect(warningIcon).toBeInTheDocument();
-    expect(infoIcon).toBeInTheDocument();
-  });
-
-  it('should render notifications with correct styles for read and unread', () => {
-    render(<NotificationCenter initialOpen />);
-    const unreadNotification = screen.getByText('Rango Activado');
-    const readNotification = screen.getByText('Nuevo Parche');
-
-    expect(unreadNotification.closest<HTMLElement>('.notification-item')?.style.background).toBe(
-      'rgba(var(--accent-rgb), 0.05)',
+    const reply = await screen.findByRole('link', { name: /No puedo entrar/ });
+    expect(reply).toHaveAttribute('href', '/support/7');
+    expect(reply).toHaveTextContent(/hace 5 minutos/);
+    expect(screen.getByRole('link', { name: /Parche navideño/ })).toHaveAttribute(
+      'href',
+      '/news/parche',
     );
-    expect(readNotification.closest<HTMLElement>('.notification-item')?.style.backgroundColor).toBe(
-      'transparent',
+    expect(screen.getByRole('button', { name: /1 sin leer/ })).toHaveTextContent('1');
+  });
+
+  it('shows no badge and says so when there is nothing', async () => {
+    rows = [];
+    renderBell();
+
+    expect(await screen.findByText('No tienes notificaciones nuevas.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Notificaciones' })).toHaveTextContent('');
+  });
+
+  it('says that the notices could not be loaded instead of showing none', async () => {
+    vi.mocked(service.getNotifications).mockRejectedValue(new Error('down'));
+    renderBell();
+
+    expect(await screen.findByText(/No se pudieron cargar/)).toBeInTheDocument();
+  });
+
+  it('marks everything as read', async () => {
+    renderBell();
+
+    await userEvent.click(await screen.findByRole('button', { name: /Marcar todas/ }));
+
+    expect(service.markNotificationsRead).toHaveBeenCalledWith([1]);
+    await waitFor(() => expect(screen.queryByText('1')).not.toBeInTheDocument());
+  });
+
+  it('marks a notice as read when opening it and closes the panel', async () => {
+    renderBell();
+
+    await userEvent.click(await screen.findByRole('link', { name: /No puedo entrar/ }));
+
+    expect(service.markNotificationsRead).toHaveBeenCalledWith([1]);
+    expect(screen.getByRole('button', { name: /Notificaciones/ })).toHaveAttribute(
+      'aria-expanded',
+      'false',
     );
+  });
+
+  it('discards a notice, and brings it back if the server refuses', async () => {
+    renderBell();
+    const discardFirst = async () => {
+      const item = (await screen.findAllByRole('listitem'))[0];
+      await userEvent.click(within(item).getByRole('button', { name: /Descartar/ }));
+    };
+
+    vi.mocked(service.discardNotification).mockRejectedValueOnce(new Error('down'));
+    await discardFirst();
+    await waitFor(() => expect(service.getNotifications).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText('No puedo entrar')).toBeInTheDocument();
+
+    await discardFirst();
+    await waitFor(() => expect(screen.queryByText('No puedo entrar')).not.toBeInTheDocument());
+  });
+
+  it('adds the notices that arrive while the page is open', async () => {
+    rows = [];
+    renderBell();
+    await screen.findByText('No tienes notificaciones nuevas.');
+
+    rows = [REPLY];
+    const [userId, onNew] = vi.mocked(service.subscribeToNotifications).mock.calls[0];
+    act(() => onNew());
+
+    expect(userId).toBe('u1');
+    expect(await screen.findByText('No puedo entrar')).toBeInTheDocument();
+  });
+
+  it('closes with Escape and with a click outside', async () => {
+    renderBell();
+    const bell = screen.getByRole('button', { name: /^Notificaciones/ });
+
+    await userEvent.keyboard('{Escape}');
+    expect(bell).toHaveAttribute('aria-expanded', 'false');
+    expect(bell).toHaveFocus();
+
+    await userEvent.click(bell);
+    await userEvent.click(document.body);
+    expect(bell).toHaveAttribute('aria-expanded', 'false');
+  });
+});
+
+describe('getNotificationLink', () => {
+  it.each([
+    ['ticket_new', { ticket_id: 1 }, '/admin'],
+    ['ticket_status', { ticket_id: 1 }, '/support/1'],
+    ['suggestion_status', {}, '/suggestions'],
+    ['forum_reply', { thread_id: 4 }, '/forum/thread/topic/4'],
+    ['profile_comment', { username: 'a/b' }, '/u/a%2Fb'],
+    ['news', { news_id: 3, slug: null }, '/news/3'],
+  ] as const)('%s', (type, data, link) => {
+    expect(service.getNotificationLink({ ...REPLY, type, data })).toBe(link);
   });
 });

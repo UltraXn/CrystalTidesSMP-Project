@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Calendar, ArrowRight, Tag, Heart, Swords, Settings, Sparkles } from 'lucide-react';
+import { Calendar, ArrowRight, Tag, Heart } from 'lucide-react';
 import { Link, useNavigate } from 'react-router';
 import Section from '../components/Layout/Section';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { m as motion, AnimatePresence } from 'framer-motion';
 import { Skeleton } from 'boneyard-js/react';
 import { z } from 'zod';
@@ -12,6 +13,7 @@ import { useSEO } from '../hooks/useSEO';
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../services/apiClient';
 import { supabase } from '../services/supabaseClient';
+import AccentTitle from '../components/UI/AccentTitle';
 
 const newsSchema = z.array(
   z.object({
@@ -48,15 +50,6 @@ const CONSTANTS = {
 } as const;
 
 const NO_NEWS: Article[] = [];
-
-function CategoryFallbackIcon({
-  category,
-  size,
-}: Readonly<{ category: Article['category']; size: number }>) {
-  if (category === 'Evento') return <Sparkles size={size} aria-hidden="true" />;
-  if (category === 'Sistema') return <Settings size={size} aria-hidden="true" />;
-  return <Swords size={size} aria-hidden="true" />;
-}
 
 function resolveArticleTitle(article: Article, isEn: boolean): string {
   if (isEn && article.title_en) {
@@ -116,6 +109,10 @@ async function fetchPublishedNews(signal: AbortSignal): Promise<Article[]> {
   const news = await apiRequest('/news', newsSchema, { auth: 'public', signal });
   return news.filter((article) => article.status === CONSTANTS.STATUS_PUBLISHED);
 }
+
+/** News categories are stored in Spanish; an unknown one is shown as it is. */
+const getCategoryLabel = (t: TFunction, category: string): string =>
+  t(`blog.categories.${category.toLowerCase()}`, category);
 
 interface LikeButtonProps {
   articleId: string | number;
@@ -202,7 +199,7 @@ const LikeButton = ({ articleId, initialLikes = 0, initialIsLiked = false }: Lik
         type="button"
         disabled={loading || isLiked}
         onClick={handleLike}
-        className={`focus-visible:outline-(--accent) flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-black tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:cursor-default ${buttonStyleClass} ${loading ? 'opacity-70' : ''}`}
+        className={`focus-visible:outline-(--accent) flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 active:scale-[0.96] disabled:cursor-default ${buttonStyleClass} ${loading ? 'opacity-70' : ''}`}
       >
         <Heart
           size={14}
@@ -246,49 +243,42 @@ const FeaturedNewsCard = ({ article, isLiked }: { article: Article; isLiked?: bo
   const content = resolveArticleContent(article, isEn, t('blog.empty'));
 
   return (
-    <article className="rounded-4xl hover:border-(--accent)/40 hover:shadow-(--accent)/10 group flex h-full min-w-0 flex-col overflow-hidden border border-white/15 bg-black/45 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5 hover:shadow-2xl">
-      <div className="relative flex aspect-video w-full items-center justify-center overflow-hidden bg-white/5">
-        {article.image ? (
-          <img
-            src={article.image}
-            alt={title}
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover transition-transform duration-1000 group-hover:scale-105"
-          />
-        ) : (
-          <div className="text-slate-400 opacity-30 transition-opacity group-hover:opacity-50">
-            <CategoryFallbackIcon category={article.category} size={84} />
-          </div>
-        )}
-        <div className="text-(--accent) absolute left-4 top-4 flex items-center gap-2 rounded-full border border-white/15 bg-black/85 px-4 py-2 text-[11px] font-black uppercase tracking-widest backdrop-blur-md sm:left-6 sm:top-6">
-          <Tag size={12} aria-hidden="true" /> {article.category}
-        </div>
-      </div>
+    <article className="rounded-4xl hover:border-(--accent)/40 group flex h-full min-w-0 flex-col overflow-hidden border border-white/15 bg-black/45 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5">
+      {article.image && (
+        <img
+          src={article.image}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="aspect-video w-full object-cover"
+        />
+      )}
 
-      <div className="flex grow flex-col gap-5 p-6 sm:p-8 md:p-10">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tabular-nums tracking-wider text-slate-300">
-          <Calendar size={13} aria-hidden="true" /> {formatArticleDate(article.created_at, isEn)}
+      <div className="flex grow flex-col justify-center gap-5 p-6 sm:p-8 md:p-10">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm font-medium tabular-nums text-slate-300">
+          <span className="text-(--accent) font-semibold">
+            {getCategoryLabel(t, article.category ?? 'General')}
+          </span>
+          <span className="flex items-center gap-2">
+            <Calendar size={13} aria-hidden="true" /> {formatArticleDate(article.created_at, isEn)}
+          </span>
         </div>
 
-        <h3 className="group-hover:text-(--accent) text-balance text-2xl/tight font-black tracking-tight text-white transition-colors sm:text-3xl md:text-4xl">
+        <h3 className="group-hover:text-(--accent) text-balance text-2xl/tight font-bold tracking-tight text-white transition-colors sm:text-3xl md:text-4xl">
           {title}
         </h3>
 
-        <p className="line-clamp-3 grow text-pretty text-base/relaxed font-medium text-slate-300">
+        <p className="line-clamp-4 text-pretty text-base/relaxed font-medium text-slate-300">
           {content}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <Link
             to={getArticleThreadUrl(article)}
-            className="text-(--accent) group/link focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-black uppercase tracking-widest transition-colors hover:translate-x-1 focus-visible:outline-2"
+            className="text-(--accent) group/link focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-bold transition-colors focus-visible:outline-2"
           >
             {t('blog.read_more')}
-            <ArrowRight
-              aria-hidden="true"
-              className="transition-transform group-hover/link:translate-x-1"
-            />
+            <ArrowRight aria-hidden="true" />
           </Link>
 
           <LikeButton
@@ -308,53 +298,45 @@ const CompactNewsCard = ({ article, isLiked }: { article: Article; isLiked?: boo
   const isEn = i18n.language.startsWith('en');
 
   const title = resolveArticleTitle(article, isEn);
+  const content = resolveArticleContent(article, isEn, t('blog.empty'));
 
   return (
-    <article className="hover:border-(--accent)/40 hover:shadow-(--accent)/5 group flex min-w-0 flex-col gap-5 overflow-hidden rounded-3xl border border-white/15 bg-black/45 p-5 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5 hover:shadow-xl sm:flex-row sm:p-6">
-      <div className="relative flex h-32 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white/5 sm:w-32">
-        {article.image ? (
-          <img
-            src={article.image}
-            alt={title}
-            loading="lazy"
-            decoding="async"
-            className="size-full object-cover transition-transform duration-700 group-hover:scale-110"
-          />
-        ) : (
-          <div className="text-slate-400 opacity-35 transition-opacity group-hover:opacity-60">
-            <CategoryFallbackIcon category={article.category} size={36} />
-          </div>
-        )}
-      </div>
+    <article className="hover:border-(--accent)/40 group flex min-w-0 flex-col gap-5 overflow-hidden rounded-3xl border border-white/15 bg-black/45 p-5 backdrop-blur-xl transition-colors duration-500 hover:bg-white/5 sm:flex-row sm:p-6">
+      {article.image && (
+        <img
+          src={article.image}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+          className="size-full object-cover"
+        />
+      )}
 
       <div className="flex min-w-0 grow flex-col justify-between gap-4">
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 text-[11px] font-bold uppercase tabular-nums tracking-wider text-slate-300">
+            <span className="flex items-center gap-1.5 text-xs font-bold tabular-nums text-slate-300">
               <Calendar size={11} aria-hidden="true" />{' '}
               {formatArticleDate(article.created_at, isEn)}
             </span>
-            <span className="text-(--accent) text-[11px] font-black uppercase tracking-wider">
-              {article.category}
+            <span className="text-(--accent) text-xs font-bold">
+              {getCategoryLabel(t, article.category ?? 'General')}
             </span>
           </div>
 
-          <h3 className="group-hover:text-(--accent) text-balance text-lg/snug font-black text-white transition-colors">
+          <h3 className="group-hover:text-(--accent) text-balance text-lg/snug font-bold text-white transition-colors">
             {title}
           </h3>
+          <p className="line-clamp-3 text-pretty text-sm/relaxed text-slate-300">{content}</p>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
             to={getArticleThreadUrl(article)}
-            className="text-(--accent) group/link focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-xs font-black uppercase tracking-widest transition-colors hover:translate-x-1 focus-visible:outline-2"
+            className="text-(--accent) group/link focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-10 items-center gap-1.5 rounded-lg px-1 text-xs font-bold transition-colors focus-visible:outline-2"
           >
             {t('blog.read_more')}
-            <ArrowRight
-              size={14}
-              aria-hidden="true"
-              className="transition-transform group-hover/link:translate-x-1"
-            />
+            <ArrowRight size={14} aria-hidden="true" />
           </Link>
 
           <LikeButton
@@ -384,7 +366,7 @@ const CategoryFilterBar = ({
 
   return (
     <div
-      className="mb-12 flex flex-wrap justify-center gap-3"
+      className="mb-10 flex flex-wrap gap-2.5"
       role="group"
       aria-label={t('blog.filter_by_category', 'Filtrar noticias por categoría')}
     >
@@ -400,10 +382,12 @@ const CategoryFilterBar = ({
             key={category}
             aria-pressed={isSelected}
             onClick={() => onSelectCategory(category)}
-            className={`focus-visible:outline-offset-3 focus-visible:outline-(--accent) relative min-h-10 cursor-pointer rounded-full border px-6 py-2.5 text-xs font-black uppercase tracking-widest transition-colors focus-visible:outline-2 active:scale-[0.96] ${buttonClasses}`}
+            className={`focus-visible:outline-offset-3 focus-visible:outline-(--accent) relative min-h-10 cursor-pointer rounded-full border px-6 py-2.5 text-xs font-bold transition-colors focus-visible:outline-2 active:scale-[0.96] ${buttonClasses}`}
           >
             <span className="relative z-10">
-              {category === CONSTANTS.CATEGORY_ALL ? t('blog.all_categories') : category}
+              {category === CONSTANTS.CATEGORY_ALL
+                ? t('blog.all_categories')
+                : getCategoryLabel(t, category)}
             </span>
             {isSelected && (
               <motion.div
@@ -455,7 +439,7 @@ const BlogEmptyState = () => {
     <div className="bg-white/2 flex flex-col items-center justify-center gap-6 rounded-3xl border border-white/15 py-20 backdrop-blur-xl">
       <Tag size={48} aria-hidden="true" className="text-slate-400" />
       <div className="text-center">
-        <h3 className="mb-2 text-balance text-xl font-black text-white">{t('blog.no_news')}</h3>
+        <h3 className="mb-2 text-balance text-xl font-bold text-white">{t('blog.no_news')}</h3>
         <p className="text-pretty font-medium text-slate-300">{t('blog.stay_tuned')}</p>
       </div>
     </div>
@@ -526,7 +510,7 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
   const otherArticles = filteredNews.slice(1);
 
   return (
-    <Section title={t('blog.title')}>
+    <Section title={<AccentTitle title={t('blog.title')} accent={t('blog.title_accent')} />}>
       {!loading && categories.length > 1 && (
         <CategoryFilterBar
           categories={categories}
@@ -546,7 +530,9 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
         {filteredNews.length > 0 ? (
           <div className="min-h-87.5 grid grid-cols-1 gap-8 lg:grid-cols-3">
             {featuredArticle && (
-              <div className="min-w-0 lg:col-span-2">
+              <div
+                className={`min-w-0 ${otherArticles.length > 0 ? 'lg:col-span-2' : 'lg:col-span-3'}`}
+              >
                 <FeaturedNewsCard
                   article={featuredArticle}
                   isLiked={likedSet.has(Number(featuredArticle.id))}
@@ -554,8 +540,8 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
               </div>
             )}
 
-            {otherArticles.length > 0 ? (
-              <div className="flex min-w-0 flex-col gap-6">
+            {otherArticles.length > 0 && (
+              <div className="flex min-w-0 flex-col gap-6 *:flex-1">
                 {otherArticles.map((article) => (
                   <CompactNewsCard
                     key={article.id}
@@ -564,12 +550,6 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
                   />
                 ))}
               </div>
-            ) : (
-              featuredArticle && (
-                <div className="rounded-4xl flex items-center justify-center border border-white/15 bg-black/30 p-8 text-center text-sm italic text-slate-300">
-                  {t('blog.no_more_in_category', 'No hay más artículos en esta categoría')}
-                </div>
-              )
             )}
           </div>
         ) : (
@@ -577,10 +557,10 @@ export default function Blog({ embedded = false }: Readonly<{ embedded?: boolean
         )}
       </Skeleton>
 
-      <div className="mt-16 text-center">
+      <div className="mt-10">
         <Link
           to="/forum/announcements"
-          className="hover:bg-(--accent) focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-full bg-white px-10 py-4 text-sm font-black uppercase tracking-widest text-black shadow-xl shadow-black/50 transition-colors hover:scale-105 focus-visible:outline-2 active:scale-[0.96]"
+          className="hover:bg-(--accent) focus-visible:outline-offset-3 focus-visible:outline-(--accent) inline-flex min-h-11 items-center rounded-xl bg-white px-7 py-3.5 text-[15px] font-semibold text-black transition-colors focus-visible:outline-2 active:scale-[0.96]"
         >
           {t('blog.view_all')}
         </Link>

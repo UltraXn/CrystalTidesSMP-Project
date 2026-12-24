@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { m as motion } from 'framer-motion';
 import { User, Medal, Gamepad2, Home } from 'lucide-react';
 import { TwitterIcon, TwitchIcon, YoutubeIcon } from '../components/UI/BrandIcons';
-import Loader from '../components/UI/Loader';
+import { ProfileSkeleton } from '../components/Skeletons/PageSkeletons';
 import { MEDAL_ICONS } from '../utils/MedalIcons';
 import MarkdownRenderer from '../components/UI/MarkdownRenderer';
 import ProfileWall from '../components/User/ProfileWall';
@@ -617,12 +617,7 @@ export default function PublicProfile() {
     [showToast, t],
   );
 
-  if (loading)
-    return (
-      <div className="layout-center">
-        <Loader />
-      </div>
-    );
+  if (loading) return <ProfileSkeleton />;
   if (error) return <ProfileNotFound onBackHome={() => navigate('/')} />;
   if (!profile) return null;
 

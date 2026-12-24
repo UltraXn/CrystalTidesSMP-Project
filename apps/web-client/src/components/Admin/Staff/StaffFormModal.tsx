@@ -1,4 +1,4 @@
-import { X, Save, UserPen } from 'lucide-react';
+import { X, Save } from 'lucide-react';
 import Loader from '../../UI/Loader';
 import { useAdminDialog } from '../useAdminDialog';
 import { StaffCardData } from './types';
@@ -54,7 +54,6 @@ export default function StaffFormModal({
     >
       <div className="staff-form-header">
         <h4 id="staff-form-title">
-          <UserPen style={{ marginRight: '8px', color: 'var(--accent)' }} aria-hidden="true" />
           {isNew ? t('admin.staff.form.new_title') : t('admin.staff.form.edit_title')}
           {formData.name && <span className="preview-label">- {formData.name}</span>}
         </h4>
@@ -170,7 +169,7 @@ export default function StaffFormModal({
               </div>
               <span
                 className="tabular-nums"
-                style={{ color: '#cbd5e1', fontFamily: 'monospace', fontWeight: '800' }}
+                style={{ color: '#cbd5e1', fontFamily: 'monospace', fontWeight: '700' }}
               >
                 {formData.color.toUpperCase()}
               </span>

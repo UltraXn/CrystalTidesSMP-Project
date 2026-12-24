@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { fireEvent, screen } from '@testing-library/react';
 import Navbar from '@/components/Layout/Navbar';
 import { renderWithProviders } from '@/utils/test-utils';
 
@@ -66,5 +66,20 @@ describe('Navbar', () => {
     const adminShortcut = screen.getByRole('link', { name: /panel admin/i });
     expect(adminShortcut).toBeInTheDocument();
     expect(adminShortcut).toHaveAttribute('href', '/admin');
+  });
+
+  it('opens the "Más" menu with the links that do not fit and closes it with Escape', () => {
+    renderWithProviders(<Navbar />);
+
+    const trigger = screen.getByRole('button', { name: /^(más|navbar\.more)$/i });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(document.querySelectorAll('#navbar-more a')).toHaveLength(6);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(document.querySelector('#navbar-more')).toBeNull();
+    expect(trigger).toHaveFocus();
   });
 });

@@ -94,15 +94,7 @@ const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
   const { t } = useTranslation();
 
   return (
-    <div
-      ref={innerRef}
-      {...draggableProps}
-      className="staff-card-premium"
-      style={{
-        borderTopColor: data.color,
-        ...style,
-      }}
-    >
+    <div ref={innerRef} {...draggableProps} className="staff-card-premium" style={style}>
       <div
         {...dragHandleProps}
         className="staff-card-drag-handle"
@@ -112,7 +104,7 @@ const StaffCard: React.FC<Readonly<StaffCardProps>> = ({
       </div>
 
       <div className="staff-avatar-wrapper">
-        <div className="staff-avatar-ring" style={{ boxShadow: `0 0 20px ${data.color}20` }}>
+        <div className="staff-avatar-ring">
           <div className="staff-avatar-content">
             <MinecraftAvatar
               src={data.image || data.mc_nickname || data.name}

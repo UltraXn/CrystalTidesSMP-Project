@@ -86,7 +86,7 @@ describe('PoliciesManager', () => {
         renderWithProviders(<PoliciesManager />);
 
         // Assert
-        expect(screen.getByAltText('Crystal Tides')).toBeInTheDocument();
+        expect(document.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
     });
 
     it('renders policy selector sidebar and loads default policy', () => {
@@ -94,8 +94,8 @@ describe('PoliciesManager', () => {
         renderWithProviders(<PoliciesManager />);
 
         // Assert
-        expect(screen.getByText('PRIVACY')).toBeInTheDocument();
-        expect(screen.getByText('TERMS')).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Política de Privacidad' })).toHaveAttribute('aria-pressed', 'true');
+        expect(screen.getByRole('button', { name: 'Términos de Servicio' })).toBeInTheDocument();
         expect(screen.getByDisplayValue('Política de Privacidad')).toBeInTheDocument();
         expect(screen.getByDisplayValue('Nos tomamos muy en serio la privacidad de los jugadores.')).toBeInTheDocument();
     });
@@ -105,8 +105,8 @@ describe('PoliciesManager', () => {
         const user = userEvent.setup();
         renderWithProviders(<PoliciesManager />);
 
-        // Act: click TERMS
-        const termsBtn = screen.getByRole('button', { name: /terms/i });
+        // Act: click terms
+        const termsBtn = screen.getByRole('button', { name: /términos/i });
         await user.click(termsBtn);
 
         // Assert
@@ -120,7 +120,7 @@ describe('PoliciesManager', () => {
         renderWithProviders(<PoliciesManager />);
 
         // Act: click English tab
-        const enTab = screen.getByRole('button', { name: /english/i });
+        const enTab = screen.getByRole('button', { name: /inglés/i });
         await user.click(enTab);
 
         // Assert English inputs are visible
@@ -168,7 +168,7 @@ describe('PoliciesManager', () => {
         renderWithProviders(<PoliciesManager />);
 
         // Switch to English tab where translate button exists
-        const enTab = screen.getByRole('button', { name: /english/i });
+        const enTab = screen.getByRole('button', { name: /inglés/i });
         await user.click(enTab);
 
         // Act: click auto-translate

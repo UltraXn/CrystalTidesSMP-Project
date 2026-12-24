@@ -104,7 +104,7 @@ describe('connectivity and players', () => {
   it('shows the server connected although nobody measures its resources', async () => {
     await openDashboard();
 
-    expect(card(SERVER)).toHaveTextContent('EN LÍNEA');
+    expect(card(SERVER)).toHaveTextContent('En línea');
     expect(card(PLAYERS)).toHaveTextContent('12');
     expect(card(PLAYERS)).toHaveTextContent('Capacidad: 80');
     expect(resource(CPU)).toHaveTextContent('No disponible');
@@ -115,7 +115,7 @@ describe('connectivity and players', () => {
     routes['/server/status/live'] = () => live(0);
     await openDashboard();
 
-    expect(card(SERVER)).toHaveTextContent('EN LÍNEA');
+    expect(card(SERVER)).toHaveTextContent('En línea');
     expect(card(PLAYERS)).toHaveTextContent(/^Jugadores Simultáneos0Capacidad: 80$/);
   });
 
@@ -123,7 +123,7 @@ describe('connectivity and players', () => {
     routes['/server/status/live'] = unreachable;
     await openDashboard();
 
-    expect(card(SERVER)).toHaveTextContent('OFFLINE');
+    expect(card(SERVER)).toHaveTextContent('Fuera de línea');
     expect(card(PLAYERS)).toHaveTextContent('No disponible');
     expect(card(PLAYERS)).not.toHaveTextContent(/\d/);
   });
@@ -133,7 +133,7 @@ describe('connectivity and players', () => {
     await openDashboard();
 
     expect(card(SERVER)).toHaveTextContent('No se pudo cargar');
-    expect(card(SERVER)).not.toHaveTextContent('OFFLINE');
+    expect(card(SERVER)).not.toHaveTextContent('Fuera de línea');
     expect(card(PLAYERS)).toHaveTextContent('No se pudo cargar');
     expect(card(PLAYERS)).not.toHaveTextContent(/\d/);
     // The rest has its own sources.
@@ -284,7 +284,7 @@ describe('loading and retrying', () => {
     });
 
     await waitFor(() => expect(requested).toContain('/tickets/stats'));
-    expect(container.querySelector('.premium-loader-container')).toBeInTheDocument();
+    expect(container.querySelector('[role="status"] .animate-pulse')).toBeInTheDocument();
     expect(screen.queryByText(TICKETS)).not.toBeInTheDocument();
 
     answer(ok({ open: 4, urgent: 1 }));
@@ -330,7 +330,7 @@ describe('loading and retrying', () => {
     await act(() => vi.advanceTimersByTimeAsync(11_000));
 
     expect(requested).toContain('/server/status/live');
-    expect(container.querySelector('.premium-loader-container')).not.toBeInTheDocument();
+    expect(container.querySelector('[role="status"] .animate-pulse')).not.toBeInTheDocument();
     expect(card(SERVER)).toHaveTextContent('No se pudo cargar');
     expect(card(TICKETS)).toHaveTextContent('4');
     expect(screen.getByRole('alert')).toBe(alert);
