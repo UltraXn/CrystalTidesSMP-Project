@@ -161,7 +161,7 @@ jobs:
           ssh "${SSH_OPTS[@]}" "${OCI_SSH_USER}@${OCI_SSH_HOST}" <<EOF
           set -euo pipefail
           cd /home/${OCI_SSH_USER}/oracle-cloud
-          rm -rf crystaltides bot-src.tar.gz
+          rm -rf crystaltides
           tar -xzf bot-src.tar.gz
           docker build --no-cache -t crystaltides-bot:${BOT_IMAGE_TAG} -f crystaltides/apps/discord-bot/Dockerfile ./crystaltides
           docker rm -f crystaltides-bot || true
