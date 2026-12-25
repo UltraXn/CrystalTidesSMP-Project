@@ -55,7 +55,11 @@ jobs:
 
       - name: Install Bot Dependencies
         working-directory: apps/discord-bot
-        run: npm install --no-audit --no-fund
+        # typescript no es dependencia del bot (venía del workspace); se instala
+        # --no-save con la versión del catálogo del monorepo.
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund typescript@~5.9.3
 
       - name: Typecheck Discord Bot
         working-directory: apps/discord-bot
@@ -94,7 +98,9 @@ jobs:
 
       - name: Install Bot Dependencies
         working-directory: apps/discord-bot
-        run: npm install --no-audit --no-fund
+        run: |
+          npm install --no-audit --no-fund
+          npm install --no-save --no-audit --no-fund typescript@~5.9.3
 
       - name: ARM64 Canvas Binary
         working-directory: apps/discord-bot
