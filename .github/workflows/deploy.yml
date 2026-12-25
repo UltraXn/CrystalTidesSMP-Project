@@ -186,6 +186,7 @@ jobs:
             VAULT_TOKEN=vault-token:latest
 
       - name: Mark image as serving (protected from registry cleanup)
+        continue-on-error: true
         run: gcloud artifacts docker tags add ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }} ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:prod-serving
 
       - name: Post-Deploy Health Smoke Check
@@ -273,6 +274,7 @@ jobs:
           flags: '--memory=128Mi --cpu=1 --max-instances=3 --port=8080'
 
       - name: Mark image as serving (protected from registry cleanup)
+        continue-on-error: true
         run: gcloud artifacts docker tags add ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }} ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:prod-serving
 
       - name: Post-Deploy Health Smoke Check
