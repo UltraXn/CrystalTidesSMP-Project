@@ -3,23 +3,53 @@
   "globalEnv": [
     "VITE_SUPABASE_URL",
     "VITE_SUPABASE_ANON_KEY",
-    "VITE_API_URL"
+    "VITE_API_URL",
+    "VITE_SERVER_ADDRESS",
+    "VITE_SERVER_VERSION"
   ],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "public/**",
+        "package.json",
+        "tsconfig*.json",
+        "vite.config.*",
+        "!**/*.test.*",
+        "!**/*.spec.*",
+        "!**/*.stories.*"
+      ],
       "outputs": ["dist/**", ".next/**"],
       "env": [
         "VITE_SUPABASE_URL",
         "VITE_SUPABASE_ANON_KEY",
-        "VITE_API_URL"
+        "VITE_API_URL",
+        "VITE_SERVER_ADDRESS",
+        "VITE_SERVER_VERSION"
       ]
     },
     "lint": {
+      "inputs": [
+        "src/**",
+        ".eslintrc*",
+        "eslint.config.*",
+        ".oxlintrc*",
+        "package.json",
+        "tsconfig*.json"
+      ],
       "outputs": []
     },
     "test": {
       "dependsOn": ["^build"],
+      "inputs": [
+        "src/**",
+        "test/**",
+        "__tests__/**",
+        "vitest.config.*",
+        "package.json",
+        "tsconfig*.json"
+      ],
       "outputs": []
     },
     "dev": {

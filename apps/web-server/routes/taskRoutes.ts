@@ -1,14 +1,15 @@
 import express from 'express';
 import * as taskController from '../controllers/taskController.js';
 import * as calendarController from '../controllers/calendarController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, STAFF_ROLES } from '../utils/roleUtils.js';
+import * as notionController from '../controllers/notionController.js';
+import { adminOperation } from '../middleware/authMiddleware.js';
+import { validate } from '../middleware/validateResource.js';
+import { createTaskSchema, updateTaskSchema } from '@crystaltides/shared';
 
 const router = express.Router();
 
-// All staff task routes require authentication and staff role
-router.use(authenticateToken);
-router.use(checkRole(STAFF_ROLES));
+// Shared by the whole staff
+router.use(...adminOperation('panel.access'));
 
 // --- Calendar & External Integrations (Specific paths first) ---
 
@@ -21,16 +22,20 @@ router.get('/calendar', calendarController.getCalendarEvents);
 // POST /api/staff/tasks/calendar/sync
 router.post('/calendar/sync', calendarController.syncTaskToCalendar);
 
+// Notion Integration
+router.get('/notion', notionController.getTasks);
+router.post('/notion/sync', notionController.syncTask);
+
 // --- Standard CRUD (Generic paths last) ---
 
 // GET /api/staff/tasks
 router.get('/', taskController.getTasks);
 
 // POST /api/staff/tasks
-router.post('/', taskController.createTask);
+router.post('/', validate(createTaskSchema), taskController.createTask);
 
 // PUT /api/staff/tasks/:id
-router.put('/:id', taskController.updateTask);
+router.put('/:id', validate(updateTaskSchema), taskController.updateTask);
 
 // DELETE /api/staff/tasks/:id
 router.delete('/:id', taskController.deleteTask);

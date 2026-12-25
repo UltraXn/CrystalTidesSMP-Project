@@ -2,24 +2,114 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/webp" href="/images/ui/logo.webp" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <!-- The "#" comments are instructions for nginx (SSI); anything else ignores them. -->
+    <!-- Only the home page shows this image. -->
+    <!--# if expr="$seo_is_home" -->
+    <link rel="preload" as="image" href="/images/backgrounds/hero-bg-1.webp" fetchpriority="high" />
+    <!--# endif -->
+    <link rel="preconnect" href="https://mc-heads.net" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
-      name="description"
-      content="CrystalTides SMP: Servidor de Minecraft Java Edition con comunidad, aventuras y diversión. ¡Únete a la mejor experiencia SMP!"
+      name="keywords"
+      content="Minecraft, SMP, Servidor Minecraft, Servidor Español, Survival RPG, Java Edition 1.21+, CrystalTides, Minecraft SMP, Comunidad Minecraft"
     />
+    <!-- Default tags of the page. nginx puts the ones of the requested path here (/seo/head in the API). -->
+    <!--# block name="seo" -->
+    <title>CrystalTides SMP — Servidor de Minecraft Survival Java 1.21+</title>
     <meta
-      property="og:title"
-      content="CrystalTides SMP - Servidor de Minecraft"
+      name="description"
+      content="CrystalTides SMP: Servidor de Minecraft Java Edition 1.21+ con supervivencia RPG, economía KilluCoins, jefes 3D, eventos en vivo y comunidad activa. ¡Únete ya!"
     />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://crystaltidessmp.net/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_ES" />
+    <meta property="og:url" content="https://crystaltidessmp.net/" />
+    <meta property="og:title" content="CrystalTides SMP - Servidor de Minecraft Survival Java 1.21+" />
     <meta
       property="og:description"
-      content="Únete a la mejor comunidad de Minecraft SMP. Aventuras, eventos y diversión sin límites."
+      content="Servidor exclusivo de Minecraft Java Edition 1.21+ con comunidad activa, economía KilluCoins, jefes RPG 3D, eventos en vivo y lanzador oficial."
     />
-    <meta property="og:image" content="/images/ui/logo.png" />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://crystaltidessmp.net/images/og-default.jpg" />
+    <meta name="twitter:title" content="CrystalTides SMP - Servidor de Minecraft Survival Java 1.21+" />
+    <meta
+      name="twitter:description"
+      content="Servidor exclusivo de Minecraft Java Edition 1.21+ con comunidad activa, economía, jefes RPG 3D y eventos en vivo."
+    />
+    <meta name="twitter:image" content="https://crystaltidessmp.net/images/og-default.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CrystalTides SMP — Servidor de Minecraft Java 1.21+" />
+    <meta name="twitter:image:alt" content="CrystalTides SMP — Servidor de Minecraft Java 1.21+" />
+    <!--# endblock -->
+    <!--# include virtual="/_seo_head" stub="seo" -->
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
+    <link rel="author" type="text/plain" href="/humans.txt" />
+
+    <!-- Universal Open Graph (Discord, Reddit, WhatsApp, Facebook, LinkedIn, Telegram) -->
+    <meta property="og:site_name" content="CrystalTides SMP" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@CrystalTidesSMP" />
+    <meta name="twitter:creator" content="@CrystalTidesSMP" />
+
+    <!-- Theme Color for Discord Embed Accent & Mobile Browsers -->
     <meta name="theme-color" content="#0F969C" />
-    <title>CrystalTides SMP</title>
+
+    <!-- Schema.org JSON-LD Structured Data Graph for Google & AI LLMs (GEO/AIO) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "Organization",
+          "@id": "https://crystaltidessmp.net/#organization",
+          "name": "CrystalTides SMP",
+          "url": "https://crystaltidessmp.net/",
+          "logo": "https://crystaltidessmp.net/images/ui/logo.webp"
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://crystaltidessmp.net/#website",
+          "name": "CrystalTides SMP",
+          "url": "https://crystaltidessmp.net/",
+          "inLanguage": ["es", "en"],
+          "publisher": {
+            "@id": "https://crystaltidessmp.net/#organization"
+          }
+        },
+        {
+          "@type": "VideoGame",
+          "@id": "https://crystaltidessmp.net/#game",
+          "name": "CrystalTides SMP",
+          "description": "Servidor exclusivo de Minecraft Java Edition (1.21+) con supervivencia RPG modded, comunidad activa, economía KilluCoins, eventos y mecánicas exclusivas.",
+          "url": "https://crystaltidessmp.net/",
+          "genre": ["Survival", "SMP", "Multiplayer", "RPG"],
+          "gamePlatform": ["PC", "Minecraft Java Edition 1.21+"],
+          "inLanguage": ["es", "en"],
+          "author": {
+            "@id": "https://crystaltidessmp.net/#organization"
+          }
+        }
+      ]
+    }
+    </script>
+    <!-- Speculation Rules API for instant prefetching on supported Chromium browsers -->
+    <script type="speculationrules">
+    {
+      "prefetch": [
+        {
+          "source": "list",
+          "urls": ["/wiki", "/forum", "/vote", "/status", "/launcher"]
+        }
+      ]
+    }
+    </script>
   </head>
 
   <body>
@@ -28,63 +118,59 @@
         body {
           margin: 0;
           padding: 0;
-          background-color: #0b0c10;
-        }
-        .initial-loading-screen {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          height: 100vh;
-          width: 100vw;
-          background-color: #0b0c10;
+          background-color: #06070b;
           color: #89d9d1;
-          font-family:
-            system-ui,
-            -apple-system,
-            sans-serif;
+          font-family: system-ui, -apple-system, sans-serif;
         }
-        .loading-logo {
-          width: 120px;
-          height: 120px;
-          margin-bottom: 2rem;
-          animation: logo-pulse 2s infinite ease-in-out;
-        }
-        .loading-spinner {
-          width: 40px;
-          height: 40px;
-          border: 3px solid rgba(137, 217, 209, 0.2);
-          border-top-color: #89d9d1;
-          border-radius: 50%;
-          animation: spinner-rotate 1s linear infinite;
-        }
-        @keyframes logo-pulse {
-          0%,
-          100% {
-            transform: scale(1);
-            opacity: 0.8;
-          }
-          50% {
-            transform: scale(1.05);
-            opacity: 1;
-          }
-        }
-        @keyframes spinner-rotate {
-          to {
-            transform: rotate(360deg);
-          }
+        .seo-sr-fallback {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          padding: 0;
+          margin: -1px;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border-width: 0;
         }
       </style>
-      <div class="initial-loading-screen">
-        <img
-          src="/images/ui/logo.webp"
-          alt="CrystalTides"
-          class="loading-logo"
-          width="120"
-          height="120"
-        />
-        <div class="loading-spinner"></div>
-      </div>
+
+      <!-- Semantic SEO & AIO Fallback for Crawlers and AI Bots (GPTBot, ClaudeBot, Googlebot) -->
+      <header class="seo-sr-fallback">
+        <h1>CrystalTides SMP — Servidor de Minecraft Survival Java 1.21+</h1>
+        <p>
+          Bienvenido a CrystalTides SMP, el servidor exclusivo de Minecraft Java Edition (versiones 1.21+) con la mejor
+          comunidad hispanohablante. Disfruta de una experiencia de supervivencia RPG mejorada, jefes 3D exclusivos,
+          economía propia impulsada por KilluCoins, eventos en vivo y un lanzador oficial que instala los mods del servidor.
+        </p>
+        <section>
+          <h2>Conectarse al Servidor</h2>
+          <p>Dirección IP de conexión: <strong>mc.crystaltidessmp.net</strong></p>
+          <p>Versión admitida: Minecraft Java Edition 1.21+ con los mods del servidor</p>
+        </section>
+        <nav aria-label="Navegación de recursos">
+          <ul>
+            <li><a href="/launcher">Launcher oficial para Windows</a></li>
+            <li><a href="/wiki">Wiki oficial y bestiario 3D</a></li>
+            <li><a href="/vote">Votar por el servidor</a></li>
+            <li><a href="/rules">Reglas y normativas del servidor</a></li>
+            <li><a href="/forum">Foro y discusiones de la comunidad</a></li>
+            <li><a href="/status">Estado del servidor en tiempo real</a></li>
+            <li><a href="/news">Noticias y notas de versión</a></li>
+            <li><a href="/policies/privacy" rel="privacy-policy">Política de Privacidad</a></li>
+            <li><a href="/policies/tos" rel="terms-of-service">Términos de Servicio</a></li>
+          </ul>
+        </nav>
+        <p>Sin cookies publicitarias ni rastreo (RGPD / Ley 19.628).</p>
+      </header>
+
+      <noscript>
+        <div style="background-color: #06070b; color: #89d9d1; padding: 2rem; text-align: center; font-family: system-ui, sans-serif;">
+          <h2>CrystalTides SMP — Servidor de Minecraft Java Edition 1.21+</h2>
+          <p>Para explorar todas las animaciones y funcionalidades interactivas de nuestra plataforma web, activa JavaScript.</p>
+          <p><strong>IP Oficial de Minecraft:</strong> <code>mc.crystaltidessmp.net</code> (Java 1.21+)</p>
+        </div>
+      </noscript>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

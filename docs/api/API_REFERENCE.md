@@ -38,6 +38,7 @@ http://localhost:3001/api/docs
 ```
 
 The Swagger UI provides:
+
 - ✅ Complete endpoint reference
 - ✅ Request/response schemas
 - ✅ Try-it-out functionality
@@ -45,11 +46,33 @@ The Swagger UI provides:
 
 ### OpenAPI Spec
 
-Download the OpenAPI 3.0 specification:
+The OpenAPI 3.1 document is committed as [`openapi.json`](./openapi.json). It is generated
+from `apps/web-server/config/apiOperations.ts` and the route comments:
 
+```bash
+pnpm --filter @crystaltides/server run openapi:generate
 ```
-http://localhost:3001/api/docs/swagger.json
-```
+
+Operations marked `x-verified-contract` are checked against real responses in the server
+tests. If this page and `openapi.json` disagree about one of them, `openapi.json` is right.
+
+| Operation                       | Access                          |
+| ------------------------------- | ------------------------------- |
+| `POST /api/auth/2fa/verify`     | Own session                     |
+| `GET /api/admin/access`         | `panel.access`, second factor   |
+| `GET /api/users`                | `users.read`, second factor     |
+| `PATCH /api/users/:id/role`     | `roles.assign`, second factor   |
+| `GET /api/roadmap/config`       | Public                          |
+| `GET /api/roadmap/streak`       | Own session                     |
+| `POST /api/roadmap/claim`       | Own session                     |
+| `PUT /api/roadmap/admin/config` | `rewards.manage`, second factor |
+| `PUT /api/settings/:key`        | `settings.write`, second factor |
+| `POST /api/admin/upload-mod`    | `settings.write`, second factor |
+
+Which role holds each permission, and the policy of every other route, is in
+[ACCESS_POLICY.md](./ACCESS_POLICY.md). Where the second factor is required, send the session
+and also the `admin_2fa_token` cookie that `POST /api/auth/2fa/verify` sets, or the
+`x-admin-token` header.
 
 ---
 
@@ -60,6 +83,7 @@ http://localhost:3001/api/docs/swagger.json
 Register a new user account.
 
 **Request Body**:
+
 ```json
 {
   "email": "user@example.com",
@@ -69,6 +93,7 @@ Register a new user account.
 ```
 
 **Response** (201 Created):
+
 ```json
 {
   "user": {
@@ -85,6 +110,7 @@ Register a new user account.
 Authenticate and receive JWT token.
 
 **Request Body**:
+
 ```json
 {
   "email": "user@example.com",
@@ -93,6 +119,7 @@ Authenticate and receive JWT token.
 ```
 
 **Response** (200 OK):
+
 ```json
 {
   "user": {
@@ -110,6 +137,7 @@ Authenticate and receive JWT token.
 Authenticate via Discord OAuth.
 
 **Request Body**:
+
 ```json
 {
   "code": "discord-oauth-code"
@@ -125,6 +153,7 @@ Authenticate via Discord OAuth.
 Get public user profile.
 
 **Response** (200 OK):
+
 ```json
 {
   "id": "uuid",
@@ -141,11 +170,13 @@ Get public user profile.
 Get authenticated user's profile (requires auth).
 
 **Headers**:
+
 ```
 Authorization: Bearer <token>
 ```
 
 **Response** (200 OK):
+
 ```json
 {
   "id": "uuid",
@@ -162,6 +193,7 @@ Authorization: Bearer <token>
 Update authenticated user's profile.
 
 **Request Body**:
+
 ```json
 {
   "username": "NewUsername",
@@ -178,11 +210,13 @@ Update authenticated user's profile.
 Get published news articles.
 
 **Query Parameters**:
+
 - `category` (optional): Filter by category
 - `limit` (optional): Number of results (default: 10)
 - `offset` (optional): Pagination offset
 
 **Response** (200 OK):
+
 ```json
 {
   "news": [
@@ -211,11 +245,13 @@ Get single news article.
 Create news article (admin only).
 
 **Headers**:
+
 ```
 Authorization: Bearer <admin-token>
 ```
 
 **Request Body**:
+
 ```json
 {
   "title": "New Event Announced",
@@ -233,12 +269,19 @@ Authorization: Bearer <admin-token>
 
 Perform a gacha roll (requires auth + linked Minecraft account).
 
+Send a client-generated UUID as `requestId` in the JSON body. Reuse it with
+the same parameters when retrying a roll. A committed roll returns its stored
+result without a second charge or queue entry. Reusing the UUID for different
+parameters under the same authenticated account returns `409`.
+
 **Headers**:
+
 ```
 Authorization: Bearer <token>
 ```
 
 **Response** (200 OK):
+
 ```json
 {
   "result": {
@@ -251,6 +294,7 @@ Authorization: Bearer <token>
 ```
 
 **Error** (400 Bad Request):
+
 ```json
 {
   "error": "Insufficient balance"
@@ -262,6 +306,7 @@ Authorization: Bearer <token>
 Get user's gacha roll history.
 
 **Response** (200 OK):
+
 ```json
 {
   "history": [
@@ -284,6 +329,7 @@ Get user's gacha roll history.
 Get Minecraft player statistics.
 
 **Response** (200 OK):
+
 ```json
 {
   "username": "PlayerName",
@@ -295,6 +341,9 @@ Get Minecraft player statistics.
   "last_seen": "2026-01-10T00:00:00Z"
 }
 ```
+
+`blocks_mined` y `blocks_placed` son `null` cuando nadie los mide. Salen de `linked_accounts`, que
+rellena CrystalCore solo para cuentas vinculadas. El plugin aún no guarda los bloques colocados.
 
 ---
 
@@ -309,6 +358,7 @@ Get user's support tickets (requires auth).
 Create a new support ticket.
 
 **Request Body**:
+
 ```json
 {
   "title": "Bug Report",
@@ -334,6 +384,7 @@ Update ticket (staff only).
 Request a link code to connect Minecraft account.
 
 **Response** (200 OK):
+
 ```json
 {
   "code": "ABC123",
@@ -346,6 +397,7 @@ Request a link code to connect Minecraft account.
 Verify and complete account linking.
 
 **Request Body**:
+
 ```json
 {
   "code": "ABC123"
@@ -356,15 +408,17 @@ Verify and complete account linking.
 
 ## ⚙️ Admin Endpoints
 
-### GET `/api/admin/users`
+### GET `/api/users`
 
-List all users (admin only).
+List all users (`users.read`, requires the second factor). Filter by name or email with `?search=`.
 
-### PATCH `/api/admin/users/:id/role`
+### PATCH `/api/users/:id/role`
 
-Update user role.
+Update user role (`roles.assign`, requires the second factor). Answers with the new role, not
+with the account. Nobody can change their own role.
 
 **Request Body**:
+
 ```json
 {
   "role": "moderator"
@@ -376,6 +430,7 @@ Update user role.
 Queue a Minecraft command for execution.
 
 **Request Body**:
+
 ```json
 {
   "command": "give PlayerName diamond 64"
@@ -389,11 +444,11 @@ Queue a Minecraft command for execution.
 ### Connection
 
 ```javascript
-const ws = new WebSocket('ws://localhost:3001')
+const ws = new WebSocket('ws://localhost:3001');
 
 ws.onopen = () => {
-  console.log('Connected to CrystalTides WebSocket')
-}
+  console.log('Connected to CrystalTides WebSocket');
+};
 ```
 
 ### Events
@@ -429,7 +484,7 @@ ws.onopen = () => {
 
 ```javascript
 // Heartbeat
-ws.send('ping')
+ws.send('ping');
 // Response: 'pong'
 ```
 
@@ -441,33 +496,39 @@ ws.send('ping')
 
 ```json
 {
-  "error": "Error message",
-  "code": "ERROR_CODE",
-  "details": {}
+  "success": false,
+  "error": { "code": "ERROR_CODE", "message": "Error message" },
+  "meta": { "requestId": "uuid" }
 }
 ```
 
+Every response carries the same id in the `X-Request-Id` header, and the server logs it with
+each 5xx error. The role check, request validation, settings and mod uploads still answer with
+older shapes (`{ "error": "text" }` or `{ "message": "text" }`); `openapi.json` lists which.
+
 ### Common Error Codes
 
-| Code | Status | Description |
-|------|--------|-------------|
-| `UNAUTHORIZED` | 401 | Missing or invalid authentication |
-| `FORBIDDEN` | 403 | Insufficient permissions |
-| `NOT_FOUND` | 404 | Resource not found |
-| `VALIDATION_ERROR` | 400 | Invalid request data |
-| `RATE_LIMIT` | 429 | Too many requests |
-| `SERVER_ERROR` | 500 | Internal server error |
+| Code               | Status | Description                       |
+| ------------------ | ------ | --------------------------------- |
+| `UNAUTHORIZED`     | 401    | Missing or invalid authentication |
+| `FORBIDDEN`        | 403    | Insufficient permissions          |
+| `NOT_FOUND`        | 404    | Resource not found                |
+| `VALIDATION_ERROR` | 400    | Invalid request data              |
+| `RATE_LIMIT`       | 429    | Too many requests                 |
+| `SERVER_ERROR`     | 500    | Internal server error             |
 
 ---
 
 ## 🔒 Rate Limiting
 
 **Default Limits**:
+
 - **Authentication**: 5 requests/minute per IP
 - **API Endpoints**: 100 requests/minute per user
 - **Gacha Rolls**: 10 requests/minute per user
 
 **Headers**:
+
 ```
 X-RateLimit-Limit: 100
 X-RateLimit-Remaining: 95
@@ -481,11 +542,13 @@ X-RateLimit-Reset: 1704931200
 For endpoints that return lists:
 
 **Query Parameters**:
+
 ```
 ?limit=20&offset=0
 ```
 
 **Response**:
+
 ```json
 {
   "data": [...],
@@ -522,7 +585,7 @@ curl http://localhost:3001/api/users/me \
 
 ### Using Postman
 
-1. Import the OpenAPI spec from `/api/docs/swagger.json`
+1. Import the OpenAPI spec from `docs/api/openapi.json`
 2. Set up environment variables for `base_url` and `token`
 3. Use the pre-configured requests
 
@@ -531,9 +594,7 @@ curl http://localhost:3001/api/users/me \
 ## 📚 Related Documentation
 
 - [[Supabase Integration](../architecture/SUPABASE_INTEGRATION.md)] - Database and auth
-- [[Web Server](../components/WEB_SERVER.md)] - Backend implementation
-- [[WebSocket Events](./WEBSOCKET_EVENTS.md)] - Real-time communication
-- [[Authentication](./AUTHENTICATION.md)] - Auth flows
+- [[Web Server](../../apps/web-server/README.md)] - Backend implementation
 
 ---
 

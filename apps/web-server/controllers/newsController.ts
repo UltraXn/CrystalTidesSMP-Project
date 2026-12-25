@@ -1,484 +1,803 @@
 import supabase from '../services/supabaseService.js';
 import * as logService from '../services/logService.js';
+import * as minecraftService from '../services/minecraftService.js';
 import { translateText } from '../services/translationService.js';
-import { isAdmin as checkIsAdmin } from '../utils/roleUtils.js';
 
 import { Request, Response } from 'express';
 import { WebhookClient, EmbedBuilder } from 'discord.js';
 import { ensureString } from '../utils/typeUtils.js';
+import { sendAccessDenied } from '../middleware/authMiddleware.js';
+import { notifyIndexNow } from '../services/indexNowService.js';
+import { auditOperation } from '../services/auditService.js';
+import { authorize, missingFactor } from '../services/authorizationService.js';
 
-// Canal de anuncios de Discord
-const NEWS_WEBHOOK_URL = process.env.DISCORD_NEWS_WEBHOOK_URL || process.env.DISCORD_WEBHOOK_URL;
+const NEWS_WEBHOOK_URL = process.env.DISCORD_NEWS_WEBHOOK_URL ?? process.env.DISCORD_WEBHOOK_URL;
+
+const ERRORS = {
+  UNAUTH: 'Usuario no autenticado',
+  NEWS_NOT_FOUND: 'Noticia no encontrada',
+  COMMENT_NOT_FOUND: 'Comentario no encontrado',
+} as const;
+
+const CONSTANTS = {
+  ADMIN: 'Admin',
+  WEB: 'web',
+} as const;
 
 interface NewsWebhookProps {
-    title: string;
-    category: string;
-    content: string;
-    image?: string;
-    slug: string;
+  title: string;
+  category: string;
+  content: string;
+  image?: string;
+  slug: string;
 }
 
-const sendNewsWebhook = async (news: NewsWebhookProps) => {
-    if (!NEWS_WEBHOOK_URL) {
-        console.warn('DISCORD_NEWS_WEBHOOK_URL (or fallback) not configured, skipping announcement.');
-        return;
-    }
-
-    try {
-        const webhookClient = new WebhookClient({ url: NEWS_WEBHOOK_URL });
-        
-        // Truncate content for description if too long
-        // Max description length is 4096, but we keep it shorter for readability
-        let description = news.content.length > 200 
-            ? news.content.substring(0, 197) + '...' 
-            : news.content;
-
-        // Add Role Tag inside the embed as requested
-        const roleToTag = '1272263167090626712'; // Role requested by user
-        description += `\n\n<@&${roleToTag}>`;
-
-        const embed = new EmbedBuilder()
-            .setTitle(`📢 ${news.title}`)
-            .setURL(`https://crystaltidessmp.net/news/${news.slug}`) 
-            .setColor(0x00aabb) // Aqua/Cyan color for CrystalTides
-            .setDescription(description)
-            .addFields({ name: 'Categoría', value: news.category, inline: true })
-            .setTimestamp()
-            .setFooter({ text: 'CrystalTides News' });
-
-        // Ensure image URL is absolute
-        if (news.image) {
-            let imageUrl = news.image;
-            if (!imageUrl.startsWith('http')) {
-                // Assuming images are hosted on the main domain
-                imageUrl = `https://crystaltidessmp.net${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
-            }
-            embed.setImage(imageUrl);
-        }
-
-        await webhookClient.send({
-            // Content left empty or with a non-ping text if they strictly want it inside embed. 
-            // However, usually users want the ping. Mentions in embeds DO NOT ping.
-            // But the user asked "por favor dentro del embed". 
-            // To ensure functionality (ping) + request (inside embed), we often do both or just content.
-            // Given the strict phrasing "dentro del embed", I will put it there. 
-            // Any "content" ping is removed to follow the "visual" instruction, 
-            // BUT this means it won't trigger a push notification for the role.
-            // I'll add a subtle ping in content just in case, but rely on the embed for the "tag".
-            // actually, let's keep the content clean if requested "inside".
-            content: `Nuevo anuncio publicado!`, 
-            embeds: [embed],
-        });
-    } catch (error) {
-        console.error('Error sending news webhook:', error);
-    }
+// Helper: Handle errors uniformly without leaking internal DB errors
+const handleControllerError = (res: Response, error: unknown) => {
+  console.error('[NewsController] Internal error:', error);
+  res.status(500).json({ error: 'Internal server error' });
 };
 
-// Helper function for slug generation
+// Helper: Resolve ID or Slug to news ID
+const resolveNewsId = async (idOrSlug: string): Promise<string | null> => {
+  if (/^\d+$/.test(idOrSlug)) return idOrSlug;
+  const { data, error } = await supabase.from('news').select('id').eq('slug', idOrSlug).single();
+  if (error || !data) return null;
+  return String(data.id);
+};
+
+const TAG_COLORS: Record<string, string> = {
+  EVENT: '#F59E0B',
+  CHANGELOG: '#10B981',
+};
+const DEFAULT_TAG_COLOR = '#2DD4BF';
+
+const resolveTag = (tagLabel: unknown, category: string): string => {
+  if (tagLabel) return String(tagLabel);
+  if (category === 'CHANGELOG') return 'CHANGELOG';
+  return category || 'NOTICIA';
+};
+
+const resolveTagColor = (tagColor: unknown, category: string): string => {
+  if (tagColor) return String(tagColor);
+  return TAG_COLORS[category] || DEFAULT_TAG_COLOR;
+};
+
+const resolveSummary = (summary: unknown, content: unknown): string => {
+  if (summary) return String(summary);
+  if (typeof content === 'string') return content.substring(0, 140) + '...';
+  return '';
+};
+
+const resolveImageUrl = (bannerUrl: unknown, imageUrl: unknown): string | null => {
+  if (bannerUrl) return String(bannerUrl);
+  if (imageUrl) return String(imageUrl);
+  return null;
+};
+
+// Helper: Format News Feed Item
+const formatNewsFeedItem = (n: Record<string, unknown>) => {
+  const category = String(n.category || 'ANNOUNCEMENT');
+
+  return {
+    id: String(n.id),
+    title: String(n.title || ''),
+    slug: String(n.slug || n.id),
+    category,
+    tag: resolveTag(n.tag_label, category),
+    tagColor: resolveTagColor(n.tag_color, category),
+    summary: resolveSummary(n.summary, n.content),
+    imageUrl: resolveImageUrl(n.banner_image_url, n.image_url),
+    actionLabel: String(n.action_label || 'LEER MÁS'),
+    actionUrl: String(n.action_url || `https://crystaltidessmp.net/news/${n.slug || n.id}`),
+    publishedAt: String(n.created_at || new Date().toISOString()),
+  };
+};
+
 const slugify = (text: string) => {
-    return text
-        .toString()
-        .toLowerCase()
-        .normalize('NFD') // Normalize special chars (e.g. á -> a)
-        .replace(/[\u0300-\u036f]/g, '') // Remove diacritics
-        .replace(/[^a-z0-9\s-]/g, '') // Remove invalid chars
-        .trim()
-        .replace(/\s+/g, '-') // Replace spaces with -
-        .replace(/-+/g, '-'); // Replace multiple - with single -
+  return text
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
+};
+
+const sendNewsWebhook = async (news: NewsWebhookProps) => {
+  if (!NEWS_WEBHOOK_URL) {
+    console.warn('DISCORD_NEWS_WEBHOOK_URL (or fallback) not configured, skipping announcement.');
+    return;
+  }
+
+  try {
+    const webhookClient = new WebhookClient({ url: NEWS_WEBHOOK_URL });
+
+    let description =
+      news.content.length > 200 ? news.content.substring(0, 197) + '...' : news.content;
+
+    const roleToTag = '1272263167090626712';
+    description += `\n\n<@&${roleToTag}>`;
+
+    const embed = new EmbedBuilder()
+      .setTitle(`📢 ${news.title}`)
+      .setURL(`https://crystaltidessmp.net/news/${news.slug}`)
+      .setColor(0x00aabb)
+      .setDescription(description)
+      .addFields({ name: 'Categoría', value: news.category, inline: true })
+      .setTimestamp()
+      .setFooter({ text: 'CrystalTides News' });
+
+    if (news.image) {
+      let imageUrl = news.image;
+      if (!imageUrl.startsWith('http')) {
+        imageUrl = `https://crystaltidessmp.net${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`;
+      }
+      embed.setImage(imageUrl);
+    }
+
+    await webhookClient.send({
+      content: `Nuevo anuncio publicado!`,
+      embeds: [embed],
+    });
+  } catch (error) {
+    console.error('Error sending news webhook:', error);
+  }
 };
 
 export const getAllNews = async (req: Request, res: Response) => {
-    try {
-        const { data, error } = await supabase
-            .from('news')
-            .select('*, comments(count)')
-            .order('created_at', { ascending: false });
+  try {
+    const { data, error } = await supabase
+      .from('news')
+      .select('*, comments(count)')
+      .order('created_at', { ascending: false });
 
-        if (error) throw error;
+    if (error) throw error;
 
-        // Type the mapped item explicitly to avoid 'any'
-        interface NewsItem {
-            comments?: { count: number }[];
-            [key: string]: unknown;
-        }
-
-        const newsWithCounts = data.map((n: NewsItem) => ({
-            ...n,
-            replies: n.comments && n.comments[0] ? n.comments[0].count : 0,
-            comments: undefined
-        }));
-
-        res.status(200).json(newsWithCounts);
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
+    interface NewsItem {
+      status?: string | null;
+      comments?: { count: number }[];
+      [key: string]: unknown;
     }
+
+    const hasDrafts = (data as NewsItem[]).some((n) => n.status && n.status !== 'Published');
+    const canManageNews = hasDrafts ? (await authorize(req, 'news.manage')).granted : false;
+
+    const visibleNews = (data as NewsItem[]).filter(
+      (n) => !n.status || n.status === 'Published' || canManageNews,
+    );
+
+    const newsWithCounts = visibleNews.map((n: NewsItem) => ({
+      ...n,
+      replies: n.comments?.[0]?.count ?? 0,
+      comments: undefined,
+    }));
+
+    res.status(200).json(newsWithCounts);
+  } catch (error) {
+    handleControllerError(res, error);
+  }
 };
 
 export const getNewsById = async (req: Request, res: Response) => {
-    try {
-        const id = ensureString(req.params.id);
-        const isNumeric = /^\d+$/.test(id);
+  try {
+    const id = ensureString(req.params.id);
+    const isNumeric = /^\d+$/.test(id);
 
-        let query = supabase.from('news').select('*');
-        
-        if (isNumeric) {
-            query = query.eq('id', id);
-        } else {
-            query = query.eq('slug', id);
-        }
+    let query = supabase.from('news').select('*');
+    if (isNumeric) query = query.eq('id', id);
+    else query = query.eq('slug', id);
 
-        const { data: newsItem, error: fetchError } = await query.single();
+    const { data: newsItem, error: fetchError } = await query.maybeSingle();
 
-        if (fetchError) throw fetchError;
-        if (!newsItem) return res.status(404).json({ error: "Noticia no encontrada" });
+    if (fetchError) throw fetchError;
+    if (!newsItem) return res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });
 
-        // 2. Incrementar visitas (si existe la columna views)
-        const newViews = (newsItem.views || 0) + 1;
-
-        await supabase
-            .from('news')
-            .update({ views: newViews })
-            .eq('id', newsItem.id); // Always update by ID once found
-
-        // Fetch Author Fresh Data (Sync with Forum logic)
-        const { data: profile } = await supabase
-            .from('profiles')
-            .select('username, full_name, avatar_url, role, status_message, avatar_preference, community_pref, minecraft_uuid, minecraft_nick, social_discord, social_avatar_url')
-            .eq('id', newsItem.author_id)
-            .maybeSingle();
-
-        // Retornamos el item con las vistas actualizadas (optimista)
-        res.status(200).json({ ...newsItem, views: newViews, author_data_fresh: profile });
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
+    if (newsItem.status && newsItem.status !== 'Published') {
+      const canManageNews = (await authorize(req, 'news.manage')).granted;
+      if (!canManageNews) return res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });
     }
+
+    const newViews = (newsItem.views || 0) + 1;
+
+    await supabase.from('news').update({ views: newViews }).eq('id', newsItem.id);
+
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select(
+        'username, full_name, avatar_url, role, status_message, avatar_preference, community_pref, minecraft_uuid, minecraft_nick, social_discord, social_avatar_url',
+      )
+      .eq('id', newsItem.author_id)
+      .maybeSingle();
+
+    res.status(200).json({ ...newsItem, views: newViews, author_data_fresh: profile });
+  } catch (error) {
+    handleControllerError(res, error);
+  }
 };
 
 export const getCommentsByNewsId = async (req: Request, res: Response) => {
-    try {
-        const id = ensureString(req.params.id);
-        let newsId = id;
+  try {
+    const id = ensureString(req.params.id);
+    const newsId = await resolveNewsId(id);
+    if (!newsId) return res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });
 
-        // Si el ID no es numérico, asumimos que es un slug y buscamos el ID real
-        if (!/^\d+$/.test(id)) {
-            const { data: news, error: newsError } = await supabase
-                .from('news')
-                .select('id')
-                .eq('slug', id)
-                .single();
-            
-            if (newsError || !news) {
-                return res.status(404).json({ error: "Noticia no encontrada" });
-            }
-            newsId = news.id;
-        }
+    const { data, error } = await supabase
+      .from('comments')
+      .select('*, profiles!comments_user_id_fkey(*)')
+      .eq('news_id', newsId)
+      .order('created_at', { ascending: true });
 
-        const { data, error } = await supabase
-            .from('comments')
-            .select('*, profiles!comments_user_id_fkey(*)')
-            .eq('news_id', newsId)
-            .order('created_at', { ascending: true });
+    if (error) throw error;
 
-        if (error) throw error;
-
-        // Map join result to match forum structure
-        interface JoinedComment {
-            profiles?: unknown;
-            [key: string]: unknown;
-        }
-
-        const mappedComments = (data as JoinedComment[]).map(c => ({
-             ...c,
-             author_data_fresh: Array.isArray(c.profiles) ? c.profiles[0] : (c.profiles || null),
-             profiles: undefined
-        }));
-
-        res.status(200).json(mappedComments);
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
+    interface JoinedComment {
+      profiles?: unknown;
+      [key: string]: unknown;
     }
+
+    const mappedComments = (data as JoinedComment[]).map((c) => ({
+      ...c,
+      author_data_fresh: Array.isArray(c.profiles) ? c.profiles[0] : c.profiles || null,
+      profiles: undefined,
+    }));
+
+    res.status(200).json(mappedComments);
+  } catch (error) {
+    handleControllerError(res, error);
+  }
 };
 
 export const createComment = async (req: Request, res: Response) => {
-    try {
-        const id = ensureString(req.params.id); // news_id o slug
-        // Don't trust body for user info
-        const { content } = req.body;
-        const user = req.user;
+  try {
+    const id = ensureString(req.params.id);
+    const { content } = req.body;
+    const user = req.user;
 
-        if (!user) {
-            return res.status(401).json({ error: "Usuario no autenticado" });
-        }
+    if (!user) return res.status(401).json({ error: ERRORS.UNAUTH });
 
-        let newsId = id;
+    const newsId = await resolveNewsId(id);
+    if (!newsId) return res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });
 
-        // Resolver slug a ID si es necesario
-        if (!/^\d+$/.test(id)) {
-            const { data: news, error: newsError } = await supabase
-                .from('news')
-                .select('id')
-                .eq('slug', id)
-                .single();
-            
-            if (newsError || !news) {
-                console.error(`Error resolving slug '${id}' to ID:`, newsError);
-                return res.status(404).json({ error: "Noticia no encontrada" });
-            }
-            newsId = news.id;
-        }
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('username, role, avatar_url')
+      .eq('id', user.id)
+      .single();
 
-        // Fetch latest user metadata to get correct avatar and role
-        // Ideally this should come from a 'profiles' table join, but for now we query auth/profiles
-        const { data: profile } = await supabase
-            .from('profiles')
-            .select('username, role, avatar_url')
-            .eq('id', user.id)
-            .single();
+    const {
+      data: { user: authUser },
+    } = await supabase.auth.admin.getUserById(user.id);
 
-        // Fallback to auth metadata if profile fails or is incomplete
-        const { data: { user: authUser } } = await supabase.auth.admin.getUserById(user.id);
-        
-        // Hybrid Priority Resolution based on User Feedback
-        // 1. Username: Profile (UltraXn) > Metadata (Discord Name)
-        const finalUsername = profile?.username || authUser?.user_metadata?.username || user.username;
-        
-        // 2. Role: Metadata (Source of Truth for Permissions) > Profile
-        const finalRole = authUser?.user_metadata?.role || profile?.role || 'user';
-        
-        // 3. Avatar: Metadata (Social PFP) > Profile (Minecraft Skin)
-        const finalAvatar = authUser?.user_metadata?.avatar_url || profile?.avatar_url || null;
+    const finalUsername = profile?.username || authUser?.user_metadata?.username || user.username;
+    // Role badge only from profiles: user_metadata.role is editable by the commenter.
+    const finalRole = profile?.role || user.role || 'user';
+    const finalAvatar = authUser?.user_metadata?.avatar_url || profile?.avatar_url || null;
 
-        const { data, error } = await supabase
-            .from('comments')
-            .insert([{
-                news_id: newsId,
-                user_id: user.id,
-                user_name: finalUsername,
-                user_avatar: finalAvatar,
-                content,
-                user_role: finalRole
-            }])
-            .select();
+    const { data, error } = await supabase
+      .from('comments')
+      .insert([
+        {
+          news_id: newsId,
+          user_id: user.id,
+          user_name: finalUsername,
+          user_avatar: finalAvatar,
+          content,
+          user_role: finalRole,
+        },
+      ])
+      .select();
 
-        if (error) throw error;
-        res.status(201).json(data[0]);
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
-    }
+    if (error) throw error;
+    res.status(201).json(data[0]);
+  } catch (error) {
+    handleControllerError(res, error);
+  }
 };
 
 export const updateComment = async (req: Request, res: Response) => {
-    try {
-        const id = ensureString(req.params.id); // comment id
-        const { content } = req.body;
-        const user = req.user;
+  try {
+    const id = ensureString(req.params.id);
+    const { content } = req.body;
+    const user = req.user;
 
-        if (!user) return res.status(401).json({ error: "Usuario no autenticado" });
+    if (!user) return res.status(401).json({ error: ERRORS.UNAUTH });
 
-        // 1. Verify existence and ownership
-        const { data: comment, error: fetchError } = await supabase
-            .from('comments')
-            .select('user_name')
-            .eq('id', id)
-            .single();
+    const { data: comment, error: fetchError } = await supabase
+      .from('comments')
+      .select('user_id')
+      .eq('id', id)
+      .single();
 
-        if (fetchError || !comment) return res.status(404).json({ error: "Comentario no encontrado" });
+    if (fetchError || !comment) return res.status(404).json({ error: ERRORS.COMMENT_NOT_FOUND });
+    if (comment.user_id !== user.id)
+      return res.status(403).json({ error: 'No tienes permiso para editar este comentario' });
 
-        // Fallback ownership check using username (since user_id is missing in this table)
-        if (comment.user_name !== user.username) {
-             return res.status(403).json({ error: "No tienes permiso para editar este comentario" });
-        }
+    const { error } = await supabase.from('comments').update({ content }).eq('id', id);
 
-        // 2. Update
-        const { error } = await supabase
-            .from('comments')
-            .update({ content })
-            .eq('id', id);
-
-        if (error) throw error;
-        res.status(200).json({ message: "Comentario actualizado" });
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
-    }
+    if (error) throw error;
+    res.status(200).json({ message: 'Comentario actualizado' });
+  } catch (error) {
+    handleControllerError(res, error);
+  }
 };
 
 export const deleteComment = async (req: Request, res: Response) => {
-    try {
-        const id = ensureString(req.params.id); // comment id
-        const user = req.user;
-        console.log(`[deleteComment] Attempting to delete comment ID: ${id} by User: ${user?.username} (${user?.id})`);
+  try {
+    const id = ensureString(req.params.id);
+    const user = req.user;
 
-        if (!user) return res.status(401).json({ error: "Usuario no autenticado" });
+    if (!user) return res.status(401).json({ error: ERRORS.UNAUTH });
 
-        // 1. Verify existence
-        const { data: comment, error: fetchError } = await supabase
-            .from('comments')
-            .select('user_name')
-            .eq('id', id)
-            .single();
+    const { data: comment, error: fetchError } = await supabase
+      .from('comments')
+      .select('user_id')
+      .eq('id', id)
+      .single();
 
-        if (fetchError) console.error(`[deleteComment] DB Error fetching comment:`, fetchError);
-        if (!comment) console.error(`[deleteComment] Comment not found in DB`);
+    if (fetchError || !comment) return res.status(404).json({ error: ERRORS.COMMENT_NOT_FOUND });
 
-        if (fetchError || !comment) return res.status(404).json({ error: "Comentario no encontrado" });
-
-        // 2. Check Permissions (Owner OR Admin)
-        const isAdmin = checkIsAdmin(user.role);
-        
-        // Ownership check via username
-        if (comment.user_name !== user.username && !isAdmin) {
-            return res.status(403).json({ error: "No tienes permiso para eliminar este comentario" });
-        }
-
-        // 3. Delete
-        const { error } = await supabase
-            .from('comments')
-            .delete()
-            .eq('id', id);
-
-        if (error) throw error;
-        res.status(200).json({ message: "Comentario eliminado" });
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
+    if (comment.user_id !== user.id) {
+      const moderation = await authorize(req, 'moderation.manage');
+      if (!moderation.granted) {
+        const code = missingFactor(moderation);
+        return code
+          ? sendAccessDenied(res, code)
+          : res.status(403).json({ error: 'No tienes permiso para eliminar este comentario' });
+      }
+      auditOperation(req, res, moderation.permission);
     }
+
+    const { error } = await supabase.from('comments').delete().eq('id', id);
+
+    if (error) throw error;
+    res.status(200).json({ message: 'Comentario eliminado' });
+  } catch (error) {
+    handleControllerError(res, error);
+  }
 };
 
 export const createNews = async (req: Request, res: Response) => {
-    try {
-        const { title, category, content, image, status, author_id, username, title_en, content_en } = req.body;
+  try {
+    const { title, category, content, image, status, title_en, content_en } = req.body;
+    const authorId = req.user?.id ?? null;
 
-        // Auto Translation if not provided
-        const finalTitleEn = title_en || await translateText(title, 'en');
-        const finalContentEn = content_en || await translateText(content, 'en');
-        
-        // Generate Slug
-        const slug = slugify(title);
+    const finalTitleEn = title_en || (await translateText(title, 'en'));
+    const finalContentEn = content_en || (await translateText(content, 'en'));
+    const slug = slugify(title);
 
-        const { data, error } = await supabase
-            .from('news')
-            .insert([{ 
-                title, 
-                category, 
-                content, 
-                image, 
-                status, 
-                author_id,
-                title_en: finalTitleEn, 
-                content_en: finalContentEn,
-                slug: slug
-            }])
-            .select();
+    const { data, error } = await supabase
+      .from('news')
+      .insert([
+        {
+          title,
+          category,
+          content,
+          image,
+          status,
+          author_id: authorId,
+          title_en: finalTitleEn,
+          content_en: finalContentEn,
+          slug,
+        },
+      ])
+      .select();
 
-        if (error) throw error;
+    if (error) throw error;
 
-        // Log action
-        logService.createLog({
-            user_id: author_id,
-            username: username || 'Admin', 
-            action: 'CREATE_NEWS',
-            details: `Created news: ${title}`,
-            source: 'web'
-        }).catch(console.error);
+    logService
+      .createLog({
+        user_id: req.user?.id,
+        username: req.user?.username,
+        action: 'CREATE_NEWS',
+        details: `Created news: ${title}`,
+        source: CONSTANTS.WEB,
+      })
+      .catch(console.error);
 
-        // Notify Discord
-        if (status === 'Published') {
-            sendNewsWebhook({
-                title,
-                category,
-                content, // Pass content for description
-                image,
-                slug // Pass slug for URL
-            }).catch(console.error);
-        }
-
-        res.status(201).json(data[0]);
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
+    if (status === 'Published') {
+      sendNewsWebhook({ title, category, content, image, slug }).catch(console.error);
+      void notifyIndexNow(`/news/${slug}`, '/news');
     }
+
+    res.status(201).json(data[0]);
+  } catch (error) {
+    handleControllerError(res, error);
+  }
 };
 
 export const updateNews = async (req: Request, res: Response) => {
-    try {
-        const id = ensureString(req.params.id);
-        console.log(`[UPDATE NEWS] ID: ${id}, Body:`, JSON.stringify(req.body));
-        const { title, category, content, image, status, username, user_id, title_en, content_en } = req.body;
+  try {
+    const id = ensureString(req.params.id);
+    const { title, category, content, image, status, title_en, content_en } = req.body;
 
-        // If title changed, update slug
-        let slug = undefined;
-        if (title) {
-            slug = slugify(title);
-        }
-
-        interface NewsUpdates {
-            title?: string;
-            category?: string;
-            content?: string;
-            image?: string;
-            status?: string;
-            title_en?: string;
-            content_en?: string;
-            slug?: string;
-        }
-
-        const updates: NewsUpdates = { title, category, content, image, status, title_en, content_en };
-        if (slug) updates.slug = slug;
-
-        const { data, error } = await supabase
-            .from('news')
-            .update(updates)
-            .eq('id', id)
-            .select();
-
-        if (error) throw error;
-
-        // Log action
-        logService.createLog({
-            user_id: user_id || null,
-            username: username || 'Admin',
-            action: 'UPDATE_NEWS',
-            details: `Updated news #${id}: ${title} (${status})`,
-            source: 'web'
-        }).catch(console.error);
-
-        res.status(200).json(data[0]);
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
+    interface NewsUpdates {
+      title?: string;
+      category?: string;
+      content?: string;
+      image?: string;
+      status?: string;
+      title_en?: string;
+      content_en?: string;
+      slug?: string;
     }
+
+    const updates: NewsUpdates = { title, category, content, image, status, title_en, content_en };
+    if (title) updates.slug = slugify(title);
+
+    const { data, error } = await supabase.from('news').update(updates).eq('id', id).select();
+
+    if (error) throw error;
+
+    logService
+      .createLog({
+        user_id: req.user?.id,
+        username: req.user?.username,
+        action: 'UPDATE_NEWS',
+        details: `Updated news #${id}: ${title} (${status})`,
+        source: CONSTANTS.WEB,
+      })
+      .catch(console.error);
+
+    if (data[0]?.status === 'Published') {
+      void notifyIndexNow(`/news/${data[0].slug || data[0].id}`, '/news');
+    }
+
+    res.status(200).json(data[0]);
+  } catch (error) {
+    handleControllerError(res, error);
+  }
 };
 
 export const deleteNews = async (req: Request, res: Response) => {
-    try {
-        const id = ensureString(req.params.id);
-        const userId = ensureString(req.query.userId);
-        const username = ensureString(req.query.username);
+  try {
+    const id = ensureString(req.params.id);
+    const user = req.user;
 
-        const { error } = await supabase
-            .from('news')
-            .delete()
-            .eq('id', id);
+    if (!user) return res.status(401).json({ error: ERRORS.UNAUTH });
 
-        if (error) throw error;
+    const { error } = await supabase.from('news').delete().eq('id', id);
 
-        // Log action
-        logService.createLog({
-            user_id: userId as string || undefined,
-            username: username as string || 'Admin',
-            action: 'DELETE_NEWS',
-            details: `Deleted news #${id}`,
-            source: 'web'
-        }).catch(console.error);
+    if (error) throw error;
 
-        res.status(200).json({ message: 'Noticia eliminada correctamente' });
-    } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        res.status(500).json({ error: message });
+    logService
+      .createLog({
+        user_id: user.id,
+        username: user.username ?? CONSTANTS.ADMIN,
+        action: 'DELETE_NEWS',
+        details: `Deleted news #${id}`,
+        source: CONSTANTS.WEB,
+      })
+      .catch(console.error);
+
+    res.status(200).json({ message: 'Noticia eliminada correctamente' });
+  } catch (error) {
+    handleControllerError(res, error);
+  }
+};
+
+interface LauncherServerStatus {
+  online: boolean;
+  motd: string;
+  networkRegion: string;
+  latencyMs: number | null;
+  players: { online: number; max: number };
+  version: string | null;
+}
+
+interface LauncherChangelog {
+  version: string;
+  buildDate: string;
+  bullets: string[];
+  actionUrl: string;
+}
+
+interface RawChangelogRow {
+  tag_label?: string | null;
+  title?: string | null;
+  created_at?: string | null;
+  content_markdown?: string | null;
+  summary?: string | null;
+  action_url?: string | null;
+}
+
+interface RawNewspaperEdition {
+  id: number | string;
+  issue_number: number | string;
+  issue_date?: string;
+  headline: string;
+  front_page_summary: string;
+  created_at: string;
+}
+
+interface NewsFeedCard {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  tag: string;
+  tagColor: string;
+  summary: string;
+  imageUrl: string | null;
+  actionLabel: string;
+  actionUrl: string;
+  publishedAt: string;
+}
+
+const parseChangelogBullets = (text: string | null | undefined): string[] => {
+  if (!text) return [];
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .map((line) => line.replace(/^[-*•]\s*/, '').trim())
+    .filter((line) => line.length > 0);
+};
+
+const formatBuildDate = (isoDate: string | null | undefined): string => {
+  if (!isoDate) return '';
+  const dateObj = new Date(isoDate);
+  if (Number.isNaN(dateObj.getTime())) return '';
+  const year = dateObj.getUTCFullYear();
+  const month = String(dateObj.getUTCMonth() + 1).padStart(2, '0');
+  return `${year}.${month}`;
+};
+
+const fetchLauncherServerStatus = async (): Promise<LauncherServerStatus> => {
+  const mcHost = process.env.MC_SERVER_HOST ?? 'mc.crystaltidessmp.net';
+  const mcPort = Number.parseInt(process.env.MC_SERVER_PORT ?? '25565', 10);
+  const liveStatus = await minecraftService.getServerStatus(mcHost, mcPort);
+
+  const motd =
+    liveStatus.online && typeof liveStatus.motd === 'string' && liveStatus.motd.trim()
+      ? liveStatus.motd.trim()
+      : (process.env.MC_SERVER_MOTD ?? 'CrystalTides SMP');
+
+  const latencyMs =
+    liveStatus.online && typeof liveStatus.ping === 'number' ? liveStatus.ping : null;
+
+  const players =
+    liveStatus.online && liveStatus.players
+      ? { online: liveStatus.players.online, max: liveStatus.players.max }
+      : { online: 0, max: 0 };
+
+  const version = liveStatus.online && liveStatus.version ? liveStatus.version : null;
+
+  return {
+    online: Boolean(liveStatus.online),
+    motd,
+    networkRegion: process.env.MC_NETWORK_REGION ?? 'US-East',
+    latencyMs,
+    players,
+    version,
+  };
+};
+
+const fetchLatestLauncherChangelog = async (): Promise<LauncherChangelog | null> => {
+  const { data: changelogFeedRow } = await supabase
+    .from('news_feed_items')
+    .select('tag_label, title, created_at, content_markdown, summary, action_url')
+    .eq('is_published', true)
+    .in('category', ['CHANGELOG', 'UPDATE'])
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  let changelogRow = changelogFeedRow as RawChangelogRow | null;
+
+  if (!changelogRow) {
+    const { data: newsChangelogRow } = await supabase
+      .from('news')
+      .select('title, created_at, content, summary')
+      .eq('status', 'Published')
+      .in('category', ['CHANGELOG', 'UPDATE'])
+      .order('created_at', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (newsChangelogRow) {
+      changelogRow = {
+        tag_label: null,
+        title: newsChangelogRow.title,
+        created_at: newsChangelogRow.created_at,
+        content_markdown: newsChangelogRow.content,
+        summary: newsChangelogRow.summary,
+        action_url: null,
+      };
     }
+  }
+
+  if (!changelogRow) {
+    return null;
+  }
+
+  const rawBullets = parseChangelogBullets(changelogRow.content_markdown || changelogRow.summary);
+
+  return {
+    version: changelogRow.tag_label || changelogRow.title || '',
+    buildDate: formatBuildDate(changelogRow.created_at),
+    bullets: rawBullets.length > 0 ? rawBullets : [changelogRow.title || 'Actualización'],
+    actionUrl: changelogRow.action_url || 'https://crystaltidessmp.net/changelog',
+  };
+};
+
+const fetchNewsFeedRows = async (): Promise<Record<string, unknown>[]> => {
+  const { data: feedData } = await supabase
+    .from('news_feed_items')
+    .select(
+      'id, title, slug, summary, content_markdown, category, tag_label, tag_color, banner_image_url, action_label, action_url, is_featured, priority, created_at',
+    )
+    .eq('is_published', true)
+    .order('priority', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(10);
+
+  if (feedData && feedData.length > 0) {
+    return feedData as Record<string, unknown>[];
+  }
+
+  const { data: fallbackData } = await supabase
+    .from('news')
+    .select('id, title, slug, summary, content, category, image_url, created_at, is_featured')
+    .eq('status', 'Published')
+    .order('created_at', { ascending: false })
+    .limit(10);
+
+  return (fallbackData || []) as Record<string, unknown>[];
+};
+
+const fetchLatestNewspaper = async (): Promise<RawNewspaperEdition | null> => {
+  const { data } = await supabase
+    .from('ai_newspaper_editions')
+    .select('id, issue_number, issue_date, headline, front_page_summary, created_at')
+    .order('id', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  return (data as RawNewspaperEdition | null) ?? null;
+};
+
+const resolveFeaturedLauncherItem = (
+  items: NewsFeedCard[],
+  rawItems: Record<string, unknown>[],
+  latestNewspaper: RawNewspaperEdition | null,
+): NewsFeedCard | null => {
+  const explicitFeatured = items.find((i) =>
+    rawItems.some((raw) => String(raw.id) === i.id && Boolean(raw.is_featured)),
+  );
+
+  if (explicitFeatured) {
+    return explicitFeatured;
+  }
+
+  if (items[0]) {
+    return items[0];
+  }
+
+  if (latestNewspaper) {
+    return {
+      id: `newspaper-${latestNewspaper.id}`,
+      title: latestNewspaper.headline,
+      slug: `newspaper-${latestNewspaper.issue_number}`,
+      category: 'NOTICIERO',
+      tag: `EDICIÓN #${latestNewspaper.issue_number}`,
+      tagColor: '#2DD4BF',
+      summary: latestNewspaper.front_page_summary,
+      imageUrl: null,
+      actionLabel: 'LEER EDICIÓN',
+      actionUrl: 'https://crystaltidessmp.net/newspaper/latest',
+      publishedAt: String(latestNewspaper.created_at),
+    };
+  }
+
+  return null;
+};
+
+export const getLauncherNewsFeed = async (req: Request, res: Response) => {
+  try {
+    const [serverStatus, latestChangelog, newsItems, latestNewspaper] = await Promise.all([
+      fetchLauncherServerStatus(),
+      fetchLatestLauncherChangelog(),
+      fetchNewsFeedRows(),
+      fetchLatestNewspaper(),
+    ]);
+
+    const items = newsItems.map(formatNewsFeedItem);
+    const featured = resolveFeaturedLauncherItem(items, newsItems, latestNewspaper);
+
+    const feedPayload = {
+      featured,
+      cards: items.slice(0, 6),
+      latestChangelog,
+      serverStatus,
+    };
+
+    res.status(200).json(feedPayload);
+  } catch (error) {
+    handleControllerError(res, error);
+  }
+};
+
+interface NewsLikeResult {
+  liked: boolean;
+  likes_count: number;
+}
+
+export const likeNewsArticle = async (req: Request, res: Response): Promise<void> => {
+  try {
+    const rawId = ensureString(req.params.id);
+    if (!rawId) {
+      res.status(400).json({ error: 'ID de noticia inválido' });
+      return;
+    }
+
+    const numericCandidate = Number(rawId);
+    if (!Number.isNaN(numericCandidate)) {
+      if (!Number.isSafeInteger(numericCandidate) || numericCandidate <= 0) {
+        res.status(400).json({ error: 'ID de noticia inválido' });
+        return;
+      }
+    }
+
+    if (!req.user) {
+      res.status(401).json({ error: ERRORS.UNAUTH });
+      return;
+    }
+
+    const resolvedId = await resolveNewsId(rawId);
+    if (!resolvedId) {
+      res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });
+      return;
+    }
+
+    const numericId = Number(resolvedId);
+    if (!Number.isSafeInteger(numericId) || numericId <= 0) {
+      res.status(400).json({ error: 'ID de noticia inválido' });
+      return;
+    }
+
+    const { data, error } = await supabase.rpc('like_news_article', {
+      p_news_id: numericId,
+      p_user_id: req.user.id,
+    });
+
+    if (error) {
+      handleControllerError(res, error);
+      return;
+    }
+
+    const rows = (data ?? []) as NewsLikeResult[];
+    if (rows.length === 0) {
+      res.status(404).json({ error: ERRORS.NEWS_NOT_FOUND });
+      return;
+    }
+
+    res.json({ success: true, liked: rows[0].liked, likes_count: rows[0].likes_count });
+  } catch (err: unknown) {
+    handleControllerError(res, err);
+  }
+};
+
+export const getMyLikedNews = async (req: Request, res: Response): Promise<void> => {
+  try {
+    if (!req.user) {
+      res.status(401).json({ error: ERRORS.UNAUTH });
+      return;
+    }
+
+    const { data, error } = await supabase
+      .from('news_likes')
+      .select('news_id')
+      .eq('user_id', req.user.id);
+
+    if (error) {
+      handleControllerError(res, error);
+      return;
+    }
+
+    const likedIds = (data ?? []).map((row: { news_id: number }) => row.news_id);
+    res.json({ liked_ids: likedIds });
+  } catch (err: unknown) {
+    handleControllerError(res, err);
+  }
 };

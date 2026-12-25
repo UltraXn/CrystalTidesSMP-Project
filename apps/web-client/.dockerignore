@@ -1,5 +1,18 @@
+# .dockerignore for web-client app package
 node_modules
 .git
 .env
+.env.*
+**/.env
+**/.env.*
+*.pem
+*.key
+*.crt
+*.secret
 dist
 build
+coverage
+playwright-report
+test-results
+eslint-report*.json
+*.log

@@ -3,90 +3,112 @@ import { gsap } from 'gsap';
 import { useIntersectionObserver } from '../../hooks/useIntersectionObserver';
 
 interface SectionProps {
-    title?: React.ReactNode;
-    children: React.ReactNode;
-    delay?: number;
-    direction?: 'up' | 'down' | 'left' | 'right';
-    className?: string;
-    id?: string;
-    style?: React.CSSProperties;
-    separator?: boolean;
+  title?: React.ReactNode;
+  headingLevel?: 'h1' | 'h2';
+  children: React.ReactNode;
+  delay?: number;
+  direction?: 'up' | 'down' | 'left' | 'right';
+  className?: string;
+  id?: string;
+  style?: React.CSSProperties;
+  separator?: boolean;
 }
 
 const Separator = () => (
-    <div className="w-full flex items-center justify-center gap-8 py-16 opacity-50 select-none pointer-events-none">
-        <div className="h-px w-32 sm:w-64 bg-linear-to-r from-transparent to-(--accent)"></div>
-        <div className="w-3 h-3 rotate-45 bg-(--accent) shadow-[0_0_15px_var(--accent)] animate-pulse"></div>
-        <div className="h-px w-32 sm:w-64 bg-linear-to-l from-transparent to-(--accent)"></div>
-    </div>
+  <div
+    aria-hidden="true"
+    className="pointer-events-none flex w-full select-none items-center justify-center gap-8 py-16 opacity-50"
+  >
+    <div className="bg-linear-to-r to-(--accent) h-px w-32 from-transparent sm:w-64"></div>
+    <div className="bg-(--accent) size-3 rotate-45 animate-pulse shadow-[0_0_15px_var(--accent)]"></div>
+    <div className="bg-linear-to-l to-(--accent) h-px w-32 from-transparent sm:w-64"></div>
+  </div>
 );
 
+const OBSERVER_OPTIONS = { triggerOnce: true, threshold: 0.1 };
+const DEFAULT_STYLE: React.CSSProperties = {};
+function getDirectionOffsets(direction: 'up' | 'down' | 'left' | 'right'): {
+  startX: number;
+  startY: number;
+} {
+  switch (direction) {
+    case 'up':
+      return { startX: 0, startY: 30 };
+    case 'down':
+      return { startX: 0, startY: -30 };
+    case 'left':
+      return { startX: -30, startY: 0 };
+    case 'right':
+      return { startX: 30, startY: 0 };
+    default:
+      return { startX: 0, startY: 0 };
+  }
+}
+
 export default function Section({
-    title,
-    children,
-    delay = 0,
-    direction = 'up',
-    className = '',
-    id,
-    style = {},
-    separator = false
-}: SectionProps) {
-    const [ref, isVisible] = useIntersectionObserver<HTMLElement>({ triggerOnce: true, threshold: 0.1 });
-    const hasAnimated = useRef(false);
+  title,
+  headingLevel = 'h2',
+  children,
+  delay = 0,
+  direction = 'up',
+  className = '',
+  id,
+  style = DEFAULT_STYLE,
+  separator = false,
+}: Readonly<SectionProps>) {
+  const [ref, isVisible] = useIntersectionObserver<HTMLElement>(OBSERVER_OPTIONS);
+  const hasAnimated = useRef(false);
 
-    useEffect(() => {
-        if (isVisible && !hasAnimated.current && ref.current) {
-            hasAnimated.current = true;
+  useEffect(() => {
+    if (!ref.current || hasAnimated.current) return;
 
-            const startY = direction === 'up' ? 50 : (direction === 'down' ? -50 : 0);
-            const startX = direction === 'left' ? -50 : (direction === 'right' ? 50 : 0);
+    if (isVisible) {
+      hasAnimated.current = true;
+      const { startX, startY } = getDirectionOffsets(direction);
 
-            gsap.fromTo(ref.current,
-                { 
-                    opacity: 0, 
-                    y: startY, 
-                    x: startX 
-                },
-                {
-                    opacity: 1,
-                    y: 0,
-                    x: 0,
-                    duration: 1,
-                    ease: 'power3.out',
-                    delay: delay / 1000 // gsap uses seconds
-                }
-            );
-        }
-    }, [isVisible, delay, direction, ref]);
-
-
-
-    if (title) {
-        return (
-            <section
-                ref={ref}
-                id={id}
-                className={`w-full max-w-[1200px] mx-auto px-4 py-16 text-center ${className}`.trim()}
-                style={{ opacity: 0, ...style }}
-            >
-                <h2 className="text-3xl md:text-4xl font-black mb-8 text-(--accent) uppercase tracking-widest drop-shadow-lg">
-                    {title}
-                </h2>
-                <div className="relative mb-8">{children}</div>
-                {separator && <Separator />}
-            </section>
-        )
+      gsap.fromTo(
+        ref.current,
+        { opacity: 0, y: startY, x: startX },
+        {
+          opacity: 1,
+          y: 0,
+          x: 0,
+          duration: 0.8,
+          ease: 'power3.out',
+          delay: delay / 1000,
+        },
+      );
+    } else {
+      // Ensure default visibility if observer hasn't triggered yet
+      gsap.set(ref.current, { opacity: 1 });
     }
+  }, [isVisible, delay, direction, ref]);
 
+  if (title) {
+    const HeadingTag = headingLevel;
     return (
-        <div
-            ref={ref as React.RefObject<HTMLDivElement>}
-            id={id}
-            className={`w-full max-w-[1200px] mx-auto ${className}`.trim()}
-            style={{ opacity: 0, ...style }}
-        >
-            {children}
-            {separator && <Separator />}
-        </div>
-    )
+      <section
+        ref={ref}
+        id={id}
+        className={`max-w-360 xl:px-30 mx-auto w-full px-4 py-16 sm:px-8 md:py-24 ${className}`.trim()}
+        style={style}
+      >
+        <HeadingTag className="section-title mb-5">{title}</HeadingTag>
+        <div className="relative mb-8">{children}</div>
+        {separator && <Separator />}
+      </section>
+    );
+  }
+
+  return (
+    <div
+      ref={ref as React.RefObject<HTMLDivElement>}
+      id={id}
+      className={`max-w-360 mx-auto w-full ${className}`.trim()}
+      style={style}
+    >
+      {children}
+      {separator && <Separator />}
+    </div>
+  );
 }

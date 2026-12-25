@@ -1,0 +1,64 @@
+.locations-manager-container {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+.locations-manager-container .manager-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+}
+.locations-manager-container .editor-card {
+    margin: 0;
+    padding: 2.5rem;
+    background: rgba(10, 10, 15, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+}
+.locations-manager-container .form-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+}
+.locations-manager-container .input-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+.locations-manager-container .author-controls {
+    display: flex;
+    gap: 1rem;
+}
+.locations-manager-container .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+}
+
+@media (max-width: 768px) {
+    .locations-manager-container .manager-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .locations-manager-container .editor-card {
+        padding: 1.5rem;
+    }
+    .locations-manager-container .author-controls {
+        flex-direction: column;
+    }
+    .locations-manager-container .author-controls > * {
+        width: 100% !important;
+    }
+    .locations-manager-container .form-actions {
+        flex-direction: column-reverse;
+    }
+    .locations-manager-container .form-actions button {
+        width: 100%;
+        min-height: 44px;
+        padding: 1rem !important;
+    }
+}

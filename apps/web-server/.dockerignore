@@ -1,0 +1,15 @@
+# .dockerignore for web-server app package
+.env
+.env.*
+.env.local
+**/.env
+**/.env.*
+*.pem
+*.key
+*.crt
+*.secret
+node_modules
+dist
+coverage
+reports
+*.log

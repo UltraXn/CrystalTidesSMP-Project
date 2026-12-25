@@ -1,173 +1,191 @@
-import { useState } from "react"
-import { useParams, Link } from "react-router-dom"
-import { useTranslation } from "react-i18next"
-import { motion, AnimatePresence } from "framer-motion"
-import { Book, Search, ChevronRight, Clock, Tag } from "lucide-react"
-import ReactMarkdown from "react-markdown"
-import { useQuery } from '@tanstack/react-query'
+import { useParams } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { m as motion } from 'framer-motion';
+import { WikiMainSkeleton, WikiTreeSkeleton } from '../components/Skeletons/PageSkeletons';
+import { useSEO } from '../hooks/useSEO';
+import { useWikiData } from '../hooks/useWikiData';
+import WikiTreeSidebar from '../components/Wiki/WikiTreeSidebar';
+import WikiPortalView from '../components/Wiki/WikiPortalView';
+import WikiArticleToolbar from '../components/Wiki/WikiArticleToolbar';
+import WikiArticleHeader from '../components/Wiki/WikiArticleHeader';
+import AccentTitle from '../components/UI/AccentTitle';
+import WikiArticleDetail from '../components/Wiki/WikiArticleDetail';
+import type { WikiArticle } from '../services/wikiService';
+import '../styles/pages/wiki.css';
 
-import { getWikiArticles, getWikiArticle, WikiArticle } from "../services/wikiService"
-import Loader from "../components/UI/Loader"
+const PAGE_WIDTH = 'max-w-360 xl:px-30 mx-auto w-full px-4 sm:px-8';
+
+/** Splits the opening paragraph (page header) from the rest (article body). */
+function splitLead(article: WikiArticle): { lead: string; body: string } {
+  const text = (article.content || article.description || '').replaceAll('\\n', '\n').trim();
+  const [lead, ...rest] = text.split(/\n\s*\n/);
+  return { lead, body: rest.join('\n\n') };
+}
 
 export default function Wiki() {
-    const { slug } = useParams()
-    const { t } = useTranslation()
-    const [searchTerm, setSearchTerm] = useState("")
+  const { slug } = useParams();
+  const { t } = useTranslation();
 
-    const { data: articles = [], isLoading: articlesLoading } = useQuery<WikiArticle[]>({
-        queryKey: ['wiki-articles'],
-        queryFn: () => getWikiArticles()
-    })
+  const {
+    articles,
+    currentArticle,
+    loading,
+    articleLoading,
+    portalSearch,
+    setPortalSearch,
+    portalArticles,
+    prevArticle,
+    nextArticle,
+    categoryCounts,
+    isMobArticle,
+  } = useWikiData(slug);
 
-    const { data: currentArticle, isLoading: articleLoading } = useQuery<WikiArticle | null>({
-        queryKey: ['wiki-article', slug],
-        queryFn: () => slug ? getWikiArticle(slug) : Promise.resolve(null),
-        enabled: !!slug
-    })
+  const { lead, body } = currentArticle ? splitLead(currentArticle) : { lead: '', body: '' };
 
-    const filteredArticles = articles.filter(a => 
-        a.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-        a.category.toLowerCase().includes(searchTerm.toLowerCase())
-    )
+  const canonicalUrl = slug
+    ? `https://crystaltidessmp.net/wiki/${encodeURIComponent(slug)}`
+    : 'https://crystaltidessmp.net/wiki';
 
-    // Grouping for sidebar
-    const categories = Array.from(new Set(articles.map(a => a.category)))
+  const articleDescription = lead
+    ? lead.replace(/[#*_`>[\]]/g, '').slice(0, 155)
+    : t('seo.wiki_desc');
+
+  const isNotFound = Boolean(slug) && !loading && !articleLoading && !currentArticle;
+
+  useSEO({
+    title: currentArticle
+      ? `${currentArticle.title} | Wiki CrystalTides SMP`
+      : slug
+        ? `Wiki - ${slug.replaceAll('-', ' ')} | CrystalTides SMP`
+        : t('seo.wiki_title'),
+    description: slug ? articleDescription : t('seo.wiki_desc'),
+    keywords: t('seo.wiki_keywords'),
+    canonical: canonicalUrl,
+    ogType: slug ? 'article' : 'website',
+    noindex: isNotFound,
+    jsonLd: currentArticle
+      ? [
+          {
+            '@context': 'https://schema.org',
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              {
+                '@type': 'ListItem',
+                position: 1,
+                name: t('nav.home'),
+                item: 'https://crystaltidessmp.net/',
+              },
+              {
+                '@type': 'ListItem',
+                position: 2,
+                name: 'Wiki',
+                item: 'https://crystaltidessmp.net/wiki',
+              },
+              { '@type': 'ListItem', position: 3, name: currentArticle.title, item: canonicalUrl },
+            ],
+          },
+          {
+            '@context': 'https://schema.org',
+            '@type': 'Article',
+            headline: currentArticle.title,
+            description: articleDescription,
+            mainEntityOfPage: canonicalUrl,
+            publisher: {
+              '@type': 'Organization',
+              name: 'CrystalTides SMP',
+              url: 'https://crystaltidessmp.net/',
+            },
+          },
+        ]
+      : undefined,
+  });
+
+  const renderHeader = () => {
+    if (!slug) {
+      return (
+        <header>
+          <h1 className="[&_em]:text-(--accent) max-w-4xl text-balance text-4xl/tight font-extrabold tracking-tight text-white sm:text-[68px]/[1.05]">
+            <AccentTitle
+              title={t('wiki.portal.title', 'Bienvenido a la Wiki de CrystalTides')}
+              accent={t('wiki.portal.title_accent')}
+            />
+          </h1>
+          <p className="section-intro mt-7">
+            {t(
+              'wiki.portal.intro',
+              'El compendio definitivo para aventureros de CrystalTides SMP. Consulta información técnica, modelos 3D de criaturas con sus animaciones, estadísticas de combate, comandos esenciales y guías de economía.',
+            )}
+          </p>
+        </header>
+      );
+    }
 
     return (
-        <div className="wiki-container flex min-h-screen pt-24 pb-12 px-4 md:px-8 max-w-[1600px] mx-auto gap-8">
-            <style>{`
-                .wiki-container { color: #fff; }
-                .wiki-sidebar {
-                    width: 320px; flex-shrink: 0; position: sticky; top: 100px;
-                    height: calc(100vh - 140px); display: flex; flex-direction: column; gap: 1.5rem;
-                }
-                .wiki-main {
-                    flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.02);
-                    border: 1px solid rgba(255, 255, 255, 0.05); border-radius: 20px;
-                    padding: 3rem; backdrop-filter: blur(10px);
-                }
-                .wiki-nav-item {
-                    display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1.2rem;
-                    border-radius: 10px; text-decoration: none; color: #aaa;
-                    transition: all 0.2s; border: 1px solid transparent; font-size: 0.9rem;
-                }
-                .wiki-nav-item:hover { background: rgba(255, 255, 255, 0.05); color: #fff; }
-                .wiki-nav-item.active {
-                    background: var(--accent-dim, rgba(22, 140, 128, 0.1));
-                    border-color: var(--accent, #168C80); color: #fff;
-                }
-                .search-box {
-                    background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1);
-                    border-radius: 12px; padding: 0.8rem 1rem; display: flex; align-items: center; gap: 0.8rem;
-                }
-                .search-box input {
-                    background: none; border: none; color: #fff; outline: none; width: 100%; font-size: 0.9rem;
-                }
-                .article-content { line-height: 1.8; color: #ccc; }
-                .article-content h1, .article-content h2, .article-content h3 { color: #fff; margin-top: 2rem; margin-bottom: 1rem; }
-                .article-content a { color: var(--accent, #168C80); text-decoration: none; }
-                .article-content a:hover { text-decoration: underline; }
-                .article-content code {
-                    background: rgba(255, 255, 255, 0.1); padding: 0.2rem 0.4rem;
-                    border-radius: 4px; font-family: monospace; font-size: 0.9em;
-                }
-                .article-content blockquote {
-                    border-left: 4px solid var(--accent, #168C80); padding-left: 1.5rem;
-                    margin-left: 0; font-style: italic; color: #aaa;
-                }
-                @media (max-width: 1024px) {
-                    .wiki-container { flex-direction: column; }
-                    .wiki-sidebar { width: 100%; position: relative; top: 0; height: auto; }
-                }
-            `}</style>
+      <>
+        <WikiArticleToolbar
+          currentArticle={currentArticle}
+          prevArticle={prevArticle}
+          nextArticle={nextArticle}
+        />
+        {currentArticle && (
+          <WikiArticleHeader article={currentArticle} lead={isMobArticle ? lead : undefined} />
+        )}
+      </>
+    );
+  };
 
-            <aside className="wiki-sidebar">
-                <div className="search-box">
-                    <Search className="text-white/30" size={16} />
-                    <input 
-                        type="text" 
-                        placeholder={t('wiki.search_placeholder', 'Buscar en la guía...')} 
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                    />
-                </div>
+  const renderMain = () => {
+    if (loading || articleLoading) {
+      return (
+        <WikiMainSkeleton
+          isArticle={Boolean(slug)}
+          label={
+            loading
+              ? t('wiki.loading_catalog', 'Abriendo los tomos de la Wiki...')
+              : t('wiki.loading_article', 'Abriendo artículo e invocando modelo...')
+          }
+        />
+      );
+    }
+    if (!slug) {
+      return (
+        <WikiPortalView
+          portalArticles={portalArticles}
+          portalSearch={portalSearch}
+          onSearchChange={setPortalSearch}
+          categoryCounts={categoryCounts}
+        />
+      );
+    }
+    return (
+      currentArticle && (
+        <WikiArticleDetail article={currentArticle} isMobArticle={isMobArticle} body={body} />
+      )
+    );
+  };
 
-                <div className="overflow-y-auto pr-2 space-y-6">
-                    {articlesLoading ? (
-                        <Loader text="" />
-                    ) : categories.map(cat => (
-                        <div key={cat}>
-                            <h4 className="flex items-center gap-2 text-xs uppercase tracking-widest text-white/30 mb-3 px-2">
-                                <Tag size={10} /> {cat}
-                            </h4>
-                            <div className="space-y-1">
-                                {filteredArticles.filter(a => a.category === cat).map(article => (
-                                    <Link 
-                                        key={article.id} 
-                                        to={`/wiki/${article.slug}`}
-                                        className={`wiki-nav-item ${slug === article.slug ? 'active' : ''}`}
-                                    >
-                                        <ChevronRight size={14} className={slug === article.slug ? 'text-accent' : 'opacity-0'} />
-                                        {article.title}
-                                    </Link>
-                                ))}
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </aside>
-
-            <main className="wiki-main">
-                <AnimatePresence mode="wait">
-                    {articleLoading ? (
-                        <motion.div 
-                            key="loader"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            exit={{ opacity: 0 }}
-                            className="flex justify-center items-center h-full"
-                        >
-                            <Loader text={t('wiki.loading_article', 'Abriendo tomo...')} />
-                        </motion.div>
-                    ) : currentArticle ? (
-                        <motion.article 
-                            key={currentArticle?.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, y: -20 }}
-                        >
-                            <header className="mb-12 border-b border-white/10 pb-8">
-                                <div className="flex items-center gap-4 text-xs text-white/40 mb-4">
-                                    <span className="flex items-center gap-1"><Clock size={12} /> {new Date(currentArticle.updated_at).toLocaleDateString()}</span>
-                                    <span className="flex items-center gap-1 capitalize"><Tag size={12} /> {currentArticle.category}</span>
-                                </div>
-                                <h1 className="text-4xl font-black mb-4 bg-linear-to-r from-white to-white/50 bg-clip-text text-transparent">
-                                    {currentArticle.title}
-                                </h1>
-                            </header>
-
-                            <div className="article-content">
-                                <ReactMarkdown>
-                                    {currentArticle.content}
-                                </ReactMarkdown>
-                            </div>
-                        </motion.article>
-                    ) : (
-                        <motion.div 
-                            key="empty"
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
-                            className="flex flex-col items-center justify-center h-full text-center py-20"
-                        >
-                            <Book size={64} className="text-white/5 mb-6" />
-                            <h2 className="text-2xl font-bold mb-2">{t('wiki.welcome_title', 'Biblioteca de CrystalTides')}</h2>
-                            <p className="text-white/40 max-w-md">
-                                {t('wiki.welcome_desc', 'Selecciona un artículo de la izquierda para comenzar a explorar los secretos de estas tierras.')}
-                            </p>
-                        </motion.div>
-                    )}
-                </AnimatePresence>
-            </main>
+  return (
+    <div className="wiki-container min-h-dvh pb-24">
+      <div className="border-b border-white/10">
+        <div className={`${PAGE_WIDTH} pb-16 ${slug ? 'pt-28' : 'pt-32 lg:pt-52'}`}>
+          {renderHeader()}
         </div>
-    )
+      </div>
+
+      <div
+        className={`${PAGE_WIDTH} grid grid-cols-1 items-start gap-16 pt-16 lg:grid-cols-[17.5rem_minmax(0,1fr)] lg:gap-12`}
+      >
+        {loading ? <WikiTreeSkeleton /> : <WikiTreeSidebar articles={articles} />}
+        <motion.div
+          key={slug ?? 'portal'}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2 }}
+          className="min-w-0"
+        >
+          {renderMain()}
+        </motion.div>
+      </div>
+    </div>
+  );
 }

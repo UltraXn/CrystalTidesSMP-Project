@@ -1,388 +1,634 @@
 import supabase from './supabaseService.js';
 import * as pollService from './pollService.js';
 import * as discordService from './discordService.js';
+import { NotOwnerError, type AccessDecision } from './authorizationService.js';
+
+interface Requestor {
+  id: string;
+  /** Whether they may also act on content of other people. */
+  moderation: AccessDecision;
+  /** Called when that is what lets them act. */
+  onModerate: () => void;
+}
 
 export interface ForumThread {
-    id: number;
-    category_id: number;
-    user_id: string;
-    author_name: string;
-    author_avatar: string;
-    author_role: string;
-    title: string;
-    content: string;
-    slug: string;
-    views: number;
-    pinned: boolean;
-    poll_id?: number | null;
-    created_at: string;
-    reply_count?: number; // Virtual field
-    forum_posts?: { count: number }[]; // Relation for count
+  id: number;
+  category_id: number;
+  user_id: string;
+  author_name: string;
+  author_avatar: string;
+  author_role: string;
+  title: string;
+  content: string;
+  slug: string;
+  views: number;
+  pinned: boolean;
+  poll_id?: number | null;
+  created_at: string;
+  reply_count?: number;
+  forum_posts?: { count: number }[];
 }
 
 export interface ForumPost {
-    id: number;
-    thread_id: number;
-    user_id: string;
-    author_name: string;
-    author_avatar: string;
-    author_role: string;
-    content: string;
-    created_at: string;
+  id: number;
+  thread_id: number;
+  user_id: string;
+  author_name: string;
+  author_avatar: string;
+  author_role: string;
+  content: string;
+  created_at: string;
+}
+
+interface UserProfile {
+  id: string;
+  username: string;
+  full_name: string;
+  avatar_url: string;
+  role: string;
+  status_message: string;
+  avatar_preference: string;
+  community_pref: string;
+  minecraft_uuid: string;
+  minecraft_nick: string;
+  social_discord: string;
+  social_avatar_url: string;
 }
 
 interface CreateThreadData {
-    category_id: number;
-    title: string;
-    content: string;
-    user_data: {
-        id: string;
-        name: string;
-        avatar: string;
-        role: string;
-    };
-    poll_data?: {
-        enabled: boolean;
-        question?: string;
-        options?: string[];
-        closes_at?: string;
-        discord_link?: string;
-    };
+  category_id: number;
+  title: string;
+  content: string;
+  user_data: {
+    id: string;
+    name: string;
+    avatar: string;
+    role: string;
+  };
+  poll_data?: {
+    enabled: boolean;
+    question?: string;
+    options?: string[];
+    closes_at?: string;
+    discord_link?: string;
+  };
 }
 
-// Helper function for slug generation
-const slugify = (text: string) => {
-    return text
-        .toString()
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/[^a-z0-9\s-]/g, '')
-        .trim()
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-');
+interface CategoryActivity {
+  user: string;
+  date: string;
+}
+
+interface CategoryStat {
+  id: number;
+  topics: number;
+  posts: number;
+  lastPost: CategoryActivity;
+}
+
+interface ThreadActivityItem {
+  author_name: string;
+  created_at: string;
+}
+
+interface ThreadWithCountRelation extends ForumThread {
+  forum_posts?: { count: number }[];
+}
+
+interface ThreadOwnershipRecord {
+  id: number;
+  user_id: string;
+  poll_id?: number | null;
+}
+
+const TABLES = {
+  FORUM_THREADS: 'forum_threads',
+  FORUM_POSTS: 'forum_posts',
+  PROFILES: 'profiles',
+  NEWS: 'news',
+} as const;
+
+const COLUMNS = {
+  ID: 'id',
+  SLUG: 'slug',
+  CATEGORY_ID: 'category_id',
+  USER_ID: 'user_id',
+  THREAD_ID: 'thread_id',
+  STATUS: 'status',
+  PINNED: 'pinned',
+} as const;
+
+const CONSTANTS = {
+  CREATED_AT: 'created_at',
+  PUBLISHED: 'Published',
+  DEFAULT_AUTHOR: 'Staff',
+  DASH: '-',
+} as const;
+
+const ERRORS = {
+  THREAD_NOT_FOUND: 'Thread not found',
+  POST_NOT_FOUND: 'Post not found',
+  FORBIDDEN_THREAD: 'Forbidden: You do not own this thread',
+  FORBIDDEN_POST: 'Forbidden: You do not own this post',
+} as const;
+
+const THREAD_POST_COUNT_SELECT = '*, forum_posts(count)';
+const AUTHOR_ACTIVITY_SELECT = 'author_name, created_at';
+const EXACT_COUNT_CONFIG = { count: 'exact', head: true } as const;
+
+const BASE_PROFILE_FIELDS =
+  'username, full_name, avatar_url, role, status_message, avatar_preference, community_pref, minecraft_uuid, minecraft_nick, social_discord, social_avatar_url';
+const PROFILE_SELECT_FIELDS = `id, ${BASE_PROFILE_FIELDS}` as const;
+
+const slugify = (text: string): string => {
+  return text
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-');
 };
 
-export const getThreads = async (categoryId: number) => {
-    // Select * and the count of related posts
-    const { data, error } = await supabase
-        .from('forum_threads')
-        .select('*, forum_posts(count)')
-        .eq('category_id', categoryId)
-        .order('pinned', { ascending: false })
-        .order('created_at', { ascending: false });
-        
-    if(error) throw error;
-    
-    // Flatten structure: forum_posts: [{count: 3}] -> reply_count: 3
-    return (data as unknown as ForumThread[]).map((t) => ({
-        ...t,
-        reply_count: t.forum_posts && t.forum_posts.length > 0 ? t.forum_posts[0].count : 0,
-        forum_posts: undefined // Remove the array
-    }));
+const isNumericString = (value: string): boolean => /^\d+$/.test(value);
+
+const formatDate = (isoDate: string): string => new Date(isoDate).toLocaleDateString();
+
+const assertCanModify = (
+  authorId: string,
+  { id, moderation, onModerate }: Requestor,
+  errorMessage: string,
+): void => {
+  if (authorId === id) return;
+  if (!moderation.granted) throw new NotOwnerError(errorMessage, moderation);
+  onModerate();
 };
 
-export const getUserThreads = async (userId: string) => {
-    const { data, error } = await supabase
-        .from('forum_threads')
-        .select('*, forum_posts(count)')
-        .eq('user_id', userId)
-        .order('created_at', { ascending: false });
+const mapThreadReplyCount = (thread: ThreadWithCountRelation): ForumThread => {
+  const replyCount = thread.forum_posts?.[0]?.count ?? 0;
+  const threadWithoutRelation: ForumThread = {
+    ...thread,
+    reply_count: replyCount,
+  };
+  delete threadWithoutRelation.forum_posts;
+  return threadWithoutRelation;
+};
 
-    if(error) throw error;
+const resolveThreadId = async (idOrSlug: number | string): Promise<number | null> => {
+  if (typeof idOrSlug === 'number') {
+    return idOrSlug;
+  }
+  if (isNumericString(idOrSlug)) {
+    return Number.parseInt(idOrSlug, 10);
+  }
 
-    return (data as unknown as ForumThread[]).map((t) => ({
-        ...t,
-        reply_count: t.forum_posts && t.forum_posts.length > 0 ? t.forum_posts[0].count : 0,
-        forum_posts: undefined
-    }));
+  const { data: thread } = await supabase
+    .from(TABLES.FORUM_THREADS)
+    .select(COLUMNS.ID)
+    .eq(COLUMNS.SLUG, idOrSlug)
+    .maybeSingle();
+
+  return thread?.id ?? null;
+};
+
+const getThreadForModification = async (
+  idOrSlug: number | string,
+  requestor: Requestor,
+): Promise<ThreadOwnershipRecord> => {
+  const isNumeric = typeof idOrSlug === 'number' || isNumericString(String(idOrSlug));
+  const query = supabase.from(TABLES.FORUM_THREADS).select('id, user_id, poll_id');
+
+  const { data: thread, error } = isNumeric
+    ? await query.eq(COLUMNS.ID, idOrSlug).maybeSingle()
+    : await query.eq(COLUMNS.SLUG, idOrSlug).maybeSingle();
+
+  if (error || !thread) {
+    throw new Error(ERRORS.THREAD_NOT_FOUND);
+  }
+
+  assertCanModify(thread.user_id, requestor, ERRORS.FORBIDDEN_THREAD);
+  return thread;
+};
+
+const getPostForModification = async (
+  id: number,
+  requestor: Requestor,
+): Promise<{ user_id: string }> => {
+  const { data: post } = await supabase
+    .from(TABLES.FORUM_POSTS)
+    .select(COLUMNS.USER_ID)
+    .eq(COLUMNS.ID, id)
+    .single();
+
+  if (!post) {
+    throw new Error(ERRORS.POST_NOT_FOUND);
+  }
+
+  assertCanModify(post.user_id, requestor, ERRORS.FORBIDDEN_POST);
+  return post;
+};
+
+const fetchAuthorProfilesMap = async (userIds: string[]): Promise<Map<string, UserProfile>> => {
+  const uniqueIds = [...new Set(userIds.filter(Boolean))];
+  if (uniqueIds.length === 0) {
+    return new Map();
+  }
+
+  const { data: profiles } = await supabase
+    .from(TABLES.PROFILES)
+    .select(PROFILE_SELECT_FIELDS)
+    .in(COLUMNS.ID, uniqueIds);
+
+  return new Map(
+    ((profiles ?? []) as unknown as UserProfile[]).map((profile) => [profile.id, profile]),
+  );
+};
+
+const attachPollToThread = async (
+  threadId: number,
+  title: string,
+  pollData: NonNullable<CreateThreadData['poll_data']>,
+): Promise<void> => {
+  const poll = await pollService.createPoll({
+    thread_id: threadId,
+    title: `${title} - Encuesta`,
+    question: pollData.question ?? 'Encuesta externa',
+    options: pollData.options ?? [],
+    closes_at: pollData.closes_at,
+    discord_link: pollData.discord_link,
+  });
+
+  await supabase.from(TABLES.FORUM_THREADS).update({ poll_id: poll.id }).eq(COLUMNS.ID, threadId);
+};
+
+const resolveLastActivity = (
+  latestThread: ThreadActivityItem | null,
+  latestReply: ThreadActivityItem | null,
+): ThreadActivityItem | null => {
+  if (!latestThread) return latestReply;
+  if (!latestReply) return latestThread;
+  return new Date(latestThread.created_at) > new Date(latestReply.created_at)
+    ? latestThread
+    : latestReply;
+};
+
+const fetchLatestForumActivity = async (
+  catId: number,
+  threadIds: number[],
+): Promise<CategoryActivity> => {
+  const { data: latestThread } = await supabase
+    .from(TABLES.FORUM_THREADS)
+    .select(AUTHOR_ACTIVITY_SELECT)
+    .eq(COLUMNS.CATEGORY_ID, catId)
+    .order(CONSTANTS.CREATED_AT, { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const { data: latestReply } = await supabase
+    .from(TABLES.FORUM_POSTS)
+    .select(AUTHOR_ACTIVITY_SELECT)
+    .in(COLUMNS.THREAD_ID, threadIds)
+    .order(CONSTANTS.CREATED_AT, { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const lastActivity = resolveLastActivity(latestThread, latestReply);
+  if (!lastActivity) {
+    return { user: CONSTANTS.DASH, date: CONSTANTS.DASH };
+  }
+
+  return {
+    user: lastActivity.author_name,
+    date: formatDate(lastActivity.created_at),
+  };
+};
+
+const getNewsCategoryStats = async (): Promise<CategoryStat> => {
+  const { count: newsCount } = await supabase
+    .from(TABLES.NEWS)
+    .select('*', EXACT_COUNT_CONFIG)
+    .eq(COLUMNS.STATUS, CONSTANTS.PUBLISHED);
+
+  const { data: latestNews } = await supabase
+    .from(TABLES.NEWS)
+    .select('author_id, created_at')
+    .eq(COLUMNS.STATUS, CONSTANTS.PUBLISHED)
+    .order(CONSTANTS.CREATED_AT, { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  // news has no `author` column: resolve the author's username from profiles.
+  let newsAuthor: string = CONSTANTS.DEFAULT_AUTHOR;
+  if (latestNews?.author_id) {
+    const { data: author } = await supabase
+      .from(TABLES.PROFILES)
+      .select('username')
+      .eq(COLUMNS.ID, latestNews.author_id)
+      .maybeSingle();
+    if (author?.username) newsAuthor = author.username;
+  }
+
+  const newsLastPost: CategoryActivity = latestNews
+    ? { user: newsAuthor, date: formatDate(latestNews.created_at) }
+    : { user: CONSTANTS.DEFAULT_AUTHOR, date: CONSTANTS.DASH };
+
+  const totalNews = newsCount ?? 0;
+  return {
+    id: 1,
+    topics: totalNews,
+    posts: totalNews,
+    lastPost: newsLastPost,
+  };
+};
+
+const countCategoryThreads = async (catId: number): Promise<number> => {
+  const { count } = await supabase
+    .from(TABLES.FORUM_THREADS)
+    .select('*', EXACT_COUNT_CONFIG)
+    .eq(COLUMNS.CATEGORY_ID, catId);
+
+  return count ?? 0;
+};
+
+const fetchCategoryThreadIds = async (catId: number): Promise<number[]> => {
+  const { data: threads } = await supabase
+    .from(TABLES.FORUM_THREADS)
+    .select(COLUMNS.ID)
+    .eq(COLUMNS.CATEGORY_ID, catId);
+
+  return threads ? threads.map((thread) => thread.id) : [];
+};
+
+const countThreadReplies = async (threadIds: number[]): Promise<number> => {
+  if (threadIds.length === 0) return 0;
+
+  const { count } = await supabase
+    .from(TABLES.FORUM_POSTS)
+    .select('*', EXACT_COUNT_CONFIG)
+    .in(COLUMNS.THREAD_ID, threadIds);
+
+  return count ?? 0;
+};
+
+const getForumCategoryStats = async (catId: number): Promise<CategoryStat> => {
+  const threadCount = await countCategoryThreads(catId);
+  const threadIds = await fetchCategoryThreadIds(catId);
+
+  if (threadIds.length === 0) {
+    return {
+      id: catId,
+      topics: threadCount,
+      posts: 0,
+      lastPost: { user: CONSTANTS.DASH, date: CONSTANTS.DASH },
+    };
+  }
+
+  const [replyCount, lastPostData] = await Promise.all([
+    countThreadReplies(threadIds),
+    fetchLatestForumActivity(catId, threadIds),
+  ]);
+
+  return {
+    id: catId,
+    topics: threadCount,
+    posts: replyCount,
+    lastPost: lastPostData,
+  };
+};
+
+const fetchThreadPoll = async (pollId: number | null | undefined) => {
+  if (!pollId) return null;
+  return pollService.getPollById(pollId);
+};
+
+const fetchFreshAuthorProfile = async (userId: string) => {
+  const { data: profile } = await supabase
+    .from(TABLES.PROFILES)
+    .select(BASE_PROFILE_FIELDS)
+    .eq(COLUMNS.ID, userId)
+    .maybeSingle();
+
+  return profile;
+};
+
+const attachAuthorProfilesToPosts = async (posts: ForumPost[]) => {
+  const profileMap = await fetchAuthorProfilesMap(posts.map((post) => post.user_id));
+
+  return posts.map((post) => ({
+    ...post,
+    author_data_fresh: profileMap.get(post.user_id) ?? null,
+  }));
+};
+
+const cleanupThreadPoll = async (pollId?: number | null): Promise<void> => {
+  if (!pollId) return;
+
+  try {
+    await pollService.deletePoll(pollId);
+  } catch (err) {
+    console.error('Error cleaning up poll:', err);
+  }
+};
+
+export const getThreads = async (categoryId: number): Promise<ForumThread[]> => {
+  const { data, error } = await supabase
+    .from(TABLES.FORUM_THREADS)
+    .select(THREAD_POST_COUNT_SELECT)
+    .eq(COLUMNS.CATEGORY_ID, categoryId)
+    .order(COLUMNS.PINNED, { ascending: false })
+    .order(CONSTANTS.CREATED_AT, { ascending: false });
+
+  if (error) throw error;
+
+  return ((data ?? []) as unknown as ThreadWithCountRelation[]).map(mapThreadReplyCount);
+};
+
+export const getUserThreads = async (userId: string): Promise<ForumThread[]> => {
+  const { data, error } = await supabase
+    .from(TABLES.FORUM_THREADS)
+    .select(THREAD_POST_COUNT_SELECT)
+    .eq(COLUMNS.USER_ID, userId)
+    .order(CONSTANTS.CREATED_AT, { ascending: false });
+
+  if (error) throw error;
+
+  return ((data ?? []) as unknown as ThreadWithCountRelation[]).map(mapThreadReplyCount);
 };
 
 export const getThread = async (id: number | string) => {
-    const isNumeric = /^\d+$/.test(String(id));
-    
-    let query = supabase.from('forum_threads').select('*');
-    
-    if (isNumeric) {
-        query = query.eq('id', id);
-    } else {
-        query = query.eq('slug', id);
-    }
-    
-    const { data: thread, error } = await query.single();
-    
-    if(error) throw error;
-    
-    let poll = null;
-    if (thread.poll_id) {
-         poll = await pollService.getPollById(thread.poll_id);
-    }
-    
-    // Fetch Author Profile Fresh Data
-    const { data: profile } = await supabase
-        .from('profiles')
-        .select('username, full_name, avatar_url, role, status_message, avatar_preference, community_pref, minecraft_uuid, minecraft_nick, social_discord, social_avatar_url')
-        .eq('id', thread.user_id)
-        .maybeSingle();
-        
-    return { ...thread, poll, author_data_fresh: profile };
+  const isNumeric = isNumericString(String(id));
+  const query = supabase.from(TABLES.FORUM_THREADS).select('*');
+
+  const { data: thread, error } = isNumeric
+    ? await query.eq(COLUMNS.ID, id).single()
+    : await query.eq(COLUMNS.SLUG, id).single();
+
+  if (error) throw error;
+
+  const [poll, authorProfile] = await Promise.all([
+    fetchThreadPoll(thread.poll_id),
+    fetchFreshAuthorProfile(thread.user_id),
+  ]);
+
+  return { ...thread, poll, author_data_fresh: authorProfile };
 };
 
-export const createThread = async ({ category_id, title, content, user_data, poll_data }: CreateThreadData) => {
-    const slug = slugify(title);
+export const createThread = async ({
+  category_id,
+  title,
+  content,
+  user_data,
+  poll_data,
+}: CreateThreadData) => {
+  const slug = slugify(title);
 
-    // 1. Create Thread
-    const { data: thread, error } = await supabase
-        .from('forum_threads')
-        .insert([{
-            category_id,
-            user_id: user_data.id,
-            author_name: user_data.name,
-            author_avatar: user_data.avatar,
-            author_role: user_data.role,
-            title,
-            content,
-            slug,
-            views: 0
-        }])
-        .select()
-        .single();
-        
-    if(error) throw error;
+  const { data: thread, error } = await supabase
+    .from(TABLES.FORUM_THREADS)
+    .insert([
+      {
+        category_id,
+        user_id: user_data.id,
+        author_name: user_data.name,
+        author_avatar: user_data.avatar,
+        author_role: user_data.role,
+        title,
+        content,
+        slug,
+        views: 0,
+      },
+    ])
+    .select()
+    .single();
 
-    // 2. Create Poll if requested
-    if (poll_data && poll_data.enabled) {
-        // If discord link provided, maybe question is empty? 
-        // Logic: If linking discord, maybe we don't create a local poll but just store link?
-        // But pollService.createPoll handles discord_link.
-        
-        const poll = await pollService.createPoll({
-            thread_id: thread.id,
-            title: title + " - Encuesta",
-            question: poll_data.question || "Encuesta externa",
-            options: poll_data.options || [],
-            closes_at: poll_data.closes_at,
-            discord_link: poll_data.discord_link
-        });
-        
-        await supabase.from('forum_threads').update({ poll_id: poll.id }).eq('id', thread.id);
-    }
+  if (error) throw error;
 
-    // 3. Notify Discord
-    discordService.notifyNewThread(thread).catch(console.error);
+  if (poll_data?.enabled) {
+    await attachPollToThread(thread.id, title, poll_data);
+  }
 
-    return thread;
+  discordService.notifyNewThread(thread).catch(console.error);
+
+  return thread;
 };
 
 export const getPosts = async (threadIdOrSlug: number | string) => {
-    let threadId: number;
-    
-    if (typeof threadIdOrSlug === 'string' && !/^\d+$/.test(threadIdOrSlug)) {
-        // It's a slug, find the ID first
-        const { data: thread, error } = await supabase
-            .from('forum_threads')
-            .select('id')
-            .eq('slug', threadIdOrSlug)
-            .single();
-        if (error || !thread) return [];
-        threadId = thread.id;
-    } else {
-        threadId = typeof threadIdOrSlug === 'number' ? threadIdOrSlug : parseInt(threadIdOrSlug);
-    }
+  const threadId = await resolveThreadId(threadIdOrSlug);
+  if (threadId === null) {
+    return [];
+  }
 
-    const { data: posts, error } = await supabase.from('forum_posts').select('*').eq('thread_id', threadId).order('created_at', {ascending:true});
-    if(error) {
-        console.error("Error fetching posts for thread:", threadId, error);
-        throw error;
-    }
-    
-    if (!posts || posts.length === 0) return [];
+  const { data: posts, error } = await supabase
+    .from(TABLES.FORUM_POSTS)
+    .select('*')
+    .eq(COLUMNS.THREAD_ID, threadId)
+    .order(CONSTANTS.CREATED_AT, { ascending: true });
 
-    // Fetch Profiles
-    const userIds = [...new Set(posts.map((p: ForumPost) => p.user_id).filter(id => !!id))];
-    const { data: profiles } = await supabase
-        .from('profiles')
-        .select('id, username, full_name, avatar_url, role, status_message, avatar_preference, community_pref, minecraft_uuid, minecraft_nick, social_discord, social_avatar_url')
-        .in('id', userIds);
-    
-    const profileMap = new Map((profiles || []).map(p => [p.id, p]));
+  if (error) {
+    console.error('Error fetching posts for thread:', threadId, error);
+    throw error;
+  }
 
-    return posts.map((p: ForumPost) => ({
-        ...p,
-        author_data_fresh: profileMap.get(p.user_id) || null
-    }));
+  if (!posts || posts.length === 0) {
+    return [];
+  }
+
+  return attachAuthorProfilesToPosts(posts as unknown as ForumPost[]);
 };
 
-export const createPost = async ({ thread_id, content, user_data }: { thread_id: number | string; content: string; user_data: { id: string; name: string; avatar: string; role: string } }) => {
-    let resolvedThreadId: number;
+export const createPost = async ({
+  thread_id,
+  content,
+  user_data,
+}: {
+  thread_id: number | string;
+  content: string;
+  user_data: { id: string; name: string; avatar: string; role: string };
+}) => {
+  const resolvedThreadId = await resolveThreadId(thread_id);
+  if (resolvedThreadId === null) {
+    throw new Error(ERRORS.THREAD_NOT_FOUND);
+  }
 
-    if (typeof thread_id === 'string' && !/^\d+$/.test(thread_id)) {
-        const { data: thread } = await supabase.from('forum_threads').select('id').eq('slug', thread_id).single();
-        if (!thread) throw new Error("Thread not found");
-        resolvedThreadId = thread.id;
-    } else {
-        resolvedThreadId = typeof thread_id === 'number' ? thread_id : parseInt(thread_id);
-    }
+  const { data, error } = await supabase
+    .from(TABLES.FORUM_POSTS)
+    .insert([
+      {
+        thread_id: resolvedThreadId,
+        content,
+        user_id: user_data.id,
+        author_name: user_data.name,
+        author_avatar: user_data.avatar,
+        author_role: user_data.role,
+      },
+    ])
+    .select()
+    .single();
 
-    const { data, error } = await supabase.from('forum_posts').insert([{
-        thread_id: resolvedThreadId, 
-        content, 
-        user_id: user_data.id, 
-        author_name: user_data.name, 
-        author_avatar: user_data.avatar, 
-        author_role: user_data.role
-    }]).select().single();
-    if(error) throw error;
-    return data;
+  if (error) throw error;
+  return data;
 };
 
-export const getCategoryStats = async () => {
-    const categories = [2, 3, 4];
-    const stats = [];
-
-    // News (Cat 1)
-    const { count: newsCount } = await supabase.from('news').select('*', { count: 'exact', head: true }).eq('status', 'Published');
-    
-    // News "Last Post" - assuming we just check the latest news item
-    const { data: latestNews } = await supabase.from('news').select('author, created_at').eq('status', 'Published').order('created_at', {ascending:false}).limit(1).maybeSingle();
-    let newsLastPost = { user: "Staff", date: "-" };
-    if (latestNews) {
-        newsLastPost = { user: latestNews.author || "Staff", date: new Date(latestNews.created_at).toLocaleDateString() };
-    }
-
-    stats.push({
-        id: 1,
-        topics: newsCount || 0,
-        posts: newsCount || 0,
-        lastPost: newsLastPost
-    });
-
-    // Forum Cats
-    for (const catId of categories) {
-        // 1. Count Topics (Threads)
-        const { count: threadCount } = await supabase
-            .from('forum_threads')
-            .select('*', { count: 'exact', head: true })
-            .eq('category_id', catId);
-        
-        // 2. Count Posts (Replies) and determine Last Activity
-        let postCount = 0;
-        let lastPostData = { user: "-", date: "-" }; // Default if empty
-
-        // Fetch thread IDs to query related posts
-        const { data: threads } = await supabase
-            .from('forum_threads')
-            .select('id')
-            .eq('category_id', catId);
-        
-        if (threads && threads.length > 0) {
-            const threadIds = threads.map((t) => t.id);
-
-            // Count replies
-            const { count: replyCount } = await supabase
-                .from('forum_posts')
-                .select('*', { count: 'exact', head: true })
-                .in('thread_id', threadIds);
-            
-            postCount = replyCount || 0;
-
-            // Find latest activity
-            // A. Latest Thread Creation
-            const { data: latestThread } = await supabase
-                .from('forum_threads')
-                .select('author_name, created_at')
-                .eq('category_id', catId)
-                .order('created_at', { ascending: false })
-                .limit(1)
-                .maybeSingle();
-
-            // B. Latest Reply
-            const { data: latestReply } = await supabase
-                .from('forum_posts')
-                .select('author_name, created_at')
-                .in('thread_id', threadIds)
-                .order('created_at', { ascending: false })
-                .limit(1)
-                .maybeSingle();
-
-            // Compare dates
-            let lastActivity = null;
-            if (latestThread && latestReply) {
-                lastActivity = new Date(latestThread.created_at) > new Date(latestReply.created_at) ? latestThread : latestReply;
-            } else if (latestThread) {
-                lastActivity = latestThread;
-            } else if (latestReply) {
-                lastActivity = latestReply;
-            }
-
-            if (lastActivity) {
-                lastPostData = { 
-                    user: lastActivity.author_name, 
-                    date: new Date(lastActivity.created_at).toLocaleDateString() 
-                };
-            }
-        }
-        
-        stats.push({
-            id: catId,
-            topics: threadCount || 0,
-            posts: postCount, 
-            lastPost: lastPostData
-        });
-    }
-    return stats;
-}
-
-export const updateThread = async (idOrSlug: number | string, updates: Partial<ForumThread>) => {
-    let threadId: number;
-    
-    if (typeof idOrSlug === 'string' && !/^\d+$/.test(idOrSlug)) {
-        const { data: thread } = await supabase.from('forum_threads').select('id').eq('slug', idOrSlug).single();
-        if (!thread) throw new Error("Thread not found");
-        threadId = thread.id;
-    } else {
-        threadId = typeof idOrSlug === 'number' ? idOrSlug : parseInt(idOrSlug);
-    }
-
-    const { data, error } = await supabase.from('forum_threads').update(updates).eq('id', threadId).select().single();
-    if(error) throw error;
-    return data;
+export const getCategoryStats = async (): Promise<CategoryStat[]> => {
+  const forumCategoryIds = [2, 3, 4];
+  const newsStats = await getNewsCategoryStats();
+  const forumStats = await Promise.all(forumCategoryIds.map(getForumCategoryStats));
+  return [newsStats, ...forumStats];
 };
 
-export const deleteThread = async (idOrSlug: number | string) => {
-    let threadId: number;
-    
-    if (typeof idOrSlug === 'string' && !/^\d+$/.test(idOrSlug)) {
-        const { data: thread } = await supabase.from('forum_threads').select('id').eq('slug', idOrSlug).single();
-        if (!thread) throw new Error("Thread not found");
-        threadId = thread.id;
-    } else {
-        threadId = typeof idOrSlug === 'number' ? idOrSlug : parseInt(idOrSlug);
-    }
+export const updateThread = async (
+  idOrSlug: number | string,
+  updates: Partial<ForumThread>,
+  requestor: Requestor,
+) => {
+  const thread = await getThreadForModification(idOrSlug, requestor);
 
-    // 1. Fetch thread first to check for poll
-    const { data: thread } = await supabase.from('forum_threads').select('poll_id').eq('id', threadId).single();
+  const { data, error } = await supabase
+    .from(TABLES.FORUM_THREADS)
+    .update(updates)
+    .eq(COLUMNS.ID, thread.id)
+    .select()
+    .single();
 
-    // 2. Delete Poll if exists
-    if (thread && thread.poll_id) {
-        await pollService.deletePoll(thread.poll_id).catch(err => console.error("Error cleaning up poll:", err));
-    }
-
-    // 3. Delete posts
-    await supabase.from('forum_posts').delete().eq('thread_id', threadId);
-    
-    // 4. Delete thread
-    const { error } = await supabase.from('forum_threads').delete().eq('id', threadId);
-    if(error) throw error;
+  if (error) throw error;
+  return data;
 };
 
-export const updatePost = async (id: number, { content }: { content: string }) => {
-    const { data, error } = await supabase.from('forum_posts').update({ content }).eq('id', id).select().single();
-    if(error) throw error;
-    return data;
+export const deleteThread = async (
+  idOrSlug: number | string,
+  requestor: Requestor,
+): Promise<void> => {
+  const thread = await getThreadForModification(idOrSlug, requestor);
+
+  await cleanupThreadPoll(thread.poll_id);
+  await supabase.from(TABLES.FORUM_POSTS).delete().eq(COLUMNS.THREAD_ID, thread.id);
+
+  const { error } = await supabase.from(TABLES.FORUM_THREADS).delete().eq(COLUMNS.ID, thread.id);
+  if (error) throw error;
 };
 
-export const deletePost = async (id: number) => {
-    const { error } = await supabase.from('forum_posts').delete().eq('id', id);
-    if(error) throw error;
+export const updatePost = async (
+  id: number,
+  updates: { content: string },
+  requestor: Requestor,
+) => {
+  await getPostForModification(id, requestor);
+
+  const { data, error } = await supabase
+    .from(TABLES.FORUM_POSTS)
+    .update({ content: updates.content })
+    .eq(COLUMNS.ID, id)
+    .select()
+    .single();
+
+  if (error) throw error;
+  return data;
+};
+
+export const deletePost = async (id: number, requestor: Requestor): Promise<void> => {
+  await getPostForModification(id, requestor);
+
+  const { error } = await supabase.from(TABLES.FORUM_POSTS).delete().eq(COLUMNS.ID, id);
+  if (error) throw error;
 };

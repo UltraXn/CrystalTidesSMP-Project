@@ -1,0 +1,20 @@
+# =========================================================================
+# 🗺️ Fast Reverse Proxy Server (FRPS) Configuration
+# CrystalTides Minecraft & Node Ingress
+# =========================================================================
+
+bindPort = 7000
+
+[auth]
+# Token compartido con los clientes (laptop, Termux en el celular). Nunca en el repo:
+# frps lo toma de la variable FRP_AUTH_TOKEN (.env de la VM, ver compose.yml) y los
+# frpc.toml.* de la suya. Para rotarlo: docs/operations/vault-oci.md#rotar-el-token-de-frp
+method = "token"
+token = "{{ .Envs.FRP_AUTH_TOKEN }}"
+
+# Rango estricto de puertos permitidos para tunelización (Evita secuestro de puertos reservados)
+allowPorts = [
+    { start = 2022, end = 2022 },
+    { start = 8000, end = 9000 },
+    { start = 25565, end = 25565 }
+]

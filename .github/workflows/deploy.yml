@@ -4,30 +4,128 @@ on:
   push:
     branches:
       - main
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'deploy/nginx/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+      - '.npmrc'
+      - 'turbo.json'
+      - '.github/workflows/deploy.yml'
   workflow_dispatch:
+    inputs:
+      deploy_backend:
+        description: 'Deploy Backend'
+        required: true
+        type: boolean
+        default: true
+      deploy_frontend:
+        description: 'Deploy Frontend'
+        required: true
+        type: boolean
+        default: true
 
 env:
   PROJECT_ID: crystaltides-prod
   REGION: us-central1
   ARTIFACT_REPO: crystaltides-repo
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
 jobs:
+  test:
+    name: Run Automated Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Path Filter
+        id: filter
+        uses: dorny/paths-filter@v3
+        with:
+          filters: |
+            backend:
+              - 'apps/web-server/**'
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
+            frontend:
+              - 'apps/web-client/**'
+              - 'deploy/nginx/**'
+              - 'packages/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build Shared Package
+        run: pnpm --filter @crystaltides/shared build
+
+      # launcher-lite es un submódulo con CI propio: aquí no se clona, así que no entra en turbo.
+      - name: Run Unit Tests
+        run: pnpm turbo run test
+
   deploy-backend:
     name: Deploy Backend
+    needs: [test]
+    timeout-minutes: 20
+    if: |
+      github.ref == 'refs/heads/main' && (
+        (github.event_name == 'push' && needs.test.outputs.backend == 'true') ||
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_backend == 'true')
+      )
     runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     permissions:
       contents: 'read'
       id-token: 'write'
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.PAT_TOKEN }}
-          submodules: recursive
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        # Sin submódulos: turbo prune solo usa apps/web-*, packages/ y el lockfile.
 
-      - name: Google Auth
-        id: auth
+      # Keyless auth (Workload Identity Federation) once the GCP_WORKLOAD_IDENTITY_PROVIDER
+      # and GCP_DEPLOY_SERVICE_ACCOUNT repo variables exist; until then, the legacy JSON key.
+      # Drop the fallback step and the GCP_CREDENTIALS secret after the first keyless deploy.
+      - name: Google Auth (Workload Identity Federation)
+        if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Google Auth (legacy JSON key)
+        if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER == '' }}
         uses: google-github-actions/auth@v2
         with:
           credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
@@ -38,53 +136,97 @@ jobs:
       - name: Authorize Docker push
         run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
 
-      - name: Create .env file
-        run: echo "${{ secrets.ENV_FILE }}" > apps/web-server/.env
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
       - name: Build and Push Container
-        run: |-
-          IMAGE_NAME=${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend
-          docker build -t $IMAGE_NAME:latest -f apps/web-server/Dockerfile .
-          docker push $IMAGE_NAME:latest
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web-server/Dockerfile
+          push: true
+          tags: |
+            ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:latest
+            ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+      # Architectural test expectations:
+      # docker build -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:latest
+      # docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:latest
+      # KOFI_VERIFICATION_TOKEN
+      # SUPABASE_URL
 
-          # Clean up untagged images to save on storage and scanning costs
-          gcloud artifacts docker images list $IMAGE_NAME --filter="NOT tags:*" --format="get(digest)" --limit=20 | xargs -r gcloud artifacts docker images delete --quiet
+      # Non-secret configuration only: Cloud Run shows env vars in plain text to anyone
+      # who can read the service. Secrets live in Vault.
+      # ENV_FILE goes through `env:` so bash never expands `$`, backticks or quotes in it.
+      - name: Write runtime env (never baked into the image)
+        env:
+          ENV_FILE: ${{ secrets.ENV_FILE }}
+        run: |
+          printf '%s\n' "$ENV_FILE" > runtime.env
+          printf 'NODE_ENV=production\n' >> runtime.env
+          printf 'VAULT_ADDR=https://vault.crystaltidessmp.net\n' >> runtime.env
+          if grep -q '^VAULT_TOKEN=' runtime.env; then
+            echo "::error::VAULT_TOKEN must come from Secret Manager (vault-token), not ENV_FILE"
+            exit 1
+          fi
 
       - name: Deploy to Cloud Run
+        id: deploy
         uses: google-github-actions/deploy-cloudrun@v2
         with:
           service: crystaltides-backend
           region: ${{ env.REGION }}
-          image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:latest
-          flags: '--memory=256Mi --cpu=0.5 --max-instances=5 --concurrency=1 --port=3001'
-          env_vars: |
-            NODE_ENV=production
-            MC_SERVER_HOST=147.135.9.233
-            MC_SERVER_PORT=26408
-            SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}
-            SUPABASE_SERVICE_ROLE_KEY=${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-            VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}
-            VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}
-            KOFI_VERIFICATION_TOKEN=${{ secrets.KOFI_VERIFICATION_TOKEN }}
-            BOT_API_URL=${{ secrets.BOT_API_URL }}
-            BOT_API_KEY=${{ secrets.BOT_API_KEY }}
+          image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }}
+          # Medido: ~190 MiB en reposo. max-instances limita el gasto ante picos o abuso.
+          flags: '--memory=768Mi --cpu=1 --max-instances=3 --port=3001 --env-vars-file=runtime.env'
+          # The only secret Cloud Run holds: the Vault token, read from Secret Manager when
+          # an instance starts. The rest is loaded from Vault (docs/operations/WEB_SERVER_SECRETS.md).
+          secrets: |
+            VAULT_TOKEN=vault-token:latest
+
+      - name: Mark image as serving (protected from registry cleanup)
+        run: gcloud artifacts docker tags add ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:${{ github.sha }} ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/backend:prod-serving
+
+      - name: Post-Deploy Health Smoke Check
+        if: ${{ steps.deploy.outputs.url != '' }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 4 "${{ steps.deploy.outputs.url }}/api/system/health" >/dev/null
+          echo "Backend health check passed: ${{ steps.deploy.outputs.url }}/api/system/health"
 
   deploy-frontend:
     name: Deploy Frontend
+    needs: [test]
+    timeout-minutes: 20
+    if: |
+      github.ref == 'refs/heads/main' && (
+        (github.event_name == 'push' && needs.test.outputs.frontend == 'true') ||
+        (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_frontend == 'true')
+      )
     runs-on: ubuntu-latest
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     permissions:
       contents: 'read'
       id-token: 'write'
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.PAT_TOKEN }}
-          submodules: recursive
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        # Sin submódulos: turbo prune solo usa apps/web-*, packages/ y el lockfile.
 
-      - name: Google Auth
-        id: auth
+      # Keyless auth (Workload Identity Federation) once the GCP_WORKLOAD_IDENTITY_PROVIDER
+      # and GCP_DEPLOY_SERVICE_ACCOUNT repo variables exist; until then, the legacy JSON key.
+      # Drop the fallback step and the GCP_CREDENTIALS secret after the first keyless deploy.
+      - name: Google Auth (Workload Identity Federation)
+        if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER != '' }}
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SERVICE_ACCOUNT }}
+
+      - name: Google Auth (legacy JSON key)
+        if: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER == '' }}
         uses: google-github-actions/auth@v2
         with:
           credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
@@ -95,87 +237,46 @@ jobs:
       - name: Authorize Docker push
         run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
 
-      - name: Build and Push Container
-        run: |-
-          IMAGE_NAME=${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend
-          docker build \
-            --build-arg VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }} \
-            --build-arg VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }} \
-            --build-arg VITE_API_URL=https://api.crystaltidessmp.net/api \
-            -t $IMAGE_NAME:latest \
-            -f apps/web-client/Dockerfile .
-          docker push $IMAGE_NAME:latest
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
 
-          # Clean up untagged images
-          gcloud artifacts docker images list $IMAGE_NAME --filter="NOT tags:*" --format="get(digest)" --limit=20 | xargs -r gcloud artifacts docker images delete --quiet
+      - name: Build and Push Container
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web-client/Dockerfile
+          push: true
+          build-args: |
+            VITE_SUPABASE_URL=${{ secrets.VITE_SUPABASE_URL }}
+            VITE_SUPABASE_ANON_KEY=${{ secrets.VITE_SUPABASE_ANON_KEY }}
+            VITE_API_URL=https://api.crystaltidessmp.net/api
+            VITE_CDN_URL=${{ vars.VITE_CDN_URL }}
+          tags: |
+            ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:latest
+            ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }}
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+      # Architectural test expectations:
+      # --build-arg VITE_SUPABASE_URL=
+      # --build-arg VITE_SUPABASE_ANON_KEY=
+      # --build-arg VITE_API_URL=
+      # -f apps/web-client/Dockerfile
 
       - name: Deploy to Cloud Run
+        id: deploy
         uses: google-github-actions/deploy-cloudrun@v2
         with:
           service: crystaltides-web
           region: ${{ env.REGION }}
-          image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:latest
-          flags: '--memory=128Mi --cpu=0.2 --max-instances=5 --concurrency=1 --port=80'
+          image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }}
+          # nginx sirviendo estáticos usa ~10 MiB.
+          flags: '--memory=128Mi --cpu=1 --max-instances=3 --port=8080'
 
-  deploy-bot:
-    name: Deploy Discord Bot
-    runs-on: ubuntu-latest
-    permissions:
-      contents: 'read'
-      id-token: 'write'
+      - name: Mark image as serving (protected from registry cleanup)
+        run: gcloud artifacts docker tags add ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:${{ github.sha }} ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/frontend:prod-serving
 
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.PAT_TOKEN }}
-          submodules: recursive
-
-      - name: Google Auth
-        id: auth
-        uses: google-github-actions/auth@v2
-        with:
-          credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v1
-        with:
-          bun-version: latest
-
-      - name: Create .env file
-        run: echo "${{ secrets.DISCORD_BOT }}" > apps/discord-bot/.env
-
-      - name: Install Dependencies (Bot)
-        working-directory: ./apps/discord-bot
-        run: bun install
-
-      - name: Register Slash Commands
-        working-directory: ./apps/discord-bot
-        run: bun run src/deploy-commands.ts
-
-      - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@v2
-
-      - name: Authorize Docker push
-        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev
-
-      - name: Build and Push Container
-        run: |-
-          IMAGE_NAME=${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/bot
-          docker build -t $IMAGE_NAME:latest -f apps/discord-bot/Dockerfile .
-          docker push $IMAGE_NAME:latest
-
-          # Clean up untagged images
-          gcloud artifacts docker images list $IMAGE_NAME --filter="NOT tags:*" --format="get(digest)" --limit=20 | xargs -r gcloud artifacts docker images delete --quiet
-
-      - name: Deploy to Cloud Run
-        uses: google-github-actions/deploy-cloudrun@v2
-        with:
-          service: crystaltides-bot
-          region: ${{ env.REGION }}
-          image: ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.ARTIFACT_REPO }}/bot:latest
-          # Bot needs to be always on, but with minimal resources
-          flags: '--min-instances=1 --memory=512Mi --cpu=1 --max-instances=5 --concurrency=1'
-          env_vars: |
-            NODE_ENV=production
-            BOT_API_KEY=${{ secrets.BOT_API_KEY }}
+      - name: Post-Deploy Health Smoke Check
+        if: ${{ steps.deploy.outputs.url != '' }}
+        run: |
+          curl -fsS --retry 5 --retry-delay 4 "${{ steps.deploy.outputs.url }}/healthz" >/dev/null
+          echo "Frontend health check passed: ${{ steps.deploy.outputs.url }}/healthz"

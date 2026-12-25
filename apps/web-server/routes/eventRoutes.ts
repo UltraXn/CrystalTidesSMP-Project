@@ -1,9 +1,8 @@
 import express from 'express';
 import * as eventController from '../controllers/eventController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES, STAFF_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, authenticateToken } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
-import { createEventSchema, updateEventSchema, registerEventSchema } from '../schemas/eventSchemas.js';
+import { createEventSchema, updateEventSchema, registerEventSchema } from '@crystaltides/shared';
 
 const router = express.Router();
 
@@ -70,7 +69,11 @@ router.get('/my-registrations', authenticateToken, eventController.getUserRegist
  *     security:
  *       - bearerAuth: []
  */
-router.get('/:id/registrations', authenticateToken, checkRole(STAFF_ROLES), eventController.getEventRegistrations);
+router.get(
+  '/:id/registrations',
+  ...adminOperation('news.manage'),
+  eventController.getEventRegistrations,
+);
 
 /**
  * @swagger
@@ -81,7 +84,12 @@ router.get('/:id/registrations', authenticateToken, checkRole(STAFF_ROLES), even
  *     security:
  *       - bearerAuth: []
  */
-router.post('/', authenticateToken, checkRole(ADMIN_ROLES), validate(createEventSchema), eventController.createEvent);
+router.post(
+  '/',
+  ...adminOperation('news.manage'),
+  validate(createEventSchema),
+  eventController.createEvent,
+);
 
 /**
  * @swagger
@@ -92,7 +100,12 @@ router.post('/', authenticateToken, checkRole(ADMIN_ROLES), validate(createEvent
  *     security:
  *       - bearerAuth: []
  */
-router.put('/:id', authenticateToken, checkRole(ADMIN_ROLES), validate(updateEventSchema), eventController.updateEvent);
+router.put(
+  '/:id',
+  ...adminOperation('news.manage'),
+  validate(updateEventSchema),
+  eventController.updateEvent,
+);
 
 /**
  * @swagger
@@ -103,7 +116,7 @@ router.put('/:id', authenticateToken, checkRole(ADMIN_ROLES), validate(updateEve
  *     security:
  *       - bearerAuth: []
  */
-router.delete('/:id', authenticateToken, checkRole(ADMIN_ROLES), eventController.deleteEvent);
+router.delete('/:id', ...adminOperation('news.manage'), eventController.deleteEvent);
 
 /**
  * @swagger
@@ -114,6 +127,11 @@ router.delete('/:id', authenticateToken, checkRole(ADMIN_ROLES), eventController
  *     security:
  *       - bearerAuth: []
  */
-router.post('/:id/register', authenticateToken, validate(registerEventSchema), eventController.registerForEvent);
+router.post(
+  '/:id/register',
+  authenticateToken,
+  validate(registerEventSchema),
+  eventController.registerForEvent,
+);
 
 export default router;

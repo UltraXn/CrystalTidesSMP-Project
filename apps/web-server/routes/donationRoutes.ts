@@ -1,10 +1,19 @@
 import express from 'express';
-import { testDonation, getDonations, getPublicDonations, createDonation, updateDonation, deleteDonation, getDonationStats } from '../controllers/donationController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import {
+  testDonation,
+  getDonations,
+  createDonation,
+  updateDonation,
+  deleteDonation,
+  getDonationStats,
+} from '../controllers/donationController.js';
+import { adminOperation } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
-import { createDonationSchema, updateDonationSchema } from '../schemas/donationSchemas.js';
+import { createDonationSchema, updateDonationSchema } from '@crystaltides/shared';
 
 const router = express.Router();
+
+router.use(...adminOperation('donations.manage'));
 
 /**
  * @swagger
@@ -46,16 +55,7 @@ const router = express.Router();
  *     security:
  *       - bearerAuth: []
  */
-router.post('/test', authenticateToken, testDonation);
-
-/**
- * @swagger
- * /donations/public:
- *   get:
- *     summary: Obtener últimas donaciones públicas
- *     tags: [Donations]
- */
-router.get('/public', getPublicDonations);
+router.post('/test', testDonation);
 
 /**
  * @swagger
@@ -66,7 +66,7 @@ router.get('/public', getPublicDonations);
  *     security:
  *       - bearerAuth: []
  */
-router.get('/', authenticateToken, getDonations);
+router.get('/', getDonations);
 
 /**
  * @swagger
@@ -77,7 +77,7 @@ router.get('/', authenticateToken, getDonations);
  *     security:
  *       - bearerAuth: []
  */
-router.post('/', authenticateToken, validate(createDonationSchema), createDonation);
+router.post('/', validate(createDonationSchema), createDonation);
 
 /**
  * @swagger
@@ -88,7 +88,7 @@ router.post('/', authenticateToken, validate(createDonationSchema), createDonati
  *     security:
  *       - bearerAuth: []
  */
-router.get('/stats', authenticateToken, getDonationStats);
+router.get('/stats', getDonationStats);
 
 /**
  * @swagger
@@ -99,7 +99,7 @@ router.get('/stats', authenticateToken, getDonationStats);
  *     security:
  *       - bearerAuth: []
  */
-router.put('/:id', authenticateToken, validate(updateDonationSchema), updateDonation);
+router.put('/:id', validate(updateDonationSchema), updateDonation);
 
 /**
  * @swagger
@@ -110,6 +110,6 @@ router.put('/:id', authenticateToken, validate(updateDonationSchema), updateDona
  *     security:
  *       - bearerAuth: []
  */
-router.delete('/:id', authenticateToken, deleteDonation);
+router.delete('/:id', deleteDonation);
 
 export default router;

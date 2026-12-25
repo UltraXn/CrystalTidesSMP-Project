@@ -1,0 +1,114 @@
+.suggestions-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    align-items: stretch;
+}
+
+.suggestions-wrapper .suggestions-list {
+    container-type: inline-size;
+}
+
+.suggestions-wrapper .suggestion-content {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* The message goes below when the list has no room for the five columns. */
+@container (max-width: 940px) {
+    .suggestions-wrapper .suggestion-card {
+        flex-wrap: wrap;
+        gap: 12px !important;
+    }
+
+    .suggestions-wrapper .suggestion-user {
+        flex: 1 1 200px;
+    }
+
+    .suggestions-wrapper .suggestion-type,
+    .suggestions-wrapper .suggestion-status {
+        width: auto !important;
+    }
+
+    .suggestions-wrapper .suggestion-actions {
+        min-width: 0 !important;
+        margin-left: auto;
+    }
+
+    .suggestions-wrapper .suggestion-content {
+        order: 1;
+        flex: 1 1 100% !important;
+        border: none !important;
+        padding: 0 !important;
+    }
+}
+
+@media (max-width: 900px) {
+    .suggestions-wrapper .suggestion-card {
+        flex-wrap: wrap;
+        gap: 1rem !important;
+    }
+
+    .suggestions-wrapper .suggestion-content {
+        flex: 1 1 100% !important;
+        border-left: none !important;
+        border-right: none !important;
+        padding: 0 !important;
+    }
+
+}
+
+.suggestions-filters {
+    display: grid;
+    gap: 1rem;
+}
+
+.suggestions-filter-group {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    border: none;
+}
+
+.suggestions-filter-group legend {
+    float: left;
+    width: 4.5rem;
+    padding: 0;
+    line-height: 40px;
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 0.875rem;
+}
+
+.suggestions-filter-group > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    min-width: 0;
+}
+
+/* On a phone each group is one row that scrolls sideways. */
+@media (max-width: 768px) {
+    .suggestions-filter-group {
+        display: block;
+        min-width: 0;
+    }
+
+    .suggestions-filter-group legend {
+        float: none;
+        width: auto;
+        line-height: 1.5;
+        margin-bottom: 0.375rem;
+    }
+
+    .suggestions-filter-group > div {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        padding: 3px;
+        margin: -3px;
+    }
+
+    .suggestions-filter-group .admin-chip {
+        flex-shrink: 0;
+    }
+}

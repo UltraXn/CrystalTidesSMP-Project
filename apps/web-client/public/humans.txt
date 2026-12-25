@@ -1,0 +1,19 @@
+/* TEAM */
+Lead Developer & Architect: Hermes Aguilar (ULTRAXN / Neroferno Ultranix)
+Community & Direction: Killu (CrystalTides SMP)
+Site: https://crystaltidessmp.net
+Contact: mailto:UltraXn@outlook.cl
+GitHub: https://github.com/UltraXn
+Discord: https://discord.com/invite/TDmwYNnvyT
+Location: Santiago, Chile
+
+/* TECHNOLOGY */
+Languages: TypeScript, JavaScript, Java, Rust, SQL, HTML5, CSS3
+Frameworks: React 19, Vite, Tailwind CSS v4, Express 5, Tauri v2, NeoForge
+Libraries: Three.js, Zustand, Zod, TanStack Query, Framer Motion
+Infrastructure: Docker, Nginx, Caddy, Oracle Cloud, Cloudflare, Supabase
+
+/* SITE */
+Last update: 2026-12-24
+Language: Spanish (es), English (en)
+Standards: HTML5, CSS3, TypeScript, WCAG 2.2, JSON-LD, RFC 9116 (security.txt), RFC 8461 (MTA-STS)

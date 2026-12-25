@@ -1,0 +1,277 @@
+.policy-page {
+  position: relative;
+  min-block-size: 100dvh;
+}
+
+.policy-ambient-bg {
+  position: fixed;
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 15% 50%, rgb(var(--ct-crystal) / 0.08) 0%, transparent 25%),
+    radial-gradient(circle at 85% 30%, rgba(88, 28, 135, 0.1) 0%, transparent 25%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.policy-container {
+  position: relative;
+  z-index: 1;
+  max-inline-size: min(1000px, 100%);
+  margin-inline: auto;
+  padding-block: 1rem;
+  padding-inline: clamp(0.75rem, 2.5vw, 1.5rem);
+}
+
+.policy-back-row {
+  display: flex;
+  justify-content: flex-start;
+  margin-block-end: 1.25rem;
+}
+
+.policy-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  padding-block: 0.625rem;
+  padding-inline: 1.125rem;
+  border-radius: 12px;
+  background: rgba(10, 10, 15, 0.72);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 600;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.policy-back-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.policy-back-btn:focus-visible,
+.policy-lang-btn:focus-visible,
+.policy-support-btn:focus-visible,
+.policy-content a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.policy-header {
+  text-align: center;
+  padding-block: clamp(2rem, 5vw, 4rem);
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 100%);
+  border-radius: 32px;
+  margin-block-end: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.policy-header-icon {
+  inline-size: 80px;
+  block-size: 80px;
+  background: linear-gradient(135deg, rgb(var(--ct-crystal) / 0.2), rgba(88, 28, 135, 0.2));
+  border-radius: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  margin-inline: auto;
+  margin-block-end: 1.5rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.policy-page .policy-header h1 {
+  font-size: clamp(1.85rem, 1.25rem + 2.8vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #ffffff;
+  text-wrap: balance;
+  margin-block-end: 1.25rem;
+  padding-block-end: 0.15em;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.policy-lang-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1.5rem;
+  justify-content: center;
+}
+
+.policy-lang-btn {
+  min-inline-size: 2.75rem;
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #e2e8f0;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.policy-lang-btn:hover {
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #ffffff;
+}
+
+.policy-lang-btn:active {
+  transform: scale(0.96);
+}
+
+.policy-lang-btn[aria-pressed='true'] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #0b0c10;
+}
+
+.policy-updated-badge {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  background: rgba(0, 0, 0, 0.4);
+  padding-block: 0.5rem;
+  padding-inline: 1rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #cbd5e1;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.policy-content {
+  position: relative;
+  background: rgba(10, 10, 15, 0.72);
+  backdrop-filter: blur(20px);
+  padding: clamp(1.25rem, 4vw, 3.75rem);
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  line-height: 1.75;
+  font-size: clamp(0.975rem, 0.9rem + 0.3vw, 1.125rem);
+  color: #e2e8f0;
+  overflow-wrap: break-word;
+}
+
+.policy-content-divider {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  inline-size: 60%;
+  block-size: 1px;
+  background: linear-gradient(90deg, transparent, rgb(var(--ct-crystal) / 0.5), transparent);
+}
+
+.policy-content h1,
+.policy-content h2,
+.policy-content h3 {
+  text-wrap: balance;
+  color: #ffffff;
+}
+
+.policy-content p {
+  text-wrap: pretty;
+  max-inline-size: 72ch;
+}
+
+.policy-content li::marker {
+  color: var(--accent);
+}
+
+.policy-content a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  transition: color 0.2s ease;
+}
+
+.policy-content a:hover {
+  color: #ffffff;
+}
+
+.policy-content blockquote {
+  border: 1px solid rgb(var(--ct-crystal) / 0.35);
+  color: #cbd5e1;
+  font-style: italic;
+  background: rgb(var(--ct-crystal) / 0.06);
+  padding: 1.25rem 1.5rem;
+  border-radius: 14px;
+  margin-block: 1.75rem;
+  margin-inline: 0;
+}
+
+.policy-footer {
+  margin-block-start: 3.5rem;
+  text-align: center;
+  color: #cbd5e1;
+  font-size: 0.875rem;
+  padding-block-end: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.policy-support-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  background: rgba(255, 255, 255, 0.03);
+  padding-block: 1.5rem;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.policy-support-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-block-size: 2.75rem;
+  background: var(--accent);
+  color: #0b0c10;
+  padding-block: 0.75rem;
+  padding-inline: 1.5rem;
+  border-radius: 12px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  box-shadow: 0 4px 15px rgb(var(--ct-crystal) / 0.28);
+  transition:
+    transform 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.policy-support-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgb(var(--ct-crystal) / 0.38);
+}
+
+.policy-support-btn:active {
+  transform: scale(0.96);
+}

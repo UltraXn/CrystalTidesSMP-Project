@@ -1,0 +1,37 @@
+import { describe, it, expect, vi } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import App from '@/App';
+
+vi.mock('framer-motion', async () => {
+  const actual = await vi.importActual<typeof import('framer-motion')>('framer-motion');
+  return {
+    ...actual,
+    MotionConfig: ({
+      reducedMotion,
+      children,
+    }: {
+      reducedMotion?: string;
+      children: React.ReactNode;
+    }) => (
+      <div data-testid="motion-config" data-reduced-motion={reducedMotion}>
+        {children}
+      </div>
+    ),
+  };
+});
+
+vi.mock('@/components/Layout/RootLayout', () => ({
+  default: () => <div data-testid="root-layout-stub">RootLayout</div>,
+}));
+
+vi.mock('@/pages/Home', () => ({
+  default: () => <div>Home</div>,
+}));
+
+describe('App', () => {
+  it('respects the system motion preference', () => {
+    render(<App />);
+    const motionConfig = screen.getByTestId('motion-config');
+    expect(motionConfig).toHaveAttribute('data-reduced-motion', 'user');
+  });
+});

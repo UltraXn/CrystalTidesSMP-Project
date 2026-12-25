@@ -1,9 +1,8 @@
 import express from 'express';
 import * as suggestionController from '../controllers/suggestionController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, STAFF_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, authenticateToken } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
-import { createSuggestionSchema, updateSuggestionStatusSchema } from '../schemas/suggestionSchemas.js';
+import { createSuggestionSchema, updateSuggestionStatusSchema } from '@crystaltides/shared';
 import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
 
 const router = express.Router();
@@ -62,7 +61,13 @@ router.get('/', suggestionController.getSuggestions);
  *           schema:
  *             $ref: '#/components/schemas/Suggestion'
  */
-router.post('/', sensitiveActionLimiter, validate(createSuggestionSchema), suggestionController.createSuggestion);
+router.post(
+  '/',
+  authenticateToken,
+  sensitiveActionLimiter,
+  validate(createSuggestionSchema),
+  suggestionController.createSuggestion,
+);
 
 /**
  * @swagger
@@ -73,7 +78,12 @@ router.post('/', sensitiveActionLimiter, validate(createSuggestionSchema), sugge
  *     security:
  *       - bearerAuth: []
  */
-router.patch('/:id/status', authenticateToken, checkRole(STAFF_ROLES), validate(updateSuggestionStatusSchema), suggestionController.updateStatus);
+router.patch(
+  '/:id/status',
+  ...adminOperation('moderation.manage'),
+  validate(updateSuggestionStatusSchema),
+  suggestionController.updateStatus,
+);
 
 /**
  * @swagger
@@ -84,6 +94,10 @@ router.patch('/:id/status', authenticateToken, checkRole(STAFF_ROLES), validate(
  *     security:
  *       - bearerAuth: []
  */
-router.delete('/:id', authenticateToken, checkRole(STAFF_ROLES), suggestionController.deleteSuggestion);
+router.delete(
+  '/:id',
+  ...adminOperation('moderation.manage'),
+  suggestionController.deleteSuggestion,
+);
 
 export default router;

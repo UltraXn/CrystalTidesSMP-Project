@@ -1,19 +1,32 @@
-@import "tailwindcss";
-@plugin "tailwindcss-animate";
-@config "../../tailwind.config.js";
+@import 'tailwindcss';
+@import '@fontsource-variable/archivo/wght.css';
+@import '@fontsource-variable/archivo/wght-italic.css';
+@import './base/base.css';
+@import './base/themes.css';
+@import './base/animations.css';
+@import './layout/layout.css';
+@import './layout/components.css';
 
-/* @import 'variables.css'; Moved into base.css */
+/* stylelint-disable at-rule-no-unknown */
+/* NOSONAR */
+@plugin 'tailwindcss-animate';
+@config '../../tailwind.config.js';
 
-@import './base.css';
-@import './themes.css';
-@import './animations.css';
-@import './layout.css';
-@import './components.css';
+/* gray-500 only colors text here; Tailwind's #6b7280 is 4.04:1 on --bg, below WCAG AA */
+@theme {
+  --color-gray-500: #767e8b;
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  /* The design tops out at ExtraBold */
+  --font-weight-black: 800;
+  /* Button 14, panel 18, card 22. Fields (12) come from --radius in base.css */
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 22px;
+}
+/* stylelint-enable at-rule-no-unknown */
 /* @import './home.css'; Consolidated into layout.css/components.css */
 /* @import './sections.css'; Consolidated into components.css */
 /* @import './pages.css'; Consolidated into layout.css */
 /* @import './content.css'; Consolidated into components.css */
 /* @import './dashboard.css'; Consolidated into layout.css */
-@import './account.css';
-@import './admin-layout.css';
-@import './admin.css';
+/* Page-specific styles are dynamically imported in their respective components */

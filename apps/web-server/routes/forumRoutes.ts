@@ -1,6 +1,13 @@
 import express from 'express';
 import * as forumController from '../controllers/forumController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
+import { authenticateHumanSession, authenticateToken } from '../middleware/authMiddleware.js';
+import { validate } from '../middleware/validateResource.js';
+import {
+  createThreadSchema,
+  createPostSchema,
+  updateThreadSchema,
+  updatePostSchema,
+} from '@crystaltides/shared';
 
 const router = express.Router();
 
@@ -12,13 +19,33 @@ router.get('/thread/:id/full', forumController.getThreadFull); // Aggregated
 router.get('/thread/:id/posts', forumController.getPosts);
 
 // Authenticated routes
-router.use(authenticateToken);
+router.post(
+  '/threads',
+  authenticateToken,
+  validate(createThreadSchema),
+  forumController.createThread,
+);
+router.post(
+  '/thread/:id/posts',
+  authenticateToken,
+  validate(createPostSchema),
+  forumController.createPost,
+);
 
-router.post('/threads', forumController.createThread);
-router.post('/thread/:id/posts', forumController.createPost);
-router.put('/thread/:id', forumController.updateThread);
-router.delete('/thread/:id', forumController.deleteThread);
-router.put('/posts/:id', forumController.updatePost);
-router.delete('/posts/:id', forumController.deletePost);
+// The author, or whoever moderates
+router.put(
+  '/thread/:id',
+  authenticateHumanSession,
+  validate(updateThreadSchema),
+  forumController.updateThread,
+);
+router.delete('/thread/:id', authenticateHumanSession, forumController.deleteThread);
+router.put(
+  '/posts/:id',
+  authenticateHumanSession,
+  validate(updatePostSchema),
+  forumController.updatePost,
+);
+router.delete('/posts/:id', authenticateHumanSession, forumController.deletePost);
 
 export default router;

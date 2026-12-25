@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       groups:
-        description: 'Comma-separated groups to run (all, ui, launcher, admin, features, server)'
+        description: 'Comma-separated groups to run (all, ui, admin, features, server)'
         required: false
         default: 'all'
       concurrency_level:
@@ -43,18 +43,20 @@ jobs:
   prepare:
     name: '📋 Prepare Matrix'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       matrix: ${{ steps.build-matrix.outputs.matrix }}
     steps:
       - name: Build matrix from input
         id: build-matrix
         shell: bash
+        env:
+          INPUT_GROUPS: ${{ github.event.inputs.groups || 'all' }}
         run: |
-          INPUT="${{ github.event.inputs.groups || 'all' }}"
+          INPUT="${INPUT_GROUPS}"
 
           ALL_GROUPS='[
             {"group":"ui",       "app":"web-client", "mutate":"src/components/UI/**/*.tsx,src/components/UI/**/*.ts",           "tests":"src/__tests__/components/UI/**", "dir":"src/__tests__/components/UI"},
-            {"group":"launcher", "app":"web-client", "mutate":"src/components/Launcher/**/*.tsx,src/components/Launcher/**/*.ts", "tests":"src/__tests__/components/Launcher/**", "dir":"src/__tests__/components/Launcher"},
             {"group":"admin",    "app":"web-client", "mutate":"src/components/Admin/**/*.tsx,src/components/Admin/**/*.ts",       "tests":"src/__tests__/components/Admin/**", "dir":"src/__tests__/components/Admin"},
             {"group":"features", "app":"web-client", "mutate":"src/components/Forum/**/*.tsx,src/components/Forum/**/*.ts,src/components/Profile/**/*.tsx,src/components/Profile/**/*.ts,src/components/Gacha/**/*.tsx,src/components/Gacha/**/*.ts,src/components/Support/**/*.tsx,src/components/Support/**/*.ts,src/components/Wiki/**/*.tsx,src/components/Wiki/**/*.ts,src/components/User/**/*.tsx,src/components/User/**/*.ts,src/components/Account/**/*.tsx,src/components/Account/**/*.ts", "tests":"src/__tests__/components/Forum/**,src/__tests__/components/Profile/**,src/__tests__/components/Gacha/**,src/__tests__/components/Support/**,src/__tests__/components/Wiki/**,src/__tests__/components/User/**,src/__tests__/components/Account/**", "dir":"src/__tests__/components"},
             {"group":"layout",   "app":"web-client", "mutate":"src/components/Layout/**/*.tsx,src/components/Layout/**/*.ts,src/components/Hero/**/*.tsx,src/components/Hero/**/*.ts,src/components/Home/**/*.tsx,src/components/Home/**/*.ts,src/components/Server/**/*.tsx,src/components/Server/**/*.ts,src/components/Effects/**/*.tsx,src/components/Effects/**/*.ts,src/components/Widgets/**/*.tsx,src/components/Widgets/**/*.ts", "tests":"src/__tests__/components/Layout/**,src/__tests__/components/Hero/**,src/__tests__/components/Home/**,src/__tests__/components/Server/**,src/__tests__/components/Effects/**,src/__tests__/components/Widgets/**", "dir":"src/__tests__/components"},
@@ -86,20 +88,23 @@ jobs:
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
     steps:
       - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@v5
         with:
           ref: ${{ github.ref }}
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Setup Node.js
-        uses: actions/setup-node@1d0ff469b7ec7b3cb9d8673fde0c81c44821de2a # v4.2.0
+        uses: actions/setup-node@v5
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: npm
+          cache: pnpm
 
       - name: Install Dependencies
         run: |
-          npm ci || npm install --legacy-peer-deps
-          npm i --no-save @tailwindcss/oxide-linux-x64-gnu || true
+          pnpm install --frozen-lockfile
+          pnpm add -w --save-optional @tailwindcss/oxide-linux-x64-gnu || true
 
       - name: Generate Stryker Config
         working-directory: apps/${{ matrix.app }}
@@ -126,7 +131,7 @@ jobs:
           cat > stryker.ci.json <<EOF
           {
             "\$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-            "packageManager": "npm",
+            "packageManager": "pnpm",
             "reporters": ${REPORTERS},
             "dashboard": {
               "module": "${{ matrix.group }}"
@@ -140,8 +145,7 @@ jobs:
             "tsconfigFile": "",
             "mutate": $(echo "$MUTATE_JSON" | jq -c '.'),
             "vitest": {
-              "configFile": "${CONFIG_FILE}",
-              "dir": "${{ matrix.dir }}"
+              "configFile": "${CONFIG_FILE}"
             },
             "htmlReporter": {
               "fileName": "reports/mutation/${{ matrix.group }}/index.html"
@@ -168,7 +172,7 @@ jobs:
           VITE_TEST_INCLUDE: ${{ matrix.tests }}
 
       - name: Upload Mutation Report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         if: always()
         with:
           name: mutation-report-${{ matrix.group }}
@@ -183,10 +187,11 @@ jobs:
     name: '📊 Mutation Summary'
     needs: mutate
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     if: always()
     steps:
       - name: Download all reports
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v5
         continue-on-error: true
         with:
           pattern: mutation-report-*

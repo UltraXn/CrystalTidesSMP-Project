@@ -1,9 +1,32 @@
 import express from 'express';
 import * as userController from '../controllers/userController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import {
+  adminOperation,
+  authenticateToken,
+  optionalAuthenticateToken,
+} from '../middleware/authMiddleware.js';
+import { sensitiveActionLimiter } from '../middleware/rateLimitMiddleware.js';
+import { validate } from '../middleware/validateResource.js';
+import {
+  updateUserMetadataSchema,
+  updateUserRoleSchema,
+  voteKarmaSchema,
+  profileSchema,
+} from '@crystaltides/shared';
+
+const ROUTES = {
+  ROOT: '/',
+  STAFF: '/staff',
+  PROFILE: '/profile/:username',
+  PROFILE_FULL: '/profile/:username/full',
+  ROLE: '/:id/role',
+  METADATA: '/:id/metadata',
+  KARMA: '/:id/karma',
+} as const;
 
 const router = express.Router();
+
+const validateProfile = validate(profileSchema);
 
 /**
  * @swagger
@@ -12,24 +35,9 @@ const router = express.Router();
  *   description: Gestión de usuarios web
  */
 
-/**
- * @swagger
- * /users:
- *   get:
- *     summary: Listar todos los usuarios
- *     tags: [Usuarios]
- *     parameters:
- *       - in: query
- *         name: search
- *         schema:
- *           type: string
- *         description: Buscar por nombre o email
- *     responses:
- *       200:
- *         description: Lista de usuarios
- */
-router.get('/', authenticateToken, checkRole(ADMIN_ROLES), userController.getAllUsers);
-router.get('/staff', userController.getStaffUsers);
+router.get(ROUTES.ROOT, ...adminOperation('users.read'), userController.getAllUsers);
+
+router.get(ROUTES.STAFF, ...adminOperation('users.read'), userController.getStaffUsers);
 
 /**
  * @swagger
@@ -49,7 +57,7 @@ router.get('/staff', userController.getStaffUsers);
  *       404:
  *         description: Usuario no encontrado
  */
-router.get('/profile/:username', userController.getPublicProfile);
+router.get(ROUTES.PROFILE, validateProfile, userController.getPublicProfile);
 
 /**
  * @swagger
@@ -69,42 +77,34 @@ router.get('/profile/:username', userController.getPublicProfile);
  *       404:
  *         description: Usuario no encontrado
  */
-router.get('/profile/:username/full', userController.getFullProfile);
+// optionalAuthenticateToken: wallet data is only exposed to the owner or to users.read
+router.get(
+  ROUTES.PROFILE_FULL,
+  optionalAuthenticateToken,
+  validateProfile,
+  userController.getFullProfile,
+);
 
-/**
- * @swagger
- * /users/{id}/role:
- *   patch:
- *     summary: Actualizar rol de usuario
- *     tags: [Usuarios]
- *     parameters:
- *       - in: path
- *         name: id
- *         required: true
- *         schema:
- *           type: string
- *     requestBody:
- *       required: true
- *       content:
- *         application/json:
- *           schema:
- *             type: object
- *             properties:
- *               role:
- *                 type: string
- *                 enum: [user, admin, developer, moderator]
- *     responses:
- *       200:
- *         description: Rol actualizado
- */
-import { validate } from '../middleware/validateResource.js';
-import { 
-    updateUserMetadataSchema, 
-    updateUserRoleSchema 
-} from '../schemas/userSchemas.js';
+router.patch(
+  ROUTES.ROLE,
+  ...adminOperation('roles.assign'),
+  validate(updateUserRoleSchema),
+  userController.updateUserRole,
+);
 
-router.patch('/:id/role', authenticateToken, checkRole(ADMIN_ROLES), validate(updateUserRoleSchema), userController.updateUserRole);
-router.patch('/:id/metadata', authenticateToken, checkRole(ADMIN_ROLES), validate(updateUserMetadataSchema), userController.updateUserMetadata);
-router.post('/:id/karma', authenticateToken, userController.giveKarma);
+router.patch(
+  ROUTES.METADATA,
+  ...adminOperation('rewards.manage'),
+  validate(updateUserMetadataSchema),
+  userController.updateUserMetadata,
+);
+
+router.post(
+  ROUTES.KARMA,
+  authenticateToken,
+  sensitiveActionLimiter,
+  validate(voteKarmaSchema),
+  userController.giveKarma,
+);
 
 export default router;

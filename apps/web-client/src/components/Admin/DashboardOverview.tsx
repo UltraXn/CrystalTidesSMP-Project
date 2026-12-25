@@ -1,126 +1,106 @@
-import { useMemo } from 'react'
-import Loader from "../UI/Loader"
-import KPIStats from './Dashboard/KPIStats';
-import ResourceUsage from './Dashboard/ResourceUsage';
-import StaffActivity, { StaffMember } from './Dashboard/StaffActivity';
-import { 
-    useServerResources, 
-    useServerLiveStatus, 
-    useStaffOnlineStatus, 
-    useTicketStats, 
-    useDonationStats 
+import type { UseQueryResult } from '@tanstack/react-query';
+import type { StaffPresenceMember } from '@crystaltides/shared';
+import { useTranslation } from 'react-i18next';
+import { isStaffRole } from '../../utils/roleUtils';
+import { LoadingRegion, StatBones } from '../Skeletons/SkeletonBlocks';
+import LoadError from '../UI/LoadError';
+import KPIStats, { type KPIStatsProps } from './Dashboard/KPIStats';
+import ResourceUsage, { type ResourceUsageProps } from './Dashboard/ResourceUsage';
+import StaffActivity from './Dashboard/StaffActivity';
+import { toReading, type Reading } from './Dashboard/reading';
+import { useAdminPermission } from './adminAccessContext';
+import {
+  useServerResources,
+  useServerLiveStatus,
+  useStaffOnlineStatus,
+  useTicketStats,
+  useDonationStats,
 } from '../../hooks/useAdminData';
 
-interface ServerStats {
-    online: boolean;
-    status: string;
-    memory: { current: number; limit: number };
-    cpu: number;
-    players: { online: number; max: number };
-    global: { total: number; new: number; playtime: number };
+export interface DashboardViewProps extends KPIStatsProps, ResourceUsageProps {
+  staff: Reading<StaffPresenceMember[]>;
+  /** Asks again for what failed. */
+  onRetry: () => void;
 }
 
-interface DashboardOverviewProps {
-    mockServerStats?: ServerStats;
-    mockStaffOnline?: StaffMember[];
-    mockTicketStats?: { open: number, urgent: number };
-    mockDonationStats?: { currentMonth: string, percentChange: number };
+const isConnectedStaff = ({ role, mc_status, discord_status }: StaffPresenceMember) =>
+  isStaffRole(role) && (mc_status === 'online' || discord_status !== 'offline');
+
+/** A source that already failed keeps its card, instead of hiding the whole panel on each poll. */
+const isFirstLoad = ({ isLoading, errorUpdateCount }: UseQueryResult<unknown>) =>
+  isLoading && errorUpdateCount === 0;
+
+export function DashboardView({
+  server,
+  players,
+  tickets,
+  donations,
+  cpu,
+  memory,
+  staff,
+  onRetry,
+}: Readonly<DashboardViewProps>) {
+  const { t } = useTranslation();
+  const hasError = [server, players, tickets, donations, cpu, memory, staff].some(
+    (reading) => reading?.state === 'error',
+  );
+
+  return (
+    <div
+      className="dashboard-wrapper"
+      style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}
+    >
+      {hasError && <LoadError message={t('admin.dashboard.partial_error')} onRetry={onRetry} />}
+
+      {/* KPI CARDS */}
+      <KPIStats server={server} players={players} tickets={tickets} donations={donations} />
+
+      {/* ANALYTICS SECTION */}
+      <div className="admin-analytics-grid">
+        <ResourceUsage cpu={cpu} memory={memory} />
+        <StaffActivity
+          staff={staff}
+          serverOnline={server.state !== 'ready' || server.value.online}
+        />
+      </div>
+    </div>
+  );
 }
 
-export default function DashboardOverview({ mockServerStats, mockStaffOnline, mockTicketStats, mockDonationStats }: DashboardOverviewProps = {}) {
-    // RBAC hooks preserved for future console feature
+export default function DashboardOverview() {
+  const canSeeDonations = useAdminPermission('donations.manage');
+  const resources = useServerResources();
+  const live = useServerLiveStatus();
+  const staff = useStaffOnlineStatus();
+  const tickets = useTicketStats();
+  const donations = useDonationStats({ enabled: canSeeDonations });
 
-    // TanStack Query Hooks
-    const { data: resources, isLoading: loadingResources } = useServerResources();
-    const { data: liveStatus, isLoading: loadingLive } = useServerLiveStatus();
-    const { data: staffListRaw, isLoading: loadingStaff } = useStaffOnlineStatus();
-    const { data: ticketStatsData, isLoading: loadingTickets } = useTicketStats();
-    const { data: donationStatsData, isLoading: loadingDonations } = useDonationStats();
+  // `refetch` ignores `enabled`: what the role cannot see must stay out of the retry.
+  const queries: UseQueryResult<unknown>[] = [resources, live, staff, tickets];
+  if (canSeeDonations) queries.push(donations);
 
-    // Derived states and data mapping
-    const serverStats = useMemo(() => {
-        if (mockServerStats) return mockServerStats;
-        
-        return {
-            online: liveStatus?.online ?? (resources?.status === 'running'),
-            status: resources?.status || (liveStatus?.online ? 'running' : 'offline'),
-            memory: { 
-                current: resources?.memory?.current || 0, 
-                limit: resources?.memory?.limit || 24576 
-            },
-            cpu: resources?.cpu || 0,
-            players: { 
-                online: liveStatus?.players?.online ?? (resources?.online || 0), 
-                max: liveStatus?.players?.max ?? 100 
-            },
-            global: {
-                total: resources?.total_players || 0,
-                new: resources?.new_players || 0,
-                playtime: resources?.total_playtime_hours || 0
-            }
-        };
-    }, [resources, liveStatus, mockServerStats]);
-
-    const staffOnline = useMemo(() => {
-        if (mockStaffOnline) return mockStaffOnline;
-        if (!staffListRaw || !Array.isArray(staffListRaw)) return [];
-
-        const adminRoles = ['neroferno', 'killuwu', 'developer', 'admin', 'staff'];
-        const otherStaffRoles = ['moderator', 'mod', 'helper', 'staff'];
-        const allAllowed = [...new Set([...adminRoles, ...otherStaffRoles])];
-        
-        return staffListRaw.filter((s: StaffMember) => 
-            allAllowed.some(role => s.role.toLowerCase().includes(role)) &&
-            (s.mc_status === 'online' || s.discord_status !== 'offline')
-        );
-    }, [staffListRaw, mockStaffOnline]);
-
-    const ticketStats = useMemo(() => {
-        if (mockTicketStats) return mockTicketStats;
-        return ticketStatsData || { open: 0, urgent: 0 };
-    }, [ticketStatsData, mockTicketStats]);
-
-    const donationStats = useMemo(() => {
-        if (mockDonationStats) return mockDonationStats;
-        return donationStatsData || { currentMonth: "0.00", percentChange: 0 };
-    }, [donationStatsData, mockDonationStats]);
-
-    const isLoading = loadingResources || loadingLive || loadingStaff || loadingTickets || loadingDonations;
-
-    if (isLoading && !mockServerStats) {
-        return (
-            <div style={{ padding: '5rem', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                <Loader style={{ height: 'auto', minHeight: '150px' }} />
-            </div>
-        )
-    }
-
+  if (queries.some(isFirstLoad)) {
     return (
-        <div className="dashboard-wrapper" style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+      <LoadingRegion>
+        <StatBones />
+      </LoadingRegion>
+    );
+  }
 
-            {/* KPI CARDS */}
-            <KPIStats 
-                serverStats={serverStats} 
-                ticketStats={ticketStats} 
-                donationStats={donationStats} 
-            />
-
-            {/* ANALYTICS SECTION */}
-            <div className="admin-analytics-grid">
-                {/* Resource Usage */}
-                <ResourceUsage 
-                    cpu={serverStats.cpu} 
-                    memory={serverStats.memory} 
-                />
-
-                {/* Staff Activity */}
-                <StaffActivity 
-                    staffOnline={staffOnline} 
-                    serverOnline={serverStats.online} 
-                />
-            </div>
-
-            {/* TODO: SecureConsole (Super Admin Only) - add when component is ready */}
-        </div>
-    )
+  return (
+    <DashboardView
+      server={toReading(live, ({ online }) => ({ online }))}
+      players={toReading(live, ({ online, players }) => (online ? players : null))}
+      tickets={toReading(tickets, (stats) => stats)}
+      donations={canSeeDonations ? toReading(donations, (stats) => stats) : undefined}
+      cpu={toReading(resources, ({ cpu }) => cpu)}
+      memory={toReading(resources, ({ memory }) => memory)}
+      staff={toReading(staff, ({ members }) => members?.filter(isConnectedStaff) ?? null)}
+      onRetry={() => {
+        for (const query of queries) {
+          if (query.isError) void query.refetch();
+        }
+      }}
+    />
+  );
 }

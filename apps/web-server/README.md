@@ -56,13 +56,13 @@ graph LR
 
 ## 🛠️ Tech Stack
 
-| Componente | Tecnología | Propósito |
-| :--- | :--- | :--- |
-| **Runtime** | [Node.js / Bun](https://bun.sh) | Entorno de ejecución rápido y eficiente |
-| **Framework** | [Express](https://expressjs.com) | Routing y middleware de API |
-| **Logic** | TypeScript | Tipado fuerte y seguridad en tiempo de desarrollo |
-| **Security** | Helmet / HPP / Rate Limit | Hardening y protección de API |
-| **Documentation** | Swagger / OpenAPI | Auto-documentación de endpoints |
+| Componente        | Tecnología                       | Propósito                                         |
+| :---------------- | :------------------------------- | :------------------------------------------------ |
+| **Runtime**       | [Node.js / Bun](https://bun.sh)  | Entorno de ejecución rápido y eficiente           |
+| **Framework**     | [Express](https://expressjs.com) | Routing y middleware de API                       |
+| **Logic**         | TypeScript                       | Tipado fuerte y seguridad en tiempo de desarrollo |
+| **Security**      | Helmet / HPP / Rate Limit        | Hardening y protección de API                     |
+| **Documentation** | Swagger / OpenAPI                | Auto-documentación de endpoints                   |
 
 ---
 
@@ -85,12 +85,12 @@ graph LR
 
 ### 🔐 Configuración (.env)
 
-| Grupo | Variables Clave |
-| :--- | :--- |
-| **Cloud** | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` |
+| Grupo            | Variables Clave                                            |
+| :--------------- | :--------------------------------------------------------- |
+| **Cloud**        | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                |
 | **Minecraft DB** | `MC_DB_HOST`, `MC_DB_USER`, `MC_DB_PASSWORD`, `MC_DB_NAME` |
-| **CoreProtect** | `CP_DB_HOST`, `CP_DB_USER`, `CP_DB_PASSWORD`, `CP_DB_NAME` |
-| **Cache** | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD` |
+| **CoreProtect**  | `CP_DB_HOST`, `CP_DB_USER`, `CP_DB_PASSWORD`, `CP_DB_NAME` |
+| **Cache**        | `REDIS_HOST`, `REDIS_PORT`, `REDIS_PASSWORD`               |
 
 ---
 
@@ -108,4 +108,4 @@ graph LR
 ---
 
 > [!NOTE]
-> Este repositorio forma parte del monorepo de **CrystalTides**. Para más información sobre el ecosistema completo, visita el [README Principal](../../projects/README.md).
+> Este repositorio forma parte del monorepo de **CrystalTides**. Para más información sobre el ecosistema completo, visita el [README Principal](../../README.md).

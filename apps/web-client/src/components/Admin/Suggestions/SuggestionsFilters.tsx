@@ -1,117 +1,91 @@
-import React from 'react';
+import { Lightbulb, Bug, Box, AlertTriangle, BarChart3, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { Inbox, Lightbulb, Bug, Box, AlertTriangle, BarChart3 } from 'lucide-react';
-import { getTypeColor, getStatusColor } from './types';
 
 interface SuggestionsFiltersProps {
-    filterType: string;
-    setFilterType: (type: string) => void;
-    filterStatus: string;
-    setFilterStatus: (status: string) => void;
+  filterType: string;
+  setFilterType: (type: string) => void;
+  filterStatus: string;
+  setFilterStatus: (status: string) => void;
 }
 
-const FilterButton = ({ type, icon, label, isActive, onClick }: { type: string, icon?: React.ReactNode, label: string, isActive: boolean, onClick: () => void }) => {
-    const colors = type === 'All' ? { bg: 'rgba(255,255,255,0.1)', border: 'rgba(255,255,255,0.2)' } : getTypeColor(type);
-    
-    return (
-        <button 
-            onClick={onClick}
-            style={{
-                display: 'flex', alignItems: 'center', gap: '8px',
-                padding: '8px 16px',
-                borderRadius: '50px',
-                border: `1px solid ${isActive ? colors.border : 'transparent'}`,
-                background: isActive ? colors.bg : 'rgba(0,0,0,0.2)',
-                color: isActive ? '#fff' : '#aaa',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                fontSize: '0.85rem',
-                fontWeight: isActive ? 600 : 400
-            }}
-        >
-            {icon}
-            {label}
-        </button>
-    )
+interface FilterOption {
+  value: string;
+  labelKey: string;
+  icon?: LucideIcon;
 }
 
-const StatusFilterButton = ({ status, label, activeStatus, setStatus }: { status: string, label: string, activeStatus: string, setStatus: (s: string) => void }) => {
-    const isActive = activeStatus === status;
-    const colors = status === 'All' 
-        ? { bg: 'rgba(255,255,255,0.1)', border: 'rgba(255,255,255,0.2)', text: '#aaa' } 
-        : getStatusColor(status.toLowerCase());
+const TYPE_OPTIONS: FilterOption[] = [
+  { value: 'All', labelKey: 'admin.suggestions.filter_all' },
+  { value: 'General', labelKey: 'admin.suggestions.types.general', icon: Lightbulb },
+  { value: 'Bug', labelKey: 'admin.suggestions.types.bug', icon: Bug },
+  { value: 'Mod', labelKey: 'admin.suggestions.types.mod', icon: Box },
+  { value: 'Complaint', labelKey: 'admin.suggestions.types.complaint', icon: AlertTriangle },
+  { value: 'Poll', labelKey: 'admin.suggestions.types.poll', icon: BarChart3 },
+];
 
-    return (
-        <button 
-            onClick={() => setStatus(status)}
-            style={{
-                display: 'flex', alignItems: 'center', gap: '8px',
-                padding: '6px 14px',
-                borderRadius: '8px',
-                border: `1px solid ${isActive ? colors.border : 'transparent'}`,
-                background: isActive ? colors.bg : 'rgba(0,0,0,0.2)',
-                color: isActive ? colors.text : '#888',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                fontSize: '0.8rem',
-                fontWeight: isActive ? 600 : 400
-            }}
-        >
-            {label}
-        </button>
-    )
+const STATUS_OPTIONS: FilterOption[] = [
+  { value: 'All', labelKey: 'admin.suggestions.status.all' },
+  { value: 'pending', labelKey: 'admin.suggestions.status.pending' },
+  { value: 'approved', labelKey: 'admin.suggestions.status.approved' },
+  { value: 'rejected', labelKey: 'admin.suggestions.status.rejected' },
+];
+
+interface FilterGroupProps {
+  label: string;
+  options: FilterOption[];
+  selected: string;
+  onSelect: (value: string) => void;
 }
 
-export default function SuggestionsFilters({ filterType, setFilterType, filterStatus, setFilterStatus }: SuggestionsFiltersProps) {
-    const { t } = useTranslation();
+function FilterGroup({ label, options, selected, onSelect }: Readonly<FilterGroupProps>) {
+  const { t } = useTranslation();
 
-    return (
-        <div className="suggestions-sidebar" style={{ width: '320px', flexShrink: 0, position: 'sticky', top: '2rem' }}>
-            <div style={{ marginBottom: '2rem' }}>
-                <h2 style={{ margin: 0, display:'flex', alignItems:'center', gap:'12px', fontSize: '1.8rem', background: 'linear-gradient(90deg, #fff, #aaa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-                    <Inbox style={{ color: 'var(--accent)' }} /> 
-                    {t('admin.suggestions.title')}
-                </h2>
-                <p style={{ margin: '5px 0 0 0', color: '#666', fontSize: '0.9rem' }}>
-                    {t('admin.suggestions.subtitle', 'Gestione el feedback de la comunidad')}
-                </p>
-            </div>
+  return (
+    <fieldset className="suggestions-filter-group">
+      <legend>{label}</legend>
+      <div>
+        {options.map(({ value, labelKey, icon: Icon }) => (
+          <button
+            key={value}
+            type="button"
+            aria-pressed={selected === value}
+            onClick={() => onSelect(value)}
+            className="admin-chip"
+          >
+            {Icon && <Icon size={14} aria-hidden="true" />}
+            {t(labelKey)}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
-            {/* Filters Column */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-                {/* Type Filters */}
-                <div style={{ 
-                    display: 'flex', flexDirection: 'column', gap: '8px',
-                    background: 'rgba(255,255,255,0.03)', padding: '16px', borderRadius: '16px',
-                    border: '1px solid rgba(255,255,255,0.05)'
-                }}>
-                    <div style={{ color: '#888', fontSize: '0.85rem', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-                        {t('admin.suggestions.filter_by_type', 'Tipo:')}
-                    </div>
-                    <FilterButton type="All" label={t('admin.suggestions.filter_all')} isActive={filterType === 'All'} onClick={() => setFilterType('All')} />
-                    <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', margin: '4px 0' }}></div>
-                    <FilterButton type="General" icon={<Lightbulb size={14} />} label={t('admin.suggestions.types.general')} isActive={filterType === 'General'} onClick={() => setFilterType('General')} />
-                    <FilterButton type="Bug" icon={<Bug size={14} />} label={t('admin.suggestions.types.bug')} isActive={filterType === 'Bug'} onClick={() => setFilterType('Bug')} />
-                    <FilterButton type="Mod" icon={<Box size={14} />} label={t('admin.suggestions.types.mod')} isActive={filterType === 'Mod'} onClick={() => setFilterType('Mod')} />
-                    <FilterButton type="Complaint" icon={<AlertTriangle size={14} />} label={t('admin.suggestions.types.complaint')} isActive={filterType === 'Complaint'} onClick={() => setFilterType('Complaint')} />
-                    <FilterButton type="Poll" icon={<BarChart3 size={14} />} label={t('admin.suggestions.types.poll')} isActive={filterType === 'Poll'} onClick={() => setFilterType('Poll')} />
-                </div>
+export default function SuggestionsFilters({
+  filterType,
+  setFilterType,
+  filterStatus,
+  setFilterStatus,
+}: Readonly<SuggestionsFiltersProps>) {
+  const { t } = useTranslation();
 
-                {/* Status Filters */}
-                <div style={{ 
-                    display: 'flex', flexDirection: 'column', gap: '8px',
-                    background: 'rgba(0,0,0,0.2)', padding: '16px', borderRadius: '16px',
-                    border: '1px solid rgba(255,255,255,0.03)'
-                }}>
-                    <div style={{ color: '#888', fontSize: '0.85rem', fontWeight: '600', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '4px' }}>
-                        {t('admin.suggestions.filter_by_status', 'Estado:')}
-                    </div>
-                    <StatusFilterButton status="All" label={t('admin.suggestions.status.all')} activeStatus={filterStatus} setStatus={setFilterStatus} />
-                    <StatusFilterButton status="pending" label={t('admin.suggestions.status.pending')} activeStatus={filterStatus} setStatus={setFilterStatus} />
-                    <StatusFilterButton status="approved" label={t('admin.suggestions.status.approved')} activeStatus={filterStatus} setStatus={setFilterStatus} />
-                    <StatusFilterButton status="rejected" label={t('admin.suggestions.status.rejected')} activeStatus={filterStatus} setStatus={setFilterStatus} />
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <div className="suggestions-filters">
+      <p className="admin-section-intro">
+        {t('admin.suggestions.subtitle', 'Gestione el feedback de la comunidad')}
+      </p>
+      <FilterGroup
+        label={t('admin.suggestions.filter_by_type', 'Tipo:')}
+        options={TYPE_OPTIONS}
+        selected={filterType}
+        onSelect={setFilterType}
+      />
+      <FilterGroup
+        label={t('admin.suggestions.filter_by_status', 'Estado:')}
+        options={STATUS_OPTIONS}
+        selected={filterStatus}
+        onSelect={setFilterStatus}
+      />
+    </div>
+  );
 }

@@ -1,51 +1,116 @@
+import type { ReactNode } from 'react';
+import type { DonationStats, TicketStats } from '@crystaltides/shared';
 import { Server, User, Ticket, Banknote } from 'lucide-react';
+import type { TFunction } from 'i18next';
 import AnimatedCounter from '../../UI/AnimatedCounter';
 import StatCard from '../../UI/StatCard';
 import { useTranslation } from 'react-i18next';
+import type { Reading } from './reading';
 
 export interface KPIStatsProps {
-    serverStats: {
-        online: boolean;
-        status: string;
-        players: { online: number; max: number };
-    };
-    ticketStats: { open: number; urgent: number };
-    donationStats: { currentMonth: string; percentChange: number };
+  server: Reading<{ online: boolean }>;
+  players: Reading<{ online: number; max: number }>;
+  tickets: Reading<TicketStats>;
+  /** Absent when the role cannot see donations: the card is not shown. */
+  donations?: Reading<DonationStats>;
 }
 
-export default function KPIStats({ serverStats, ticketStats, donationStats }: KPIStatsProps) {
-    const { t } = useTranslation();
+interface KPICardProps<T> {
+  title: string;
+  icon: ReactNode;
+  reading: Reading<T>;
+  show: (value: T) => { value: ReactNode; detail: string; color: string };
+}
 
-    return (
-        <div className="admin-kpi-grid">
-            <StatCard
-                title={t('admin.dashboard.stats.server_status')}
-                value={serverStats.online ? t('admin.dashboard.stats.server_online') : (serverStats.status ? t(`admin.dashboard.stats.status_${serverStats.status}`) : t('admin.dashboard.stats.server_offline')).toUpperCase()}
-                percent={serverStats.online ? t('admin.dashboard.stats.running_smooth') : t('admin.dashboard.stats.check_console')}
-                icon={<Server />}
-                color={serverStats.online ? "#4ade80" : "#ef4444"}
-            />
-            <StatCard
-                title={t('admin.dashboard.stats.players')}
-                value={<AnimatedCounter value={serverStats.players.online} />}
-                percent={`${t('admin.dashboard.stats.capacity')}: ${serverStats.players.max}`}
-                icon={<User />}
-                color="#3b82f6"
-            />
-            <StatCard
-                title={t('admin.dashboard.stats.pending_tickets')}
-                value={<AnimatedCounter value={ticketStats.open} />}
-                percent={`${ticketStats.urgent} ${t('admin.dashboard.stats.high_priority')}`}
-                icon={<Ticket />}
-                color="#facc15"
-            />
-            <StatCard
-                title={t('admin.dashboard.stats.revenue')}
-                value={<AnimatedCounter value={parseFloat(donationStats.currentMonth) || 0} decimals={2} prefix="$" />}
-                percent={`${Number(donationStats.percentChange) >= 0 ? '+' : ''}${donationStats.percentChange}% ${t('admin.dashboard.stats.vs_prev_month')}`}
-                icon={<Banknote />}
-                color="#c084fc"
-            />
-        </div>
-    );
+function KPICard<T>({ title, icon, reading, show }: Readonly<KPICardProps<T>>) {
+  const { t } = useTranslation();
+
+  if (reading.state === 'ready') {
+    const { value, detail, color } = show(reading.value);
+    return <StatCard title={title} value={value} percent={detail} icon={icon} color={color} />;
+  }
+
+  const failed = reading.state === 'error';
+  return (
+    <StatCard
+      title={title}
+      value={
+        <span style={{ fontSize: '1.1rem' }}>
+          {failed ? t('admin.dashboard.reading.error') : t('admin.dashboard.reading.unavailable')}
+        </span>
+      }
+      percent={
+        failed
+          ? t('admin.dashboard.reading.error_detail')
+          : t('admin.dashboard.reading.unavailable_detail')
+      }
+      icon={icon}
+      color={failed ? '#fbbf24' : '#94a3b8'}
+    />
+  );
+}
+
+function getRevenueDetail({ percentChange, count }: DonationStats, t: TFunction): string {
+  if (count === 0) return t('admin.dashboard.stats.no_donations');
+  if (percentChange === null) return t('admin.dashboard.stats.no_prev_month');
+  return `${percentChange >= 0 ? '+' : ''}${percentChange}% ${t('admin.dashboard.stats.vs_prev_month')}`;
+}
+
+export default function KPIStats({ server, players, tickets, donations }: Readonly<KPIStatsProps>) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="admin-kpi-grid">
+      <KPICard
+        title={t('admin.dashboard.stats.server_status')}
+        icon={<Server aria-hidden="true" />}
+        reading={server}
+        show={({ online }) =>
+          online
+            ? {
+                value: t('admin.dashboard.stats.server_online'),
+                detail: t('admin.dashboard.stats.running_smooth'),
+                color: '#4ade80',
+              }
+            : {
+                value: t('admin.dashboard.stats.server_offline'),
+                detail: t('admin.dashboard.stats.check_console'),
+                color: '#f87171',
+              }
+        }
+      />
+      <KPICard
+        title={t('admin.dashboard.stats.players')}
+        icon={<User aria-hidden="true" />}
+        reading={players}
+        show={({ online, max }) => ({
+          value: <AnimatedCounter value={online} />,
+          detail: `${t('admin.dashboard.stats.capacity')}: ${max}`,
+          color: '#60a5fa',
+        })}
+      />
+      <KPICard
+        title={t('admin.dashboard.stats.pending_tickets')}
+        icon={<Ticket aria-hidden="true" />}
+        reading={tickets}
+        show={({ open, urgent }) => ({
+          value: <AnimatedCounter value={open} />,
+          detail: `${urgent} ${t('admin.dashboard.stats.high_priority')}`,
+          color: '#facc15',
+        })}
+      />
+      {donations && (
+        <KPICard
+          title={t('admin.dashboard.stats.revenue')}
+          icon={<Banknote aria-hidden="true" />}
+          reading={donations}
+          show={(stats) => ({
+            value: <AnimatedCounter value={Number(stats.currentMonth)} decimals={2} prefix="$" />,
+            detail: getRevenueDetail(stats, t),
+            color: '#c084fc',
+          })}
+        />
+      )}
+    </div>
+  );
 }

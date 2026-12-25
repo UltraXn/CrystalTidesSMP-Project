@@ -1,0 +1,37 @@
+# CrystalTides SMP
+
+> CrystalTides SMP es un servidor de Minecraft Survival SMP modded exclusivo para Java Edition 1.21+ en español e inglés, con economía propia, eventos en vivo, jefes 3D, comunidad activa y un lanzador oficial para Windows que instala los mods del servidor.
+
+## Información de Conexión y Servidor
+
+- **IP Oficial del Servidor**: `mc.crystaltidessmp.net`
+- **Sitio Web Oficial**: https://crystaltidessmp.net
+- **Plataforma**: Exclusivo para Minecraft Java Edition (versiones 1.21+ en PC), con los mods del servidor
+- **Idiomas Oficiales**: Español (ES), Inglés (EN)
+- **Comunidad Oficial**: Discord de CrystalTides SMP (https://discord.com/invite/TDmwYNnvyT)
+
+## Preguntas Frecuentes (FAQ)
+
+### ¿Cómo unirse a CrystalTides SMP?
+Necesitas Minecraft Java Edition 1.21+ con los mods del servidor; sin ellos no se puede entrar. Lo más fácil es usar el Launcher oficial (Windows 10 y 11), que los instala y los mantiene al día. Si prefieres otro launcher, instala NeoForge y los mismos mods por tu cuenta. La IP es `mc.crystaltidessmp.net`.
+
+### ¿Es compatible con Minecraft Bedrock?
+No. CrystalTides SMP es exclusivo para Minecraft Java Edition 1.21+ para garantizar compatibilidad completa con modelos 3D, jefes personalizados y chat de voz de proximidad.
+
+### ¿Cuáles son las mecánicas destacadas del servidor?
+- Supervivencia RPG mejorada con jefes 3D, profesiones y habilidades exclusivas.
+- Sistema de economía de KilluCoins y minijuego Gacha de recompensas cosméticas (Anti-P2W).
+- Votación, foro comunitario y soporte por tickets.
+
+## Secciones Principales y Enlaces Directos
+
+- [Launcher Oficial CrystalTides](https://crystaltidessmp.net/launcher): Aplicación para Windows que prepara Java, NeoForge y los mods del servidor.
+- [Wiki & Bestiario 3D](https://crystaltidessmp.net/wiki): Guías completas de comandos, bestiario 3D, mecánicas RPG y tutoriales.
+- [Votar por el Servidor](https://crystaltidessmp.net/vote): Ficha del servidor en NameMC para apoyar y dar visibilidad al servidor.
+- [Noticias y Actualizaciones](https://crystaltidessmp.net/news): Notas de parches, anuncios oficiales y novedades de temporada.
+- [Foro de la Comunidad](https://crystaltidessmp.net/forum): Foro de debate, historias de jugadores y discusiones generales.
+- [Reglamento Oficial](https://crystaltidessmp.net/rules): Normas de convivencia, sanciones y reglamento del servidor.
+- [Donadores y Apoyo](https://crystaltidessmp.net/donors): Lista de apoyadores, donadores y rangos cosméticos EULA-compliant.
+- [Estado del Servidor](https://crystaltidessmp.net/status): Monitoreo en tiempo real de jugadores conectados y latencia.
+- [Buzón de Sugerencias](https://crystaltidessmp.net/suggestions): Sugerencias públicas e ideas votadas por la comunidad.
+- [Centro de Soporte](https://crystaltidessmp.net/support): Ayuda técnica, reporte de fallos y sistema de tickets.

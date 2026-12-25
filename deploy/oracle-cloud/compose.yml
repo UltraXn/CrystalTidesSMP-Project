@@ -1,0 +1,340 @@
+services:
+  # 🗄️ Database for Pelican Panel
+  database:
+    image: mariadb:10.11
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      MYSQL_DATABASE: pelican
+      MYSQL_USER: pelican
+      MYSQL_PASSWORD: ${PELICAN_DB_PASSWORD:?PELICAN_DB_PASSWORD must be set}
+      MYSQL_ROOT_PASSWORD: ${PELICAN_ROOT_PASSWORD:?PELICAN_ROOT_PASSWORD must be set}
+    volumes:
+      - db-data:/var/lib/mysql
+    mem_limit: 1g
+    cpus: 1.50
+    pids_limit: 256
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'mariadb-admin ping -h 127.0.0.1 -u root --password=$$MYSQL_ROOT_PASSWORD || exit 1',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 25s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - pelican-network
+
+  # ⚡ Redis Cache & Queue
+  cache:
+    image: redis:7-alpine
+    restart: unless-stopped
+    stop_grace_period: 30s
+    volumes:
+      - redis-data:/data
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
+    healthcheck:
+      test: ['CMD-SHELL', 'redis-cli ping | grep PONG || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - pelican-network
+
+  # 🦅 Pelican Panel Web Application
+  panel:
+    image: ghcr.io/pelican-dev/panel:1.0.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      APP_ENV: production
+      APP_DEBUG: 'false'
+      APP_URL: http://panel.crystaltidessmp.net # ponytail: Caddy handles SSL, panel stays http
+      APP_NAME: 'CrystalTides SMP'
+      APP_LOGO: 'https://crystaltidessmp.net/images/ui/logo.webp'
+      TRUSTED_PROXIES: 172.16.0.0/12 # ponytail: Docker bridge range
+      APP_TIMEZONE: America/Santiago
+      DB_CONNECTION: mysql
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_DATABASE: pelican
+      DB_USERNAME: pelican
+      DB_PASSWORD: ${PELICAN_DB_PASSWORD:?PELICAN_DB_PASSWORD must be set}
+      CACHE_DRIVER: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      REDIS_HOST: cache
+    volumes:
+      - panel-data:/var/www/html/storage
+    mem_limit: 1g
+    cpus: 1.50
+    pids_limit: 256
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8080/ || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    depends_on:
+      database:
+        condition: service_healthy
+      cache:
+        condition: service_healthy
+    networks:
+      - pelican-network
+
+  # 🗺️ FRP Server (Fast Reverse Proxy)
+  frps:
+    image: fatedier/frps:v0.54.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      # frps.toml lo lee con {{ .Envs.FRP_AUTH_TOKEN }}. Vive en el .env de la VM (no
+      # versionado). Sin él, compose falla en vez de levantar frps sin autenticación.
+      FRP_AUTH_TOKEN: ${FRP_AUTH_TOKEN:?FRP_AUTH_TOKEN no definido en .env}
+    ports:
+      - '7000:7000' # FRP Control port (frpc connects here)
+      - '25565:25565' # Minecraft proxy port (players connect here)
+      - '8023:8023' # Local Spy proxy port (Discord Bot connects here)
+      - '8022:8022' # Laptop SSH proxy port (Discord Bot connects here)
+      - '2022:2022' # Wings SFTP proxy port (WinSCP connects here)
+    volumes:
+      - ./frps.toml:/etc/frp/frps.toml:ro
+    command: -c /etc/frp/frps.toml
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
+    healthcheck:
+      test: ['CMD-SHELL', 'nc -z 127.0.0.1 7000 || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - pelican-network
+
+  # 🔑 HashiCorp Vault (Secrets Manager)
+  # Modo servidor con raft persistente; arranca sellado. Ver vault/vault.hcl y
+  # docs/operations/vault-oci.md (unseal, exposición y migración desde el modo dev).
+  # No publica puertos: solo la red Docker (y Caddy, con lista blanca, hasta el cutover).
+  # `vault status` sale con 2 si está sellado: unhealthy = sellado o caído.
+  vault:
+    image: hashicorp/vault:1.15.0
+    container_name: crystaltides-vault
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200 # para la CLI dentro del contenedor
+      SKIP_SETCAP: 'true' # disable_mlock = true: no hace falta IPC_LOCK
+    command: server # el entrypoint añade -config=/vault/config
+    volumes:
+      - ./vault/vault.hcl:/vault/config/vault.hcl:ro
+      - vault-raft:/vault/file
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
+    healthcheck:
+      test: ['CMD-SHELL', 'vault status || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - pelican-network
+
+  # 🤖 Discord Bot
+  bot:
+    image: crystaltides-bot:${BOT_IMAGE_TAG:-1.0.0}
+    container_name: crystaltides-bot
+    user: '1001:1001'
+    environment:
+      PORT: 3002
+      NODE_ENV: production
+    env_file:
+      - path: .env.bot
+        required: true
+    volumes:
+      - ./id_minecraft_pem:/app/id_minecraft_pem:ro
+    restart: unless-stopped
+    stop_grace_period: 30s
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:3002/health || exit 1']
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - pelican-network
+
+  # 🔒 Caddy (Automated SSL Reverse Proxy)
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      # basic_auth for the OTLP ingest at metrics.crystaltidessmp.net. Pass the raw bcrypt hash from
+      # `caddy hash-password` in .env (Compose does not expand "$" inside .env values).
+      OTLP_INGEST_USER: ${OTLP_INGEST_USER:?OTLP_INGEST_USER must be set}
+      OTLP_INGEST_PASSWORD_HASH: ${OTLP_INGEST_PASSWORD_HASH:?OTLP_INGEST_PASSWORD_HASH must be set}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    ports:
+      - '80:80'
+      - '443:443'
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile
+      # Certificado Origin CA de Cloudflare para los hosts del web (no va al repo).
+      - ./certs:/etc/caddy/certs:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    mem_limit: 256m
+    cpus: 0.50
+    pids_limit: 128
+    healthcheck:
+      test: ['CMD-SHELL', 'caddy version || exit 1']
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    depends_on:
+      panel:
+        condition: service_healthy
+    networks:
+      - pelican-network
+
+  # 📈 Prometheus (experimental): scrapes CrystalCore through frps and receives OTLP from web-server.
+  # No published ports: Caddy is the only way in (OTLP ingest), Grafana reads it over the network.
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    user: '65534:65534'
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--storage.tsdb.retention.time=30d'
+      - '--web.enable-otlp-receiver'
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./secrets/crystalcore_metrics_token:/etc/prometheus/secrets/crystalcore_metrics_token:ro
+      - prometheus-data:/prometheus
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 256
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --spider http://127.0.0.1:9090/-/ready || exit 1',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - pelican-network
+
+  # 📊 Grafana (experimental), behind Caddy at grafana.crystaltidessmp.net
+  grafana:
+    image: grafana/grafana-oss:12.0.0
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?GRAFANA_ADMIN_PASSWORD must be set}
+      GF_SERVER_ROOT_URL: https://grafana.crystaltidessmp.net
+      GF_SECURITY_COOKIE_SECURE: 'true'
+      GF_SECURITY_DISABLE_GRAVATAR: 'true'
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+      GF_AUTH_ANONYMOUS_ENABLED: 'false'
+      GF_ANALYTICS_REPORTING_ENABLED: 'false'
+      GF_ANALYTICS_CHECK_FOR_UPDATES: 'false'
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    mem_limit: 512m
+    cpus: 0.50
+    pids_limit: 256
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'wget --no-verbose --tries=1 --spider http://127.0.0.1:3000/api/health || exit 1',
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    depends_on:
+      prometheus:
+        condition: service_healthy
+    networks:
+      - pelican-network
+
+networks:
+  pelican-network:
+    name: pelican-network
+
+volumes:
+  db-data:
+  redis-data:
+  panel-data:
+  caddy-data:
+  caddy-config:
+  vault-raft: # el antiguo `vault-data` nunca guardó nada: el modo dev vive en memoria
+  prometheus-data:
+  grafana-data:

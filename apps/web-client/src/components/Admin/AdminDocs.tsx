@@ -1,312 +1,736 @@
-import { useReducer, useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Book, Edit, Save, X, Undo2 } from 'lucide-react';
-
-import { supabase } from '../../services/supabaseClient';
-import { fetchAdminDocs, updateAdminDocs, uploadAdminAsset } from '../../services/apiService';
-import { ICON_MAP, AdminDoc, getDefaults } from './Docs/docsConstants';
-
-import DocsSidebar from './Docs/DocsSidebar';
-import MobileDocsDropdown from './Docs/MobileDocsDropdown';
-import DocsEditor from './Docs/DocsEditor';
-import DocsViewer from './Docs/DocsViewer';
+import { LoadingRegion, TextBones } from '../Skeletons/SkeletonBlocks';
+import { useState, useEffect, useCallback, useMemo } from 'react';
+import {
+  LucideIcon,
+  Book,
+  Megaphone,
+  Shield,
+  ClipboardList,
+  Terminal,
+  Gamepad2,
+  ChevronDown,
+  Edit,
+  Save,
+  X,
+  List,
+  Undo2,
+  Image,
+  Loader2,
+} from 'lucide-react';
+import MarkdownRenderer from '../UI/MarkdownRenderer';
 import PremiumConfirm from '../UI/PremiumConfirm';
 import PremiumAlert from '../UI/PremiumAlert';
+import { useTranslation } from 'react-i18next';
+import { supabase } from '../../services/supabaseClient';
+import { uploadImage as uploadImageSecure } from '../../services/uploadService';
+import { loadRemoteDocs, saveRemoteDocs } from '../../services/adminDocsService';
+import { useAdminPermission } from './adminAccessContext';
+import '../../styles/admin/admin_docs.css';
 
-interface AdminDocsState {
-    activeTab: string;
-    mobileMenuOpen: boolean;
-    isEditing: boolean;
-    editContent: string;
-    isResetConfirmOpen: boolean;
-    uploading: boolean;
-    alertConfig: {
-        isOpen: boolean;
-        message: string;
-        variant: 'error' | 'success';
-    };
-}
+const UI_CONSTANTS = {
+  ACCENT_COLOR: 'var(--accent)',
+  FADE_WHITE_BORDER: 'rgba(255, 255, 255, 0.05)',
+  VARIANT_ERROR: 'error' as const,
+  VARIANT_SUCCESS: 'success' as const,
+  DEFAULT_TAB: 'intro',
+  STORAGE_BUCKET: 'admin-assets',
+  STORAGE_FOLDER: 'docs',
+} as const;
 
-type AdminDocsAction = 
-    | { type: 'SET_TAB'; payload: string }
-    | { type: 'TOGGLE_MOBILE_MENU'; payload?: boolean }
-    | { type: 'SET_EDITING'; payload: boolean }
-    | { type: 'SET_EDIT_CONTENT'; payload: string }
-    | { type: 'SET_RESET_CONFIRM'; payload: boolean }
-    | { type: 'SET_UPLOADING'; payload: boolean }
-    | { type: 'SHOW_ALERT'; payload: { message: string, variant: 'error' | 'success' } }
-    | { type: 'CLOSE_ALERT' };
+const I18N_KEYS = {
+  RESET: 'admin.docs.reset',
+  INTRO_TITLE: 'admin.docs.titles.intro',
+  SECURITY_TITLE: 'admin.docs.titles.security',
+  STAFF_HUB_TITLE: 'admin.docs.titles.staff_hub',
+  UPLOAD_IMAGE: 'admin.docs.upload_image',
+} as const;
 
-const initialState: AdminDocsState = {
-    activeTab: 'intro',
-    mobileMenuOpen: false,
-    isEditing: false,
-    editContent: '',
-    isResetConfirmOpen: false,
-    uploading: false,
-    alertConfig: {
-        isOpen: false,
-        message: '',
-        variant: 'success'
-    }
+const ICON_MAP: Record<string, LucideIcon> = {
+  [UI_CONSTANTS.DEFAULT_TAB]: Book,
+  security: Shield,
+  'staff-hub': ClipboardList,
+  moderation: Shield,
+  discord: Megaphone,
+  audit: List,
+  console: Terminal,
+  content: Megaphone,
+  gamification: Gamepad2,
 };
 
-function reducer(state: AdminDocsState, action: AdminDocsAction): AdminDocsState {
-    switch (action.type) {
-        case 'SET_TAB':
-            return { ...state, activeTab: action.payload, isEditing: false };
-        case 'TOGGLE_MOBILE_MENU':
-            return { ...state, mobileMenuOpen: action.payload ?? !state.mobileMenuOpen };
-        case 'SET_EDITING':
-            return { ...state, isEditing: action.payload };
-        case 'SET_EDIT_CONTENT':
-            return { ...state, editContent: action.payload };
-        case 'SET_RESET_CONFIRM':
-            return { ...state, isResetConfirmOpen: action.payload };
-        case 'SET_UPLOADING':
-            return { ...state, uploading: action.payload };
-        case 'SHOW_ALERT':
-            return { 
-                ...state, 
-                alertConfig: { isOpen: true, message: action.payload.message, variant: action.payload.variant } 
-            };
-        case 'CLOSE_ALERT':
-            return { ...state, alertConfig: { ...state.alertConfig, isOpen: false } };
-        default:
-            return state;
-    }
+const DocIcon = ({
+  id,
+  size,
+  color,
+  className,
+  'aria-hidden': ariaHidden,
+}: {
+  id?: string;
+  size?: number;
+  color?: string;
+  className?: string;
+  'aria-hidden'?: boolean | 'true' | 'false';
+}) => {
+  const Icon = id ? (ICON_MAP[id] ?? Book) : Book;
+  return <Icon size={size} color={color} className={className} aria-hidden={ariaHidden} />;
+};
+
+export interface AdminDoc {
+  id: string;
+  title: string;
+  content: string;
 }
 
-export default function AdminDocs() {
-    const { t } = useTranslation();
-    const queryClient = useQueryClient();
-    const defaults = getDefaults(t);
-    const [state, dispatch] = useReducer(reducer, initialState);
+export interface AdminDocsProps {
+  mockDocs?: AdminDoc[];
+}
 
-    const { data: docs = defaults, isLoading } = useQuery<AdminDoc[]>({
-        queryKey: ['admin-docs'],
-        queryFn: fetchAdminDocs,
-        initialData: defaults
-    });
+interface AlertState {
+  isOpen: boolean;
+  message: string;
+  variant: 'error' | 'success';
+}
 
-    const mutation = useMutation({
-        mutationFn: ({ docs, userId, username }: { docs: AdminDoc[], userId: string, username: string }) => 
-            updateAdminDocs(docs, userId, username),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ['admin-docs'] });
-            dispatch({ type: 'SET_EDITING', payload: false });
-        },
-        onError: (err) => {
-            console.error("Error saving docs:", err);
-            dispatch({ 
-                type: 'SHOW_ALERT', 
-                payload: { message: t('admin.docs.save_error'), variant: 'error' } 
-            });
-        }
-    });
+const useDocsDefaults = (): AdminDoc[] => {
+  const { t } = useTranslation();
 
-    const activeDoc = docs.find(d => d.id === state.activeTab) || docs[0] || defaults[0];
+  return useMemo<AdminDoc[]>(
+    () => [
+      {
+        id: UI_CONSTANTS.DEFAULT_TAB,
+        title: t(I18N_KEYS.INTRO_TITLE, 'Introducción'),
+        content: `
+# ${t(I18N_KEYS.INTRO_TITLE, 'Introducción')}
 
-    useEffect(() => {
-        if (activeDoc) dispatch({ type: 'SET_EDIT_CONTENT', payload: activeDoc.content });
-    }, [activeDoc]);
+${t('admin.docs.content.intro_msg', 'Bienvenido al centro de control. Desde aquí puedes gestionar casi todos los aspectos del servidor y la comunidad.')}
 
-    const handleSave = async () => {
-        const { data: { session } } = await supabase.auth.getSession();
-        const updatedDocs = docs.map(d => 
-            d.id === state.activeTab ? { ...d, content: state.editContent } : d
-        );
+**${t('admin.docs.content.warning_title', 'Advertencia')}**: ${t('admin.docs.content.warning_msg', 'Las acciones realizadas aquí tienen impacto directo en el juego y la base de datos en vivo. Úsalas con responsabilidad.')}
+            `,
+      },
+      {
+        id: 'security',
+        title: t(I18N_KEYS.SECURITY_TITLE, 'Seguridad (2FA)'),
+        content: `
+# ${t(I18N_KEYS.SECURITY_TITLE, 'Seguridad (2FA)')}
 
-        mutation.mutate({
-            docs: updatedDocs,
-            userId: session?.user?.id || '',
-            username: session?.user?.user_metadata?.username || 'Admin'
-        });
-    };
+${t('admin.docs.content.security_desc', 'Protección de acceso al panel administrativo.')}
 
-    const handleImageUpload = async (file: File) => {
-        dispatch({ type: 'SET_UPLOADING', payload: true });
-        try {
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${Date.now()}.${fileExt}`;
-            const filePath = `docs/${fileName}`;
+### ${t(I18N_KEYS.SECURITY_TITLE, '2FA')}
+- **TOTP**: ${t('admin.docs.content.security_2fa', 'El Panel requiere Autenticación de Dos Factores (TOTP) para acceder a funciones críticas.')}
+- **Tokens**: ${t('admin.docs.content.security_tokens', 'Se emite un Token de Admin temporal tras la verificación válida.')}
+            `,
+      },
+      {
+        id: 'staff-hub',
+        title: t(I18N_KEYS.STAFF_HUB_TITLE, 'Staff Hub'),
+        content: `
+# ${t(I18N_KEYS.STAFF_HUB_TITLE, 'Staff Hub')}
 
-            const publicUrl = await uploadAdminAsset(file, filePath);
+${t('admin.docs.content.staff_intro', 'Herramientas para la organización interna del equipo.')}
 
-            const imageMarkdown = `\n![Image](${publicUrl})\n`;
-            dispatch({ type: 'SET_EDIT_CONTENT', payload: state.editContent + imageMarkdown });
-            
-            dispatch({ 
-                type: 'SHOW_ALERT', 
-                payload: { 
-                    message: t('admin.docs.image_uploaded', 'Imagen subida correctamente'), 
-                    variant: 'success' 
-                } 
-            });
-        } catch (err) {
-            console.error("Error uploading image:", err);
-            dispatch({ 
-                type: 'SHOW_ALERT', 
-                payload: { 
-                    message: t('admin.docs.upload_error', 'Error al subir la imagen'), 
-                    variant: 'error' 
-                } 
-            });
-        } finally {
-            dispatch({ type: 'SET_UPLOADING', payload: false });
-        }
-    };
+### Kanban Board (Tareas)
+${t('admin.docs.content.kanban_desc', 'Un tablero de gestión de proyectos simple.')}
+- **To Do**: ${t('admin.docs.content.kanban_todo', 'Tareas pendientes.')}
+- **In Progress**: ${t('admin.docs.content.kanban_progress', 'En lo que se está trabajando actualmente.')}
+- **Done**: ${t('admin.docs.content.kanban_done', 'Tareas finalizadas.')}
 
-    const executeReset = () => {
-        const defaultDoc = defaults.find(d => d.id === state.activeTab);
-        if (defaultDoc) dispatch({ type: 'SET_EDIT_CONTENT', payload: defaultDoc.content });
-        dispatch({ type: 'SET_RESET_CONFIRM', payload: false });
-    };
+### ${t('admin.docs.content.notes_title', 'Notas de Staff')}
+${t('admin.docs.content.notes_desc', 'Un muro de post-its compartidos. Úsalo para dejar recordatorios rápidos.')}
+            `,
+      },
+      {
+        id: 'moderation',
+        title: t('admin.docs.titles.moderation', 'Moderación & Usuarios'),
+        content: `
+# ${t('admin.docs.titles.users_manage', 'Gestión de Usuarios')}
 
-    if (isLoading) return <div style={{ color: '#aaa', padding: '2rem' }}>{t('admin.docs.loading')}</div>;
+### Users Manager
+${t('admin.docs.content.users_desc', 'Lista completa de usuarios registrados y control de staff.')}
+- **Roles**: Asignar roles (Admin, Staff, Developer) con jerarquía protegida.
+- **Auditoría**: Cada cambio de rol queda registrado en los logs.
 
-    const ActiveIcon = ICON_MAP[activeDoc?.id] || Book;
+### Tickets System (Soporte)
+Centro de soporte avanzado para la comunidad. 
+- **Modales Premium**: Interfaz mejorada con Portals para evitar errores visuales (z-index).
+- **Gestión**: Prioriza, asigna y resuelve dudas de los usuarios en tiempo real.
+            `,
+      },
+      {
+        id: 'discord',
+        title: t('admin.docs.titles.discord', 'Integración Discord'),
+        content: `
+# ${t('admin.docs.titles.discord', 'Integración Discord')}
 
-    return (
-        <div className="admin-docs-container">
-            <style>{`
-                .admin-docs-container {
-                    display: flex; gap: 2rem; height: calc(100vh - 150px);
-                    color: #fff; position: relative;
-                }
-                .docs-sidebar {
-                    width: 250px; flex-shrink: 0; border-right: 1px solid rgba(255,255,255,0.1);
-                    overflow-y: auto; padding-bottom: 2rem;
-                }
-                .docs-content {
-                    flex: 1; overflow-y: auto; padding-right: 2rem;
-                    display: flex; flex-direction: column;
-                }
-                .docs-card {
-                    background: rgba(0,0,0,0.2); padding: 2rem; border-radius: 12px;
-                    border: 1px solid rgba(255,255,255,0.05); flex: 1;
-                    display: flex; flex-direction: column;
-                }
-                .sidebar-btn {
-                    display: flex; align-items: center; gap: 0.8rem; padding: 0.8rem 1rem;
-                    background: transparent; color: #ccc; border: none; border-radius: 0 8px 8px 0;
-                    cursor: pointer; text-align: left; width: 100%; transition: all 0.2s; font-size: 0.95rem;
-                }
-                .sidebar-btn:hover { background: rgba(255,255,255,0.05); color: #fff; }
-                .sidebar-btn.active { background: var(--accent); color: #000; font-weight: bold; }
-                .docs-editor {
-                    width: 100%; min-height: 400px; background: #111; color: #eee;
-                    border: 1px solid #333; border-radius: 8px; padding: 1rem;
-                    font-family: monospace; font-size: 1rem; line-height: 1.5;
-                    resize: vertical; outline: none;
-                }
-                .docs-editor:focus { border-color: var(--accent); }
-                .mobile-dropdown-container { display: none; position: relative; margin-bottom: 1rem; z-index: 100; }
-                .mobile-dropdown-btn {
-                    width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
-                    color: #fff; padding: 1rem; border-radius: 8px; display: flex;
-                    justify-content: space-between; align-items: center; font-weight: bold; cursor: pointer;
-                }
-                .mobile-dropdown-list {
-                    position: absolute; top: 100%; left: 0; width: 100%; background: #1a1a1a;
-                    border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; margin-top: 0.5rem;
-                    box-shadow: 0 10px 40px rgba(0,0,0,0.5); overflow: hidden; animation: fadeIn 0.2s ease;
-                }
-                .mobile-dropdown-item {
-                    padding: 1rem; display: flex; align-items: center; gap: 0.8rem;
-                    color: #ccc; border-bottom: 1px solid rgba(255,255,255,0.05); cursor: pointer;
-                }
-                .mobile-dropdown-item.active { background: var(--accent); color: #000; }
-                .docs-header {
-                    display: flex; align-items: center; justify-content: space-between;
-                    margin-bottom: 2rem; border-bottom: 1px solid var(--accent); padding-bottom: 1rem;
-                }
-                @media (max-width: 768px) {
-                    .admin-docs-container { flex-direction: column; height: auto; gap: 1rem; overflow: visible; }
-                    .docs-sidebar { display: none; }
-                    .mobile-dropdown-container { display: block; }
-                    .docs-content { padding-right: 0; overflow-y: visible; min-height: 500px; }
-                    .docs-card { padding: 1.25rem; }
-                    .docs-header { flex-direction: column; align-items: flex-start; gap: 1.5rem; }
-                    .docs-header > div { width: 100%; justify-content: space-between; flex-wrap: wrap; gap: 0.8rem; }
-                    .btn-primary, .btn-secondary { flex: 1; justify-content: center; padding: 0.8rem; white-space: nowrap; }
-                }
-                @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
-            `}</style>
-            
-            <DocsSidebar 
-                docs={docs} 
-                activeTab={state.activeTab} 
-                onTabChange={(id) => dispatch({ type: 'SET_TAB', payload: id })} 
-            />
+${t('admin.docs.content.discord_desc', 'Sincronización entre la web y la comunidad de Discord.')}
 
-            <MobileDocsDropdown 
-                docs={docs}
-                activeTab={state.activeTab}
-                activeTitle={activeDoc.title}
-                isOpen={state.mobileMenuOpen}
-                setIsOpen={(isOpen) => dispatch({ type: 'TOGGLE_MOBILE_MENU', payload: isOpen })}
-                onTabChange={(id) => dispatch({ type: 'SET_TAB', payload: id })}
-            />
+### ${t('admin.docs.content.discord_linking', 'Vinculación')}
+- **Sync**: Los roles de Discord se sincronizan automáticamente con la cuenta web.
 
-            <div className="docs-content">
-                <div className="docs-card">
-                    <div className="docs-header">
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                            <ActiveIcon size={30} color="var(--accent)" />
-                            <h2 style={{ margin: 0, fontSize: '1.8rem' }}>{activeDoc.title}</h2>
-                        </div>
-                        
-                        <div style={{ display: 'flex', gap: '0.5rem' }}>
-                            {state.isEditing ? (
-                                <>
-                                    <button onClick={() => dispatch({ type: 'SET_RESET_CONFIRM', payload: true })} className="btn-secondary" title={t('admin.docs.reset')}>
-                                        <Undo2 />
-                                    </button>
-                                    <button onClick={() => dispatch({ type: 'SET_EDITING', payload: false })} className="btn-secondary" style={{ color: '#ef4444' }}>
-                                        <X /> {t('admin.actions.cancel')}
-                                    </button>
-                                    <button onClick={handleSave} className="btn-primary" disabled={mutation.isPending}>
-                                        <Save /> {mutation.isPending ? t('admin.docs.saving') : t('admin.actions.save')}
-                                    </button>
-                                </>
-                            ) : (
-                                <button onClick={() => dispatch({ type: 'SET_EDITING', payload: true })} className="btn-primary" style={{ background: 'rgba(22, 140, 128, 0.2)', border: '1px solid var(--accent)', color: 'var(--accent)' }}>
-                                    <Edit /> {t('admin.docs.edit_section')}
-                                </button>
-                            )}
-                        </div>
-                    </div>
-                    
-                    {state.isEditing ? (
-                        <DocsEditor 
-                            editContent={state.editContent}
-                            setEditContent={(content) => dispatch({ type: 'SET_EDIT_CONTENT', payload: content })}
-                            onUploadImage={handleImageUpload}
-                            uploading={state.uploading}
-                        />
-                    ) : (
-                        <DocsViewer content={activeDoc.content} />
-                    )}
-                </div>
-            </div>
+### ${t('admin.docs.content.discord_announcements', 'Anuncios')}
+- **Noticias**: Al publicar una noticia, se envía automáticamente un aviso al canal configurado en Discord.
+            `,
+      },
+      {
+        id: 'audit',
+        title: t('admin.docs.titles.audit', 'Logs de Auditoría'),
+        content: `
+# ${t('admin.docs.titles.audit', 'Logs de Auditoría')}
 
-            <PremiumConfirm 
-                isOpen={state.isResetConfirmOpen}
-                title={t('admin.docs.reset_confirm_title', 'Restablecer Sección')}
-                message={t('admin.docs.reset_confirm', '¿Estás seguro de que quieres restablecer esta sección a los valores predeterminados?')}
-                confirmLabel={t('admin.docs.reset', 'Restablecer')}
-                onConfirm={executeReset}
-                onCancel={() => dispatch({ type: 'SET_RESET_CONFIRM', payload: false })}
-                variant="warning"
-            />
-            <PremiumAlert 
-                isOpen={state.alertConfig.isOpen}
-                message={state.alertConfig.message}
-                variant={state.alertConfig.variant}
-                onClose={() => dispatch({ type: 'CLOSE_ALERT' })}
-            />
+${t('admin.docs.content.audit_desc', 'Registro histórico de todas las acciones administrativas.')}
+
+- **Transparencia**: Registra quién, cuándo y qué cambió (Roles, Configuración, Gamificación).
+- **Seguridad**: Los logs son inmutables para garantizar la integridad del equipo.
+            `,
+      },
+      {
+        id: 'console',
+        title: t('admin.docs.titles.console', 'Consola & Comandos'),
+        content: `
+# ${t('admin.docs.titles.console_bridge', 'Consola Remota (Secure Bridge)')}
+
+${t('admin.docs.content.console_desc', 'Ejecuta comandos en el servidor de Minecraft en tiempo real.')}
+
+### Seguridad de Acciones
+- **Premium Confirmation**: Toda acción destructiva (Kick, Ban total) requiere confirmación mediante el nuevo sistema de seguridad visual.
+            `,
+      },
+      {
+        id: 'content',
+        title: t('admin.docs.titles.content', 'Gestión de Contenido'),
+        content: `
+# ${t('admin.docs.titles.content_web', 'Contenido Web')}
+
+### Noticias & Encuestas
+Editor de Markdown integrado para publicar anuncios ricos y votaciones interactivas para los jugadores.
+
+### Broadcasts
+Mensajes emergentes globales en la parte superior de la web para avisos de mantenimiento o eventos inminentes.
+            `,
+      },
+      {
+        id: 'gamification',
+        title: t('admin.docs.titles.gamification', 'Gamificación (Medallas)'),
+        content: `
+# Sistema de Medallas Premium
+
+Gestión visual completa de los logros y medallas del servidor.
+
+### Medal Definitions
+- **Upload Directo**: Ahora puedes subir imágenes personalizadas directamente desde el panel (vía Supabase Storage).
+- **Control de Estética**: Ajuste de colores dinámicos y previsualización en tiempo real.
+- **Iconografía**: Soporte para cientos de iconos de React Icons o archivos PNG/WebP personalizados.
+
+### Confirmaciones
+Sistema de eliminación protegido con modales animados para evitar pérdidas accidentales de definiciones de medallas.
+            `,
+      },
+    ],
+    [t],
+  );
+};
+
+interface DesktopSidebarProps {
+  docs: AdminDoc[];
+  activeTab: string;
+  onSelectTab: (id: string) => void;
+}
+
+function DesktopSidebar({ docs, activeTab, onSelectTab }: Readonly<DesktopSidebarProps>) {
+  const { t } = useTranslation();
+  return (
+    <div className="docs-sidebar">
+      <h3
+        style={{
+          padding: '0 1rem 1rem',
+          borderBottom: `1px solid ${UI_CONSTANTS.FADE_WHITE_BORDER}`,
+          color: '#cbd5e1',
+        }}
+      >
+        {t('admin.docs.index')}
+      </h3>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', padding: '1rem 0' }}>
+        {docs.map((doc) => {
+          const isActive = activeTab === doc.id;
+          return (
+            <button
+              aria-label={t('admin.docs.view_doc', `Ver documento: ${doc.title}`, {
+                title: doc.title,
+              })}
+              aria-current={isActive ? 'page' : undefined}
+              type="button"
+              key={doc.id}
+              onClick={() => onSelectTab(doc.id)}
+              className={`sidebar-btn ${isActive ? 'active' : ''}`}
+            >
+              <DocIcon id={doc.id} aria-hidden="true" />
+              {doc.title}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+interface MobileDropdownProps {
+  docs: AdminDoc[];
+  activeTab: string;
+  activeDoc: AdminDoc;
+  isOpen: boolean;
+  onToggle: () => void;
+  onSelectTab: (id: string) => void;
+}
+
+function MobileDropdown({
+  docs,
+  activeTab,
+  activeDoc,
+  isOpen,
+  onToggle,
+  onSelectTab,
+}: Readonly<MobileDropdownProps>) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="mobile-dropdown-container">
+      <button
+        aria-label={t('admin.docs.toggle_doc_menu', 'Alternar menú de documentación')}
+        aria-expanded={isOpen}
+        type="button"
+        className="mobile-dropdown-btn"
+        onClick={onToggle}
+      >
+        <span style={{ display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
+          <DocIcon id={activeDoc.id} color={UI_CONSTANTS.ACCENT_COLOR} aria-hidden="true" />{' '}
+          {activeDoc.title}
+        </span>
+        <ChevronDown
+          style={{
+            transform: isOpen ? 'rotate(180deg)' : 'rotate(0)',
+            transition: 'transform 0.2s',
+          }}
+          aria-hidden="true"
+        />
+      </button>
+
+      {isOpen && (
+        <div className="mobile-dropdown-list">
+          {docs.map((doc) => (
+            <button
+              type="button"
+              key={doc.id}
+              className={`mobile-dropdown-item ${activeTab === doc.id ? 'active' : ''}`}
+              onClick={() => onSelectTab(doc.id)}
+            >
+              <DocIcon id={doc.id} aria-hidden="true" /> {doc.title}
+            </button>
+          ))}
         </div>
+      )}
+    </div>
+  );
+}
+
+interface DocCategoryNavProps {
+  docs: AdminDoc[];
+  activeTab: string;
+  activeDoc: AdminDoc;
+  mobileMenuOpen: boolean;
+  onToggleMobileMenu: () => void;
+  onSelectTab: (id: string) => void;
+}
+
+function DocCategoryNav({
+  docs,
+  activeTab,
+  activeDoc,
+  mobileMenuOpen,
+  onToggleMobileMenu,
+  onSelectTab,
+}: Readonly<DocCategoryNavProps>) {
+  return (
+    <>
+      <DesktopSidebar docs={docs} activeTab={activeTab} onSelectTab={onSelectTab} />
+      <MobileDropdown
+        docs={docs}
+        activeTab={activeTab}
+        activeDoc={activeDoc}
+        isOpen={mobileMenuOpen}
+        onToggle={onToggleMobileMenu}
+        onSelectTab={onSelectTab}
+      />
+    </>
+  );
+}
+
+interface DocHeaderProps {
+  activeDoc: AdminDoc;
+  isEditing: boolean;
+  saving: boolean;
+  canEdit: boolean;
+  onStartEdit: () => void;
+  onCancelEdit: () => void;
+  onSave: () => void;
+  onReset: () => void;
+}
+
+function DocHeader({
+  activeDoc,
+  isEditing,
+  saving,
+  canEdit,
+  onStartEdit,
+  onCancelEdit,
+  onSave,
+  onReset,
+}: Readonly<DocHeaderProps>) {
+  const { t } = useTranslation();
+
+  return (
+    <div className="docs-header">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        <h2 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 700 }}>{activeDoc.title}</h2>
+      </div>
+
+      <div style={{ display: 'flex', gap: '0.5rem' }}>
+        {isEditing && (
+          <>
+            <button
+              aria-label={t(I18N_KEYS.RESET, 'Restablecer documento')}
+              type="button"
+              onClick={onReset}
+              className="btn-secondary"
+              title={t(I18N_KEYS.RESET)}
+            >
+              <Undo2 aria-hidden="true" />
+            </button>
+            <button type="button" onClick={onCancelEdit} className="btn-secondary">
+              <X aria-hidden="true" /> {t('admin.actions.cancel')}
+            </button>
+            <button
+              aria-busy={saving}
+              type="button"
+              onClick={onSave}
+              className="btn-primary"
+              disabled={saving}
+            >
+              <Save aria-hidden="true" />{' '}
+              {saving ? t('admin.docs.saving') : t('admin.actions.save')}
+            </button>
+          </>
+        )}
+        {!isEditing && canEdit && (
+          <button type="button" onClick={onStartEdit} className="btn-secondary">
+            <Edit size={16} aria-hidden="true" /> {t('admin.docs.edit_section')}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+interface DocEditorProps {
+  value: string;
+  onChange: (value: string) => void;
+  uploading: boolean;
+  onUploadImage: (file: File) => void;
+}
+
+function DocEditor({ value, onChange, uploading, onUploadImage }: Readonly<DocEditorProps>) {
+  const { t } = useTranslation();
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', flex: 1 }}>
+      <div
+        className="editor-toolbar"
+        style={{
+          display: 'flex',
+          gap: '0.5rem',
+          padding: '0.5rem',
+          background: 'rgba(255,255,255,0.02)',
+          border: `1px solid ${UI_CONSTANTS.FADE_WHITE_BORDER}`,
+          borderRadius: '8px',
+        }}
+      >
+        <label
+          className="btn-icon-premium"
+          style={{
+            cursor: 'pointer',
+            padding: '0.5rem 1rem',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            fontSize: '0.85rem',
+          }}
+        >
+          {uploading ? (
+            <Loader2 className="spin" aria-hidden="true" />
+          ) : (
+            <Image aria-hidden="true" />
+          )}
+          {uploading
+            ? t('common.uploading', 'Subiendo...')
+            : t(I18N_KEYS.UPLOAD_IMAGE, 'Subir Imagen')}
+          <input
+            aria-label={t(I18N_KEYS.UPLOAD_IMAGE, 'Subir Imagen')}
+            type="file"
+            accept="image/*"
+            style={{ display: 'none' }}
+            disabled={uploading}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) {
+                onUploadImage(file);
+              }
+            }}
+          />
+        </label>
+      </div>
+      <textarea
+        aria-label={t('admin.docs.edit_content', 'Editar contenido de la documentación')}
+        className="docs-editor"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={t('admin.docs.placeholder')}
+        style={{ flex: 1 }}
+      />
+    </div>
+  );
+}
+
+/** The card header already shows the title, so the document's own `# title` is left out. */
+function DocViewer({ content }: Readonly<{ content: string }>) {
+  const blocks = content
+    .trim()
+    .replace(/^# .*\n?/, '')
+    .replace(/^#{2,3} .*$/gm, '\n$&\n')
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+
+  return (
+    <div className="docs-body">
+      {blocks.map((block) => {
+        const heading = /^#{2,3} (.*)$/.exec(block);
+        return heading ? <h3 key={block}>{heading[1]}</h3> : <DocBlock key={block} block={block} />;
+      })}
+    </div>
+  );
+}
+
+function DocBlock({ block }: Readonly<{ block: string }>) {
+  const lines = block.split('\n').map((line) => line.trim());
+  const text = lines
+    .filter((line) => !line.startsWith('- '))
+    .join('\n')
+    .trim();
+  const items = lines.filter((line) => line.startsWith('- '));
+
+  return (
+    <>
+      {text && (
+        <p>
+          <MarkdownRenderer content={text} />
+        </p>
+      )}
+      {items.length > 0 && (
+        <ul>
+          {items.map((item) => (
+            <li key={item}>
+              <MarkdownRenderer content={item.slice(2)} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+export default function AdminDocs({ mockDocs }: AdminDocsProps = {}) {
+  const { t } = useTranslation();
+  const canEdit = useAdminPermission('settings.write');
+  const defaults = useDocsDefaults();
+  const [docs, setDocs] = useState<AdminDoc[]>(mockDocs || []);
+  const [activeTab, setActiveTab] = useState<string>(UI_CONSTANTS.DEFAULT_TAB);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editContent, setEditContent] = useState('');
+  const [loading, setLoading] = useState(!mockDocs);
+  const [saving, setSaving] = useState(false);
+  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+  const [alertConfig, setAlertConfig] = useState<AlertState>({
+    isOpen: false,
+    message: '',
+    variant: UI_CONSTANTS.VARIANT_SUCCESS,
+  });
+  const [uploading, setUploading] = useState(false);
+
+  useEffect(() => {
+    let ignore = false;
+    const loadDocs = async () => {
+      if (mockDocs) return;
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const remote = await loadRemoteDocs(session?.access_token ?? null);
+        if (!ignore) {
+          setDocs(remote ?? defaults);
+        }
+      } catch (err) {
+        console.error('Error fetching docs:', err);
+        if (!ignore) setDocs(defaults);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+    loadDocs();
+    return () => {
+      ignore = true;
+    };
+  }, [defaults, mockDocs]);
+
+  const activeDoc = docs.find((d) => d.id === activeTab) || docs[0] || defaults[0];
+
+  useEffect(() => {
+    if (activeDoc) setEditContent(activeDoc.content);
+  }, [activeDoc]);
+
+  const handleSelectTab = useCallback((id: string) => {
+    setActiveTab(id);
+    setMobileMenuOpen(false);
+    setIsEditing(false);
+  }, []);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const updatedDocs = docs.map((d) =>
+        d.id === activeTab ? { ...d, content: editContent } : d,
+      );
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const success = await saveRemoteDocs(
+        updatedDocs,
+        session?.access_token ?? null,
+        session?.user?.id,
+        session?.user?.user_metadata?.username,
+      );
+
+      if (!success) throw new Error('Failed to save');
+
+      setDocs(updatedDocs);
+      setIsEditing(false);
+    } catch (err) {
+      console.error('Error saving docs:', err);
+      setAlertConfig({
+        isOpen: true,
+        message: t('admin.docs.save_error'),
+        variant: UI_CONSTANTS.VARIANT_ERROR,
+      });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const executeReset = () => {
+    const defaultDoc = defaults.find((d) => d.id === activeTab);
+    if (defaultDoc) setEditContent(defaultDoc.content);
+    setIsResetConfirmOpen(false);
+  };
+
+  const handleImageUpload = async (file: File) => {
+    setUploading(true);
+    try {
+      const publicUrl = await uploadImageSecure(
+        file,
+        UI_CONSTANTS.STORAGE_BUCKET,
+        UI_CONSTANTS.STORAGE_FOLDER,
+      );
+      const imageMarkdown = `\n![Image](${publicUrl})\n`;
+      setEditContent((prev) => prev + imageMarkdown);
+
+      setAlertConfig({
+        isOpen: true,
+        message: t('admin.docs.image_uploaded', 'Imagen subida correctamente'),
+        variant: UI_CONSTANTS.VARIANT_SUCCESS,
+      });
+    } catch (err) {
+      console.error('Error uploading image:', err);
+      setAlertConfig({
+        isOpen: true,
+        message: t('admin.docs.upload_error', 'Error al subir la imagen'),
+        variant: UI_CONSTANTS.VARIANT_ERROR,
+      });
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <LoadingRegion label={t('admin.docs.loading')}>
+        <TextBones lines={9} />
+      </LoadingRegion>
     );
+  }
+
+  return (
+    <div className="admin-docs-container">
+      <DocCategoryNav
+        docs={docs}
+        activeTab={activeTab}
+        activeDoc={activeDoc}
+        mobileMenuOpen={mobileMenuOpen}
+        onToggleMobileMenu={() => setMobileMenuOpen((prev) => !prev)}
+        onSelectTab={handleSelectTab}
+      />
+
+      <div className="docs-content">
+        <div className="docs-card">
+          <DocHeader
+            activeDoc={activeDoc}
+            isEditing={isEditing}
+            saving={saving}
+            canEdit={canEdit}
+            onStartEdit={() => setIsEditing(true)}
+            onCancelEdit={() => setIsEditing(false)}
+            onSave={handleSave}
+            onReset={() => setIsResetConfirmOpen(true)}
+          />
+
+          {isEditing ? (
+            <DocEditor
+              value={editContent}
+              onChange={setEditContent}
+              uploading={uploading}
+              onUploadImage={handleImageUpload}
+            />
+          ) : (
+            <DocViewer content={activeDoc.content} />
+          )}
+        </div>
+      </div>
+
+      <PremiumConfirm
+        isOpen={isResetConfirmOpen}
+        title={t('admin.docs.reset_confirm_title', 'Restablecer Sección')}
+        message={t(
+          'admin.docs.reset_confirm',
+          '¿Estás seguro de que quieres restablecer esta sección a los valores predeterminados?',
+        )}
+        confirmLabel={t(I18N_KEYS.RESET, 'Restablecer')}
+        onConfirm={executeReset}
+        onCancel={() => setIsResetConfirmOpen(false)}
+        variant="warning"
+      />
+      <PremiumAlert
+        isOpen={alertConfig.isOpen}
+        message={alertConfig.message}
+        variant={alertConfig.variant}
+        onClose={() => setAlertConfig((prev) => ({ ...prev, isOpen: false }))}
+      />
+    </div>
+  );
 }

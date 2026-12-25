@@ -1,9 +1,8 @@
 import express from 'express';
 import * as pollController from '../controllers/pollController.js';
-import { authenticateToken } from '../middleware/authMiddleware.js';
-import { checkRole, ADMIN_ROLES } from '../utils/roleUtils.js';
+import { adminOperation, authenticateToken } from '../middleware/authMiddleware.js';
 import { validate } from '../middleware/validateResource.js';
-import { createPollSchema, votePollSchema, updatePollSchema } from '../schemas/pollSchemas.js';
+import { createPollSchema, votePollSchema, updatePollSchema } from '@crystaltides/shared';
 
 const router = express.Router();
 
@@ -97,7 +96,12 @@ router.post('/vote', authenticateToken, validate(votePollSchema), pollController
  *     security:
  *       - bearerAuth: []
  */
-router.post('/create', authenticateToken, checkRole(ADMIN_ROLES), validate(createPollSchema), pollController.create);
+router.post(
+  '/create',
+  ...adminOperation('news.manage'),
+  validate(createPollSchema),
+  pollController.create,
+);
 
 /**
  * @swagger
@@ -108,7 +112,12 @@ router.post('/create', authenticateToken, checkRole(ADMIN_ROLES), validate(creat
  *     security:
  *       - bearerAuth: []
  */
-router.put('/update/:id', authenticateToken, checkRole(ADMIN_ROLES), validate(updatePollSchema), pollController.update);
+router.put(
+  '/update/:id',
+  ...adminOperation('news.manage'),
+  validate(updatePollSchema),
+  pollController.update,
+);
 
 /**
  * @swagger
@@ -119,7 +128,7 @@ router.put('/update/:id', authenticateToken, checkRole(ADMIN_ROLES), validate(up
  *     security:
  *       - bearerAuth: []
  */
-router.post('/close/:id', authenticateToken, checkRole(ADMIN_ROLES), pollController.close);
+router.post('/close/:id', ...adminOperation('news.manage'), pollController.close);
 
 /**
  * @swagger
@@ -130,6 +139,6 @@ router.post('/close/:id', authenticateToken, checkRole(ADMIN_ROLES), pollControl
  *     security:
  *       - bearerAuth: []
  */
-router.delete('/:id', authenticateToken, checkRole(ADMIN_ROLES), pollController.deletePoll);
+router.delete('/:id', ...adminOperation('news.manage'), pollController.deletePoll);
 
 export default router;

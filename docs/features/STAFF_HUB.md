@@ -4,9 +4,9 @@ El **Staff Hub** es el panel centralizado diseñado para que el equipo de Crysta
 
 ## 📋 Tablero Kanban (Gestión de Tareas)
 
-Ubicación: `/admin` -> **Staff Hub** ([Componente](../client/src/components/Admin/StaffHub/KanbanBoard.tsx))
+Ubicación: `/admin` -> **Staff Hub** ([Componente](../../apps/web-client/src/components/Admin/StaffHub/KanbanBoard.tsx))
 
-### Funcionalidades:
+### Funcionalidades
 
 - **Columnas Dinámicas**: Organización clásica Kanban (Backlog, To Do, In Progress, etc.).
 - **Gestión Avanzada**:
@@ -16,9 +16,9 @@ Ubicación: `/admin` -> **Staff Hub** ([Componente](../client/src/components/Adm
 
 ## 📅 Vista de Calendario (Planificación Temporal)
 
-El Staff Hub incluye una vista de calendario avanzada ([Componente](../client/src/components/Admin/StaffHub/CalendarView.tsx)) para la gestión de cronogramas.
+El Staff Hub incluye una vista de calendario avanzada ([Componente](../../apps/web-client/src/components/Admin/StaffHub/CalendarView.tsx)) para la gestión de cronogramas.
 
-### Características:
+### Características
 
 - **Drag & Resize**: Permite mover tareas y ajustar su duración directamente en el calendario.
 - **Sincronización Multi-plataforma**:
@@ -36,7 +36,7 @@ Se ha implementado un sistema de diseño moderno enfocado en la experiencia de u
 
 ## 📌 Staff Notes (Muro de Notas)
 
-Espacio de comunicación asíncrona mediante notas adhesivas digitales ([Componente](../client/src/components/Admin/StaffHub/StaffNotes.tsx)).
+Espacio de comunicación asíncrona mediante notas adhesivas digitales ([Componente](../../apps/web-client/src/components/Admin/StaffHub/StaffNotes.tsx)).
 
 ## 🔐 Seguridad y Acceso
 

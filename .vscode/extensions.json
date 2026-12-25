@@ -1,7 +1,14 @@
 {
   "recommendations": [
-    "Dart-Code.flutter",
-    "Dart-Code.dart-code",
-    "ms-vscode.cmake-tools"
+    "sqlfluff.sqlfluff",
+    "supabase.supabase-vscode",
+    "cweijan.vscode-database-client2",
+    "oxc.oxc-vscode",
+    "dbaeumer.vscode-eslint",
+    "ms-vscode.cmake-tools",
+    "redhat.java",
+    "vscjava.vscode-java-pack",
+    "shengchen.vscode-checkstyle",
+    "SonarSource.sonarlint-vscode"
   ]
 }

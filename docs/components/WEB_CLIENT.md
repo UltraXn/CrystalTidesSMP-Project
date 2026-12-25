@@ -25,18 +25,18 @@ Hemos migrado los formularios críticos a una arquitectura robusta basada en lib
 
 Todos los formularios nuevos o refactorizados deben seguir este patrón:
 
-### 1. Definir Schema (`src/schemas/`)
+### 1. Definir Schema (`@crystaltides/shared`)
 
-Creamos un archivo de definición en [`client/src/schemas/`](../client/src/schemas/) que espeje, en lo posible, la validación del servidor.
+Los esquemas viven en [`packages/shared/src/schemas/`](../../packages/shared/src/schemas/) y los usan a la vez el cliente y el servidor, así la validación es la misma en ambos lados.
 
 ```typescript
-// src/schemas/ejemplo.ts
-import { z } from "zod";
+// packages/shared/src/schemas/ejemplo.ts
+import { z } from 'zod';
 
 export const ejemploSchema = z.object({
-  titulo: z.string().min(5, "Muy corto"),
-  email: z.string().email("Email inválido"),
-  tipo: z.enum(["A", "B"]),
+  titulo: z.string().min(5, 'Muy corto'),
+  email: z.string().email('Email inválido'),
+  tipo: z.enum(['A', 'B']),
 });
 
 export type EjemploValues = z.infer<typeof ejemploSchema>;
@@ -47,9 +47,9 @@ export type EjemploValues = z.infer<typeof ejemploSchema>;
 Uso del hook `useForm` con `zodResolver`.
 
 ```tsx
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { ejemploSchema, EjemploValues } from "../schemas/ejemplo";
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { ejemploSchema, EjemploValues } from '../schemas/ejemplo';
 
 export function EjemploForm() {
   const {
@@ -67,7 +67,7 @@ export function EjemploForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
-      <input {...register("titulo")} />
+      <input {...register('titulo')} />
       {errors.titulo && <span>{errors.titulo.message}</span>}
       <button type="submit">Enviar</button>
     </form>
@@ -80,7 +80,7 @@ export function EjemploForm() {
 Los siguientes módulos ya operan bajo este estándar V2:
 
 1.  **Soporte (Tickets)**:
-    - [Creación de Tickets](../client/src/components/Support/TicketForm.tsx) (Ejemplo V2: [`useForm + Zod`](../client/src/components/Support/TicketForm.tsx#L22)).
+    - [Creación de Tickets](../../apps/web-client/src/components/Support/TicketForm.tsx) (Ejemplo V2: [`useForm + Zod`](../../apps/web-client/src/components/Support/TicketForm.tsx#L22)).
     - Respuestas (Replies).
 2.  **Perfil de Usuario (Account)**:
     - Edición de Bio.

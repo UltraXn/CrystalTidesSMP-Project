@@ -1,13 +1,20 @@
 {
+  "$schema": "https://json.schemastore.org/package",
   "name": "@crystaltides/shared",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "scripts": {
     "build": "tsc"
   },
+  "dependencies": {
+    "zod": "catalog:"
+  },
   "devDependencies": {
-    "typescript": "^5.0.0"
+    "@fast-check/vitest": "^0.5.0",
+    "fast-check": "^4.10.2",
+    "typescript": "catalog:"
   }
 }

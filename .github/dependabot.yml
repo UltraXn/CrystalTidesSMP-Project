@@ -1,12 +1,59 @@
 version: 2
 updates:
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: 'github-actions'
+    directory: '/'
     schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "06:00"
+      interval: 'weekly'
+      day: 'monday'
+      time: '03:00'
+      timezone: 'UTC'
     open-pull-requests-limit: 5
     commit-message:
-      prefix: "chore(ci)"
-      include: "scope"
+      prefix: 'ci(deps)'
+      include: 'scope'
+
+  - package-ecosystem: 'pnpm'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '03:30'
+      timezone: 'UTC'
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(deps)'
+      include: 'scope'
+
+  - package-ecosystem: 'cargo'
+    directory: '/'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '04:00'
+      timezone: 'UTC'
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: 'chore(rust-deps)'
+      include: 'scope'
+
+  - package-ecosystem: 'docker'
+    directory: '/apps/web-client'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '04:30'
+      timezone: 'UTC'
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(docker-web-client)'
+
+  - package-ecosystem: 'docker'
+    directory: '/apps/web-server'
+    schedule:
+      interval: 'weekly'
+      day: 'monday'
+      time: '04:45'
+      timezone: 'UTC'
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: 'chore(docker-web-server)'

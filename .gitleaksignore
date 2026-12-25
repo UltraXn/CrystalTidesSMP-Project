@@ -1,0 +1,2 @@
+# False positive: Minecraft lapis texture filename in Gacha display map
+5dec6722b5466cb188a53e50c237009c81e9d2d8:apps/web-client/src/pages/Gacha/gachaDisplayUtils.ts:generic-api-key:16

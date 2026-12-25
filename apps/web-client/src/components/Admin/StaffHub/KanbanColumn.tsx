@@ -1,83 +1,76 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 import KanbanCard from './KanbanCard';
 import { KanbanTask } from '@crystaltides/shared';
-import { ChevronDown, ChevronRight, Layers } from 'lucide-react';
+import { Layers } from 'lucide-react';
 
 interface KanbanColumnData {
-    id: string;
-    title: string;
-    color: string;
+  id: string;
+  title: string;
+  color: string;
 }
 
 interface KanbanColumnProps {
-    column: KanbanColumnData;
-    cards: KanbanTask[];
-    onDragStart: (e: React.DragEvent, cardId: number) => void;
-    onDrop: (e: React.DragEvent, columnId: string) => void;
-    onDelete?: (id: number) => void;
-    onEdit?: (task: KanbanTask) => void;
+  column: KanbanColumnData;
+  cards: KanbanTask[];
+  onDragStart: (e: React.DragEvent, cardId: number) => void;
+  onDrop: (e: React.DragEvent, columnId: string) => void;
+  onDelete?: (id: number) => void;
+  onEdit?: (task: KanbanTask) => void;
 }
 
-export default function KanbanColumn({ column, cards, onDragStart, onDrop, onDelete, onEdit }: KanbanColumnProps) {
-    const { t } = useTranslation();
-    // Collapsed by default as requested
-    const [isExpanded, setIsExpanded] = useState(false);
-    
-    const handleDragOver = (e: React.DragEvent) => {
-        e.preventDefault(); // Necessary to allow dropping
-        // Auto-expand on drag over if collapsed? Optional UX improvement
-        if (!isExpanded) setIsExpanded(true);
-    };
+export default function KanbanColumn({
+  column,
+  cards,
+  onDragStart,
+  onDrop,
+  onDelete,
+  onEdit,
+}: Readonly<KanbanColumnProps>) {
+  const { t } = useTranslation();
+  const title = t(`admin.staff_hub.kanban.columns.${column.id}`, column.title);
 
-    const handleDrop = (e: React.DragEvent) => {
-        e.preventDefault();
-        onDrop(e, column.id);
-    };
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+  };
 
-    return (
-        <div 
-            className={`kanban-column ${!isExpanded ? 'collapsed' : ''}`}
-            onDragOver={handleDragOver}
-            onDrop={handleDrop}
-        >
-            <div 
-                className="column-header-premium"
-                onClick={() => setIsExpanded(!isExpanded)}
-            >
-                <span className="column-count-premium">
-                    {cards.length}
-                </span>
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    onDrop(e, column.id);
+  };
 
-                <div className="column-header-center">
-                    <div className="column-dot" style={{ background: column.color, boxShadow: `0 0 15px ${column.color}` }}></div>
-                    <h4 className="column-title">{column.title}</h4>
-                </div>
-                
-                <div className="toggle-icon-premium">
-                    {isExpanded ? <ChevronDown size={12} /> : <ChevronRight size={12} />}
-                </div>
-            </div>
-
-            {isExpanded && (
-                <div className="kanban-cards-container">
-                    {cards.map(card => (
-                        <KanbanCard 
-                            key={card.id} 
-                            card={card} 
-                            onDragStart={onDragStart} 
-                            onDelete={onDelete}
-                            onEdit={onEdit}
-                        />
-                    ))}
-                    {cards.length === 0 && (
-                        <div className="empty-column-placeholder">
-                            <Layers />
-                            <span>{t('admin.staff_hub.kanban.empty', 'Vacío')}</span>
-                        </div>
-                    )}
-                </div>
-            )}
+  return (
+    <section
+      aria-label={title}
+      className="kanban-column"
+      onDragOver={handleDragOver}
+      onDrop={handleDrop}
+    >
+      <div className="column-header-premium">
+        <div className="column-header-left">
+          <div aria-hidden="true" className="column-dot" style={{ background: column.color }} />
+          <h4 className="column-title">{title}</h4>
         </div>
-    );
+        <span className="column-count-premium tabular-nums">{cards.length}</span>
+      </div>
+
+      <div className="kanban-cards-container">
+        {cards.map((card) => (
+          <KanbanCard
+            key={card.id}
+            card={card}
+            onDragStart={onDragStart}
+            onDelete={onDelete}
+            onEdit={onEdit}
+          />
+        ))}
+        {cards.length === 0 && (
+          <div className="empty-column-placeholder">
+            <Layers aria-hidden="true" />
+            <span>{t('admin.staff_hub.kanban.empty', 'Vacío')}</span>
+          </div>
+        )}
+      </div>
+    </section>
+  );
 }

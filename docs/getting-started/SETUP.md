@@ -15,7 +15,7 @@ This guide will help you set up the complete CrystalTides development environmen
 - **Git** ([Download](https://git-scm.com/))
 - **Docker** (optional, for MySQL) ([Download](https://www.docker.com/))
 - **Java JDK** 21+ (for Minecraft plugin) ([Download](https://adoptium.net/))
-- **Flutter** 3.24+ (for launcher) ([Download](https://flutter.dev/))
+- **Tauri v2 CLI** (for launcher) — installed via `npm` automatically
 - **Rust** 1.75+ (for native components) ([Download](https://rustup.rs/))
 
 ### Accounts Needed
@@ -29,7 +29,7 @@ This guide will help you set up the complete CrystalTides development environmen
 ## 1️⃣ Clone the Repository
 
 ```bash
-git clone https://github.com/crystaltides/crystaltides.git
+git clone https://github.com/UltraXn/CrystalTidesSMP-Project.git
 cd crystaltides
 ```
 
@@ -153,14 +153,18 @@ npm run db:seed
 
 ## 5️⃣ Build Native Components
 
-### Build Launcher Native Core (Rust)
+### Build Launcher (Tauri v2)
 
 ```bash
-cd apps/launcher/native
-cargo build --release
+# Development mode
+cd apps/launcher/client
+npx tauri dev
+
+# Production build
+npx tauri build
 ```
 
-The compiled library will be in `target/release/`.
+The compiled binaries will be in `target/release/`.
 
 ### Build Game Agent (Rust + Java)
 
@@ -188,6 +192,7 @@ turbo dev
 ```
 
 This starts:
+
 - **Web Client**: http://localhost:5173
 - **Web Server**: http://localhost:3001
 - **Discord Bot**: Running in background
@@ -195,18 +200,21 @@ This starts:
 ### Start Individual Services
 
 **Web Client Only**:
+
 ```bash
 cd apps/web-client
 npm run dev
 ```
 
 **Web Server Only**:
+
 ```bash
 cd apps/web-server
 npm run dev
 ```
 
 **Discord Bot Only**:
+
 ```bash
 cd apps/discord-bot
 bun run src/index.ts
@@ -283,6 +291,7 @@ taskkill /PID <PID> /F  # Windows
 ### Build Errors
 
 **Rust**:
+
 ```bash
 # Update Rust
 rustup update
@@ -293,6 +302,7 @@ cargo build --release
 ```
 
 **Node.js**:
+
 ```bash
 # Clear cache
 npm cache clean --force
@@ -307,7 +317,6 @@ npm install
 ## 📚 Next Steps
 
 - **[Architecture Overview](../architecture/OVERVIEW.md)** - Understand the system
-- **[Contributing Guidelines](./CONTRIBUTING.md)** - How to contribute
 - **[API Documentation](../api/API_REFERENCE.md)** - Explore the API
 
 ---
@@ -319,4 +328,4 @@ npm install
 
 ---
 
-_Last updated: January 10, 2026_
+_Last updated: July 20, 2026_

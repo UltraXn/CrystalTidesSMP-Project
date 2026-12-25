@@ -1,200 +1,202 @@
-import { useMemo } from 'react'
-import { useTranslation } from 'react-i18next'
-import { useQuery } from '@tanstack/react-query'
-import Section from "../components/Layout/Section"
-import EmblaCarousel from "../components/UI/EmblaCarousel"
-import { KoFiButton } from "../components/Widgets/KoFi"
-import DonationFeed from "../components/Widgets/DonationFeed"
-import { fetchSettings } from '../services/apiService'
+import { useMemo, type CSSProperties } from 'react';
+import { useTranslation } from 'react-i18next';
+import { m as motion } from 'framer-motion';
+import { z } from 'zod';
+import Section from '../components/Layout/Section';
+import AccentTitle from '../components/UI/AccentTitle';
+import EmblaCarousel from '../components/UI/EmblaCarousel';
+import LoadError from '../components/UI/LoadError';
+import { DonorWheelBones, LoadingRegion } from '../components/Skeletons/SkeletonBlocks';
+import { KoFiButton } from '../components/Widgets/KoFi';
+import DonationFeed from '../components/Widgets/DonationFeed';
+import { useSiteSettings } from '../hooks/useAdminData';
+import { useSEO } from '../hooks/useSEO';
 
-const OPTIONS = { loop: true }
+const CAROUSEL_OPTIONS = { loop: true };
+
+const RANK_BADGE_CONTAINER_STYLE: CSSProperties = {
+  display: 'flex',
+  gap: '0.5rem',
+  justifyContent: 'center',
+  alignItems: 'center',
+};
 
 const RANK_IMAGES: Record<string, string> = {
-    'donador': '/ranks/rank-donador.png',
-    'fundador': '/ranks/rank-fundador.png',
-    'killu': '/ranks/rank-killu.png',
-    'neroferno': '/ranks/rank-neroferno.png',
-    'developer': '/ranks/developer.png',
-    'admin': '/ranks/admin.png',
-    'mod': '/ranks/moderator.png',
-    'helper': '/ranks/helper.png',
-    'staff': '/ranks/staff.png'
+  donador: '/ranks/rank-donador.png',
+  fundador: '/ranks/rank-fundador.png',
+  killu: '/ranks/rank-killu.png',
+  neroferno: '/ranks/rank-neroferno.png',
+  developer: '/ranks/developer.png',
+  admin: '/ranks/admin.png',
+  mod: '/ranks/moderator.png',
+  helper: '/ranks/helper.png',
+  staff: '/ranks/staff.png',
+};
+
+type TranslateFn = ReturnType<typeof useTranslation>['t'];
+
+export interface DonorProfile {
+  name: string;
+  rank: React.ReactNode;
+  image: string;
+  description: string;
 }
 
-interface DonorProfile {
-    name: string;
-    rank: React.ReactNode;
-    image: string;
-    description: string;
+const savedDonorsSchema = z.array(
+  z.object({
+    name: z.string().min(1),
+    skinUrl: z.string().nullish(),
+    description: z.string().nullish(),
+    description_en: z.string().nullish(),
+    ranks: z.array(z.string()).nullish(),
+  }),
+);
+type SavedDonor = z.infer<typeof savedDonorsSchema>[number];
+
+function RankBadgeGroup({ ranks, t }: Readonly<{ ranks: readonly string[]; t: TranslateFn }>) {
+  const validRanks = ranks.filter((rank) => Boolean(RANK_IMAGES[rank]));
+
+  return (
+    <div style={RANK_BADGE_CONTAINER_STYLE}>
+      {validRanks.map((rank) => {
+        const badgeLabel = t(`donors.ranks.${rank}`);
+        return (
+          <img
+            key={rank}
+            src={RANK_IMAGES[rank]}
+            alt={badgeLabel}
+            title={badgeLabel}
+            width={87}
+            height={14}
+            loading="lazy"
+            decoding="async"
+          />
+        );
+      })}
+    </div>
+  );
 }
 
-export default function Donors() {
-    const { t, i18n } = useTranslation()
+/** `null` when the saved list cannot be read, which is not the same as having no donors. */
+function readSavedDonors(saved: unknown): SavedDonor[] | null {
+  if (!saved) return [];
+  try {
+    const list: unknown = typeof saved === 'string' ? JSON.parse(saved) : saved;
+    return savedDonorsSchema.safeParse(list).data ?? null;
+  } catch {
+    return null;
+  }
+}
 
-    // 1. Fetch Settings
-    const { data: settingsData } = useQuery({
-        queryKey: ['settings'],
-        queryFn: fetchSettings,
-        staleTime: 1000 * 60 * 5,
-    });
+function resolveDonorDescription(donor: SavedDonor, isEn: boolean): string {
+  if (isEn && donor.description_en) return donor.description_en;
+  return donor.description ?? '';
+}
 
-    const HARDCODED_DONORS: DonorProfile[] = useMemo(() => [
-        {
-            name: "Killu Bysmali",
-            rank: <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-killu.png" alt={t('donors.ranks.killu')} title={t('donors.ranks.killu')} />
-                  </div>,
-            image: "/skins/killu.png?v=fixed",
-            description: t('donors.profiles.killu')
-        },
-        {
-            name: "Neroferno Ultranix",
-            rank: <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-neroferno.png" alt={t('donors.ranks.neroferno')} title={t('donors.ranks.neroferno')} />
-                  </div>,
-            image: "https://minotar.net/skin/344af588-8a7e-4053-9f03-92d68d96b86c",
-            description: t('donors.profiles.neroferno')
-        },
-        {
-            name: "Lawchihuahua",
-            rank: <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-fundador.png" alt={t('donors.ranks.fundador')} title={t('donors.ranks.fundador')} />
-                  </div>,
-            image: "/skins/law.png",
-            description: t('donors.profiles.law')
-        },
-        {
-            name: "pixiesixer",
-            rank: <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-fundador.png" alt={t('donors.ranks.fundador')} title={t('donors.ranks.fundador')} />
-                  </div>,
-            image: "https://minotar.net/skin/b47ee72ad3474abe9a081ab32f47153a",
-            description: t('donors.profiles.pixie')
-        },
-        {
-            name: "Zeta",
-            rank: <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-fundador.png" alt={t('donors.ranks.fundador')} title={t('donors.ranks.fundador')} />
-                  </div>,
-            image: "/skins/zeta.png",
-            description: t('donors.profiles.zeta')
-        },
-        {
-            name: "SendPles",
-            rank: <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-fundador.png" alt={t('donors.ranks.fundador')} title={t('donors.ranks.fundador')} />
-                  </div>,
-            image: "https://minotar.net/skin/5bec40ab-e459-474b-b96c-21ee1eae7d29",
-            description: t('donors.profiles.sendples')
-        },
-        {
-            name: "ZenXeone",
-            rank: <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-donador.png" alt={t('donors.ranks.donador')} title={t('donors.ranks.donador')} />
-                  </div>,
-            image: "https://minotar.net/skin/eacfb70c-c83a-4e0b-8465-ee4b0b86e041",
-            description: t('donors.profiles.zen')
-        },
-        {
-            name: "Churly",
-            rank: (
-                <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-donador.png" alt={t('donors.ranks.donador')} title={t('donors.ranks.donador')} />
-                    <img src="/ranks/developer.png" alt={t('donors.ranks.developer')} title={t('donors.ranks.developer')} />
-                </div>
-            ),
-            image: "/skins/churly.png",
-            description: t('donors.profiles.churly')
-        },
-        {
-            name: "Nana Fubuki",
-            rank: <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                    <img src="/ranks/rank-donador.png" alt={t('donors.ranks.donador')} title={t('donors.ranks.donador')} />
-                  </div>,
-            image: "/skins/nana-fubuki.png",
-            description: t('donors.profiles.nana')
-        }
-    ], [t]);
+function DonorsSectionTitle() {
+  const { t } = useTranslation();
 
-    const hardcodedDescs = useMemo(() => {
-        return HARDCODED_DONORS.reduce((acc, curr) => {
-            acc[curr.name.toLowerCase()] = curr.description
-            return acc
-        }, {} as Record<string, string>)
-    }, [HARDCODED_DONORS])
+  return (
+    <span className="flex items-center gap-5">
+      <img
+        src="/skins/kiru.png"
+        alt=""
+        aria-hidden="true"
+        width={48}
+        height={48}
+        loading="lazy"
+        decoding="async"
+        className="size-10 shrink-0 object-contain md:size-12"
+      />
+      <span>
+        <AccentTitle title={t('donors.title')} accent={t('donors.title_accent')} />
+      </span>
+    </span>
+  );
+}
 
-    const finalDonors = useMemo(() => {
-        if (!settingsData?.donors_list) return HARDCODED_DONORS;
+function RecentDonations() {
+  const { t } = useTranslation();
 
-        interface DonorData {
-            name: string;
-            skinUrl?: string;
-            description?: string;
-            description_en?: string;
-            ranks?: string[];
-        }
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: '-100px' }}
+      transition={{ duration: 0.6 }}
+      className="mb-20"
+    >
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <h3 className="text-2xl font-extrabold tracking-tight text-white md:text-4xl">
+          {t('donors.latest_title')}
+        </h3>
+        <KoFiButton text={t('hero.kofi_text')} />
+      </div>
+      <DonationFeed />
+    </motion.div>
+  );
+}
 
-        try {
-            const parsed = typeof settingsData.donors_list === 'string' 
-                ? JSON.parse(settingsData.donors_list) 
-                : settingsData.donors_list;
+interface DonorListProps {
+  /** `null` when the list could not be loaded. */
+  donors: DonorProfile[] | null;
+  isLoading: boolean;
+  onRetry: () => void;
+}
 
-            if (Array.isArray(parsed) && parsed.length > 0) {
-                return parsed.map((d: DonorData) => ({
-                    name: d.name,
-                    image: d.skinUrl || `https://mc-heads.net/avatar/${d.name}/128`,
-                    description: hardcodedDescs[d.name.toLowerCase()] || 
-                                ((i18n.language === 'en' && d.description_en) ? d.description_en : d.description) || "",
-                    rank: (
-                        <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'center', alignItems: 'center' }}>
-                            {(d.ranks || []).map((r: string) => (
-                                RANK_IMAGES[r] ? <img key={r} src={RANK_IMAGES[r]} alt={t(`donors.ranks.${r}`)} title={t(`donors.ranks.${r}`)} /> : null
-                            ))}
-                        </div>
-                    )
-                }));
-            }
-        } catch (e) {
-            console.error("Error parsing dynamic donors", e);
-        }
-        return HARDCODED_DONORS;
-    }, [settingsData, HARDCODED_DONORS, hardcodedDescs, i18n.language, t]);
+function DonorList({ donors, isLoading, onRetry }: Readonly<DonorListProps>) {
+  const { t } = useTranslation();
 
+  if (isLoading)
     return (
-        <div className="pt-24 min-h-screen">
-            <Section title={
-                <div className="flex items-center justify-center gap-3">
-                    <img src="/skins/kiru.png" alt="icon" className="h-[1.5em] w-auto animate-pulse" /> 
-                    <span className="uppercase tracking-widest">{t('donors.title')}</span>
-                </div>
-            }>
-                {/* Intro */}
-                <div className="max-w-3xl mx-auto mb-16 text-center">
-                    <p className="text-gray-400 text-lg leading-relaxed">{t('donors.intro')}</p>
-                </div>
+      <LoadingRegion label={t('donors.loading')}>
+        <DonorWheelBones />
+      </LoadingRegion>
+    );
+  if (!donors) return <LoadError message={t('donors.load_error')} onRetry={onRetry} />;
+  if (donors.length === 0) {
+    return <p className="text-pretty text-center text-slate-300">{t('donors.empty')}</p>;
+  }
+  return <EmblaCarousel slides={donors} options={CAROUSEL_OPTIONS} />;
+}
 
-                {/* Latest Donations */}
-                <div className="mb-24">
-                    <div className="flex items-center justify-center gap-4 mb-8">
-                        <div className="h-px w-16 bg-linear-to-r from-transparent to-(--accent)"></div>
-                        <h3 className="text-2xl font-black uppercase tracking-widest text-white">{t('donors.latest_title')}</h3>
-                        <div className="h-px w-16 bg-linear-to-l from-transparent to-(--accent) text-(--accent)"></div>
-                    </div>
-                    <DonationFeed />
-                </div>
+export default function Donors({ embedded = false }: Readonly<{ embedded?: boolean }> = {}) {
+  const { t, i18n } = useTranslation();
 
-                {/* Carousel Section */}
-                <div className="relative">
-                    <div className="mb-12 flex justify-center w-full">
-                        <div className="transform transition-transform hover:scale-105 active:scale-95">
-                            <KoFiButton text={t('hero.kofi_text')} />
-                        </div>
-                    </div>
-                    <div className="w-full max-w-[1400px] mx-auto">
-                        <EmblaCarousel slides={finalDonors} options={OPTIONS} />
-                    </div>
-                </div>
-            </Section>
+  useSEO({
+    title: t('seo.donors.title'),
+    description: t('seo.donors.description'),
+    keywords: t('seo.donors.keywords'),
+    canonical: 'https://crystaltidessmp.net/donors',
+    enabled: !embedded,
+  });
+
+  const { data: settings, isPending, refetch } = useSiteSettings();
+
+  const donors = useMemo(() => {
+    const saved = settings ? readSavedDonors(settings.donors_list) : null;
+    if (!saved) return null;
+
+    const isEn = i18n.language.startsWith('en');
+    return saved.map((donor) => ({
+      name: donor.name,
+      image: donor.skinUrl ?? `https://mc-heads.net/avatar/${donor.name}/128`,
+      description: resolveDonorDescription(donor, isEn),
+      rank: <RankBadgeGroup ranks={donor.ranks ?? []} t={t} />,
+    }));
+  }, [settings, i18n.language, t]);
+
+  return (
+    <div className={embedded ? '' : 'min-h-dvh pt-24'}>
+      <Section title={<DonorsSectionTitle />}>
+        <p className="section-intro md:ml-17 mb-20">{t('donors.intro')}</p>
+
+        <RecentDonations />
+
+        <div className="border-t border-white/10 pt-10">
+          <DonorList donors={donors} isLoading={isPending} onRetry={() => void refetch()} />
         </div>
-    )
+      </Section>
+    </div>
+  );
 }

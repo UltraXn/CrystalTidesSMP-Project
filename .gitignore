@@ -1,58 +1,222 @@
-# Dependencies
-node_modules
-.pnpm-store
-
-# Environment
-.env
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
-
 # Logs
+logs
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-logs
-*.log
+pnpm-debug.log*
+lerna-debug.log*
 
-# Build
+*.exe
+/quilt-installer.jar
+node_modules
 dist
-build
-out
-target
-.next
-.turbo
+dist-ssr
+*.local
 
-# IDE
+# Editor directories and files
 .vscode/*
 !.vscode/extensions.json
-!.vscode/launch.json
-!.vscode/settings.json
-!.vscode/tasks.json
 .idea
-
-# OS
 .DS_Store
-Thumbs.db
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+minecraft-plugin/
+.turbo/
+# PMD and other tool binaries, downloaded on demand by scripts/lint-java.ps1
+.tools/
+.gradle/
+**/.gradle/
+.env*
+!.env.example
 
-# CrystalTides Specific
-apps/launcher/windows/runner/resources
-apps/launcher/build
-apps/launcher/.flutter-plugins
-apps/launcher/.flutter-plugins-dependencies
-apps/launcher/.dart_tool
+# Documentation
 
-<<<<<<< HEAD
-# Security Scans
-.cache_ggshield
-=======
+
+*storybook.log
+storybook-static
+
+# Docker setup
+docker-compose.lite.yml
+
+# Secrets
+service-account.json
+**/service-account.json
+
+apps/web-server/crystaltides-prod-*.json
+
+# Local Agents Context
+AGENTS.md
+
+tools.yaml
+
+# TestSprite
+**/testsprite_tests/
+testsprite_tests/
+
+# Local Server Dev Environment
+CrystalTidesSMP SV DEV/
+
 
 # Extra ignores
 build/
 target/
+**/target/
+**/src-tauri/target/
+*.class
 .trunk/
 bun.lock
 windows/
 ~/
->>>>>>> security/api-hardening
+sweep.timestamp
+*.timestamp
+.serena/
+
+# 3D Models & Game Binaries (Served via Cloudflare R2 CDN)
+apps/web-client/public/models/**
+!apps/web-client/public/models/manifest.json
+models/
+# Versioned design sources: without this, "models/" hides them from git add
+!assets/arcade_furniture_v1/models/
+assets/CoinMachines/
+*.bbmodel
+
+# Database & Local Stores
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db-wal
+*.db-shm
+
+# Graphify
+graphify-out/
+
+# Agent Skills
+.agent/
+.agents/
+.gemini/
+.cursor/
+skills-lock.json
+
+# Agent Loops
+LOOP.md
+STATE.md
+loop*.md
+
+# IDE/Agent Configs
+.claude/
+
+# Test/Lint/Build Artifacts
+.scannerwork/
+**/.scannerwork/
+.eslintcache
+**/.eslintcache
+oxlint_report.json
+eslint_report.json
+**/eslint_report.json
+**/eslint-report*.json
+scratch_lint.json
+**/scratch_lint.json
+test_results*.txt
+lint-output.txt
+full_lint_log.txt
+rd_report.txt
+*.tsbuildinfo
+vite.config.d.ts
+.wrangler/
+**/.wrangler/
+.scannerwork
+
+# Temporary Directories
+tmp/
+%TEMP%/
+**/%TEMP%/
+
+# Secrets
+vault-env.yaml
+.opencode/
+
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!*.tfvars.example
+*.tfplan
+override.tf
+override.tf.json
+
+
+# Stryker Mutation Testing
+.stryker-tmp/
+**/.stryker-tmp/
+stryker.log
+*.stryker.log
+reports/mutation/
+**/reports/mutation/
+reports/mutation.html
+**/reports/mutation.html
+
+# Test & E2E Artifacts
+coverage/
+**/coverage/
+.nyc_output/
+playwright-report/
+**/playwright-report/
+blob-report/
+**/blob-report/
+test-results/
+**/test-results/
+cypress/videos/
+**/cypress/videos/
+cypress/screenshots/
+**/cypress/screenshots/
+.vitest/
+**/.vitest/
+
+# Scratch & Temporary
+scratch/
+**/scratch/
+tmp/
+**/.tmp/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+nohup.out
+
+# Python cache & artifacts
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+.pytest_cache/
+**/.pytest_cache/
+
+# OS & Desktop junk
+Thumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# Certificates & Private Keys (Defense-in-depth)
+*.pem
+*.key
+*.pfx
+*.p12
+
+.aider*
+
+# tgrep index
+.tgrep/
+
+# AI E2E Testing (tester-army/e2e & Google Artemis)
+.e2e-cache/
+**/.e2e-cache/
+.tools/artemis/

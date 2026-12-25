@@ -1,0 +1,203 @@
+name: CI | Web Components
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - apps/web-client/**
+      - apps/web-server/**
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .npmrc
+      - turbo.json
+      - eslint.config.js
+      - .github/workflows/ci-web.yml
+      - docs/api/openapi.json
+      - deploy/nginx/**
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - apps/web-client/**
+      - apps/web-server/**
+      - packages/**
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - .npmrc
+      - turbo.json
+      - eslint.config.js
+      - .github/workflows/ci-web.yml
+      - docs/api/openapi.json
+      - deploy/nginx/**
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  docker-check:
+    name: Validate Production Dockerfiles
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Check Web Client Dockerfile
+        run: docker build --check -f apps/web-client/Dockerfile .
+
+      - name: Check Web Server Dockerfile (Distroless)
+        run: docker build --check -f apps/web-server/Dockerfile .
+
+  web-qa:
+    name: Lint, Typecheck & Unit Tests (Web)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      CI: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Caché local de turbo entre runs: las tareas sin cambios se reproducen desde caché.
+      - name: Cache turbo
+        uses: actions/cache@v4
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ github.job }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ github.job }}-
+
+      # web-client and web-server resolve @crystaltides/shared from its dist/
+      - name: Build shared package
+        run: pnpm --filter @crystaltides/shared build
+
+      - name: Fast Lint (Oxlint)
+        run: pnpm --filter @crystaltides/client run lint:fast
+
+      - name: Validate i18n Locales (ES / EN)
+        run: |
+          node -e '
+            const fs = require("fs");
+            for (const lang of ["es", "en"]) {
+              JSON.parse(fs.readFileSync(`apps/web-client/src/locales/${lang}/global.json`, "utf8"));
+            }
+            console.log("ES & EN locale JSON valid");
+          '
+
+      - name: Lint (Web)
+        run: pnpm turbo run lint --filter=@crystaltides/client --filter=@crystaltides/server
+
+      - name: Typecheck (Web Client)
+        run: pnpm --filter @crystaltides/client exec tsc --noEmit
+
+      - name: Typecheck (Web Server)
+        run: pnpm --filter @crystaltides/server exec tsc --noEmit
+
+      # Solo avisa: decidir si un cambio incompatible puede integrarse es cosa de la revisión.
+      # openapiCoverage.test.ts comprueba que el documento del PR está al día.
+      - name: Compare API contract with the base branch
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch --depth=1 origin "$BASE_REF"
+          git show FETCH_HEAD:docs/api/openapi.json > "$RUNNER_TEMP/openapi-base.json" || true
+          pnpm --filter @crystaltides/server run openapi:compare \
+            "$RUNNER_TEMP/openapi-base.json" "$GITHUB_WORKSPACE/docs/api/openapi.json"
+
+      - name: Unit & Component Tests (Web Client)
+        run: pnpm --filter @crystaltides/client exec vitest run --maxWorkers=4
+
+      - name: Unit Tests (Web Server)
+        run: pnpm --filter @crystaltides/server run test
+
+      - name: Build (Web)
+        run: pnpm turbo run build --filter=@crystaltides/client --filter=@crystaltides/server
+
+  e2e-qa:
+    name: Playwright E2E Golden Paths
+    needs: web-qa
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+      CI: true
+      # The client refuses to start without these. The golden paths never reach
+      # Supabase, so placeholder values on an unresolvable host are enough.
+      VITE_SUPABASE_URL: https://supabase.e2e.invalid
+      VITE_SUPABASE_ANON_KEY: e2e-placeholder-anon-key
+      VITE_API_URL: http://localhost:3001/api
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build shared package
+        run: pnpm --filter @crystaltides/shared build
+
+      - name: Cache Playwright Browsers
+        uses: actions/cache@v4
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('**/pnpm-lock.yaml') }}
+
+      - name: Install Playwright Chromium
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: |
+          cd apps/web-client
+          pnpm exec playwright install --with-deps chromium
+
+      # La caché solo guarda el navegador: las librerías del sistema hay que instalarlas igual.
+      - name: Install Playwright system deps (cache hit)
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: |
+          cd apps/web-client
+          pnpm exec playwright install-deps chromium
+
+      - name: Run Playwright E2E Tests
+        run: |
+          cd apps/web-client
+          pnpm playwright test
+
+      - name: Upload Playwright Report on Failure
+        uses: actions/upload-artifact@v6
+        if: failure()
+        with:
+          name: playwright-report
+          path: apps/web-client/playwright-report/
+          retention-days: 7

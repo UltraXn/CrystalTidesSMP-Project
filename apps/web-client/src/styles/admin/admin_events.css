@@ -1,0 +1,313 @@
+/* --- Events Manager Premium Styles --- */
+
+.event-manager-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.event-header {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem 1rem;
+    flex-wrap: wrap;
+}
+
+.event-header.with-title {
+    justify-content: space-between;
+}
+
+.event-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.5px;
+}
+
+/* --- Event Cards Grid --- */
+.event-cards-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+}
+
+.event-card-premium {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.25rem;
+    transition: border-color 0.2s ease;
+    background: #111316;
+    border-radius: 18px;
+}
+
+.event-card-premium:hover {
+    border-color: color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+.event-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.event-type-badge {
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: 14px;
+    color: var(--accent);
+    font-size: 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.event-status-badge {
+    border-radius: 50px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    font-weight: 600;
+    font-size: 0.8125rem;
+}
+
+.event-card-body h4 {
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.1875rem;
+    margin: 0 0 0.5rem 0;
+    letter-spacing: -0.01em;
+}
+
+.event-description {
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.76);
+    line-height: 1.6;
+    text-wrap: pretty;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 1rem;
+}
+
+.event-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding-top: 1rem;
+    gap: 0.75rem;
+}
+
+.event-stats {
+    display: flex;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.74);
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    gap: 8px;
+}
+
+.event-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.event-btn-action {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.05);
+    color: #fff;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.event-btn-action:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.28);
+}
+
+.event-btn-action:active {
+    transform: scale(0.96);
+}
+
+.event-btn-action.delete:hover {
+    background: #b91c1c;
+    color: #fff;
+    border-color: #ef4444;
+}
+
+/* --- Form Styles --- */
+.event-form-container {
+    padding: 1rem;
+}
+
+.event-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    gap: 2.5rem;
+}
+
+@media (max-width: 1024px) {
+    .event-form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.event-form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.event-form-section h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.event-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* --- Registrations List --- */
+.registration-item {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    padding: 1rem 1.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    transition: background-color 0.2s, border-color 0.2s, transform 0.2s;
+}
+
+.registration-item:hover {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.14);
+    transform: translateX(4px);
+}
+
+.reg-avatar-ring {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    padding: 2px;
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.reg-avatar-content {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid #000;
+}
+
+.reg-info {
+    flex: 1;
+}
+
+.reg-name {
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.05rem;
+    margin-bottom: 2px;
+}
+
+.reg-date {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Mobile Responsive Styles */
+@media (max-width: 768px) {
+    .event-btn-action {
+        width: 44px;
+        height: 44px;
+    }
+    .event-header {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .event-header.with-title {
+    justify-content: space-between;
+}
+
+.event-header h3 {
+        font-size: clamp(1.25rem, 4vw, 1.5rem);
+    }
+
+    .poll-new-btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .event-cards-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .event-form-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem;
+    }
+
+    .event-selectors-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .event-form-section h4 {
+        font-size: 1rem;
+    }
+
+    .event-form-footer {
+        flex-direction: column !important;
+        gap: 1rem !important;
+        margin-top: 2rem !important;
+    }
+
+    .event-form-footer button {
+        width: 100% !important;
+        justify-content: center;
+    }
+
+    .admin-input-premium,
+    .admin-textarea-premium,
+    .admin-select-premium {
+        font-size: 16px; /* Prevents iOS zoom */
+    }
+}

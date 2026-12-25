@@ -1,0 +1,399 @@
+import { prefersReducedMotion } from '../../hooks/useMotionPreference';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { supabase } from '../../services/supabaseClient';
+import { useAuth } from '../../context/AuthContext';
+import { isAdmin } from '../../utils/roleUtils';
+import { GACHA_SPIN_DURATIONS, type GachaSpinSync } from '../../components/Gacha/gachaSpinSync';
+import type {
+  GachaReward,
+  RawGachaResult,
+  MappedGachaResult,
+  GachaHistoryEntry,
+  GachaTier,
+} from './types';
+import { DISPLAY_GACHA_TIERS, isLossReward, type GachaStatusResponse } from './gachaDisplayUtils';
+import {
+  CONSTANTS,
+  parseGachaResults,
+  mapRawGachaResults,
+  generateMockRollResults,
+  createMockHistorySeed,
+  generateReelsForTier,
+  calculateRollCost,
+  canPerformRoll,
+  playSpinSequence,
+  postRollRequest,
+  runSpinTimeline,
+} from './gachaGameUtils';
+
+const rollErrorKeys: Record<string, string> = {
+  ROLL_IN_PROGRESS: 'gacha.roll_busy',
+  INSUFFICIENT_BALANCE: 'gacha.roll_balance',
+  NOT_LINKED: 'gacha.roll_link',
+  TIER_LOCKED: 'gacha.roll_locked',
+};
+
+export function useGachaGame() {
+  const { user, profile, loading: authLoading } = useAuth();
+  const [mockUser, setMockUser] = useState<User | null>(null);
+
+  const activeUser = user || mockUser;
+  const userIsAdmin = useMemo(() => isAdmin(profile || activeUser), [profile, activeUser]);
+
+  const [selectedTier, setSelectedTier] = useState<GachaTier>(DISPLAY_GACHA_TIERS[0]);
+  const [killuBalance, setKilluBalance] = useState(0);
+  const [rollError, setRollError] = useState<string | null>(null);
+  const [isOpening, setIsOpening] = useState(false);
+  const [canSkip, setCanSkip] = useState(false);
+  const [isLinked, setIsLinked] = useState(true);
+  const [tierStatus, setTierStatus] = useState<GachaStatusResponse['tiers']>({});
+  const [unlockedTiers, setUnlockedTiers] = useState<string[]>([]);
+  const [devOptions, setDevOptions] = useState<{
+    isDevMode: boolean;
+    testForceResult: 'random' | 'win' | 'loss';
+    forceDeduction: boolean;
+  }>({
+    isDevMode: false,
+    testForceResult: 'random',
+    forceDeduction: false,
+  });
+  const { isDevMode, testForceResult, forceDeduction } = devOptions;
+
+  const setIsDevMode = (val: boolean | ((prev: boolean) => boolean)) =>
+    setDevOptions((prev) => ({
+      ...prev,
+      isDevMode: typeof val === 'function' ? val(prev.isDevMode) : val,
+    }));
+  const setTestForceResult = (val: 'random' | 'win' | 'loss') =>
+    setDevOptions((prev) => ({ ...prev, testForceResult: val }));
+  const setForceDeduction = (val: boolean | ((prev: boolean) => boolean)) =>
+    setDevOptions((prev) => ({
+      ...prev,
+      forceDeduction: typeof val === 'function' ? val(prev.forceDeduction) : val,
+    }));
+
+  const [showBulkRewards, setShowBulkRewards] = useState(false);
+  const [bulkRewards, setBulkRewards] = useState<MappedGachaResult[] | null>(null);
+  const [history, setHistory] = useState<GachaHistoryEntry[]>([]);
+  const [historyLoading, setHistoryLoading] = useState(false);
+
+  const reelRef0 = useRef<HTMLDivElement>(null);
+  const reelRef1 = useRef<HTMLDivElement>(null);
+  const reelRef2 = useRef<HTMLDivElement>(null);
+  const reelRefs = useMemo(() => [reelRef0, reelRef1, reelRef2], []);
+
+  const fetchGachaStatus = useCallback(async () => {
+    if (!activeUser) return;
+
+    if (activeUser.id.startsWith(CONSTANTS.MOCK_PREFIX)) {
+      setIsLinked(true);
+      setKilluBalance((prev) => (prev === 0 ? 50000 : prev));
+      setTierStatus({
+        standard: { hasFreeRoll: false, cooldownHours: 0 },
+        premium: { hasFreeRoll: false, cooldownHours: 0 },
+        epic: { hasFreeRoll: false, cooldownHours: 0 },
+        ultra: { hasFreeRoll: false, cooldownHours: 0 },
+      });
+      setUnlockedTiers([CONSTANTS.TIER_ULTRA]);
+      return;
+    }
+
+    try {
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('minecraft_nick')
+        .eq('id', activeUser.id)
+        .single();
+
+      setIsLinked(Boolean(profile?.minecraft_nick));
+
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const res = await fetch(`${CONSTANTS.API_GACHA_URL}/status/${activeUser.id}`, {
+        headers: { Authorization: `Bearer ${session?.access_token}` },
+      });
+      if (!res.ok) return;
+      const json = await res.json();
+
+      if (json.success && json.data) {
+        const status = json.data as GachaStatusResponse;
+        setKilluBalance(Number(status.balance ?? 0));
+        setTierStatus(status.tiers ?? {});
+        setUnlockedTiers(status.unlockedTiers ?? []);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  }, [activeUser]);
+
+  const handleAddFunds = (amount: number) => {
+    if (
+      import.meta.env.DEV &&
+      activeUser?.id.startsWith(CONSTANTS.MOCK_PREFIX) &&
+      userIsAdmin &&
+      isDevMode
+    ) {
+      setKilluBalance((prev) => prev + amount);
+    }
+  };
+
+  useEffect(() => {
+    fetchGachaStatus();
+  }, [fetchGachaStatus]);
+
+  const [reelItemsSet, setReelItemsSet] = useState<(GachaReward | MappedGachaResult)[][]>(() =>
+    generateReelsForTier(selectedTier || DISPLAY_GACHA_TIERS[0]),
+  );
+  const [prevTierId, setPrevTierId] = useState(selectedTier.id);
+  if (prevTierId !== selectedTier.id) {
+    setPrevTierId(selectedTier.id);
+    setReelItemsSet(generateReelsForTier(selectedTier));
+  }
+
+  const [spinSync, setSpinSync] = useState<GachaSpinSync | null>(null);
+  const spinIdRef = useRef(0);
+
+  const skipRef = useRef(false);
+  const timelineRef = useRef<ReturnType<typeof runSpinTimeline> | null>(null);
+
+  useEffect(
+    () => () => {
+      timelineRef.current?.kill();
+    },
+    [],
+  );
+
+  const fetchHistory = useCallback(async () => {
+    if (!activeUser) return;
+
+    if (activeUser.id.startsWith(CONSTANTS.MOCK_PREFIX)) {
+      setHistory((currentHistory) => {
+        if (currentHistory.length > 0) return currentHistory;
+        return createMockHistorySeed(selectedTier.rewards);
+      });
+      return;
+    }
+
+    setHistoryLoading(true);
+    try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
+      const res = await fetch(`${CONSTANTS.API_GACHA_URL}/history/${activeUser.id}`, {
+        headers: { Authorization: `Bearer ${session?.access_token}` },
+      });
+      if (!res.ok) throw new Error(`HTTP Error ${res.status}`);
+      const data = await res.json();
+      if (data.success) {
+        setHistory(data.data || []);
+      }
+    } catch (e) {
+      console.error('Error fetching history:', e);
+    } finally {
+      setHistoryLoading(false);
+    }
+  }, [activeUser, selectedTier.rewards]);
+
+  useEffect(() => {
+    if (activeUser) fetchHistory();
+  }, [activeUser, fetchHistory]);
+
+  const hasFreeRollForTier = tierStatus[selectedTier.id]?.hasFreeRoll ?? false;
+
+  const animateSpin = useCallback(
+    (item: GachaReward | MappedGachaResult, isBulk: boolean): Promise<void> => {
+      return new Promise<void>((resolve) => {
+        const durations = isBulk ? GACHA_SPIN_DURATIONS.bulk : GACHA_SPIN_DURATIONS.single;
+        const ease = isBulk ? CONSTANTS.POWER_2_IN_OUT : CONSTANTS.POWER_4_IN_OUT;
+
+        const nextReels = reelItemsSet.map((reel) => {
+          const newReel = [...reel];
+          newReel[46] = item;
+          return newReel;
+        });
+        setReelItemsSet(nextReels);
+
+        window.setTimeout(() => {
+          spinIdRef.current += 1;
+          setSpinSync({
+            id: spinIdRef.current,
+            won: !isLossReward(item),
+            duration: durations[2],
+          });
+          timelineRef.current = runSpinTimeline(reelRefs, durations, isBulk, ease, resolve);
+          if (skipRef.current) timelineRef.current.progress(1);
+        }, 50);
+      });
+    },
+    [reelItemsSet, reelRefs],
+  );
+
+  const playResults = useCallback(
+    async (results: MappedGachaResult[]) => {
+      if (prefersReducedMotion()) return;
+      skipRef.current = false;
+      setCanSkip(true);
+      await playSpinSequence(results, animateSpin, () => skipRef.current);
+      setCanSkip(false);
+    },
+    [animateSpin],
+  );
+
+  const handleSkip = useCallback(() => {
+    skipRef.current = true;
+    timelineRef.current?.progress(1);
+  }, []);
+
+  const handleMockRoll = useCallback(
+    async (qty: number, totalCost: number) => {
+      try {
+        await new Promise((r) => setTimeout(r, 800));
+        setKilluBalance((prev) => prev - totalCost);
+
+        const results = generateMockRollResults(selectedTier, qty);
+        await playResults(results);
+
+        setBulkRewards(results);
+        setShowBulkRewards(true);
+        setIsOpening(false);
+        setHistory((prev) => [
+          ...results.map((r, idx) => ({
+            id: `mock-history-${Date.now()}-${idx}`,
+            reward_id: r.id,
+            reward_name: r.name,
+            rarity: r.rarity,
+            created_at: r.created_at,
+            image_url: r.image_url || undefined,
+          })),
+          ...prev,
+        ]);
+      } catch (err) {
+        console.error(err);
+        setIsOpening(false);
+      }
+    },
+    [selectedTier, playResults],
+  );
+
+  const handleServerRoll = useCallback(
+    async (qty: number) => {
+      try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        const rollRes = await postRollRequest(
+          activeUser!.id,
+          selectedTier.id,
+          qty,
+          { testForceResult, forceDeduction },
+          userIsAdmin,
+          session?.access_token,
+        );
+
+        const results: RawGachaResult[] = parseGachaResults(rollRes.data);
+
+        const mappedResults = mapRawGachaResults(results, selectedTier.rewards);
+        await playResults(mappedResults);
+
+        setBulkRewards(mappedResults);
+        setShowBulkRewards(true);
+        setIsOpening(false);
+        fetchGachaStatus();
+        fetchHistory();
+      } catch (e) {
+        const code = e instanceof Error ? e.message : '';
+        setRollError(rollErrorKeys[code] ?? 'gacha.roll_error');
+        setIsOpening(false);
+      }
+    },
+    [
+      activeUser,
+      selectedTier,
+      testForceResult,
+      forceDeduction,
+      userIsAdmin,
+      playResults,
+      fetchGachaStatus,
+      fetchHistory,
+    ],
+  );
+
+  const handleOpen = useCallback(
+    async (qty: number) => {
+      const isEligible = canPerformRoll({
+        activeUser,
+        isOpening,
+        isLinked,
+        selectedTier,
+        userIsAdmin,
+        unlockedTiers,
+        hasFreeRoll: hasFreeRollForTier,
+        killuBalance,
+        qty,
+      });
+
+      if (!isEligible || !activeUser) return;
+
+      setIsOpening(true);
+      setRollError(null);
+      const totalCost = calculateRollCost(selectedTier.cost, qty, {
+        hasFreeRoll: hasFreeRollForTier,
+      });
+
+      if (activeUser.id.startsWith(CONSTANTS.MOCK_PREFIX)) {
+        await handleMockRoll(qty, totalCost);
+        return;
+      }
+
+      await handleServerRoll(qty);
+    },
+    [
+      activeUser,
+      isOpening,
+      isLinked,
+      selectedTier,
+      userIsAdmin,
+      unlockedTiers,
+      hasFreeRollForTier,
+      killuBalance,
+      handleMockRoll,
+      handleServerRoll,
+    ],
+  );
+
+  return {
+    authLoading,
+    rollError,
+    activeUser,
+    setMockUser,
+    userIsAdmin,
+    selectedTier,
+    setSelectedTier,
+    killuBalance,
+    isOpening,
+    canSkip,
+    handleSkip,
+    isLinked,
+    tierStatus,
+    unlockedTiers,
+    isDevMode,
+    setIsDevMode,
+    testForceResult,
+    setTestForceResult,
+    forceDeduction,
+    setForceDeduction,
+    showBulkRewards,
+    setShowBulkRewards,
+    bulkRewards,
+    history,
+    historyLoading,
+    reelRefs,
+    reelItemsSet,
+    spinSync,
+    hasFreeRollForTier,
+    handleAddFunds,
+    handleOpen,
+  };
+}

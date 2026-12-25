@@ -1,14 +1,20 @@
+import { createHmac } from 'node:crypto';
+import type { PoolConnection, ResultSetHeader } from 'mysql2/promise';
 import pool from '../config/database.js';
-import type { RowDataPacket } from 'mysql2';
-
 import { sendToAll } from './websocketService.js';
 
-interface CommandRow extends RowDataPacket {
-    id: number;
-    command: string;
-    executed: number;
-    executed_at: string;
-    created_at: string;
+export function encodeQueueCommand(
+  command: string,
+  secret = process.env.WEBBRIDGE_COMMAND_SECRET ?? '',
+) {
+  if (secret && secret.length < 32) {
+    throw new Error('Invalid web bridge signing configuration');
+  }
+  const payload = secret
+    ? `${createHmac('sha256', secret).update(command).digest('hex')}:${command}`
+    : command;
+  if (payload.length > 512) throw new Error('Web command exceeds queue size');
+  return payload;
 }
 
 /**
@@ -17,42 +23,42 @@ interface CommandRow extends RowDataPacket {
  * @returns Object indicating success or failure.
  */
 export const queueCommand = async (command: string) => {
-    try {
-        const [result] = await pool.query(
-            'INSERT INTO web_pending_commands (command) VALUES (?)',
-            [command]
-        );
-        console.log(`[Command Queue] Queued command: ${command}`);
-        
-        // Notify WebSocket clients (Plugin) to fetch immediately
-        sendToAll('REFRESH_COMMANDS');
+  try {
+    const [result] = await pool.query('INSERT INTO web_pending_commands (command) VALUES (?)', [
+      encodeQueueCommand(command),
+    ]);
+    const insertId = (result as { insertId: number }).insertId;
+    // Only the id: the command can carry relayed chat, and the full text is
+    // already audited in system_logs by the bridge route.
+    console.log(`[Command Queue] Queued command #${insertId}`);
 
-        const insertId = (result as { insertId: number }).insertId;
-        return { success: true, id: insertId };
-    } catch (error) {
-        console.error('[Command Queue] Failed to queue command:', error);
-        return { success: false, error: 'Database error' };
-    }
+    // Notify WebSocket clients (Plugin) to fetch immediately
+    notifyCommandQueue();
+
+    return { success: true, id: insertId };
+  } catch (error) {
+    // mysql2 errors can include the entire SQL statement, including signed chat payloads.
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error ? error.code : undefined;
+    console.error('[Command Queue] Failed to queue command', code);
+    return { success: false, error: 'Database error' };
+  }
 };
 
-/**
- * Checks the status of a queued command.
- * @param id - The ID of the command to check.
- */
-export const checkCommandStatus = async (id: number) => {
-    try {
-        const [rows] = await pool.query<CommandRow[]>(
-            'SELECT * FROM web_pending_commands WHERE id = ?',
-            [id]
-        );
-        const command = rows[0];
-        if (!command) return null;
-        return {
-            executed: Boolean(command.executed),
-            executed_at: command.executed_at
-        };
-    } catch (error) {
-        console.error('[Command Queue] Failed to check status:', error);
-        return null;
-    }
-};
+// The caller commits the queue and charge together. Notify only after commit.
+export async function enqueueBatch(conn: PoolConnection, commands: string[]) {
+  if (!commands.length) return;
+  const [result] = await conn.query<ResultSetHeader>(
+    'INSERT INTO web_pending_commands (command) VALUES ?',
+    [commands.map((command) => [encodeQueueCommand(command)])],
+  );
+  if (result.affectedRows !== commands.length) throw new Error('INCOMPLETE_COMMAND_BATCH');
+}
+
+export function notifyCommandQueue() {
+  try {
+    sendToAll('REFRESH_COMMANDS');
+  } catch (error) {
+    console.error('[Command Queue] Refresh notification failed', error);
+  }
+}

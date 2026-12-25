@@ -1,0 +1,31 @@
+# Prometheus (experimental) for the OCI stack. Two sources:
+#  - CrystalCore: scraped through the frp tunnel. The "crystalcore-metrics" proxy maps the plugin's
+#    loopback port 9225 on the Minecraft host to frps:8095, a port that compose does NOT publish, so
+#    it is only reachable from this Docker network.
+#  - web-server: Cloud Run runs a varying number of instances, so it cannot be scraped; each instance
+#    pushes OTLP to /api/v1/otlp/v1/metrics (Caddy guards it with basic auth, see Caddyfile).
+# Prometheus does not expand environment variables, so the plugin's bearer token comes from a file.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+otlp:
+  # Keeps the Cloud Run revision as a label, to compare latency across deploys
+  promote_resource_attributes:
+    - service.version
+
+scrape_configs:
+  - job_name: crystalcore
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /etc/prometheus/secrets/crystalcore_metrics_token
+    static_configs:
+      - targets: ['frps:8095']
+        labels:
+          server: survival
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ['localhost:9090']

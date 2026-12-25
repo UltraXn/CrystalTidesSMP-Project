@@ -1,115 +1,49 @@
-import { Star, AlertTriangle, CheckCircle, RefreshCcw, XCircle } from 'lucide-react';
+import { History } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ACTION_OUTLINE } from '../../components/Layout/pageStyles';
+import AccentTitle from '../../components/UI/AccentTitle';
 
 interface GachaHeaderProps {
-    canAccessDev: boolean;
-    isDevMode: boolean;
-    setIsDevMode: (val: boolean) => void;
-    testForceResult: 'random' | 'win' | 'loss';
-    setTestForceResult: (val: 'random' | 'win' | 'loss') => void;
-    isRealConsumption: boolean;
-    setIsRealConsumption: (val: boolean) => void;
-    setKilluBalance: React.Dispatch<React.SetStateAction<number>>;
-    devBarRef: React.RefObject<HTMLDivElement | null>;
-    GACHA_TIERS: any[];
-    selectedTier: any;
-    setSelectedTier: (tier: any) => void;
-    isOpening: boolean;
+  balance: number;
+  onOpenHistory: () => void;
 }
 
-export const GachaHeader: React.FC<GachaHeaderProps> = ({
-    canAccessDev,
-    isDevMode,
-    setIsDevMode,
-    testForceResult,
-    setTestForceResult,
-    isRealConsumption,
-    setIsRealConsumption,
-    setKilluBalance,
-    devBarRef,
-    GACHA_TIERS,
-    selectedTier,
-    setSelectedTier,
-    isOpening
-}) => {
-    const { t } = useTranslation();
+export function GachaHeader({ balance, onOpenHistory }: Readonly<GachaHeaderProps>) {
+  const { t, i18n } = useTranslation();
 
-    return (
-        <header className="gacha-header">
-            <span className="gacha-badge"><Star size={14} /> CRYSTAL SLOT</span>
-            <h1>{t('gacha.hero_title')}</h1>
-            <p>{t('gacha.hero_subtitle')}</p>
-            {/* Admin Toggle */}
-            {canAccessDev && (
-                <div className="admin-toggle-wrapper">
-                    <button 
-                        className={`admin-mode-toggle ${isDevMode ? 'active' : ''}`}
-                        onClick={() => setIsDevMode(!isDevMode)}
-                    >
-                        <AlertTriangle size={14} className="warn-icon" />
-                        <span className="toggle-label">{isDevMode ? t('gacha.admin.disable') : t('gacha.admin.enable')}</span>
-                    </button>
-                </div>
-            )}
-
-            {/* Developer Test Bar */}
-            {canAccessDev && isDevMode && (
-                <div className="dev-test-bar glass-morphism" ref={devBarRef}>
-                    <div className="dev-section result-mode">
-                        <span className="dev-label">RESULTADO FORZADO:</span>
-                        <div className="dev-btn-group">
-                            {(['random', 'win', 'loss'] as const).map(mode => (
-                                <button 
-                                    key={mode}
-                                    className={`dev-btn ${testForceResult === mode ? 'active' : ''} ${mode}`}
-                                    onClick={() => setTestForceResult(mode)}
-                                >
-                                    {mode === 'win' && <CheckCircle size={12} />}
-                                    {mode === 'loss' && <XCircle size={12} />}
-                                    {mode === 'random' && <RefreshCcw size={12} />}
-                                    <span>{mode.toUpperCase()}</span>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                    <div className="dev-separator"></div>
-                    <div className="dev-section consumption-mode">
-                        <span className="dev-label">CONSUMO REAL:</span>
-                        <button 
-                            className={`dev-toggle-btn ${isRealConsumption ? 'active' : ''}`}
-                            onClick={() => setIsRealConsumption(!isRealConsumption)}
-                        >
-                            <div className="toggle-track">
-                                <div className="toggle-thumb"></div>
-                            </div>
-                            <span>{isRealConsumption ? 'ON' : 'OFF'}</span>
-                        </button>
-                    </div>
-                    <div className="dev-separator"></div>
-                    <div className="dev-section quick-tiers">
-                        <span className="dev-label">PROBAR MÁQUINA:</span>
-                        <div className="dev-btn-group">
-                            {GACHA_TIERS.map(tier => (
-                                <button 
-                                    key={tier.id}
-                                    className={`dev-tier-btn ${selectedTier.id === tier.id ? 'active' : ''}`}
-                                    onClick={() => {
-                                        if (isOpening) return;
-                                        setSelectedTier(tier);
-                                        setKilluBalance(prev => prev + (tier.cost || 0));
-                                    }}
-                                    style={{ '--tier-color': tier.color } as React.CSSProperties}
-                                >
-                                    <div className="btn-stack">
-                                        <span className="tier-name">{tier.name}</span>
-                                    </div>
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-                </div>
-            )}
-
-        </header>
-    );
-};
+  return (
+    <header className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
+      <div>
+        <h1 className="[&_em]:text-(--accent) text-[clamp(2.25rem,1.6rem+2.6vw,3.75rem)]/[1.05] font-extrabold tracking-[-0.03em] text-white">
+          <AccentTitle title={t('gacha.hero_title')} accent={t('gacha.hero_accent')} />
+        </h1>
+        <p className="mt-3 max-w-xl text-pretty text-base text-gray-300 sm:text-lg">
+          {t('gacha.hero_subtitle')}
+        </p>
+      </div>
+      <div className="flex items-center gap-6 max-sm:w-full max-sm:justify-between">
+        <output aria-live="polite" className="flex items-center gap-3">
+          <img
+            src="/images/killucoin.webp"
+            alt=""
+            className="size-10 object-contain [image-rendering:pixelated]"
+          />
+          <span>
+            <span className="block text-sm text-gray-300">{t('gacha.balance_label')}</span>
+            <span className="block text-2xl/tight font-extrabold tabular-nums text-white">
+              {balance.toLocaleString(i18n.resolvedLanguage)} KC
+            </span>
+          </span>
+        </output>
+        <button
+          type="button"
+          onClick={onOpenHistory}
+          className={`${ACTION_OUTLINE} px-3.5! sm:hidden`}
+        >
+          <History className="size-4.5" aria-hidden="true" />
+          <span className="sr-only">{t('gacha.history_title')}</span>
+        </button>
+      </div>
+    </header>
+  );
+}

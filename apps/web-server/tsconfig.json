@@ -1,6 +1,6 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
+    "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "outDir": "./dist",
@@ -8,7 +8,11 @@
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "isolatedModules": true,
+    "resolveJsonModule": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true
   },
   "include": [
     "index.ts",
@@ -19,8 +23,18 @@
     "services/**/*.ts",
     "middleware/**/*.ts",
     "types/**/*.ts",
-    "utils/**/*.ts",
-    "schemas/**/*.ts"
+    "utils/**/*.ts"
   ],
-  "exclude": ["node_modules", "dist", "**/*GUIDE*"]
+  "exclude": [
+    "node_modules",
+    "dist",
+    "coverage",
+    "reports",
+    "__tests__/**",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "scripts/**",
+    "vitest.config.ts",
+    "eslint.config.js"
+  ]
 }

@@ -1,69 +1,84 @@
-import { useEffect, useState, useRef } from 'react';
+import { useMotionPreference } from '../../hooks/useMotionPreference';
+import { useEffect, useState, useRef, useMemo } from 'react';
 
 interface AnimatedCounterProps {
-    value: number;
-    duration?: number;
-    decimals?: number;
-    prefix?: string;
-    suffix?: string;
+  value: number;
+  duration?: number;
+  decimals?: number;
+  prefix?: string;
+  suffix?: string;
 }
 
-export default function AnimatedCounter({ 
-    value, 
-    duration = 1000, 
-    decimals = 0,
-    prefix = '', 
-    suffix = '' 
-}: AnimatedCounterProps) {
-    const [displayValue, setDisplayValue] = useState(value);
-    const startValue = useRef(value);
-    const startTime = useRef<number | null>(null);
-    const finalValue = useRef(value);
-    const requestRef = useRef<number | null>(null);
+export default function AnimatedCounter({
+  value,
+  duration = 1000,
+  decimals = 0,
+  prefix = '',
+  suffix = '',
+}: Readonly<AnimatedCounterProps>) {
+  const reduced = useMotionPreference();
+  const [displayValue, setDisplayValue] = useState(value);
+  const startValue = useRef(value);
+  const startTime = useRef<number | null>(null);
+  const finalValue = useRef(value);
+  const requestRef = useRef<number | null>(null);
 
-    useEffect(() => {
-        // Cuando el valor objetivo cambia, iniciamos la animación desde el valor actual mostrado
-        startValue.current = displayValue;
-        finalValue.current = value;
-        startTime.current = null;
-        
-        // Función de animación
-        const animate = (timestamp: number) => {
-            if (!startTime.current) startTime.current = timestamp;
-            const progress = timestamp - startTime.current;
-            
-            // Easing function (easeOutExpo para un efecto suave al final)
-            const easeOutExpo = (x: number): number => {
-                return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
-            }
+  useEffect(() => {
+    // Al cambiar el valor objetivo, iniciamos desde donde quedó el valor actual
+    if (reduced) {
+      startValue.current = value;
+      return;
+    }
+    finalValue.current = value;
+    startTime.current = null;
 
-            const percentage = Math.min(progress / duration, 1);
-            const ease = easeOutExpo(percentage);
-            
-            const current = startValue.current + (finalValue.current - startValue.current) * ease;
-            
-            setDisplayValue(current);
+    // Función de animación
+    const animate = (timestamp: number) => {
+      if (!startTime.current) startTime.current = timestamp;
+      const progress = timestamp - startTime.current;
 
-            if (progress < duration) {
-                requestRef.current = requestAnimationFrame(animate);
-            } else {
-                setDisplayValue(finalValue.current); // Asegurar valor final exacto
-            }
-        };
+      // Easing function (easeOutExpo para un efecto suave al final)
+      const easeOutExpo = (x: number): number => {
+        return x === 1 ? 1 : 1 - Math.pow(2, -10 * x);
+      };
 
+      const percentage = Math.min(progress / duration, 1);
+      const ease = easeOutExpo(percentage);
+
+      const current = startValue.current + (finalValue.current - startValue.current) * ease;
+
+      setDisplayValue(current);
+
+      if (progress < duration) {
         requestRef.current = requestAnimationFrame(animate);
+      } else {
+        setDisplayValue(finalValue.current); // Asegurar valor final exacto
+      }
+    };
 
-        return () => {
-            if (requestRef.current) cancelAnimationFrame(requestRef.current);
-        };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [value, duration]); // Dependemos de 'value' para reiniciar
+    requestRef.current = requestAnimationFrame(animate);
 
-    // Formateo del número
-    const formatted = new Intl.NumberFormat('en-US', {
+    return () => {
+      if (requestRef.current) cancelAnimationFrame(requestRef.current);
+    };
+  }, [value, duration, reduced]); // Dependemos de 'value' para reiniciar
+
+  // Formateo del número
+  const formatter = useMemo(
+    () =>
+      new Intl.NumberFormat('en-US', {
         minimumFractionDigits: decimals,
         maximumFractionDigits: decimals,
-    }).format(displayValue);
+      }),
+    [decimals],
+  );
+  const formatted = formatter.format(reduced ? value : displayValue);
 
-    return <span>{prefix}{formatted}{suffix}</span>;
+  return (
+    <span className="tabular-nums" style={{ fontVariantNumeric: 'tabular-nums' }}>
+      {prefix}
+      {formatted}
+      {suffix}
+    </span>
+  );
 }

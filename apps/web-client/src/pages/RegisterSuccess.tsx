@@ -1,64 +1,37 @@
-import { useNavigate } from 'react-router-dom';
-import { Send } from 'lucide-react';
+import { ArrowRight, Send } from 'lucide-react';
+import { Link } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import AuthLayout from '../components/Auth/AuthLayout';
+import { ACTION_PRIMARY, TEXT_LINK } from '../components/Layout/pageStyles';
+import { useSEO } from '../hooks/useSEO';
 
 export default function RegisterSuccess() {
-    const navigate = useNavigate();
-    const { t } = useTranslation();
+  const { t } = useTranslation();
+  useSEO({
+    title: `${t('register.success_title', '¡Registro Exitoso!')} | CrystalTides SMP`,
+    noindex: true,
+  });
 
-    return (
-        <div style={{
-            minHeight: '100vh',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            background: 'radial-gradient(circle at center, #1a1a2e 0%, #000 100%)',
-            padding: '2rem'
-        }}>
-            <div className="admin-card" style={{ 
-                maxWidth: '500px', 
-                textAlign: 'center', 
-                padding: '3rem',
-                border: '1px solid var(--accent)',
-                boxShadow: '0 0 30px rgba(0,255,255,0.1)'
-            }}>
-                <div style={{ 
-                    width: '80px', 
-                    height: '80px', 
-                    background: 'rgba(0,255,255,0.1)', 
-                    borderRadius: '50%', 
-                    display: 'flex', 
-                    alignItems: 'center', 
-                    justifyContent: 'center',
-                    margin: '0 auto 1.5rem auto'
-                }}>
-                    <Send size={35} color="var(--accent)" />
-                </div>
-
-                <h1 style={{ marginBottom: '1rem', fontSize: '2rem' }}>{t('register.success_title', '¡Registro Exitoso!')}</h1>
-                
-                <p style={{ color: '#ccc', marginBottom: '2rem', lineHeight: '1.6' }}>
-                    {t('register.success_msg', 'Tu cuenta ha sido creada. Por favor, revisa tu correo electrónico para verificar tu cuenta antes de iniciar sesión.')}
-                </p>
-
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <button 
-                        className="btn-primary" 
-                        onClick={() => navigate('/login')}
-                        style={{ width: '100%', justifyContent: 'center', padding: '1rem' }}
-                    >
-                        {t('register.go_to_login', 'Ir a Iniciar Sesión')}
-                    </button>
-                    
-                    <button 
-                        className="btn-secondary" 
-                        onClick={() => navigate('/')}
-                        style={{ width: '100%', justifyContent: 'center', padding: '1rem', background: 'transparent', border: '1px solid #333' }}
-                    >
-                        {t('register.back_home', 'Volver al Inicio')}
-                    </button>
-                </div>
-            </div>
-        </div>
-    );
+  return (
+    <AuthLayout
+      title={t('register.success_title', '¡Registro Exitoso!')}
+      accent={t('register.success_title_accent')}
+    >
+      <Send className="text-(--accent) size-12" strokeWidth={1.5} aria-hidden="true" />
+      <p className="section-intro mb-8 mt-8">
+        {t(
+          'register.success_msg',
+          'Tu cuenta ha sido creada. Por favor, revisa tu correo electrónico para verificar tu cuenta antes de iniciar sesión.',
+        )}
+      </p>
+      <Link to="/login" className={`${ACTION_PRIMARY} justify-between! w-full`}>
+        {t('register.go_to_login', 'Ir a Iniciar Sesión')}
+        <ArrowRight className="size-4.5" aria-hidden="true" />
+      </Link>
+      <Link to="/" className={`${TEXT_LINK} mt-6`}>
+        {t('register.back_home', 'Volver al Inicio')}
+        <ArrowRight className="size-4" aria-hidden="true" />
+      </Link>
+    </AuthLayout>
+  );
 }

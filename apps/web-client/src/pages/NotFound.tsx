@@ -1,83 +1,49 @@
-import { useEffect, useRef } from "react"
-import { Link } from "react-router-dom"
-import { gsap } from "gsap"
-import { useTranslation } from "react-i18next"
+import { ArrowRight } from 'lucide-react';
+import { Link } from 'react-router';
+import { useTranslation } from 'react-i18next';
+import { ACTION_PRIMARY, PAGE_WIDTH } from '../components/Layout/pageStyles';
+import AccentTitle from '../components/UI/AccentTitle';
+import { useSEO } from '../hooks/useSEO';
 
 export default function NotFound() {
-    const { t } = useTranslation()
-    const titleRef = useRef<HTMLDivElement>(null)
-    const buttonRef = useRef<HTMLDivElement>(null)
-    const logoRef = useRef<HTMLImageElement>(null)
-    const logoAnimRef = useRef<gsap.core.Tween | null>(null)
+  const { t } = useTranslation();
 
-    useEffect(() => {
-        // Floating animation for the title using GSAP
-        gsap.to(titleRef.current, {
-            y: 10,
-            duration: 2,
-            repeat: -1,
-            yoyo: true,
-            ease: "sine.inOut"
-        });
+  useSEO({
+    title: t('seo.notfound.title'),
+    description: t('seo.notfound.description'),
+    noindex: true,
+  });
 
-        // Pop in button with elastic ease
-        gsap.fromTo(buttonRef.current,
-            { scale: 0, opacity: 0 },
-            {
-                scale: 1,
-                opacity: 1,
-                duration: 1.2,
-                ease: "elastic.out(1, 0.75)",
-                delay: 0.5
-            }
-        );
-    }, [])
-
-    const handleLogoHover = () => {
-        if (logoAnimRef.current) logoAnimRef.current.kill()
-
-        logoAnimRef.current = gsap.to(logoRef.current, {
-            y: -10,
-            duration: 0.2,
-            ease: 'power2.out',
-            yoyo: true,
-            repeat: 3
-        });
-    }
-
-    return (
-        <div style={{
-            height: '80vh',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            justifyContent: 'center',
-            textAlign: 'center',
-            padding: '2rem',
-            paddingTop: '6rem'
-        }}>
-            <div ref={titleRef} style={{ marginBottom: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <img
-                    ref={logoRef}
-                    src="/images/ui/logo.webp"
-                    alt="CrystalTides Logo"
-                    className="not-found-logo"
-                    onMouseEnter={handleLogoHover}
-                    style={{ width: '120px', height: 'auto', marginBottom: '1rem', filter: 'drop-shadow(0 0 10px rgba(15, 150, 156, 0.5))', cursor: 'pointer' }}
-                />
-                <h1 style={{ fontSize: '4rem', fontWeight: '800', lineHeight: 1, marginBottom: '0.5rem' }}>404</h1>
-                <h2 style={{ fontSize: '2rem', color: 'var(--muted)' }}>{t('not_found_page.title')}</h2>
-            </div>
-
-            <p style={{ maxWidth: '500px', color: 'var(--muted)', marginBottom: '3rem', fontSize: '1.1rem' }}>
-                {t('not_found_page.description')}
-            </p>
-
-            <div ref={buttonRef} style={{ opacity: 0 }}>
-                <Link to="/" className="btn-donate-hero">
-                    {t('not_found_page.button')}
-                </Link>
-            </div>
-        </div>
-    )
+  return (
+    <div
+      className={`${PAGE_WIDTH} grid min-h-[80dvh] content-center items-end gap-10 pb-20 pt-32 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-16 lg:pb-32 lg:pt-52`}
+    >
+      <p
+        aria-hidden="true"
+        className="text-(--accent) select-none text-[clamp(9rem,43vw,22.5rem)]/[0.8] font-extrabold italic tracking-[-0.03em] lg:text-[clamp(17rem,25vw,22.5rem)]/[0.8]"
+      >
+        404
+      </p>
+      <div>
+        <img
+          src="/images/ui/logo.webp"
+          alt=""
+          width={112}
+          height={112}
+          className="mb-8 h-auto w-24 transition-transform duration-300 motion-safe:hover:-translate-y-2 lg:w-28"
+        />
+        <h1 className="section-title">
+          <AccentTitle
+            title={t('not_found_page.title')}
+            accent={t('not_found_page.title_accent')}
+          />
+        </h1>
+        <p className="section-intro mb-8 mt-6">{t('not_found_page.description')}</p>
+        <Link to="/" className={ACTION_PRIMARY}>
+          {t('not_found_page.button')}
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </div>
+    </div>
+  );
 }

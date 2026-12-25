@@ -1,0 +1,144 @@
+@layer components {
+  /* Empty reset for restructure */
+  .btn-donate-hero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    margin-top: 1.5rem;
+    background: var(--accent);
+    color: #000;
+    padding: 0.8rem 3rem;
+    border-radius: var(--radius);
+    font-weight: 700;
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition:
+      color 0.25s ease,
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.2s ease,
+      box-shadow 0.25s ease;
+    border: 1px solid var(--accent);
+    cursor: pointer;
+  }
+
+  .btn-donate-hero:hover {
+    background: transparent;
+    color: var(--accent);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(var(--accent-rgb, 137, 217, 209), 0.25);
+  }
+
+  .btn-donate-hero:active {
+    transform: scale(0.96);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    background: var(--accent);
+    color: #000;
+    border: 1px solid var(--accent);
+    transition:
+      color 0.25s ease,
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.2s ease,
+      box-shadow 0.25s ease;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: transparent;
+    color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-soft);
+  }
+
+  .btn-primary:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid rgba(255, 255, 255, 0.38) !important;
+    min-block-size: 44px;
+    padding: 0.6rem 1.5rem;
+    border-radius: var(--radius);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition:
+      color 0.25s ease,
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.2s ease;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--accent) !important;
+    color: var(--accent) !important;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .btn-secondary:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+}
+
+/* Landing section heading and its introduction */
+.section-title {
+  font-size: clamp(2.125rem, 1.4rem + 2.6vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #fff;
+}
+
+.section-title em {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.section-intro {
+  max-width: 38em;
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.25rem);
+  line-height: 1.5;
+  color: rgb(243 244 246 / 0.82);
+}
+
+/* Darkens a history stage where the text (left) and the years (right) sit. */
+.history-veil {
+  background: linear-gradient(
+    to bottom,
+    rgb(6 7 11 / 0.45),
+    rgb(6 7 11 / 0.35) 35%,
+    rgb(6 7 11 / 0.92) 62%,
+    rgb(6 7 11)
+  );
+}
+
+@media (min-width: 40rem) {
+  .history-veil {
+    background: linear-gradient(
+      to right,
+      rgb(6 7 11 / 0.9),
+      rgb(6 7 11 / 0.6) 42%,
+      rgb(6 7 11 / 0.2) 66%,
+      rgb(6 7 11 / 0.72) 84%,
+      rgb(6 7 11 / 0.85)
+    );
+  }
+}
+
+/* The first stage emerges from the hero and the last one dissolves into the page. */
+.history-fade-in {
+  mask-image: linear-gradient(to bottom, transparent, rgb(0 0 0 / 0.35) 12svh, #000 38svh);
+}
+
+.history-fade-out {
+  mask-image: linear-gradient(to top, transparent, rgb(0 0 0 / 0.35) 12svh, #000 38svh);
+}

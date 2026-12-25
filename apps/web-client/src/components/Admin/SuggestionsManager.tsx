@@ -1,10 +1,12 @@
-import { useState } from 'react'
-import Loader from "../UI/Loader"
+import { useState, useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import { LoadingRegion, RowBones } from "../Skeletons/SkeletonBlocks"
+import "../../styles/admin/suggestions_manager.css"
 
-import { 
-    useAdminSuggestions, 
-    useUpdateSuggestionStatus, 
-    useDeleteSuggestion 
+import {
+    useAdminSuggestions,
+    useUpdateSuggestionStatus,
+    useDeleteSuggestion
 } from "../../hooks/useAdminData"
 
 import { Suggestion } from './Suggestions/types';
@@ -12,13 +14,8 @@ import SuggestionCard from './Suggestions/SuggestionCard';
 import SuggestionDeleteModal from './Suggestions/SuggestionDeleteModal';
 import SuggestionsFilters from './Suggestions/SuggestionsFilters';
 
-import { useHasPermission } from "../../utils/rolePermissions"
-import PermissionDenied from "./PermissionDenied"
-
 export default function SuggestionsManager() {
-    // RBAC
-    const hasPermission = useHasPermission('MANAGE_SUGGESTIONS');
-
+    const { t } = useTranslation();
     const { data: suggestionsData, isLoading: loading } = useAdminSuggestions();
     const updateStatusMutation = useUpdateSuggestionStatus();
     const deleteMutation = useDeleteSuggestion();
@@ -27,21 +24,21 @@ export default function SuggestionsManager() {
     const [filterType, setFilterType] = useState('All')
     const [filterStatus, setFilterStatus] = useState('All')
     const [showDeleteModal, setShowDeleteModal] = useState(false)
-    const [selectedId, setSelectedId] = useState<number | null>(null)
+    const selectedIdRef = useRef<number | null>(null)
 
     const suggestions = suggestionsData || [];
 
     const handleDelete = (id: number) => {
-        setSelectedId(id)
+        selectedIdRef.current = id
         setShowDeleteModal(true)
     }
 
     const confirmDelete = async () => {
-        if (selectedId === null) return
-        deleteMutation.mutate(selectedId, {
+        if (selectedIdRef.current === null) return
+        deleteMutation.mutate(selectedIdRef.current, {
             onSuccess: () => {
                 setShowDeleteModal(false)
-                setSelectedId(null)
+                selectedIdRef.current = null
             }
         });
     }
@@ -56,41 +53,31 @@ export default function SuggestionsManager() {
         return typeMatch && statusMatch;
     })
 
-
-    if (!hasPermission) {
-        return (
-            <PermissionDenied 
-                message="No tienes permiso para gestionar sugerencias."
-                requiredRole="moderator"
-            />
-        );
-    }
-
     return (
         <div className="admin-container suggestions-wrapper" style={{ maxWidth: '1600px', margin: '0 auto' }}>
-            
-            <SuggestionsFilters 
+
+            <SuggestionsFilters
                 filterType={filterType}
                 setFilterType={setFilterType}
                 filterStatus={filterStatus}
                 setFilterStatus={setFilterStatus}
             />
-            
-            <div style={{ flex: 1 }}>
+
+            <div style={{ flex: 1, minWidth: 0 }}>
                 {loading ? (
-                    <div style={{ padding: '5rem', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '1rem' }}>
-                        <Loader text="" style={{ height: 'auto', minHeight: '100px' }} />
-                    </div>
+                    <LoadingRegion>
+                        <RowBones />
+                    </LoadingRegion>
                 ) : (
                 <>
                     {filteredSuggestions.length > 0 ? (
-                        <div style={{ 
-                            display: 'flex', 
-                            flexDirection: 'column', 
+                        <div className="suggestions-list" style={{
+                            display: 'flex',
+                            flexDirection: 'column',
                             gap: '12px'
                         }}>
                             {filteredSuggestions.map((s: Suggestion) => (
-                                <SuggestionCard 
+                                <SuggestionCard
                                     key={s.id}
                                     suggestion={s}
                                     isExpanded={expandedCard === s.id}
@@ -101,33 +88,18 @@ export default function SuggestionsManager() {
                             ))}
                         </div>
                     ) : (
-                        <div style={{ 
-                            background: 'rgba(255,255,255,0.02)', borderRadius: '16px', padding: '4rem', 
+                        <div style={{
+                            background: 'rgba(255,255,255,0.03)', borderRadius: '16px', padding: '4rem',
                             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-                            border: '2px dashed rgba(255,255,255,0.05)'
+                            border: '2px dashed rgba(255,255,255,0.1)'
                         }}>
-                            <h3 style={{ margin: 0, color: '#888' }}>No hay sugerencias</h3>
-                            <p style={{ color: '#555', fontSize: '0.9rem' }}>No hay sugerencias que coincidan con los filtros actuales.</p>
+                            <h3 style={{ margin: 0, color: '#cbd5e1' }}>{t('admin.suggestions.empty_title', 'No hay sugerencias')}</h3>
+                            <p style={{ color: 'rgba(255,255,255,0.74)', fontSize: '0.9rem', textWrap: 'pretty' }}>{t('admin.suggestions.empty_desc', 'No hay sugerencias que coincidan con los filtros actuales.')}</p>
                         </div>
                     )}
                 </>
             )}
-
-            <style>{`
-                .suggestions-wrapper {
-                    display: flex;
-                    gap: 2rem;
-                    align-items: flex-start;
-                }
-                @media (max-width: 900px) {
-                    .suggestions-wrapper {
-                        flex-direction: column;
-                        gap: 1rem;
-                    }
-                }
-            `}</style>
-            
-            <SuggestionDeleteModal 
+            <SuggestionDeleteModal
                 isOpen={showDeleteModal}
                 onClose={() => setShowDeleteModal(false)}
                 onConfirm={confirmDelete}
