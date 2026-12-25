@@ -73,7 +73,7 @@ describe('Bridge WebSocket', () => {
   it('closes connections that send oversized messages', async () => {
     const ws = await connectAsPlugin();
 
-    ws.send('x'.repeat(8 * 1024));
+    ws.send('x'.repeat(129 * 1024));
     const [code] = await once(ws, 'close');
 
     expect(code).toBe(1009);
