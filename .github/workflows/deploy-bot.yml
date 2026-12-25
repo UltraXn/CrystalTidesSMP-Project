@@ -76,7 +76,6 @@ jobs:
     timeout-minutes: 20
     env:
       BOT_IMAGE_TAG: ${{ vars.BOT_IMAGE_TAG || '1.0.0' }}
-      ARM64_CANVAS_INTEGRITY: 'sha512-GVSjntxKeA+/y/ZKf1F+cmUw1WeIkE5aMRPqnZUlBTBvBcrvgWccJAWuYCKPX4QJQwZILIIwhgdAbl51yj6fpA=='
     permissions:
       contents: read
       id-token: write
@@ -109,16 +108,13 @@ jobs:
       - name: ARM64 Canvas Binary
         working-directory: apps/discord-bot
         run: |
-          curl -fsSL -o canvas-arm64.tgz https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-gnu/-/canvas-linux-arm64-gnu-1.0.3.tgz
-          node -e "
-            const fs = require('node:fs');
-            const crypto = require('node:crypto');
-            const hash = 'sha512-' + crypto.createHash('sha512').update(fs.readFileSync('canvas-arm64.tgz')).digest('base64');
-            if (hash !== process.env.ARM64_CANVAS_INTEGRITY) process.exit(1);
-          "
+          CANVAS_VER=$(node -p "require('./node_modules/@napi-rs/canvas/package.json').version")
+          echo "Installing matching @napi-rs/canvas-linux-arm64-gnu@${CANVAS_VER}"
+          npm pack "@napi-rs/canvas-linux-arm64-gnu@${CANVAS_VER}" --pack-destination /tmp
+          rm -rf node_modules/@napi-rs/canvas-linux-arm64-gnu
           mkdir -p node_modules/@napi-rs/canvas-linux-arm64-gnu
-          tar -xzf canvas-arm64.tgz -C node_modules/@napi-rs/canvas-linux-arm64-gnu --strip-components=1
-          rm -f canvas-arm64.tgz
+          tar -xzf /tmp/napi-rs-canvas-linux-arm64-gnu-*.tgz -C node_modules/@napi-rs/canvas-linux-arm64-gnu --strip-components=1
+          rm -f /tmp/napi-rs-canvas-linux-arm64-gnu-*.tgz
 
       - name: Build Bot & Shared Packages
         run: |
