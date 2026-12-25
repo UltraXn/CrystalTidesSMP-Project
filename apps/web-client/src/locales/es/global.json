@@ -3359,7 +3359,22 @@
     "iframe_title": "Mapa interactivo en vivo de CrystalTides SMP",
     "description": "Explora cada rincón del servidor en tiempo real desde nuestro mapa interactivo.",
     "unavailable_notice": "Próximamente: estamos preparando el mapa interactivo.",
-    "title_accent": "Tiempo Real"
+    "title_accent": "Tiempo Real",
+    "status_live": "En Vivo",
+    "status_archive": "Offline / Modo Archivo",
+    "dimension_label": "Dimensión",
+    "dimension_overworld": "Overworld",
+    "dimension_nether": "Nether",
+    "dimension_end": "The End",
+    "players_title": "Jugadores en línea",
+    "no_players": "No hay jugadores visibles en esta dimensión.",
+    "follow_player": "Seguir",
+    "following_player": "Siguiendo a {{name}}",
+    "freecam": "Cámara libre",
+    "controls_hint": "WASD para mover · Arrastrar para rotar · Rueda para zoom",
+    "webgl_unsupported": "Tu navegador no soporta WebGL2 para renderizar el mapa 3D.",
+    "vram_usage": "VRAM: {{used}} / {{budget}} MB",
+    "server_tps": "Jugadores: {{online}}/{{max}}"
   },
   "maintenance": {
     "title": "En Mantenimiento",

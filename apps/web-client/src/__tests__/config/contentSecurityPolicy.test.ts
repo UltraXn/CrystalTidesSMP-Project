@@ -24,6 +24,7 @@ describe('Content-Security-Policy of the site', () => {
     expect(new Set(scripts)).toEqual(
       new Set([
         "'self'",
+        "'wasm-unsafe-eval'",
         "'inline-speculation-rules'",
         'blob:',
         'https://static.cloudflareinsights.com',
