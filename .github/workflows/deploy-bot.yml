@@ -154,15 +154,22 @@ jobs:
           for i in 1 2 3; do ssh-keyscan -t ed25519,rsa -H "$OCI_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 3; done
           test -s ~/.ssh/known_hosts
           SSH_OPTS=(-o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -i ~/.ssh/id_oci)
+          # Respaldo del compose vigente en la VM antes de sobrescribirlo.
+          ssh "${SSH_OPTS[@]}" "${OCI_SSH_USER}@${OCI_SSH_HOST}" "cp -n /home/${OCI_SSH_USER}/oracle-cloud/compose.yml /home/${OCI_SSH_USER}/oracle-cloud/compose.yml.bak-pre-bot-deploy || true"
           scp "${SSH_OPTS[@]}" bot-src.tar.gz "${OCI_SSH_USER}@${OCI_SSH_HOST}:/home/${OCI_SSH_USER}/oracle-cloud/"
           scp "${SSH_OPTS[@]}" deploy/oracle-cloud/compose.yml deploy/oracle-cloud/frps.toml deploy/oracle-cloud/Caddyfile "${OCI_SSH_USER}@${OCI_SSH_HOST}:/home/${OCI_SSH_USER}/oracle-cloud/"
           ssh "${SSH_OPTS[@]}" "${OCI_SSH_USER}@${OCI_SSH_HOST}" <<EOF
           set -euo pipefail
           cd /home/${OCI_SSH_USER}/oracle-cloud
+          rm -rf crystaltides bot-src.tar.gz
           tar -xzf bot-src.tar.gz
           docker build --no-cache -t crystaltides-bot:${BOT_IMAGE_TAG} -f crystaltides/apps/discord-bot/Dockerfile ./crystaltides
           docker rm -f crystaltides-bot || true
-          BOT_IMAGE_TAG=${BOT_IMAGE_TAG} docker compose up -d bot
+          # La VM no tiene .env de compose: las variables requeridas por otros
+          # servicios (Panel/Grafana/OTLP) se satisfacen con placeholders solo
+          # para interpolar; este comando únicamente levanta el servicio bot,
+          # que toma sus secretos de .env.bot. No recrea los demás servicios.
+          BOT_IMAGE_TAG=${BOT_IMAGE_TAG} PELICAN_DB_PASSWORD=${PELICAN_DB_PASSWORD:-unused-by-bot-deploy} PELICAN_ROOT_PASSWORD=${PELICAN_ROOT_PASSWORD:-unused-by-bot-deploy} FRP_AUTH_TOKEN=${FRP_AUTH_TOKEN:-unused-by-bot-deploy} OTLP_INGEST_USER=${OTLP_INGEST_USER:-unused-by-bot-deploy} OTLP_INGEST_PASSWORD_HASH=${OTLP_INGEST_PASSWORD_HASH:-unused-by-bot-deploy} GRAFANA_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD:-unused-by-bot-deploy} docker compose up -d bot
           rm -rf crystaltides bot-src.tar.gz
           EOF
 
