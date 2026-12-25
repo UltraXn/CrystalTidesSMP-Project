@@ -13,6 +13,7 @@ on:
     branches:
       - main
     paths:
+      - 'apps/discord-bot'
       - 'apps/discord-bot/**'
       - 'packages/shared/**'
       - 'deploy/oracle-cloud/compose.yml'
