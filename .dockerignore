@@ -1,17 +1,3 @@
-<<<<<<< HEAD
-**/node_modules
-.git
-!.env
-.env.*
-.DS_Store
-dist
-coverage
-.turbo
-npm-debug.log
-yarn-debug.log
-yarn-error.log
-.idea
-=======
 # Optimized .dockerignore for Crystaltides Monorepo
 # Exclude build artifacts, local secrets, and unnecessary files
 
@@ -58,7 +44,6 @@ crystaltides-prod-*.json
 # Root heavy directories
 .git
 .github
->>>>>>> security/api-hardening
 .vscode
 .idea
 .agent
