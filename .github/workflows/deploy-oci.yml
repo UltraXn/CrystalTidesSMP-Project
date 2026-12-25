@@ -1,8 +1,7 @@
 name: Build and Deploy to OCI
 
 # Despliegue del web (API + SPA) en la VM de OCI (Ampere A1, arm64).
-# Corre en paralelo con deploy.yml (Cloud Run) mientras dure la migración: así las dos
-# copias quedan con la misma versión y el cutover/rollback es solo DNS.
+# Pipeline principal de despliegue web (API + SPA) en OCI.
 # Inerte hasta que exista la variable de repo OCI_DEPLOY_ENABLED=true.
 # Docs: docs/operations/oci-web-migration.md
 
