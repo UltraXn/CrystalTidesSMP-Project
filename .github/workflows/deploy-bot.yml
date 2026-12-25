@@ -1,0 +1,151 @@
+name: Deploy | Discord Bot (Oracle VPS)
+
+# El bot se despliega desde el monorepo: su Dockerfile espera el contexto
+# completo (packages/shared + apps/discord-bot), que el repo standalone
+# CrystalTidesSMP-Bot-DC no tiene. Por eso el deploy.yml de ese repo se
+# eliminó y la entrega vive aquí; un push al repo standalone solo actualiza
+# código cuando se bump-ea el puntero del submódulo en main.
+# Restaurado desde la versión probada hasta 2026-08 (eliminada en 1572ffcc),
+# con acciones pineadas y SSH manual (sin appleboy@master).
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'apps/discord-bot/**'
+      - 'packages/shared/**'
+      - 'deploy/oracle-cloud/compose.yml'
+      - '.github/workflows/deploy-bot.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-discord-bot-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  typecheck-bot:
+    name: Typecheck Discord Bot
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Checkout Discord Bot Submodule
+        run: git submodule update --init apps/discord-bot
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Bot Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck Discord Bot
+        working-directory: apps/discord-bot
+        run: pnpm tsc --noEmit
+
+  deploy-bot:
+    name: Deploy Discord Bot to Oracle VPS
+    needs: [typecheck-bot]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BOT_IMAGE_TAG: ${{ vars.BOT_IMAGE_TAG || '1.0.0' }}
+      ARM64_CANVAS_INTEGRITY: 'sha512-GVSjntxKeA+/y/ZKf1F+cmUw1WeIkE5aMRPqnZUlBTBvBcrvgWccJAWuYCKPX4QJQwZILIIwhgdAbl51yj6fpA=='
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Checkout Discord Bot Submodule
+        run: git submodule update --init apps/discord-bot
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Install Dependencies & ARM64 Canvas Binary
+        run: |
+          pnpm install --frozen-lockfile
+          curl -fsSL -o canvas-arm64.tgz https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-gnu/-/canvas-linux-arm64-gnu-1.0.3.tgz
+          node -e "
+            const fs = require('node:fs');
+            const crypto = require('node:crypto');
+            const hash = 'sha512-' + crypto.createHash('sha512').update(fs.readFileSync('canvas-arm64.tgz')).digest('base64');
+            if (hash !== process.env.ARM64_CANVAS_INTEGRITY) process.exit(1);
+          "
+          mkdir -p node_modules/@napi-rs/canvas-linux-arm64-gnu
+          tar -xzf canvas-arm64.tgz -C node_modules/@napi-rs/canvas-linux-arm64-gnu --strip-components=1
+          rm -f canvas-arm64.tgz
+
+      - name: Build Bot & Shared Packages
+        run: |
+          pnpm turbo run build --filter=@crystaltides/shared
+          cd apps/discord-bot && pnpm tsc
+
+      - name: Package Bot Runtime
+        run: |
+          mkdir -p apps/game-bridge
+          if [ ! -f apps/game-bridge/package.json ]; then
+            echo '{"name":"@crystaltides/game-bridge","version":"1.0.0"}' > apps/game-bridge/package.json
+          fi
+          tar -czf bot-src.tar.gz \
+            --transform='s,^,crystaltides/,' \
+            package.json turbo.json node_modules \
+            apps/discord-bot \
+            packages/shared \
+            packages/eslint-config/package.json \
+            apps/web-server/package.json \
+            apps/web-client/package.json \
+            apps/game-bridge/package.json
+
+      - name: Deploy Bot to OCI VM
+        env:
+          OCI_SSH_HOST: ${{ vars.OCI_SSH_HOST || '150.136.151.234' }}
+          OCI_SSH_USER: ${{ vars.OCI_SSH_USER || 'ubuntu' }}
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$OCI_SSH_KEY" > ~/.ssh/id_oci
+          chmod 600 ~/.ssh/id_oci
+          : > ~/.ssh/known_hosts
+          for i in 1 2 3; do ssh-keyscan -t ed25519,rsa -H "$OCI_SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && break || sleep 3; done
+          test -s ~/.ssh/known_hosts
+          SSH_OPTS=(-o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -i ~/.ssh/id_oci)
+          scp "${SSH_OPTS[@]}" bot-src.tar.gz "${OCI_SSH_USER}@${OCI_SSH_HOST}:/home/${OCI_SSH_USER}/oracle-cloud/"
+          scp "${SSH_OPTS[@]}" deploy/oracle-cloud/compose.yml deploy/oracle-cloud/frps.toml deploy/oracle-cloud/Caddyfile "${OCI_SSH_USER}@${OCI_SSH_HOST}:/home/${OCI_SSH_USER}/oracle-cloud/"
+          ssh "${SSH_OPTS[@]}" "${OCI_SSH_USER}@${OCI_SSH_HOST}" <<EOF
+          set -euo pipefail
+          cd /home/${OCI_SSH_USER}/oracle-cloud
+          tar -xzf bot-src.tar.gz
+          docker build --no-cache -t crystaltides-bot:${BOT_IMAGE_TAG} -f crystaltides/apps/discord-bot/Dockerfile ./crystaltides
+          docker rm -f crystaltides-bot || true
+          BOT_IMAGE_TAG=${BOT_IMAGE_TAG} docker compose up -d bot
+          rm -rf crystaltides bot-src.tar.gz
+          EOF
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_oci
