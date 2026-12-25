@@ -7,6 +7,9 @@ name: Deploy | Discord Bot (Oracle VPS)
 # código cuando se bump-ea el puntero del submódulo en main.
 # Restaurado desde la versión probada hasta 2026-08 (eliminada en 1572ffcc),
 # con acciones pineadas y SSH manual (sin appleboy@master).
+# Ojo: apps/discord-bot NO está en pnpm-workspace.yaml, así que sus
+# dependencias se instalan con npm dentro de su carpeta (como en su CI
+# standalone); el install raíz solo cubre el build de packages/shared.
 
 on:
   push:
@@ -42,21 +45,18 @@ jobs:
       - name: Checkout Discord Bot Submodule
         run: git submodule update --init apps/discord-bot
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v6
-
       - name: Setup Node.js
         uses: actions/setup-node@v5
         with:
           node-version: 24
-          cache: pnpm
 
       - name: Install Bot Dependencies
-        run: pnpm install --frozen-lockfile
+        working-directory: apps/discord-bot
+        run: npm install --no-audit --no-fund
 
       - name: Typecheck Discord Bot
         working-directory: apps/discord-bot
-        run: pnpm tsc --noEmit
+        run: npx tsc --noEmit
 
   deploy-bot:
     name: Deploy Discord Bot to Oracle VPS
@@ -86,9 +86,16 @@ jobs:
           node-version: 24
           cache: pnpm
 
-      - name: Install Dependencies & ARM64 Canvas Binary
+      - name: Install Monorepo Dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Bot Dependencies
+        working-directory: apps/discord-bot
+        run: npm install --no-audit --no-fund
+
+      - name: ARM64 Canvas Binary
+        working-directory: apps/discord-bot
         run: |
-          pnpm install --frozen-lockfile
           curl -fsSL -o canvas-arm64.tgz https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-gnu/-/canvas-linux-arm64-gnu-1.0.3.tgz
           node -e "
             const fs = require('node:fs');
@@ -103,23 +110,22 @@ jobs:
       - name: Build Bot & Shared Packages
         run: |
           pnpm turbo run build --filter=@crystaltides/shared
-          cd apps/discord-bot && pnpm tsc
+          cd apps/discord-bot && npx tsc
 
+      # El Dockerfile del bot hace COPY desde la raíz del contexto:
+      # node_modules, package.json, apps/discord-bot/{dist,package.json,Dockerfile}
+      # y packages/shared/{dist,package.json}. Se arma exactamente ese árbol.
       - name: Package Bot Runtime
         run: |
-          mkdir -p apps/game-bridge
-          if [ ! -f apps/game-bridge/package.json ]; then
-            echo '{"name":"@crystaltides/game-bridge","version":"1.0.0"}' > apps/game-bridge/package.json
-          fi
-          tar -czf bot-src.tar.gz \
-            --transform='s,^,crystaltides/,' \
-            package.json turbo.json node_modules \
-            apps/discord-bot \
-            packages/shared \
-            packages/eslint-config/package.json \
-            apps/web-server/package.json \
-            apps/web-client/package.json \
-            apps/game-bridge/package.json
+          mkdir -p crystaltides/apps/discord-bot crystaltides/packages/shared
+          cp apps/discord-bot/package.json crystaltides/package.json
+          cp -a apps/discord-bot/node_modules crystaltides/node_modules
+          cp -a apps/discord-bot/dist crystaltides/apps/discord-bot/dist
+          cp apps/discord-bot/package.json crystaltides/apps/discord-bot/package.json
+          cp apps/discord-bot/Dockerfile crystaltides/apps/discord-bot/Dockerfile
+          cp -a packages/shared/dist crystaltides/packages/shared/dist
+          cp packages/shared/package.json crystaltides/packages/shared/package.json
+          tar -czf bot-src.tar.gz crystaltides
 
       - name: Deploy Bot to OCI VM
         env:
