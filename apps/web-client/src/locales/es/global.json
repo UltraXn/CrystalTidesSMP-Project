@@ -1600,7 +1600,19 @@
     },
     "edit_name": "Editar nombre",
     "share_achievement": "Compartir Logro",
-    "upload_avatar": "Subir avatar"
+    "upload_avatar": "Subir avatar",
+    "daily_reward": {
+      "title": "Recompensa diaria",
+      "loading": "Cargando tu racha…",
+      "streak": "Racha: día {{day}} de 30",
+      "shields_one": "{{count}} escudo",
+      "shields_other": "{{count}} escudos",
+      "claim": "Reclamar recompensa",
+      "claimed_today": "Ya reclamaste hoy",
+      "claimed": "¡Recompensa del día {{day}} reclamada!",
+      "error_cooldown": "Todavía no puedes reclamar: deben pasar 20 horas desde el último reclamo.",
+      "error_already_claimed": "La recompensa de hoy ya fue reclamada."
+    }
   },
   "profile": {
     "not_found": "Usuario no encontrado",
@@ -3527,6 +3539,7 @@
     "prestige": "Prestigios",
     "link_microsoft": "Con Microsoft",
     "link_server_code": "Código del servidor",
-    "link_bot_code": "Código del bot"
+    "link_bot_code": "Código del bot",
+    "daily_reward": "Recompensa diaria"
   }
 }

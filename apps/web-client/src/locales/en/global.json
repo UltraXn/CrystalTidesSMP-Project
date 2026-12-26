@@ -1600,7 +1600,19 @@
     "share_achievement": "Share Achievement",
     "achievement_unlocked": "ACHIEVEMENT UNLOCKED",
     "download_image": "Download Image",
-    "upload_avatar": "Upload avatar"
+    "upload_avatar": "Upload avatar",
+    "daily_reward": {
+      "title": "Daily reward",
+      "loading": "Loading your streak…",
+      "streak": "Streak: day {{day}} of 30",
+      "shields_one": "{{count}} shield",
+      "shields_other": "{{count}} shields",
+      "claim": "Claim reward",
+      "claimed_today": "Already claimed today",
+      "claimed": "Day {{day}} reward claimed!",
+      "error_cooldown": "You can't claim yet: 20 hours must pass since your last claim.",
+      "error_already_claimed": "Today's reward was already claimed."
+    }
   },
   "profile": {
     "not_found": "User not found",
@@ -3527,6 +3539,7 @@
     "prestige": "Prestige",
     "link_microsoft": "With Microsoft",
     "link_server_code": "Server code",
-    "link_bot_code": "Bot code"
+    "link_bot_code": "Bot code",
+    "daily_reward": "Daily reward"
   }
 }
