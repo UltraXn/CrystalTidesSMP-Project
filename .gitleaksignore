@@ -1,2 +1,6 @@
 # False positive: Minecraft lapis texture filename in Gacha display map
 5dec6722b5466cb188a53e50c237009c81e9d2d8:apps/web-client/src/pages/Gacha/gachaDisplayUtils.ts:generic-api-key:16
+# False positive: empty DISCORD_GUILD_ID placeholder in the example env file
+952a1d2836aae1fc7abdf349ebe12ba6132bc091:apps/web-server/.env.example:discord-client-secret:17
+# False positive: public SHA-1 checksum of a released mod jar
+952a1d2836aae1fc7abdf349ebe12ba6132bc091:scripts/insert_mods.sql:generic-api-key:100
