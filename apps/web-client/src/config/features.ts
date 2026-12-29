@@ -5,7 +5,8 @@ type Feature =
   | 'rankings'
   | 'playerStats'
   | 'prestige'
-  | 'gameBans';
+  | 'gameBans'
+  | 'dailyRewards';
 
 /**
  * Systems that may not be ready. While one is `false`, the web says «Próximamente» in its place;
@@ -27,4 +28,9 @@ export const FEATURES: Readonly<Record<Feature, boolean>> = {
   prestige: false,
   /** Bans from a ticket of the panel, which reach the game through MySQL. */
   gameBans: false,
+  /**
+   * The daily reward of /account. Coins and spins are paid in MySQL
+   * (deliver_roadmap_claim), so a claim fails until the API can reach it.
+   */
+  dailyRewards: false,
 };

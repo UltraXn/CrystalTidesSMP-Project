@@ -27,6 +27,7 @@ import ProfileSettings from '../components/Account/ProfileSettings';
 import SuccessModal from '../components/UI/SuccessModal';
 import ShareableCard from '../components/Account/ShareableCard';
 import ComingSoon from '../components/UI/ComingSoon';
+import DailyRewardCard from '../components/Account/DailyRewardCard';
 import { FEATURES } from '../config/features';
 
 const PlaystyleRadar = lazy(() => import('../components/Account/PlaystyleRadarFinal'));
@@ -1690,6 +1691,14 @@ function OverviewTabContent({
       <h1 className="mb-8 border-b border-white/10 pb-4 text-2xl font-black uppercase tracking-tighter text-white">
         {t('account.overview.stats_title')}
       </h1>
+
+      {FEATURES.dailyRewards ? (
+        <DailyRewardCard />
+      ) : (
+        <div className="mb-8">
+          <ComingSoon title={t('coming_soon.daily_reward')} />
+        </div>
+      )}
 
       {!FEATURES.playerStats && <ComingSoon title={t('coming_soon.player_stats')} />}
 
