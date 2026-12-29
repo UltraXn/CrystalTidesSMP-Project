@@ -113,6 +113,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'security') || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')
+    # The ZAP action publishes its report as an issue in this repo.
+    permissions:
+      contents: read
+      issues: write
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
