@@ -60,6 +60,33 @@ describe('GET /seo/head', () => {
     expect(res.text).toContain('"@type":"Article"');
   });
 
+  it('describes a policy under its own address, not the home page', async () => {
+    const { eq, from } = mockRow({
+      slug: 'privacy',
+      title: 'Política de privacidad',
+      title_en: 'Privacy policy',
+      content: '# Datos\n\nGuardamos **solo** lo necesario.',
+      content_en: 'We keep only what we need.',
+    });
+    const res = await getHead('/policies/privacy', 'en');
+
+    expect(from).toHaveBeenCalledWith('site_policies');
+    expect(eq).toHaveBeenCalledWith('slug', 'privacy');
+    expect(res.text).toContain('<title>Privacy policy | CrystalTides SMP</title>');
+    expect(res.text).toContain('<meta name="robots" content="index, follow" />');
+    expect(res.text).toContain(
+      '<link rel="canonical" href="https://crystaltidessmp.net/policies/privacy?lang=en" />',
+    );
+  });
+
+  it('keeps a policy that does not exist out of the index', async () => {
+    mockRow(null);
+    const res = await getHead('/policies/nada');
+
+    expect(res.text).toContain('<meta name="robots" content="noindex, nofollow" />');
+    expect(res.text).not.toContain('rel="canonical"');
+  });
+
   it('leaves an unknown wiki article to the web client, which has articles of its own', async () => {
     mockRow(null);
     expect((await getHead('/wiki/solo-en-la-web')).status).toBe(204);
