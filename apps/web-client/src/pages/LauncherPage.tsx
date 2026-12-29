@@ -6,6 +6,9 @@ import AccentTitle from '../components/UI/AccentTitle';
 import { ACTION_PRIMARY, EYEBROW, PAGE_WIDTH, TEXT_LINK } from '../components/Layout/pageStyles';
 
 const LAUNCHER_VERSION = '0.1.5';
+// Images are served as immutable for a year: the version in the URL makes each release's screenshots load.
+const launcherImage = (name: string) =>
+  `/images/launcher/launcher-lite-${name}.webp?v=${LAUNCHER_VERSION}`;
 const RELEASES_URL = 'https://github.com/UltraXn/crystaltides-launcher-lite/releases/latest';
 
 const CONSTANTS = {
@@ -123,7 +126,7 @@ function HeroSection() {
         </p>
       </div>
       <ProductShot
-        src="/images/launcher/launcher-lite-main.webp"
+        src={launcherImage('main')}
         alt={t('launcher_page.hero.shot_alt')}
         eager
       />
@@ -206,7 +209,7 @@ function GallerySection() {
           {shots.map((key) => (
             <figure key={key}>
               <ProductShot
-                src={`/images/launcher/launcher-lite-${key}.webp`}
+                src={launcherImage(key)}
                 alt={t(`launcher_page.gallery.${key}_alt`)}
               />
               <figcaption className="border-white/8 mt-6 border-t pt-5">
