@@ -174,7 +174,29 @@ async function threadHead(idOrSlug: string, lang: SeoLang): Promise<SeoHead> {
   };
 }
 
+/** The privacy policy and the terms, which an admin writes in the panel. */
+async function policyHead(slug: string, lang: SeoLang): Promise<SeoHead> {
+  const { data, error } = await supabase
+    .from('site_policies')
+    .select('slug, title, title_en, content, content_en')
+    .eq('slug', slug)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return NOT_FOUND[lang];
+
+  const title = (lang === 'en' && data.title_en) || data.title;
+  const content = (lang === 'en' && data.content_en) || data.content || '';
+
+  return {
+    title: `${title} | CrystalTides SMP`,
+    description: toPlainText(content).slice(0, DESCRIPTION_LENGTH) || title,
+    path: `/policies/${encodeURIComponent(data.slug)}`,
+    type: 'website',
+  };
+}
+
 const DYNAMIC_PAGES: [RegExp, (key: string, lang: SeoLang) => Promise<SeoHead | null>][] = [
+  [/^\/policies\/([^/]+)$/, policyHead],
   [/^\/wiki\/([^/]+)$/, wikiHead],
   [/^\/news\/([^/]+)$/, newsHead],
   [/^\/forum\/thread\/([^/]+)$/, threadHead],
