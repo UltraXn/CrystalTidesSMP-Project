@@ -3235,7 +3235,7 @@
   },
   "launcher_page": {
     "seo_title": "Launcher Lite | Descarga el launcher oficial de CrystalTides SMP",
-    "seo_desc": "Descarga CrystalTides Launcher Lite para Windows: un archivo de 15 MB que prepara Java, NeoForge y los mods del servidor para entrar a CrystalTides SMP.",
+    "seo_desc": "Descarga CrystalTides Launcher Lite para Windows: un archivo de 16 MB que prepara Java, NeoForge y los mods del servidor para entrar a CrystalTides SMP.",
     "hero": {
       "eyebrow": "Launcher Lite · v{{version}}",
       "title": "Juega en CrystalTides sin configurar nada",
@@ -3257,7 +3257,7 @@
       "sync_title": "Solo baja lo que falta",
       "sync_body": "Al darle a Jugar compara tus mods con los del servidor, descarga los que no tienes y comprueba que cada archivo llegó bien.",
       "title_accent": "nada más",
-      "size_title": "Un archivo de 15 MB",
+      "size_title": "Un archivo de 16 MB",
       "size_body": "Usa el motor web que ya trae Windows en lugar de empaquetar un navegador entero.",
       "java_title": "Java incluido",
       "java_body": "Si no tienes la versión que pide Minecraft, la descarga y la usa solo para el juego."
@@ -3269,7 +3269,7 @@
       "instances_desc": "Perfiles separados para CrystalTides y otros servidores, cada uno con su versión y sus mods.",
       "instances_alt": "Gestor de instancias de Launcher Lite",
       "settings_title": "Ajustes",
-      "settings_desc": "Cambia el idioma, el fondo y el color de acento a tu gusto.",
+      "settings_desc": "Cambia el fondo, el color, la tipografía y el idioma, y coloca los botones de inicio donde quieras.",
       "settings_alt": "Ajustes de Launcher Lite",
       "title_accent": "no para configurar"
     },
@@ -3278,11 +3278,11 @@
       "title": "Lo que vas a descargar, sin sorpresas",
       "subtitle": "Cifras de la versión {{version}} y de los mods oficiales del servidor. Los mods se bajan enteros la primera vez; después, solo los que cambian.",
       "title_accent": "sin sorpresas",
-      "installer_value": "15 MB",
+      "installer_value": "16 MB",
       "installer_label": "pesa el instalador",
-      "mods_value": "184",
+      "mods_value": "198",
       "mods_label": "mods oficiales",
-      "modpack_value": "427 MB",
+      "modpack_value": "459 MB",
       "modpack_label": "pesan todos los mods"
     },
     "requirements": {

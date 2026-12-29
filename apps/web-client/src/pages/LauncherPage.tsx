@@ -5,7 +5,7 @@ import { ArrowRight, Check, Minus, Plus } from 'lucide-react';
 import AccentTitle from '../components/UI/AccentTitle';
 import { ACTION_PRIMARY, EYEBROW, PAGE_WIDTH, TEXT_LINK } from '../components/Layout/pageStyles';
 
-const LAUNCHER_VERSION = '0.1.2';
+const LAUNCHER_VERSION = '0.1.5';
 const RELEASES_URL = 'https://github.com/UltraXn/crystaltides-launcher-lite/releases/latest';
 
 const CONSTANTS = {
@@ -256,7 +256,7 @@ function PlatformRequirements({ platform }: Readonly<{ platform: PlatformId }>) 
 
 function PerformanceSection() {
   const { t } = useTranslation();
-  // Installer of LAUNCHER_VERSION and the official mods as of 2026-12-23: check on each release.
+  // Installer of LAUNCHER_VERSION and the official mods as of 2026-12-29: check on each release.
   const stats = ['installer', 'mods', 'modpack'];
   return (
     <section className={BAND_CLASS}>
