@@ -113,6 +113,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: github.event_name == 'schedule' || contains(github.event.pull_request.labels.*.name, 'security') || (github.event_name == 'pull_request' && github.event.pull_request.base.ref == 'main')
+    # The ZAP action publishes its report as an issue in this repo.
+    permissions:
+      contents: read
+      issues: write
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     steps:
@@ -147,7 +151,7 @@ jobs:
           exit 1
 
       - name: OWASP ZAP Baseline Scan
-        uses: zaproxy/action-baseline@v0.12.0
+        uses: zaproxy/action-baseline@v0.15.0
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           docker_name: ghcr.io/zaproxy/zaproxy:stable

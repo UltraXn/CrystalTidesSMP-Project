@@ -40,12 +40,12 @@ export const SEO_PAGES: Record<string, Record<SeoLang, SeoText>> = {
     es: {
       title: 'Launcher Lite | Descarga el launcher oficial de CrystalTides SMP',
       description:
-        'Descarga CrystalTides Launcher Lite para Windows: un archivo de 15 MB que prepara Java, NeoForge y los mods del servidor para entrar a CrystalTides SMP.',
+        'Descarga CrystalTides Launcher Lite para Windows: un archivo de 16 MB que prepara Java, NeoForge y los mods del servidor para entrar a CrystalTides SMP.',
     },
     en: {
       title: 'Launcher Lite | Download the official CrystalTides SMP launcher',
       description:
-        'Download CrystalTides Launcher Lite for Windows: a 15 MB file that sets up Java, NeoForge and the server mods so you can join CrystalTides SMP.',
+        'Download CrystalTides Launcher Lite for Windows: a 16 MB file that sets up Java, NeoForge and the server mods so you can join CrystalTides SMP.',
     },
   },
   '/forum': {

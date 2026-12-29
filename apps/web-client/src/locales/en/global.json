@@ -3235,7 +3235,7 @@
   },
   "launcher_page": {
     "seo_title": "Launcher Lite | Download the official CrystalTides SMP launcher",
-    "seo_desc": "Download CrystalTides Launcher Lite for Windows: a 15 MB file that sets up Java, NeoForge and the server mods so you can join CrystalTides SMP.",
+    "seo_desc": "Download CrystalTides Launcher Lite for Windows: a 16 MB file that sets up Java, NeoForge and the server mods so you can join CrystalTides SMP.",
     "hero": {
       "eyebrow": "Launcher Lite · v{{version}}",
       "title": "Play CrystalTides with nothing to set up",
@@ -3257,7 +3257,7 @@
       "sync_title": "Downloads only what is missing",
       "sync_body": "When you press Play it compares your mods with the server's, downloads the ones you don't have and checks that each file arrived intact.",
       "title_accent": "nothing more",
-      "size_title": "A single 15 MB file",
+      "size_title": "A single 16 MB file",
       "size_body": "It uses the web engine Windows already has instead of bundling a whole browser.",
       "java_title": "Java included",
       "java_body": "If you don't have the version Minecraft needs, it downloads it and uses it only for the game."
@@ -3269,7 +3269,7 @@
       "instances_desc": "Separate profiles for CrystalTides and other servers, each with its own version and mods.",
       "instances_alt": "Launcher Lite instance manager",
       "settings_title": "Settings",
-      "settings_desc": "Change the language, background and accent colour to your liking.",
+      "settings_desc": "Change the background, colour, font and language, and place the home buttons wherever you want.",
       "settings_alt": "Launcher Lite settings",
       "title_accent": "not for configuring"
     },
@@ -3278,11 +3278,11 @@
       "title": "What you will download, with no surprises",
       "subtitle": "Figures for version {{version}} and the server's official mods. All the mods are downloaded the first time; after that, only the ones that change.",
       "title_accent": "no surprises",
-      "installer_value": "15 MB",
+      "installer_value": "16 MB",
       "installer_label": "installer size",
-      "mods_value": "184",
+      "mods_value": "198",
       "mods_label": "official mods",
-      "modpack_value": "427 MB",
+      "modpack_value": "459 MB",
       "modpack_label": "for all the mods"
     },
     "requirements": {
