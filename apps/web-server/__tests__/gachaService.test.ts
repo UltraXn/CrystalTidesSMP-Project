@@ -89,4 +89,8 @@ describe('parseItemGiveValue', () => {
             count: 1,
         });
     });
+
+    it('never returns a count below 1', () => {
+        expect(parseItemGiveValue('coal 0')).toEqual({ itemSpec: 'coal', count: 1 });
+    });
 });

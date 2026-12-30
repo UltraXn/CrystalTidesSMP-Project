@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
   "apps/launcher-lite/src-tauri",
+  "crates/crystalmap-wasm",
 ]
 
 [workspace.lints.rust]

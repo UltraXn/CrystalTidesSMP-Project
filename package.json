@@ -86,7 +86,7 @@
     "@commitlint/cli": "^19.8.0",
     "@commitlint/config-conventional": "^19.8.0",
     "@crystaltides/eslint-config": "workspace:*",
-    "@esbuild/linux-x64": "^0.25.12",
+    "@esbuild/linux-x64": "0.27.2",
     "@eslint/js": "^9.39.2",
     "@oxc-parser/binding-win32-x64-msvc": "^0.152.0",
     "@rollup/rollup-linux-x64-gnu": "^4.65.0",

@@ -49,7 +49,7 @@ crystaltidessmp.net, www.crystaltidessmp.net {
     import cloudflare_origin_tls
     import cloudflare_only
     import anti_fuzzing
-    @api path /api /api/*
+    @api path /api /api/* /ws/map
     handle @api {
         reverse_proxy crystaltides-api:3001
     }

@@ -1,65 +1,132 @@
-import { ArrowLeft, Map as MapIcon, TriangleAlert } from 'lucide-react';
-import { Link } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import { TriangleAlert } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import PageHeader from '../components/Layout/PageHeader';
-import { ASIDE_GRID, NOTICE, PAGE_WIDTH, TEXT_LINK } from '../components/Layout/pageStyles';
 import { useSEO } from '../hooks/useSEO';
+import MapHud, { type MapPlayerItem } from '../components/Map/MapHud';
+import { MapEngine, type MapDimension } from '../services/map/MapEngine';
+import { API_URL } from '../utils/apiConfig';
+
+function supportsWebGL2(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(window.WebGL2RenderingContext && canvas.getContext('webgl2'));
+  } catch {
+    return false;
+  }
+}
 
 export default function MapPage() {
   const { t } = useTranslation();
-  // Cuando tengas la URL real de tu Dynmap/BlueMap, ponla aquí
-  const MAP_URL = ''; // Ej: "http://mc.crystaltides.net:8123"
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const engineRef = useRef<MapEngine | null>(null);
+
+  const [webglReady, setWebglReady] = useState(true);
+  const [live, setLive] = useState(false);
+  const [dimension, setDimension] = useState<MapDimension>(0);
+  const [players, setPlayers] = useState<MapPlayerItem[]>([]);
+  const [followingUuid, setFollowingUuid] = useState<string | null>(null);
+  const [vram, setVram] = useState({ usedMb: 0, budgetMb: 384 });
+  const [serverPlayers, setServerPlayers] = useState<{ online: number; max: number } | undefined>();
 
   useSEO({
     title: `${t('map.title', 'Mapa en Tiempo Real')} | CrystalTides SMP`,
     description: t(
       'map.description',
-      'Explora el mundo de CrystalTides desde tu navegador. Observa construcciones, jugadores y territorios en vivo.',
+      'Explora cada rincón del servidor en tiempo real desde nuestro mapa interactivo.',
     ),
     canonical: 'https://crystaltidessmp.net/map',
-    noindex: !MAP_URL,
+    noindex: false,
   });
 
-  if (MAP_URL) {
-    return (
-      <iframe
-        src={MAP_URL}
-        title={t('map.iframe_title', 'Mapa interactivo en vivo de CrystalTides SMP')}
-        sandbox="allow-scripts"
-        className="mt-20 block h-[calc(100dvh-5rem)] w-full border-0"
-        allowFullScreen
-      />
-    );
-  }
+  useEffect(() => {
+    if (!supportsWebGL2()) {
+      setWebglReady(false);
+      return;
+    }
+
+    const container = containerRef.current;
+    if (!container) return;
+
+    const engine = new MapEngine(container, {
+      onLiveChange: setLive,
+      onPlayersChange: setPlayers,
+      onVramChange: (usedBytes, budgetBytes) => {
+        setVram({
+          usedMb: Math.round(usedBytes / (1024 * 1024)),
+          budgetMb: Math.round(budgetBytes / (1024 * 1024)),
+        });
+      },
+      onContextLost: () => setWebglReady(false),
+    });
+    engineRef.current = engine;
+    void engine.bootstrap(API_URL);
+
+    let active = true;
+    const fetchStatus = async () => {
+      try {
+        const res = await fetch(`${API_URL}/server/status`);
+        if (res.ok && active) {
+          const data = (await res.json()) as { players?: { online: number; max: number } };
+          if (data.players) setServerPlayers(data.players);
+        }
+      } catch {
+        // Non-fatal status poll error
+      }
+    };
+    void fetchStatus();
+    const timer = setInterval(() => void fetchStatus(), 30_000);
+
+    return () => {
+      active = false;
+      clearInterval(timer);
+      engine.dispose();
+      engineRef.current = null;
+    };
+  }, []);
+
+  const handleDimensionChange = (nextDim: MapDimension) => {
+    setDimension(nextDim);
+    setFollowingUuid(null);
+    engineRef.current?.followPlayer(null);
+    engineRef.current?.setDimension(nextDim);
+  };
+
+  const handleFollowPlayer = (uuid: string | null) => {
+    setFollowingUuid(uuid);
+    engineRef.current?.followPlayer(uuid);
+  };
 
   return (
-    <div>
-      <PageHeader
-        title={t('map.title', 'Mapa en Tiempo Real')}
-        accent={t('map.title_accent')}
-        subtitle={t(
-          'map.description',
-          'Explora el mundo de CrystalTides desde tu navegador. Observa construcciones, jugadores y territorios en vivo.',
-        )}
-      />
-      <div className={`${PAGE_WIDTH} ${ASIDE_GRID} py-14 md:py-20`}>
-        <MapIcon className="text-(--accent) size-14" strokeWidth={1.5} aria-hidden="true" />
-        <div>
-          <p
-            className={`${NOTICE} flex items-center gap-3 border-amber-400/60 text-base font-semibold text-amber-300`}
-          >
-            <TriangleAlert className="size-5 shrink-0" aria-hidden="true" />
-            {t(
-              'map.unavailable_notice',
-              'Próximamente: estamos preparando el mapa interactivo.',
-            )}
-          </p>
-          <Link to="/" className={`${TEXT_LINK} mt-6`}>
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            {t('common.back_home', 'Volver al Inicio')}
-          </Link>
+    <div className="relative mt-20 h-[calc(100dvh-5rem)] w-full overflow-hidden bg-slate-950">
+      {!webglReady ? (
+        <div className="flex h-full items-center justify-center p-6">
+          <div className="flex items-center gap-3 rounded-xl border border-amber-400/50 bg-slate-900/90 px-5 py-4 text-sm font-medium text-amber-200">
+            <TriangleAlert className="size-5 shrink-0 text-amber-400" aria-hidden="true" />
+            <span>
+              {t(
+                'map.webgl_unsupported',
+                'Tu navegador no soporta WebGL2 para renderizar el mapa 3D.',
+              )}
+            </span>
+          </div>
         </div>
-      </div>
+      ) : (
+        <>
+          <div ref={containerRef} className="h-full w-full" />
+          <MapHud
+            live={live}
+            dimension={dimension}
+            onDimensionChange={handleDimensionChange}
+            players={players}
+            followingUuid={followingUuid}
+            onFollowPlayer={handleFollowPlayer}
+            vramUsedMb={vram.usedMb}
+            vramBudgetMb={vram.budgetMb}
+            serverPlayers={serverPlayers}
+          />
+        </>
+      )}
     </div>
   );
 }

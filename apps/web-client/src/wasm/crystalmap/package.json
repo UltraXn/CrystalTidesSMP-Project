@@ -1,0 +1,16 @@
+{
+  "name": "crystalmap-wasm",
+  "type": "module",
+  "description": "CrystalMap 3D CM v1 binary codec and single-LOD greedy mesher",
+  "version": "0.1.0",
+  "files": [
+    "crystalmap_wasm_bg.wasm",
+    "crystalmap_wasm.js",
+    "crystalmap_wasm.d.ts"
+  ],
+  "main": "crystalmap_wasm.js",
+  "types": "crystalmap_wasm.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}

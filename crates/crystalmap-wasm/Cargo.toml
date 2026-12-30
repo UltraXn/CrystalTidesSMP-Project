@@ -1,0 +1,16 @@
+[package]
+name = "crystalmap-wasm"
+version = "0.1.0"
+edition = "2021"
+description = "CrystalMap 3D CM v1 binary codec and single-LOD greedy mesher"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+js-sys = "0.3"
+lz4_flex = { version = "0.11", default-features = false }
+wasm-bindgen = "0.2"
+
+[package.metadata.wasm-pack.profile.release]
+wasm-opt = false

@@ -832,7 +832,7 @@ export function parseItemGiveValue(value: string): { itemSpec: string; count: nu
   const trimmed = value.trim();
   const match = trimmed.match(/^(.+?)\s+(\d+)$/);
   if (match) {
-    return { itemSpec: match[1], count: parseInt(match[2], 10) };
+    return { itemSpec: match[1], count: Math.max(1, parseInt(match[2], 10)) };
   }
   return { itemSpec: trimmed, count: 1 };
 }

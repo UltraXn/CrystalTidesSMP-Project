@@ -18,6 +18,7 @@ export default [
       'e2e/**',
       'playwright-report/**',
       'public/**',
+      'src/wasm/**',
       '*.cjs',
     ],
   },

@@ -2,7 +2,7 @@ import { resolveAssetUrl } from './assetUtils';
 
 export const ASSET_CACHE_NAME = 'crystaltides-r2-assets-v1';
 
-const CACHEABLE_EXTENSIONS_REGEX = /\.(?:gltf|glb|geo\.json|png|webp)(?:$|\?)/i;
+const CACHEABLE_EXTENSIONS_REGEX = /\.(?:gltf|glb|geo\.json|png|webp|cm1)(?:$|\?)/i;
 const GLTF_JSON_REGEX = /\.gltf(?:$|\?)/i;
 
 // In-memory session cache mapping asset URL -> local object URL (used for self-contained formats like .glb, .png, etc.)
@@ -125,4 +125,37 @@ export function clearMemoryAssetCache(): void {
     }
   }
   memoryBlobCache.clear();
+}
+
+/**
+ * Fetches a binary R2 asset (such as `.cm1` map snapshots) as an ArrayBuffer,
+ * persisting responses in CacheStorage when available.
+ */
+export async function fetchCachedArrayBuffer(rawPath: string): Promise<ArrayBuffer | null> {
+  const resolvedUrl = resolveAssetUrl(rawPath);
+  if (!resolvedUrl) return null;
+
+  try {
+    if (isCacheStorageAvailable() && isCacheableAsset(resolvedUrl)) {
+      const cache = await window.caches.open(ASSET_CACHE_NAME);
+      const cached = await cache.match(resolvedUrl);
+      if (cached) {
+        return await cached.arrayBuffer();
+      }
+      const response = await fetch(resolvedUrl);
+      if (!response.ok) return null;
+      try {
+        await cache.put(resolvedUrl, response.clone());
+      } catch {
+        // Ignore quota errors on CacheStorage
+      }
+      return await response.arrayBuffer();
+    }
+
+    const response = await fetch(resolvedUrl);
+    if (!response.ok) return null;
+    return await response.arrayBuffer();
+  } catch {
+    return null;
+  }
 }

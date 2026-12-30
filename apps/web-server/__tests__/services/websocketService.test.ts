@@ -47,6 +47,19 @@ describe('Bridge WebSocket', () => {
     expect((await connect({ Authorization: 'Bearer wrong-token' })).status).toBe(401);
   });
 
+  it('answers 404 to a malformed path instead of crashing the process', async () => {
+    // The ws client normalizes URLs, so the raw path needs a plain HTTP request.
+    const req = http.request(url.replace('ws:', 'http:'), {
+      path: '//',
+      headers: { Connection: 'Upgrade', Upgrade: 'websocket' },
+    });
+    req.end();
+    const [res] = (await once(req, 'response')) as [http.IncomingMessage];
+
+    expect(res.statusCode).toBe(404);
+    (await connectAsPlugin()).close();
+  });
+
   it('refuses every client while no token is configured', async () => {
     delete process.env.BRIDGE_WS_TOKEN;
 
@@ -73,7 +86,7 @@ describe('Bridge WebSocket', () => {
   it('closes connections that send oversized messages', async () => {
     const ws = await connectAsPlugin();
 
-    ws.send('x'.repeat(8 * 1024));
+    ws.send('x'.repeat(129 * 1024));
     const [code] = await once(ws, 'close');
 
     expect(code).toBe(1009);

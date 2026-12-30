@@ -180,6 +180,7 @@ const PUBLIC_ROUTES: readonly RouteName[] = [
   'GET /api/gacha/tiers',
   'GET /api/launcher/versions',
   'GET /api/locations',
+  'GET /api/map/bootstrap',
   'GET /api/minecraft/skin/:username',
   'GET /api/minecraft/status',
   'GET /api/news',

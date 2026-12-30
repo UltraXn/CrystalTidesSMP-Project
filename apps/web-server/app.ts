@@ -19,6 +19,7 @@ import playerStatsRoutes from './routes/playerStatsRoutes.js';
 import serverRoutes from './routes/serverRoutes.js';
 import serverStatusRoutes from './routes/serverStatusRoutes.js';
 import bridgeRoutes from './routes/bridgeRoutes.js'; // Secure CrystalBridge
+import mapRoutes from './routes/mapRoutes.js';
 import taskRoutes from './routes/taskRoutes.js';
 import noteRoutes from './routes/noteRoutes.js';
 import gachaRoutes from './routes/gachaRoutes.js';
@@ -151,6 +152,7 @@ app.use('/api/server', serverRoutes);
 app.use('/api/server/status', serverStatusRoutes);
 app.use('/api/launcher', launcherRoutes);
 app.use('/api/bridge', bridgeRoutes); // Secure CrystalBridge
+app.use('/api/map', mapRoutes);
 app.use('/api/gacha', gachaRoutes);
 
 import roadmapRoutes from './routes/roadmapRoutes.js';
