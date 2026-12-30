@@ -8,7 +8,7 @@ current_branch=$(git branch --show-current)
 # 1. Block accidental direct push to main
 if [ "$current_branch" = "main" ]; then
   echo "❌ [PRE-PUSH GUARD] Direct push to 'main' is prohibited by GitFlow policy."
-  echo "👉 Push to 'develop' or open a Pull Request."
+  echo "👉 Push a branch and open a Pull Request to 'main'."
   exit 1
 fi
 
@@ -24,7 +24,7 @@ if [ -n "$leaked_files" ]; then
 fi
 
 # 3. Guard against committing huge binary blobs (> 15MB) in outgoing commits
-outgoing_files=$(git diff --name-only @{u}..HEAD 2>/dev/null || git diff --name-only origin/develop..HEAD 2>/dev/null || true)
+outgoing_files=$(git diff --name-only @{u}..HEAD 2>/dev/null || git diff --name-only origin/main..HEAD 2>/dev/null || true)
 large_files=""
 for f in $outgoing_files; do
   if [ -f "$f" ]; then
