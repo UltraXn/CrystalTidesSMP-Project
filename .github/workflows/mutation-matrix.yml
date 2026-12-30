@@ -5,7 +5,7 @@
 #   • pull_request → only the source files the PR changes, reusing the last
 #     results (incremental mode). Advisory unless the repository variable
 #     MUTATION_BREAK_THRESHOLD is set (e.g. 60).
-#   • schedule     → weekly run on develop, incremental; the first Saturday of
+#   • schedule     → weekly run on main, incremental; the first Saturday of
 #     each month reruns every mutant (--force) so the baseline can't drift.
 #   • dispatch     → pick groups, force a full run, or set concurrency by hand.
 #
@@ -19,7 +19,7 @@ name: '🧬 Mutation Testing | Stryker Matrix'
 
 on:
   pull_request:
-    branches: [develop, main]
+    branches: [main]
     paths:
       - apps/web-client/src/**
       - apps/web-server/services/**
@@ -158,8 +158,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          # Scheduled runs start from main; the code that ships lives on develop.
-          ref: ${{ github.event_name == 'schedule' && 'develop' || '' }}
+          ref: ${{ github.ref }}
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v6
