@@ -10,9 +10,6 @@
     "pnpm": ">=10.0.0"
   },
   "pnpm": {
-    "overrides": {
-      "esbuild": "0.27.2"
-    },
     "onlyBuiltDependencies": [
       "@swc/core",
       "cypress",
