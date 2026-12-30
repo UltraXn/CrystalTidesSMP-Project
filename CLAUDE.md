@@ -35,7 +35,7 @@
 Código propio del monorepo:
 
 - `apps/web-client/`: Web pública y panel de administración.
-- `apps/web-server/`: API (Cloud Run). Despliegue en `.github/workflows/deploy.yml`.
+- `apps/web-server/`: API (VM de OCI). Despliegue en `.github/workflows/deploy-oci.yml` en cada push a `main`, la única rama de producción.
 - `packages/`: `shared` (schemas Zod comunes) y `eslint-config`.
 - `database/`: Migraciones SQL de Supabase.
 - `deploy/`: Infraestructura (GCP, nginx, Oracle Cloud, política de Vault).

@@ -122,11 +122,15 @@ docker exec -it crystaltides-vault vault operator unseal   # clave 1
 docker exec -it crystaltides-vault vault operator unseal   # clave 2
 ```
 
-**Deploy manual** mientras no exista el pipeline:
+**Deploy**: `main` es la única rama de producción. Cada push a `main` despliega solo
+(`.github/workflows/deploy-oci.yml`); para repetir un despliegue, ejecuta ese workflow a mano
+(`workflow_dispatch`) desde `main`.
+
+**Deploy manual** (solo si el pipeline no está disponible), siempre desde `main`:
 
 ```bash
 ssh oci
-cd ~/crystaltides-src && git fetch --depth 1 origin develop && git reset --hard origin/develop
+cd ~/crystaltides-src && git fetch --depth 1 origin main && git reset --hard origin/main
 SHA=$(git rev-parse HEAD)
 docker buildx build --load -f apps/web-server/Dockerfile -t ghcr.io/ultraxn/crystaltides-api:$SHA .
 cd /opt/crystaltides/web && sed -i "s/^API_TAG=.*/API_TAG=$SHA/" .env && docker compose up -d --wait api

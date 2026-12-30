@@ -158,6 +158,8 @@ jobs:
           target: http://localhost:5173
           rules_file_name: .zap/rules.tsv
           fail_action: false
+          # Dependabot runs with a read-only token, so it can't publish the issue.
+          allow_issue_writing: ${{ github.actor != 'dependabot[bot]' }}
 
       - name: Stop DAST Container
         if: always()
