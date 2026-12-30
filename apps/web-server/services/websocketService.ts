@@ -103,7 +103,8 @@ export const initWebSocket = (server: Server) => {
   mapWss.on('connection', registerMapClient);
 
   server.on('upgrade', (req: IncomingMessage, socket: Duplex, head: Buffer) => {
-    const pathname = new URL(req.url ?? '/', 'http://localhost').pathname;
+    // Not `new URL()`: it throws on paths like `//`, and nothing catches errors thrown here.
+    const [pathname] = (req.url ?? '/').split('?', 1);
 
     if (pathname === '/' || pathname === '/ws/bridge') {
       const rejection = rejectionForBridge(req);
