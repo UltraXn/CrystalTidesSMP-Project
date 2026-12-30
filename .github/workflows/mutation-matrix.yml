@@ -1,24 +1,48 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # 🧬 Stryker Mutation Testing | Parallel Matrix Pipeline
 # ─────────────────────────────────────────────────────────────────────────────
-# Runs mutation testing across web-client and web-server in parallel groups.
-# Designed to bypass Windows libuv socket instability by running on Linux.
-# Uploads per-group HTML reports as artifacts for visual review.
+# Three ways in, one pipeline:
+#   • pull_request → only the source files the PR changes, reusing the last
+#     results (incremental mode). Advisory unless the repository variable
+#     MUTATION_BREAK_THRESHOLD is set (e.g. 60).
+#   • schedule     → weekly run on main, incremental; the first Saturday of
+#     each month reruns every mutant (--force) so the baseline can't drift.
+#   • dispatch     → pick groups, force a full run, or set concurrency by hand.
+#
+# Tests run in place (inPlace) because several suites read files outside the
+# app (deploy/nginx, the other app's public/ and .env.example), which Stryker's
+# sandbox copy of the app doesn't have.
+# Incremental results live in the Actions cache, one file per group.
 # ─────────────────────────────────────────────────────────────────────────────
 
 name: '🧬 Mutation Testing | Stryker Matrix'
 
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - apps/web-client/src/**
+      - apps/web-server/services/**
+      - apps/web-server/controllers/**
+      - apps/web-server/routes/**
+      - apps/web-server/middleware/**
+      - apps/web-server/utils/**
+      - .github/workflows/mutation-matrix.yml
   workflow_dispatch:
     inputs:
       groups:
-        description: 'Comma-separated groups to run (all, ui, admin, features, server)'
+        description: 'Comma-separated groups (all, ui, admin, features, layout, utils, server, server-services, server-http, server-utils)'
         required: false
         default: 'all'
-      concurrency_level:
-        description: 'Stryker concurrency per runner (1-4)'
+      full:
+        description: 'Rerun every mutant, ignoring cached results'
+        type: boolean
         required: false
-        default: '4'
+        default: false
+      concurrency_level:
+        description: 'Stryker concurrency per runner (empty = Stryker default)'
+        required: false
+        default: ''
   schedule:
     # Every Saturday at 03:00 UTC
     - cron: '0 3 * * 6'
@@ -38,42 +62,81 @@ concurrency:
 
 jobs:
   # ───────────────────────────────────────────────────────────────────────────
-  # Phase 1: Discover which groups to run
+  # Phase 1: Decide which groups run, and what each one mutates
   # ───────────────────────────────────────────────────────────────────────────
   prepare:
     name: '📋 Prepare Matrix'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       matrix: ${{ steps.build-matrix.outputs.matrix }}
+      has_work: ${{ steps.build-matrix.outputs.has_work }}
+      force: ${{ steps.build-matrix.outputs.force }}
     steps:
-      - name: Build matrix from input
+      - name: Build matrix
         id: build-matrix
         shell: bash
         env:
-          INPUT_GROUPS: ${{ github.event.inputs.groups || 'all' }}
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          INPUT_GROUPS: ${{ inputs.groups || 'all' }}
+          INPUT_FULL: ${{ inputs.full || false }}
         run: |
-          INPUT="${INPUT_GROUPS}"
-
+          # Folders each group mutates, relative to its app.
           ALL_GROUPS='[
-            {"group":"ui",       "app":"web-client", "mutate":"src/components/UI/**/*.tsx,src/components/UI/**/*.ts",           "tests":"src/__tests__/components/UI/**", "dir":"src/__tests__/components/UI"},
-            {"group":"admin",    "app":"web-client", "mutate":"src/components/Admin/**/*.tsx,src/components/Admin/**/*.ts",       "tests":"src/__tests__/components/Admin/**", "dir":"src/__tests__/components/Admin"},
-            {"group":"features", "app":"web-client", "mutate":"src/components/Forum/**/*.tsx,src/components/Forum/**/*.ts,src/components/Profile/**/*.tsx,src/components/Profile/**/*.ts,src/components/Gacha/**/*.tsx,src/components/Gacha/**/*.ts,src/components/Support/**/*.tsx,src/components/Support/**/*.ts,src/components/Wiki/**/*.tsx,src/components/Wiki/**/*.ts,src/components/User/**/*.tsx,src/components/User/**/*.ts,src/components/Account/**/*.tsx,src/components/Account/**/*.ts", "tests":"src/__tests__/components/Forum/**,src/__tests__/components/Profile/**,src/__tests__/components/Gacha/**,src/__tests__/components/Support/**,src/__tests__/components/Wiki/**,src/__tests__/components/User/**,src/__tests__/components/Account/**", "dir":"src/__tests__/components"},
-            {"group":"layout",   "app":"web-client", "mutate":"src/components/Layout/**/*.tsx,src/components/Layout/**/*.ts,src/components/Hero/**/*.tsx,src/components/Hero/**/*.ts,src/components/Home/**/*.tsx,src/components/Home/**/*.ts,src/components/Server/**/*.tsx,src/components/Server/**/*.ts,src/components/Effects/**/*.tsx,src/components/Effects/**/*.ts,src/components/Widgets/**/*.tsx,src/components/Widgets/**/*.ts", "tests":"src/__tests__/components/Layout/**,src/__tests__/components/Hero/**,src/__tests__/components/Home/**,src/__tests__/components/Server/**,src/__tests__/components/Effects/**,src/__tests__/components/Widgets/**", "dir":"src/__tests__/components"},
-            {"group":"utils",    "app":"web-client", "mutate":"src/utils/**/*.ts,src/hooks/**/*.ts,src/services/**/*.ts",       "tests":"src/__tests__/utils/**,src/__tests__/hooks/**,src/__tests__/services/**", "dir":"src/__tests__"},
-            {"group":"server",   "app":"web-server", "mutate":"services/**/*.ts,middleware/**/*.ts,controllers/**/*.ts,routes/**/*.ts,utils/**/*.ts", "tests":"__tests__/**", "dir":"__tests__"}
+            {"group":"ui",              "app":"web-client", "paths":["src/components/UI/"]},
+            {"group":"admin",           "app":"web-client", "paths":["src/components/Admin/"]},
+            {"group":"features",        "app":"web-client", "paths":["src/components/Forum/","src/components/Profile/","src/components/Gacha/","src/components/Support/","src/components/Wiki/","src/components/User/","src/components/Account/","src/components/Auth/","src/components/Suggestions/","src/components/Rules/"]},
+            {"group":"layout",          "app":"web-client", "paths":["src/components/Layout/","src/components/Hero/","src/components/Home/","src/components/Server/","src/components/Effects/","src/components/Widgets/","src/components/Skeletons/"]},
+            {"group":"utils",           "app":"web-client", "paths":["src/utils/","src/hooks/","src/services/","src/components/Utils/"]},
+            {"group":"server-services", "app":"web-server", "paths":["services/"]},
+            {"group":"server-http",     "app":"web-server", "paths":["controllers/","routes/","middleware/"]},
+            {"group":"server-utils",    "app":"web-server", "paths":["utils/"]}
           ]'
 
-          if [ "$INPUT" = "all" ]; then
-            MATRIX="$ALL_GROUPS"
+          FORCE=false
+          if [ "$EVENT" = "pull_request" ]; then
+            # Source files the PR adds or changes (tests, stories and typings left out).
+            gh api "repos/${REPO}/pulls/${PR_NUMBER}/files?per_page=100" --paginate \
+              --jq '.[] | select(.status != "removed") | .filename' > changed.txt
+            MATRIX=$(jq -c --rawfile changed changed.txt '
+              ($changed | split("\n") | map(select(
+                test("\\.tsx?$")
+                and (test("\\.(test|spec|stories|d)\\.tsx?$") | not)
+                and (test("/__tests__/") | not)
+              ))) as $files
+              | [ .[] | . as $g
+                  | [ $files[]
+                      | select(startswith("apps/" + $g.app + "/"))
+                      | ltrimstr("apps/" + $g.app + "/")
+                      | select(. as $f | any($g.paths[]; . as $p | $f | startswith($p))) ] as $mine
+                  | select($mine | length > 0)
+                  | {group: $g.group, app: $g.app, mutate: $mine, scoped: true} ]
+            ' <<< "$ALL_GROUPS")
           else
-            # Filter to only requested groups
-            MATRIX=$(echo "$ALL_GROUPS" | jq -c --arg groups "$INPUT" '
-              [.[] | select(.group as $g | ($groups | split(",") | map(gsub("\\s";"")) | index($g)) != null)]
-            ')
+            MATRIX=$(jq -c --arg groups "$INPUT_GROUPS" '
+              ($groups | split(",") | map(gsub("\\s"; "")) | map(select(. != ""))) as $wanted
+              | [ .[] | . as $g
+                  | select(any($wanted[]; . as $w | $w == "all" or $w == $g.group or ($g.group | startswith($w + "-"))))
+                  | {group: $g.group, app: $g.app,
+                     mutate: [$g.paths[] | (. + "**/*.ts"), (. + "**/*.tsx")], scoped: false} ]
+            ' <<< "$ALL_GROUPS")
+            if [ "$INPUT_FULL" = "true" ]; then FORCE=true; fi
+            # First Saturday of the month: rebuild the baseline from scratch.
+            if [ "$EVENT" = "schedule" ] && [ "$(date -u +%-d)" -le 7 ]; then FORCE=true; fi
           fi
 
-          echo "matrix={\"include\":$(echo $MATRIX | jq -c '.')}" >> "$GITHUB_OUTPUT"
+          echo "Groups: $(jq -c '[.[].group]' <<< "$MATRIX") · force=$FORCE"
+          {
+            echo "matrix={\"include\":$MATRIX}"
+            echo "has_work=$(jq 'length > 0' <<< "$MATRIX")"
+            echo "force=$FORCE"
+          } >> "$GITHUB_OUTPUT"
 
   # ───────────────────────────────────────────────────────────────────────────
   # Phase 2: Run Stryker in parallel per group
@@ -81,11 +144,16 @@ jobs:
   mutate:
     name: '🧬 Mutate: ${{ matrix.group }}'
     needs: prepare
+    if: needs.prepare.outputs.has_work == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 60 || 240 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    env:
+      GROUP: ${{ matrix.group }}
+      REPORT_DIR: reports/mutation/${{ matrix.group }}
+      INCREMENTAL_FILE: reports/mutation/${{ matrix.group }}/stryker-incremental.json
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -102,66 +170,69 @@ jobs:
           cache: pnpm
 
       - name: Install Dependencies
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm add -w --save-optional @tailwindcss/oxide-linux-x64-gnu || true
+        run: pnpm install --frozen-lockfile
+
+      # web-server resolves @crystaltides/shared from its dist/
+      - name: Build shared package
+        run: pnpm --filter @crystaltides/shared build
+
+      # Last results for this group: this branch first, then the base branch or main.
+      - name: Restore incremental results
+        uses: actions/cache/restore@v4
+        with:
+          path: apps/${{ matrix.app }}/${{ env.INCREMENTAL_FILE }}
+          key: stryker-incremental-${{ matrix.group }}-${{ github.run_id }}
+          restore-keys: stryker-incremental-${{ matrix.group }}-
 
       - name: Generate Stryker Config
         working-directory: apps/${{ matrix.app }}
         shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          MUTATE: ${{ toJson(matrix.mutate) }}
+          CONCURRENCY: ${{ inputs.concurrency_level || '' }}
+          HAS_DASHBOARD_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY != '' }}
+          FORCE: ${{ needs.prepare.outputs.force }}
         run: |
-          CONCURRENCY="${{ github.event.inputs.concurrency_level || '2' }}"
-
-          # Build mutate array from comma-separated globs
-          IFS=',' read -ra MUTATE_GLOBS <<< "${{ matrix.mutate }}"
-          MUTATE_JSON=$(printf '%s\n' "${MUTATE_GLOBS[@]}" | jq -R . | jq -s .)
-          # Add exclusion patterns
-          MUTATE_JSON=$(echo "$MUTATE_JSON" | jq '. + ["!**/*.test.ts", "!**/*.test.tsx", "!**/__tests__/**", "!**/*.stories.tsx"]')
-
-          REPORTERS='["html", "clear-text", "progress", "json"]'
-          if [ -n "${{ secrets.STRYKER_DASHBOARD_API_KEY }}" ]; then
-            REPORTERS='["html", "clear-text", "progress", "json", "dashboard"]'
+          REPORTERS='["html","clear-text","progress","json"]'
+          if [ "$HAS_DASHBOARD_KEY" = "true" ] && [ "$EVENT" != "pull_request" ]; then
+            REPORTERS='["html","clear-text","progress","json","dashboard"]'
           fi
 
-          CONFIG_FILE="vite.config.ts"
-          if [ -f "vitest.config.ts" ]; then
-            CONFIG_FILE="vitest.config.ts"
-          fi
-
-          cat > stryker.ci.json <<EOF
-          {
-            "\$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
-            "packageManager": "pnpm",
-            "reporters": ${REPORTERS},
-            "dashboard": {
-              "module": "${{ matrix.group }}"
-            },
-            "testRunner": "vitest",
-            "coverageAnalysis": "perTest",
-            "concurrency": ${CONCURRENCY},
-            "timeoutMS": 30000,
-            "timeoutFactor": 3,
-            "cleanTempDir": "always",
-            "tsconfigFile": "",
-            "mutate": $(echo "$MUTATE_JSON" | jq -c '.'),
-            "vitest": {
-              "configFile": "${CONFIG_FILE}"
-            },
-            "htmlReporter": {
-              "fileName": "reports/mutation/${{ matrix.group }}/index.html"
-            },
-            "jsonReporter": {
-              "fileName": "reports/mutation/${{ matrix.group }}/mutation.json"
-            },
-            "thresholds": {
-              "high": 80,
-              "low": 60,
-              "break": null
+          jq -n \
+            --argjson mutate "$MUTATE" \
+            --argjson reporters "$REPORTERS" \
+            --arg group "$GROUP" \
+            --arg reportDir "$REPORT_DIR" \
+            --arg incrementalFile "$INCREMENTAL_FILE" \
+            --arg concurrency "$CONCURRENCY" \
+            --argjson force "$FORCE" '
+            {
+              "$schema": "../../node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+              packageManager: "pnpm",
+              testRunner: "vitest",
+              vitest: { configFile: "vitest.config.ts" },
+              coverageAnalysis: "perTest",
+              inPlace: true,
+              incremental: true,
+              incrementalFile: $incrementalFile,
+              force: $force,
+              ignoreStatic: true,
+              mutator: { excludedMutations: ["StringLiteral"] },
+              timeoutMS: 30000,
+              timeoutFactor: 3,
+              cleanTempDir: "always",
+              reporters: $reporters,
+              dashboard: { module: $group },
+              htmlReporter: { fileName: ($reportDir + "/index.html") },
+              jsonReporter: { fileName: ($reportDir + "/mutation.json") },
+              thresholds: { high: 80, low: 60, break: null },
+              mutate: ($mutate + ["!**/*.test.ts", "!**/*.test.tsx", "!**/__tests__/**", "!**/*.stories.tsx", "!**/*.d.ts"])
             }
-          }
-          EOF
+            + (if $concurrency != "" then { concurrency: ($concurrency | tonumber) } else {} end)
+          ' > stryker.ci.json
 
-          echo "=== Generated Stryker CI config for group: ${{ matrix.group }} ==="
+          echo "=== Stryker CI config for group: $GROUP ==="
           cat stryker.ci.json
 
       - name: Run Stryker Mutations
@@ -169,7 +240,49 @@ jobs:
         run: ../../node_modules/.bin/stryker run stryker.ci.json
         env:
           STRYKER_DASHBOARD_API_KEY: ${{ secrets.STRYKER_DASHBOARD_API_KEY }}
-          VITE_TEST_INCLUDE: ${{ matrix.tests }}
+
+      - name: Save incremental results
+        if: always() && hashFiles(format('apps/{0}/{1}', matrix.app, env.INCREMENTAL_FILE)) != ''
+        uses: actions/cache/save@v4
+        with:
+          path: apps/${{ matrix.app }}/${{ env.INCREMENTAL_FILE }}
+          key: stryker-incremental-${{ matrix.group }}-${{ github.run_id }}
+
+      # Score of what this run mutated. In a PR that is only the changed files,
+      # even though the report also carries the cached results of the rest.
+      - name: Score
+        if: always()
+        working-directory: apps/${{ matrix.app }}
+        shell: bash
+        env:
+          MUTATE: ${{ toJson(matrix.mutate) }}
+          SCOPED: ${{ matrix.scoped }}
+          BREAK: ${{ github.event_name == 'pull_request' && vars.MUTATION_BREAK_THRESHOLD || '' }}
+        run: |
+          REPORT="$REPORT_DIR/mutation.json"
+          if [ ! -f "$REPORT" ]; then
+            echo "No mutation report for $GROUP"
+            exit 0
+          fi
+          jq --argjson mutate "$MUTATE" --argjson scoped "$SCOPED" --arg group "$GROUP" '
+            [ .files | to_entries[]
+              | select(($scoped | not) or (.key as $k | $mutate | index($k)) != null)
+              | .value.mutants[].status ] as $s
+            | def n($st): [ $s[] | select(. == $st) ] | length;
+              { group: $group,
+                killed: n("Killed"), timeout: n("Timeout"),
+                survived: n("Survived"), noCoverage: n("NoCoverage") }
+            | .detected = (.killed + .timeout)
+            | .valid = (.detected + .survived + .noCoverage)
+            | .score = (if .valid > 0 then ((.detected * 1000 / .valid) | floor) / 10 else null end)
+          ' "$REPORT" > "$REPORT_DIR/score.json"
+          cat "$REPORT_DIR/score.json"
+
+          SCORE=$(jq -r '.score // empty' "$REPORT_DIR/score.json")
+          if [ -n "$BREAK" ] && [ -n "$SCORE" ] && awk -v s="$SCORE" -v b="$BREAK" 'BEGIN { exit !(s < b) }'; then
+            echo "::error::Mutation score ${SCORE}% for ${GROUP} is below ${BREAK}%"
+            exit 1
+          fi
 
       - name: Upload Mutation Report
         uses: actions/upload-artifact@v6
@@ -185,10 +298,10 @@ jobs:
   # ───────────────────────────────────────────────────────────────────────────
   summary:
     name: '📊 Mutation Summary'
-    needs: mutate
+    needs: [prepare, mutate]
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    if: always()
+    if: always() && needs.prepare.outputs.has_work == 'true'
     steps:
       - name: Download all reports
         uses: actions/download-artifact@v5
@@ -200,51 +313,37 @@ jobs:
 
       - name: Generate Summary
         shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
-          echo "## 🧬 Mutation Testing Results" >> "$GITHUB_STEP_SUMMARY"
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "| Group | Mutants | Killed | Survived | Score |" >> "$GITHUB_STEP_SUMMARY"
-          echo "|-------|---------|--------|----------|-------|" >> "$GITHUB_STEP_SUMMARY"
-
-          TOTAL_KILLED=0
-          TOTAL_SURVIVED=0
-          TOTAL_MUTANTS=0
-
-          for dir in reports/mutation-report-*/; do
-            [ -d "$dir" ] || continue
-            GROUP=$(basename "$dir" | sed 's/mutation-report-//')
-            JSON_FILE=$(find "$dir" -name "mutation.json" -type f 2>/dev/null | head -1)
-
-            if [ -f "$JSON_FILE" ]; then
-              KILLED=$(jq '[.files[].mutants[] | select(.status == "Killed")] | length' "$JSON_FILE" 2>/dev/null || echo 0)
-              SURVIVED=$(jq '[.files[].mutants[] | select(.status == "Survived")] | length' "$JSON_FILE" 2>/dev/null || echo 0)
-              TIMEOUT=$(jq '[.files[].mutants[] | select(.status == "Timeout")] | length' "$JSON_FILE" 2>/dev/null || echo 0)
-              TOTAL=$(jq '[.files[].mutants[]] | length' "$JSON_FILE" 2>/dev/null || echo 0)
-
-              EFFECTIVE_KILLED=$((KILLED + TIMEOUT))
-              if [ "$TOTAL" -gt 0 ]; then
-                SCORE=$(echo "scale=1; $EFFECTIVE_KILLED * 100 / $TOTAL" | bc)
-              else
-                SCORE="N/A"
-              fi
-
-              TOTAL_KILLED=$((TOTAL_KILLED + EFFECTIVE_KILLED))
-              TOTAL_SURVIVED=$((TOTAL_SURVIVED + SURVIVED))
-              TOTAL_MUTANTS=$((TOTAL_MUTANTS + TOTAL))
-
-              echo "| **${GROUP}** | ${TOTAL} | ${EFFECTIVE_KILLED} ✅ | ${SURVIVED} 🧟 | ${SCORE}% |" >> "$GITHUB_STEP_SUMMARY"
-            else
-              echo "| **${GROUP}** | — | — | — | ⚠️ No report |" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo "## 🧬 Mutation Testing Results"
+            echo ""
+            if [ "$EVENT" = "pull_request" ]; then
+              echo "Scope: source files changed in this PR."
+              echo ""
             fi
+            echo "| Group | Killed | Timeout | Survived | No coverage | Score |"
+            echo "|-------|--------|---------|----------|-------------|-------|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          shopt -s nullglob
+          SCORES=(reports/mutation-report-*/score.json)
+          for f in "${SCORES[@]}"; do
+            jq -r '"| **\(.group)** | \(.killed) | \(.timeout) | \(.survived) 🧟 | \(.noCoverage) | \(if .score == null then "N/A" else "\(.score)%" end) |"' "$f" >> "$GITHUB_STEP_SUMMARY"
           done
 
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-
-          if [ "$TOTAL_MUTANTS" -gt 0 ]; then
-            GLOBAL_SCORE=$(echo "scale=1; $TOTAL_KILLED * 100 / $TOTAL_MUTANTS" | bc)
-            echo "### 🎯 Global Score: **${GLOBAL_SCORE}%** (${TOTAL_KILLED}/${TOTAL_MUTANTS} killed)" >> "$GITHUB_STEP_SUMMARY"
+          if [ ${#SCORES[@]} -gt 0 ]; then
+            jq -s -r '
+              (map(.detected) | add) as $d | (map(.valid) | add) as $v
+              | if $v > 0 then "\n### 🎯 Global Score: **\((($d * 1000 / $v) | floor) / 10)%** (\($d)/\($v) detected)" else "" end
+            ' "${SCORES[@]}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "⚠️ No reports were produced." >> "$GITHUB_STEP_SUMMARY"
           fi
 
-          echo "" >> "$GITHUB_STEP_SUMMARY"
-          echo "> 🕐 Run triggered: $(date -u '+%Y-%m-%d %H:%M UTC')" >> "$GITHUB_STEP_SUMMARY"
-          echo "> 📋 Reports available as downloadable artifacts" >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo ""
+            echo "> Score = (killed + timeout) / (killed + timeout + survived + no coverage), as Stryker counts it."
+            echo "> 📋 HTML reports are available as downloadable artifacts."
+          } >> "$GITHUB_STEP_SUMMARY"
