@@ -65,10 +65,13 @@ export default function MapPage() {
     let active = true;
     const fetchStatus = async () => {
       try {
-        const res = await fetch(`${API_URL}/server/status`);
+        const res = await fetch(`${API_URL}/server/status/live`);
         if (res.ok && active) {
-          const data = (await res.json()) as { players?: { online: number; max: number } };
-          if (data.players) setServerPlayers(data.players);
+          const data = (await res.json()) as {
+            online: boolean;
+            players?: { online: number; max: number };
+          };
+          setServerPlayers(data.online ? data.players : undefined);
         }
       } catch {
         // Non-fatal status poll error

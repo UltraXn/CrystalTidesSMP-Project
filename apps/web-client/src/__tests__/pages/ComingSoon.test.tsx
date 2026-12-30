@@ -82,6 +82,7 @@ describe('the pages of systems that are not ready', () => {
   it.each([
     ['/gacha', 'Gacha de KilluCoins', 'KilluCoins gacha'],
     ['/rankings', 'Rankings globales', 'Global rankings'],
+    ['/map', 'Mapa en tiempo real', 'Live world map'],
     ['/verify?token=ABC123', 'Vincular tu cuenta de Minecraft', 'Link your Minecraft account'],
     ['/about-redesign', 'Demo del launcher', 'Launcher demo'],
   ])('%s says so in both languages, and asks the API for nothing', async (path, es, en) => {

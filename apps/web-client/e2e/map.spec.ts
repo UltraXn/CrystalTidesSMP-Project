@@ -1,3 +1,4 @@
+import { FEATURES } from '../src/config/features';
 import { test, expect } from './support/test';
 
 function buildUniformCm1Snapshot(): Buffer {
@@ -30,6 +31,8 @@ function buildUniformCm1Snapshot(): Buffer {
 test('renders /map archive snapshot, switches dimension, and disposes cleanly without WebGL context loss', async ({
   page,
 }) => {
+  test.skip(!FEATURES.map, '/map says «Próximamente» while its feature is off');
+
   const errors: string[] = [];
   const contextLostMessages: string[] = [];
 
@@ -66,7 +69,7 @@ test('renders /map archive snapshot, switches dimension, and disposes cleanly wi
     });
   });
 
-  await page.route('**/api/server/status', async (route) => {
+  await page.route('**/api/server/status/live', async (route) => {
     await route.fulfill({
       status: 200,
       contentType: 'application/json',

@@ -115,7 +115,10 @@ export class MapEngine {
         const wsUrl = `${wsBase}${cfg.wsPath || '/ws/map'}`;
         this.wsClient = new MapWsClient(wsUrl, {
           onBinaryFrame: (buf) => this.handleIncomingBinary(buf),
-          onStatusChange: (connected) => this.callbacks.onLiveChange?.(connected),
+          // An open socket is not a live map: the game may not be sending anything.
+          onStatusChange: (connected) => {
+            if (!connected) this.callbacks.onLiveChange?.(false);
+          },
         });
         this.wsClient.connect();
       }
@@ -195,6 +198,7 @@ export class MapEngine {
 
   private handleIncomingBinary(buffer: ArrayBuffer): void {
     if (buffer.byteLength < 18) return;
+    this.callbacks.onLiveChange?.(true);
     const view = new DataView(buffer);
     const msgType = view.getUint8(3);
     if (msgType === 0x01) {
