@@ -153,7 +153,9 @@ jobs:
           # Respaldo del compose vigente en la VM antes de sobrescribirlo.
           ssh "${SSH_OPTS[@]}" "${OCI_SSH_USER}@${OCI_SSH_HOST}" "cp -n /home/${OCI_SSH_USER}/oracle-cloud/compose.yml /home/${OCI_SSH_USER}/oracle-cloud/compose.yml.bak-pre-bot-deploy || true"
           scp "${SSH_OPTS[@]}" bot-src.tar.gz "${OCI_SSH_USER}@${OCI_SSH_HOST}:/home/${OCI_SSH_USER}/oracle-cloud/"
-          scp "${SSH_OPTS[@]}" deploy/oracle-cloud/compose.yml deploy/oracle-cloud/frps.toml deploy/oracle-cloud/Caddyfile "${OCI_SSH_USER}@${OCI_SSH_HOST}:/home/${OCI_SSH_USER}/oracle-cloud/"
+          # El Caddyfile de la VM no se sube: sirve también a otros proyectos (clínica, neroultranix, mochi)
+          # y el de este repo no los incluye. Al reiniciar Caddy, esos sitios se caerían.
+          scp "${SSH_OPTS[@]}" deploy/oracle-cloud/compose.yml deploy/oracle-cloud/frps.toml "${OCI_SSH_USER}@${OCI_SSH_HOST}:/home/${OCI_SSH_USER}/oracle-cloud/"
           ssh "${SSH_OPTS[@]}" "${OCI_SSH_USER}@${OCI_SSH_HOST}" <<EOF
           set -euo pipefail
           cd /home/${OCI_SSH_USER}/oracle-cloud
