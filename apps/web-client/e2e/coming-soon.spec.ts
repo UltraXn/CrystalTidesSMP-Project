@@ -5,6 +5,7 @@ test.describe('Systems that are not ready yet', () => {
   for (const [path, title] of [
     ['/gacha', 'Gacha de KilluCoins'],
     ['/rankings', 'Rankings globales'],
+    ['/map', 'Mapa en tiempo real'],
     ['/verify?token=ABC123', 'Vincular tu cuenta de Minecraft'],
     ['/about-redesign', 'Demo del launcher'],
   ]) {
@@ -12,7 +13,7 @@ test.describe('Systems that are not ready yet', () => {
       const asked: string[] = [];
       page.on('request', (request) => {
         const { pathname } = new URL(request.url());
-        if (/\/api\/(gacha|player-stats|minecraft)/.test(pathname)) asked.push(pathname);
+        if (/\/api\/(gacha|player-stats|minecraft|map)/.test(pathname)) asked.push(pathname);
       });
       await page.goto(path);
 

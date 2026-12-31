@@ -6,7 +6,8 @@ type Feature =
   | 'playerStats'
   | 'prestige'
   | 'gameBans'
-  | 'dailyRewards';
+  | 'dailyRewards'
+  | 'map';
 
 /**
  * Systems that may not be ready. While one is `false`, the web says «Próximamente» in its place;
@@ -33,4 +34,9 @@ export const FEATURES: Readonly<Record<Feature, boolean>> = {
    * (deliver_roadmap_claim), so a claim fails until the API can reach it.
    */
   dailyRewards: false,
+  /**
+   * /map. Needs CrystalCore sending map data through the bridge, or a snapshot in the CDN
+   * (map/snapshots/latest): without either, the map is empty.
+   */
+  map: false,
 };

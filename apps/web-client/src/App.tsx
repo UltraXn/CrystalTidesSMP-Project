@@ -202,7 +202,7 @@ const router = createBrowserRouter([
         path: 'map',
         element: (
           <LazyWrapper fallback={<MapSkeleton />}>
-            <MapPage />
+            {FEATURES.map ? <MapPage /> : <ComingSoonPage titleKey="coming_soon.map" />}
           </LazyWrapper>
         ),
       },

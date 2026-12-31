@@ -115,7 +115,10 @@ export class MapEngine {
         const wsUrl = `${wsBase}${cfg.wsPath || '/ws/map'}`;
         this.wsClient = new MapWsClient(wsUrl, {
           onBinaryFrame: (buf) => this.handleIncomingBinary(buf),
-          onStatusChange: (connected) => this.callbacks.onLiveChange?.(connected),
+          // An open socket is not a live map: the game may not be sending anything.
+          onStatusChange: (connected) => {
+            if (!connected) this.callbacks.onLiveChange?.(false);
+          },
         });
         this.wsClient.connect();
       }
@@ -175,6 +178,8 @@ export class MapEngine {
   private initWorkerPool(): void {
     if (typeof Worker === 'undefined') return;
     for (let i = 0; i < WORKER_POOL_SIZE; i += 1) {
+      // Vite only accepts literal worker options, so Stryker must leave them alone.
+      // Stryker disable next-line ObjectLiteral
       const worker = new Worker(new URL('../../workers/mapWorker.ts', import.meta.url), {
         type: 'module',
       });
@@ -195,6 +200,7 @@ export class MapEngine {
 
   private handleIncomingBinary(buffer: ArrayBuffer): void {
     if (buffer.byteLength < 18) return;
+    this.callbacks.onLiveChange?.(true);
     const view = new DataView(buffer);
     const msgType = view.getUint8(3);
     if (msgType === 0x01) {
