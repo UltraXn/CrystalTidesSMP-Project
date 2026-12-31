@@ -48,7 +48,8 @@ overrides:
   'source-map-js@<1.2.2': ^1.2.2
   'dompurify@<3.5.0': ^3.5.1 # launcher-lite
   'cross-spawn@>=7.0.0 <7.1.1': ^7.1.2 # transitiva de varias herramientas
-  'ws@>=8.0.0 <8.23.0': ^8.23.2 # @vitest/browser (solo tests)
+  'ws@>=7.0.0 <7.5.16': ^7.5.16 # cypress (solo tests): GHSA-8862-65x6-997w
+  'ws@>=8.0.0 <8.23.4': ^8.23.4 # web-server y discord.js: GHSA-8862-65x6-997w
   'toml@<5.0.1': ^5.0.1 # effect (opencode-plugin-llama.cpp, solo desarrollo)
   'body-parser@>=2.0.0 <2.4.0': ^2.4.0 # express: DoS
   'undici@>=8.0.0 <8.12.2': ^8.12.2 # jsdom (web-client, solo tests)
